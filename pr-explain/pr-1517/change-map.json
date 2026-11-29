@@ -4,7 +4,7 @@
   "headBranch": "feat/1487-visual-parity",
   "baseBranch": "main",
   "mergeBase": "39f7670bd84f2ba9d341c395ca1bd3ab67cc583b",
-  "head": "2d51d518fc6e16858750be2a73d34d3f1bfdb7bd",
+  "head": "ce15051eac1ca498cdd0cc504fdd38946c2c2743",
   "groups": [
     {
       "label": "ハーネス",
@@ -210,6 +210,15 @@
           "target": null
         },
         {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 123,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
           "path": ".github/scripts/visual-parity-cases.mjs",
           "status": "A",
           "oldPath": null,
@@ -222,7 +231,7 @@
           "path": ".github/scripts/visual-parity.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 226,
+          "additions": 240,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -231,7 +240,7 @@
           "path": ".github/workflows/frontend.yml",
           "status": "M",
           "oldPath": null,
-          "additions": 3,
+          "additions": 6,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -462,6 +471,56 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "ce15051eac1ca498cdd0cc504fdd38946c2c2743",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T23:06:07+09:00",
+      "subject": "🐛 [Bug Fix]: #1487 実画面の検証と失敗時の一時出力の削除",
+      "body": "- Chromium で UI 案の Default と Context menu を撮り分ける検査を\n  CI に配線し、PNG の寸法とメニュー上辺を確かめる\n- 未知の画面は一時領域を確保する前に拒否する\n- 比較に失敗したら、自動で確保した一時領域だけを片付ける\n\n背景:\n固定 PNG の判定表では UI 案の選択が常に同じ画面になる退行を\n検出できず、比較に失敗すると自動出力が場所の表示なしに残った。\n\n採用理由:\n実際の UI 案と CLI を検査し、明示した出力先の途中画像は\n原因調査に使えるように残す。",
+      "files": [
+        {
+          "path": ".claude/skills/visual-parity/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -19,7 +19,7 @@ node .github/scripts/visual-parity.mjs \\\n \n - `--design` は UI 案にある `Default`、`Assets`、`Assets · Instance`、`Tokens`、`Error`、`Context menu` のいずれかを完全一致で指定する。空白を含む名前は引用符で囲む。\n - 同じコミットの静的 Storybook がある場合は `--storybook-dir DIR` を付けて再利用できる。省略時は一時領域にビルドする。\n-- `--out NEW_DIR` を省くと一時領域へ出力する。指定する場合は親が存在し、出力先自体は存在しないパスを渡す。既存の出力は上書きしない。\n+- `--out NEW_DIR` を省くと成功時は一時領域に画像とレポートを残し、失敗時はその一時領域を削除する。指定する場合は親が存在し、出力先自体は存在しないパスを渡す。明示した出力先は途中で失敗しても撮影済みの画像を残し、既存の出力は上書きしない。\n - UI 案は、ページの説明を除いて上帯を含むモック枠全体を原寸で切り出す。Storybook は同寸・DPR 1 で描画して撮る。どちらもフォントと描画を待つ。UI 案のファイルは書き換えない。\n \n ## 比べて直す",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 123,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,123 @@\n+import assert from \"node:assert/strict\";\n+import { execFile } from \"node:child_process\";\n+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from \"node:fs/promises\";\n+import { tmpdir } from \"node:os\";\n+import { dirname, join } from \"node:path\";\n+import { test } from \"node:test\";\n+import { fileURLToPath } from \"node:url\";\n+import { promisify } from \"node:util\";\n+import { evaluateInPage, withChrome, withChromeTab } from \"./lib/storybook-browser.mjs\";\n+\n+const Execute = promisify(execFile);\n+const ParityScript = fileURLToPath(new URL(\"./visual-parity.mjs\", import.meta.url));\n+const StoryId = \"fixture--default\";\n+const FrameSize = [1440, 900];\n+const PngSignature = Buffer.from(\"89504e470d0a1a0a\", \"hex\");\n+const White = [255, 255, 255, 255];\n+const MenuBorder = [230, 230, 230, 255];\n+const MenuBorderSamples = [550, 595, 640].map((x) => ({ x, y: 235 }));\n+\n+async function withComparisonFixture(check) {\n+  const root = await mkdtemp(join(tmpdir(), \"visual-parity-browser-cases-\"));\n+  try {\n+    const storybook = join(root, \"storybook\");\n+    const temporary = join(root, \"temporary\");\n+    await Promise.all([mkdir(storybook), mkdir(temporary)]);\n+    // 比較先は撮影可能な最小の story。比較元は CLI が実際の UI 案から撮る。\n+    const story = { id: StoryId, title: \"Fixture\", name: \"Default\", type: \"story\" };\n+    await Promise.all([\n+      writeFile(join(storybook, \"index.json\"), JSON.stringify({ entries: { [StoryId]: story } })),\n+      writeFile(join(storybook, \"iframe.html\"), '<!doctype html><body class=\"sb-show-main\"><main id=\"storybook-root\">Fixture</main><script src=\"fixture.js\"></script>'),\n+      writeFile(join(storybook, \"fixture.js\"), `globalThis.__STORYBOOK_PREVIEW__ = { currentRender: { id: ${JSON.stringify(StoryId)}, phase: \"finished\" } };`),\n+    ]);\n+    return await check({ root, storybook, temporary });\n+  } finally {\n+    await rm(root, { recursive: true, force: true });\n+  }\n+}\n+\n+function compareFromCli({ storybook, temporary }, { screen, story = StoryId, out }) {\n+  const args = [ParityScript, \"--design\", screen, \"--story\", story, \"--storybook-dir\", storybook];\n+  const outputArgs = out === undefined ? [] : [\"--out\", out];\n+  return Execute(process.execPath, [...args, ...outputArgs], {\n+    env: { ...process.env, TMPDIR: temporary },\n+    timeout: 30_000,\n+  });\n+}\n+\n+async function readCapture(result) {\n+  const { stdout } = await result;\n+  const { reportPath } = JSON.parse(stdout);\n+  const directory = dirname(reportPath);\n+  const images = await Promise.all(\n+    [\"design.png\", \"story.png\", \"diff.png\"].map((name) => readFile(join(directory, name))),\n+  );\n+  for (const image of images) {\n+    assert.deepEqual(image.subarray(0, PngSignature.length), PngSignature);\n+    assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], FrameSize);\n+  }\n+  return images[0].toString(\"base64\");\n+}\n+\n+async function readPixels(png, samples) {\n+  const image = new Image();\n+  image.src = `data:image/png;base64,${png}`;\n+  await image.decode();\n+  const canvas = document.createElement(\"canvas\");\n+  canvas.width = image.width;\n+  canvas.height = image.height;\n+  const drawing = canvas.getContext(\"2d\");\n+  drawing.drawImage(image, 0, 0);\n+  return samples.map(({ x, y }) => Array.from(drawing.getImageData(x, y, 1, 1).data));\n+}\n+\n+test(\"UI 案の Default と Context menu を同寸で撮り分け、選んだ枠にメニューが写る\", async () => {\n+  await withComparisonFixture(async (fixture) => {\n+    const defaultCapture = await readCapture(compareFromCli(fixture, { screen: \"Default\" }));\n+    const contextCapture = await readCapture(compareFromCli(fixture, { screen: \"Context menu\" }));\n+    const hasMenuBorder = await withChrome((origin) => withChromeTab(origin, async (cdp) => {\n+      // 枠内のメニュー上辺を、文字や角のアンチエイリアスを避けて横に3点読む。\n+      // 同じ場所は Default では白いアートボードなので、寸法だけでなく撮影した枠を区別できる。\n+      const referencePixels = await evaluateInPage(cdp, readPixels, [defaultCapture, MenuBorderSamples]);\n+      const menuPixels = await evaluateInPage(cdp, readPixels, [contextCapture, MenuBorderSamples]);\n+      assert.deepEqual(referencePixels, MenuBorderSamples.map(() => White), \"Default の同じ位置にメニュー上辺がない\");\n+      assert.deepEqual(menuPixels, MenuBorderSamples.map(() => MenuBorder), \"Context menu の上辺が撮影されている\");\n+      return true;\n+    }));\n+    assert.equal(hasMenuBorder, true, JSON.stringify(hasMenuBorder));\n+  });\n+});\n+\n+async function expectCliFailure(result, kind, surface) {\n+  await assert.rejects(result, (error) => {\n+    assert.equal(error.code, 1);\n+    const report = JSON.parse(error.stderr);\n+    assert.equal(report.kind, kind);\n+    assert.equal(report.surface, surface);\n+    return true;\n+  });\n+}\n+\n+test(\"未知の UI 案では自動出力用の一時領域を残さない\", async () => {\n+  await withComparisonFixture(async (fixture) => {\n+    await expectCliFailure(compareFromCli(fixture, { screen: \"Unknown\" }), \"unknown-design\");\n+    assert.deepEqual(await readdir(fixture.temporary), []);\n+    const unavailableTemporary = { ...fixture, temporary: join(fixture.root, \"unavailable\") };\n+    await expectCliFailure(compareFromCli(unavailableTemporary, { screen: \"Unknown\" }), \"unknown-design\");\n+  });\n+});\n+\n+test(\"story が存在せず途中で失敗しても自動出力を残さない\", async () => {\n+  await withComparisonFixture(async (fixture) => {\n+    await expectCliFailure(compareFromCli(fixture, { screen: \"Default\", story: \"missing--story\" }), \"capture-failed\", \"story\");\n+    assert.deepEqual(await readdir(fixture.temporary), []);\n+  });\n+});\n+\n+test(\"story が存在せず途中で失敗したら明示出力先に撮影済み画像を残す\", async () => {\n+  await withComparisonFixture(async (fixture) => {\n+    const out = join(fixture.root, \"explicit-output\");\n+    await expectCliFailure(compareFromCli(fixture, { screen: \"Default\", story: \"missing--story\", out }), \"capture-failed\", \"story\");\n+    assert.deepEqual(await readdir(out), [\"design.png\"]);\n+  });\n+});",
+          "patchLines": 124,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/visual-parity.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 24,
+          "deletions": 10,
+          "patch": "@@ -1,5 +1,5 @@\n import { constants } from \"node:fs\";\n-import { copyFile, mkdir, mkdtemp, writeFile } from \"node:fs/promises\";\n+import { copyFile, mkdir, mkdtemp, rm, writeFile } from \"node:fs/promises\";\n import { tmpdir } from \"node:os\";\n import { join, resolve } from \"node:path\";\n import { setTimeout as sleep } from \"node:timers/promises\";\n@@ -204,17 +204,31 @@ async function main(args) {\n     return 1;\n   }\n   const options = parsed.value;\n-  const out = options.has(\"--out\")\n-    ? resolve(options.get(\"--out\"))\n-    : join(await mkdtemp(join(tmpdir(), \"visual-parity-\")), \"comparison\");\n-  const request = { design: options.get(\"--design\"), story: options.get(\"--story\"), out };\n-  const comparison = await runVisualParity(request, (screens) => captureInBrowser(screens, options.get(\"--storybook-dir\")));\n-  if (!Result.isOk(comparison)) {\n-    console.error(JSON.stringify(comparison.error, null, 2));\n+  const screen = resolveDesignScreen(options.get(\"--design\"));\n+  if (!Result.isOk(screen)) {\n+    console.error(JSON.stringify(screen.error, null, 2));\n     return 1;\n   }\n-  console.log(JSON.stringify(comparison.value, null, 2));\n-  return 0;\n+\n+  const temporaryRoot = options.has(\"--out\") ? null : await mkdtemp(join(tmpdir(), \"visual-parity-\"));\n+  let comparisonSucceeded = false;\n+  try {\n+    const out = temporaryRoot === null ? resolve(options.get(\"--out\")) : join(temporaryRoot, \"comparison\");\n+    const request = { design: screen.value, story: options.get(\"--story\"), out };\n+    const comparison = await runVisualParity(request, (screens) => captureInBrowser(screens, options.get(\"--storybook-dir\")));\n+    if (!Result.isOk(comparison)) {\n+      console.error(JSON.stringify(comparison.error, null, 2));\n+      return 1;\n+    }\n+    console.log(JSON.stringify(comparison.value, null, 2));\n+    comparisonSucceeded = true;\n+    return 0;\n+  } finally {\n+    const shouldRemoveOutput = temporaryRoot !== null && !comparisonSucceeded;\n+    if (shouldRemoveOutput) {\n+      await rm(temporaryRoot, { recursive: true, force: true });\n+    }\n+  }\n }\n \n const isScriptEntry = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;",
+          "patchLines": 48,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -58,6 +58,9 @@ jobs:\n       - name: UI 案と Storybook の画像比較の判定表\n         run: node .github/scripts/visual-parity-cases.mjs\n \n+      - name: UI 案と Storybook の比較 CLI の実ブラウザ検査\n+        run: node --test .github/scripts/visual-parity-browser-cases.mjs\n+\n       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する\n       - name: Test with coverage\n         run: >-",
+          "patchLines": 10,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -669,6 +728,11 @@
       "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/verify-storybook-cases.mjs",
       "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "added"
     },
     {
       "from": ".github/workflows/frontend.yml",
