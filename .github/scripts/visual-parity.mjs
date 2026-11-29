@@ -6,12 +6,13 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compare } from "odiff-bin";
 import { Result } from "../../src/utils/Result.ts";
+import { parseOptionPairs } from "./lib/cli-options.mjs";
 import { captureFrame, evaluateInPage, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles } from "./lib/storybook-browser.mjs";
 import { captureStoryViewport } from "./verify-storybook.mjs";
 
 const RenderTimeoutMs = 10_000;
 const DesignDirectory = fileURLToPath(new URL("../../docs/", import.meta.url));
-const DesignDocument = "/Design%20Composer.html";
+const DesignMockupUrlPath = "/Design%20Composer.html";
 const InitialViewport = { width: 1440, height: 900 };
 const Usage = "node .github/scripts/visual-parity.mjs --design SCREEN --story ID [--storybook-dir DIR] [--out NEW_DIR]";
 const PixelComparison = { threshold: 0, antialiasing: false, failOnLayoutDiff: true, diffColor: "#ff00aa" };
@@ -73,7 +74,8 @@ export async function runVisualParity(request, captureScreens) {
       return copied;
     }
   }
-  if (!difference.value.match && difference.value.reason === "layout-diff") {
+  const hasLayoutDifference = !difference.value.match && difference.value.reason === "layout-diff";
+  if (hasLayoutDifference) {
     return Result.err({ kind: "dimension-mismatch", message: "UI 案と Storybook の PNG の寸法が一致しません" });
   }
   const report = {
@@ -99,7 +101,8 @@ function readDesignFrame(label) {
     return { kind: "pending" };
   }
   const { x, y, width, height } = frame.getBoundingClientRect();
-  if (width === 0 || height === 0) {
+  const hasEmptyDimensions = width === 0 || height === 0;
+  if (hasEmptyDimensions) {
     return { kind: "pending" };
   }
   return { kind: "ready", clip: { x: x + window.scrollX, y: y + window.scrollY, width, height } };
@@ -120,7 +123,7 @@ async function waitForDesignFrame(cdp, design) {
 function captureDesignWindow({ design, path }, debuggerOrigin) {
   return withStaticFiles(DesignDirectory, (origin) => withChromeTab(debuggerOrigin, async (cdp) => {
     await setCaptureViewport(cdp, InitialViewport);
-    const navigated = await cdp.send("Page.navigate", { url: new URL(DesignDocument, origin).href });
+    const navigated = await cdp.send("Page.navigate", { url: new URL(DesignMockupUrlPath, origin).href });
     if (navigated.errorText) {
       return Result.err({ kind: "render-error", message: navigated.errorText });
     }
@@ -129,7 +132,8 @@ function captureDesignWindow({ design, path }, debuggerOrigin) {
       return frame;
     }
     const { width, height } = frame.value;
-    if (!Number.isInteger(width) || !Number.isInteger(height)) {
+    const hasNonIntegerDimensions = !Number.isInteger(width) || !Number.isInteger(height);
+    if (hasNonIntegerDimensions) {
       return Result.err({ kind: "frame-size", message: "UI 案の表示枠の寸法が整数ではありません" });
     }
     const viewport = { width, height };
@@ -139,7 +143,8 @@ function captureDesignWindow({ design, path }, debuggerOrigin) {
     if (!Result.isOk(ready)) {
       return ready;
     }
-    if (ready.value.width !== width || ready.value.height !== height) {
+    const captureViewportChangedFrame = ready.value.width !== width || ready.value.height !== height;
+    if (captureViewportChangedFrame) {
       return Result.err({ kind: "frame-size", message: "ビューポートを設定した後に UI 案の表示枠の寸法が変わりました" });
     }
     await captureFrame(cdp, path, ready.value);
@@ -175,25 +180,20 @@ function captureInBrowser({ design, story, designPath, storyPath }, storybookDir
 }
 
 function parseArguments(args) {
-  const options = new Map();
-  for (let index = 0; index < args.length; index += 2) {
-    const key = args[index];
-    const value = args[index + 1];
-    const isValidOption = ["--design", "--story", "--storybook-dir", "--out"].includes(key)
-      && !options.has(key) && value?.trim() && !value.startsWith("--");
-    if (!isValidOption) {
-      return Result.err({ kind: "invalid-input", message: `不正な引数: ${key}` });
-    }
-    options.set(key, value);
+  const parsed = parseOptionPairs(args, ["--design", "--story", "--storybook-dir", "--out"]);
+  if (!Result.isOk(parsed)) {
+    return parsed;
   }
-  if (!options.has("--design") || !options.has("--story")) {
+  const hasComparisonOptions = parsed.value.has("--design") && parsed.value.has("--story");
+  if (!hasComparisonOptions) {
     return Result.err({ kind: "invalid-input", message: "--design と --story が必要です" });
   }
-  return Result.ok(options);
+  return parsed;
 }
 
 async function main(args) {
-  if (args.length === 1 && args[0] === "--help") {
+  const requestsHelp = args.length === 1 && args[0] === "--help";
+  if (requestsHelp) {
     console.log(Usage);
     console.log(`SCREEN: ${DesignScreens.join(" / ")}`);
     return 0;

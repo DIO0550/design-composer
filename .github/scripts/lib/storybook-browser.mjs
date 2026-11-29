@@ -18,7 +18,7 @@ const ContentTypes = {
 const CdpTimeoutMs = 15_000;
 const errorMessage = (error) => error instanceof Error ? error.message : String(error);
 
-/** ビルドの実ファイルだけを loopback の空きポートで配信する。 */
+/** 指定ディレクトリ内の実ファイルだけを loopback の空きポートで配信する。 */
 export async function serveStatic(root) {
   const rootPath = await realpath(root);
   const server = createServer(async (request, response) => {
@@ -42,7 +42,7 @@ export async function serveStatic(root) {
         response.writeHead(404).end("not found");
         return;
       }
-      response.writeHead(500).end("Could not read Storybook asset");
+      response.writeHead(500).end("Could not read static file");
     }
   });
   await new Promise((resolve, reject) => {

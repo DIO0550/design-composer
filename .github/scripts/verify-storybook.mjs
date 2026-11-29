@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { Result } from "../../src/utils/Result.ts";
+import { parseOptionPairs } from "./lib/cli-options.mjs";
 import {
   captureFrame, evaluateInPage, requestJson, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles,
 } from "./lib/storybook-browser.mjs";
@@ -91,17 +92,11 @@ const invalidInput = (message) => Result.err({ kind: "invalid-input", message })
 const nonempty = (value) => typeof value === "string" && value.trim().length > 0;
 
 function parseArguments(args) {
-  const options = new Map();
-  for (let index = 0; index < args.length; index += 2) {
-    const key = args[index];
-    const value = args[index + 1];
-    const isValidOption = ["--story", "--title", "--name", "--steps", "--storybook-dir", "--out"].includes(key)
-      && !options.has(key) && nonempty(value) && !value.startsWith("--");
-    if (!isValidOption) {
-      return invalidInput(`不正な引数: ${key}`);
-    }
-    options.set(key, value);
+  const parsed = parseOptionPairs(args, ["--story", "--title", "--name", "--steps", "--storybook-dir", "--out"]);
+  if (!Result.isOk(parsed)) {
+    return parsed;
   }
+  const options = parsed.value;
   const id = options.get("--story");
   const title = options.get("--title");
   const name = options.get("--name");
