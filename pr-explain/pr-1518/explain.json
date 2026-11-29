@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "issue": 1488,
+  "overview": {
+    "title": "PR をマージできる状態まで仕上げる",
+    "lead": "PR の公開から人へ引き渡すまでに、レビュー、CI、競合、視覚差分をどう扱うかを決めます。",
+    "before": [
+      {
+        "text": "公開後の CI は扱っていたものの、レビューや競合を含めてマージ可能と判定する手順はまとまっていませんでした。"
+      }
+    ],
+    "after": [
+      {
+        "text": "最新のチェックとレビューを確認し、阻害がなくなったらマージを人に渡します。"
+      },
+      {
+        "text": "承認済みの仕様を変える判断と、意図した視覚差分かどうかの判断は、人が行います。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "PR 公開後の判断",
+        "text": "変更・競合・新しいレビューがあれば、最新リビジョンで状態を取り直します。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/pr-babysit.md"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "babysit",
+      "label": "PR の仕上げ",
+      "role": "公開後の検査と判断をつなぎ、人によるマージへ渡す。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".claude/skills/implementation-flow/SKILL.md",
+      "name": "実装フロー",
+      "role": "PR 作成後に仕上げへ移り、実マージを確かめてから追記する。",
+      "feature": "babysit"
+    },
+    {
+      "path": ".claude/skills/implementation-flow/pr-babysit.md",
+      "name": "PR の仕上げ手順",
+      "role": "レビュー・CI・競合・視覚差分の担当と完了条件を定める。",
+      "feature": "babysit"
+    }
+  ],
+  "calls": {
+    "boxes": [],
+    "edges": [],
+    "gist": "アプリやワークフローの呼び出しは変更しません。"
+  },
+  "quiz": [
+    {
+      "id": "merge-ready",
+      "kind": "choice",
+      "title": "引き渡しの条件",
+      "prompt": "CI が緑でも、過去の視覚承認ラベルが残っていて、現在の画面差分への承認が未確認でした。どうしますか？",
+      "options": [
+        "緑なので引き渡す",
+        "最新の差分と承認を照合し、必要なら現在の差分を人に確認する",
+        "ラベルを付け直してから引き渡す",
+        "先にマージ後の追記に進む"
+      ],
+      "answer": 2,
+      "why": "チェックの成功と、現在の画面差分を人が承認したことは同じではありません。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/pr-babysit.md"
+        }
+      ]
+    }
+  ],
+  "pr": 1518,
+  "sha": "b562ac748a9c6e6fec01646939fadede468d740a"
+}
