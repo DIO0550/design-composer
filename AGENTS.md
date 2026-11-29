@@ -1,15 +1,16 @@
 # AGENTS.md — 実装規約
 
 このリポジトリで実装を行う AI エージェントは、以下の規約に**必ず**従う。
-各規約は `rules/` 配下にあり、以下の `@` import で常にコンテキストへ読み込まれる。
+各規約は `rules/` 配下にあり、以下の `@` import でコンテキストへ読み込まれる（`@` import が自動展開されない環境では、作業開始前に `rules/` 配下の全ファイルを明示的に読む）。
 
 ## プロジェクト構成
 
 - フレームワーク: React 19 + Vite（Tauri v2 デスクトップアプリ）
-- 言語: TypeScript（strict mode）
-- パッケージマネージャ: pnpm
+- 言語: TypeScript（strict mode） / パスエイリアス: `@/*` → `src/*`（`tsconfig.json` / `vite.config.ts`）
+- パッケージマネージャ: **pnpm**
 - テスト: Vitest（happy-dom） / E2E・表示確認: Playwright / UI カタログ: Storybook
 - Lint / Format: oxlint / Biome
+- DevContainer 設定あり（`.devcontainer/`。ポート 14000 Vite / 14001 HMR / 6006 Storybook）
 - 外部ランタイム依存: **原則禁止**（React / Tauri 本体・Tailwind CSS と devDependencies を除く）
 
 ## 規約一覧（常時ロード）
@@ -25,16 +26,14 @@
 
 ## 規範と判例を分ける
 
-`rules/` に置くのは**規範**（こうする）だけとする。**判例**（この回こうだった / NG・OK の実例 / このリポジトリ固有のシンボル名 / PR 番号）は `harness/case-law/` に置き、**常時ロードしない**（判例は増え続けるが、規範は増えない）。
+`rules/` に置くのは**規範**（こうする）だけとする。**判例**（この回こうだった / NG・OK の実例 / このリポジトリ固有のシンボル名 / PR 番号）は `harness/case-law/` に置き、**常時ロードしない**。
 
 - 判断軸は「**別のリポジトリへ持っていって意味が通るか**」。通るなら `rules/`、通らないなら判例
 - 判例を読むのは、**その分類で迷ったとき・指摘を受けたとき**と検証エージェントのみ。書き方は `harness/case-law/README.md` を参照
 
 ## 常時ロードは増やさない
 
-**`AGENTS.md` + `rules/` の合計行数は、`harness/records/count.sh` の `always_loaded_cap` を超えない。** 足すなら同量を削る。上限は縮めたときに下げるだけで、上げない。
-
-削ることは足すことと同じ重さの介入であり、後回しにしない。常時ロードの 1 行は毎セッション読まれるコストになり、積もった文章は初期設計を固定して試行範囲を狭める。上限を固定値ではなくラチェットにしている理由は [`harness/case-law/process.md`](harness/case-law/process.md) を参照。
+**`AGENTS.md` + `rules/` の合計行数は、`harness/records/count.sh` の `always_loaded_cap` を超えない。** 足すなら同量を削る。上限は縮めたときに下げるだけで上げない（理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。
 
 - 検査: `bash harness/records/count.sh --ratchet`（pre-push と CI が実行し、実測と上限がずれていれば失敗する）
 - 削り先を出せないなら、追加先は `rules/` ではなく判例かフックにする
@@ -44,34 +43,34 @@
 実装は `implementation-flow` スキル（`.claude/skills/implementation-flow/`）の手順で進める。
 ゴールの確定 → タスクの分割 → 計画 → **計画の検証（`plan-reviewer`）** → 実装 → **実装の検証（観点別の `*-reviewer`）** → PR → マージ後の追記、までを 1 セットとする。
 
-- 検証の観点は `.claude/agents/` のサブエージェントが定義する（検証時にだけ必要な情報を常時ロードへ入れないため）
-- **計画・却下した案・その理由はすべて Issue に追記する**（Issue は判断の履歴。PR 本文に書いても Issue からは省かない。採用案だけ残すと、同じ案が再浮上した際に前回の却下理由が失われる）
+- 検証の観点は `.claude/agents/` のサブエージェントが定義する（常時ロードへ入れないため）
+- **計画・却下した案・その理由はすべて Issue に追記する**（採用案だけ残すと、同じ案が再浮上した際に前回の却下理由が失われる）
 - マージ後は `harness-record` スキル（`.claude/skills/harness-record/`）で評価を記録する
 
 ## タスクの分割
 
-**タスクが大きくなりそうな場合は、Issue を分割して新たに登録する（種類は `implementation-flow` フェーズ 1「種類の確定」の手順 4）。** 1 つに抱え込むと計画が作業項目の列挙になり判断が残らず、レビューも差分が大きくなりすぎて読みづらくなる。
+**タスクが大きくなりそうな場合は、Issue を分割して新たに登録する（種類は `implementation-flow` フェーズ 1「種類の確定」の手順 4）。**
 
 - 判断軸は「**独立してマージできるか**」。片方だけ入っても壊れない単位が 2 つ以上見えたら分ける
 - 分けたら、元の Issue に**分割した理由**とリンクを残し、分けた側にもスコープ外にした内容を明記する
-- 分けないと決めた場合も、**その理由を Issue に書く**（分けないこと自体が判断のため）
+- 分けないと決めた場合も、**その理由を Issue に書く**
 
 ## 着手した Issue は、その回で閉じる
 
 **着手した Issue は、PR 本文の `Closes #<番号>` で閉じる。** 手動では閉じない（例外は PR を出さない `flow:investigation` のみ）。閉じる Issue を持たない PR は `.github/workflows/pr-closing-issue.yml` が落とす（例外は `harness-record` の記録 PR）。
 
-- 続きが必要な作業は**新しい Issue を立てて元の Issue からリンクする**（種類は `implementation-flow` フェーズ 1「種類の確定」の手順 4）。閉じた Issue は再オープンしない（判断の変更は閉じたままコメントで残す → `implementation-flow` フェーズ 8）
-- PR を出さずに止まった Issue と、子へ分割した親 Issue は open のままでよい（閉じる起点がないため）
+- 続きが必要な作業は**新しい Issue を立てて元の Issue からリンクする**。閉じた Issue は再オープンしない（判断の変更は閉じたままコメントで残す → `implementation-flow` フェーズ 8）
+- PR を出さずに止まった Issue と、子へ分割した親 Issue は open のままでよい
 
 ## 実装を始める前に
 
-実装前・PR 前に以下の順で読む（自己チェックの観点は各 `rules/` にあるためここには写さない）。
+実装前・PR 前に以下の観点を重点確認する。
 
 1. `rules/architecture.md`「ロジックの帰属先」「services はドメインを探してから使う」
-2. `rules/coding.md`「エラーと不在の表現」「値の語彙を型で閉じる」「不正な状態を型で表現できなくする」「関数のシグネチャ」
+2. `rules/coding.md`「エラーと不在の表現（Result / Option）」「値の語彙を型で閉じる」「不正な状態を型で表現できなくする（型による境界）」「関数のシグネチャ」
 3. `rules/naming.md`「名前と実体を一致させる」「その名前が既に別の意味を持っていないか確認する」
 
-迷ったら `harness/case-law/` の同名ファイルを開く（過去に指摘された実例がある）。
+迷ったら各 `rules/` 冒頭の判例リンク（`harness/case-law/`）を開く。
 
 ## 規約の更新
 
@@ -79,7 +78,7 @@
 
 - 材料は `harness/records/` の記録を使い、`harness/records/count.sh` で集計する
 - **人・bot・CI に届いた指摘が最後の介入より後に 2 回以上**ある分類にだけ、別の機会に `harness-growth` スキル（`.claude/skills/harness-growth/`）で手を入れる
-- **規約を直すときは、同じファイル内の既存の記述・例と突き合わせる**（判定文と例が矛盾する、前後の節と食い違う、表が網羅していない、といった不整合を防ぐため）
+- **規約を直すときは、同じファイル内の既存の記述・例と突き合わせる**（判定文・例・表の不整合を防ぐため）
 
 ## 設計判断の確認
 
@@ -87,9 +86,7 @@
 
 ## Issue に紐づいて起動したら、セッションの URL を Issue に残す
 
-Issue に紐づく作業を始めたら、**着手した時点で**その Issue へセッションの URL（`https://claude.ai/code/session_<id>`）をコメントし、判断待ちで止まるときも選択肢と根拠に併記する。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は、それを起点に起動するルーティンへ任せる合図になる → `implementation-flow` フェーズ 1）。
-
-**経緯はそのセッションの中にしか残らない。** Issue だけを見る人や後から引き継ぐセッションが辿れるよう、停止時ではなく着手時に残す（通知は流れるが Issue は残る）。フック化できない理由は [`harness/case-law/process.md`](harness/case-law/process.md) を参照。
+Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1。フック化できない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。
 
 ## Common Commands
 
@@ -109,9 +106,3 @@ pnpm exec biome check --write  # Biome の自動修正（整形はこれで通�
 pnpm run storybook        # Storybook 起動（ポート 6006）
 pnpm run tauri dev        # Tauri アプリ起動
 ```
-
-## Development Environment
-
-- パッケージマネージャ: **pnpm**
-- DevContainer 設定あり（`.devcontainer/`）。ポート 14000（Vite）/ 14001（HMR）/ 6006（Storybook）をフォワード
-- パスエイリアス: `@/*` → `src/*`（tsconfig.json / vite.config.ts）
