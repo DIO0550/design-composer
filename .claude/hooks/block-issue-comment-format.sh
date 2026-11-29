@@ -13,7 +13,8 @@ source "$detector_lib_dir/detector-report.sh"
 source "$hook_dir/lib/pre-tool-use-deny.sh"
 python3_usable || exit 0
 
-origin_url="$(git -C "$hook_dir/../.." remote get-url origin 2>/dev/null || true)"
+# fetch が使う最初の URL を、insteadOf の適用前に読む。
+IFS= read -r -d '' origin_url < <(git -C "$hook_dir/../.." config --null --get-all remote.origin.url 2>/dev/null) || true
 detector="$hook_dir/lib/issue-comment-format-violations.py"
 if ! report="$(printf '%s' "$input" | detector_report '^\[' "$detector" --origin-url "$origin_url" 2>/dev/null)"; then
   print_deny "Issue コメントの書式検査が異常終了しました。${detector} を確認してください。"

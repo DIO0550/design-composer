@@ -11,8 +11,10 @@ import importlib.util
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import time
 import urllib.request
 from enum import Enum, auto
 from pathlib import Path
@@ -41,6 +43,7 @@ REPOSITORY = re.compile(r"([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)")
 NUMBER = r"[1-9][0-9]{0,19}"
 API_BASE = "https://api.github.com/repos/"
 LOOKUP_TIMEOUT = 8
+LOOKUP_BUDGET = 16
 LOOKUP_BYTES = 1024 * 1024
 MCP_ADD = "mcp__github__add_issue_comment"
 MCP_UPDATE = "mcp__github__update_issue_comment"
@@ -73,6 +76,13 @@ class Remote(NamedTuple):
 
     host: str
     repo: str
+
+
+class RepositoryContext(NamedTuple):
+    """明示指定なしで使える remote と、公開 API だと推定できるかの材料。"""
+
+    default: Remote | None = None
+    has_other_host: bool = False
 
 
 class Destination(Enum):
@@ -112,11 +122,11 @@ def remote_location(origin_url: str) -> Remote | None:
     return Remote(origin.hostname, repo) if repo else None
 
 
-def cwd_remote(cwd: str) -> Remote | None:
-    """フックの cwd の Git origin を読む。失敗時は暗黙のリポジトリを推測しない。"""
+def repository_context(cwd: str) -> RepositoryContext:
+    """通信せず、raw URL と gh-resolved で作業ディレクトリのリポジトリを解決する。"""
     try:
         result = subprocess.run(
-            ["git", "remote", "get-url", "origin"],
+            ["git", "config", "--null", "--get-regexp", r"^remote\..*\.(url|gh-resolved)$"],
             cwd=cwd,
             capture_output=True,
             encoding="utf-8",
@@ -125,8 +135,31 @@ def cwd_remote(cwd: str) -> Remote | None:
             check=False,
         )
     except (OSError, ValueError, subprocess.TimeoutExpired):
-        return None
-    return remote_location(result.stdout.strip()) if result.returncode == 0 else None
+        return RepositoryContext()
+    if result.returncode != 0:
+        return RepositoryContext()
+    urls: dict[str, str] = {}
+    resolutions: dict[str, str] = {}
+    for entry in result.stdout.split("\0"):
+        key, _, value = entry.partition("\n")
+        name, _, setting = key.removeprefix("remote.").rpartition(".")
+        if setting == "url":
+            urls.setdefault(name, value)  # fetch URL の最初の値を使う。
+        elif setting == "gh-resolved" and value:
+            resolutions[name] = value
+    remotes = {name: remote for name, url in urls.items() if (remote := remote_location(url))}
+    resolved = []
+    for name, value in resolutions.items():
+        remote = remotes.get(name)
+        if remote is None:
+            continue
+        resolved_repo = remote.repo if value == "base" else repository_name(value)
+        if resolved_repo:
+            resolved.append(Remote(remote.host, resolved_repo))
+    # 複数の候補から gh が非対話時に使う順序・対話時に照会するリポジトリは推測しない。
+    candidates = set(resolved) if resolutions else set(remotes.values())
+    default = next(iter(candidates)) if len(candidates) == 1 else None
+    return RepositoryContext(default, any(remote.host != "github.com" for remote in remotes.values()))
 
 
 def numeric_github_id(value: object) -> str | None:
@@ -175,40 +208,59 @@ def valid_header(body: str | lexer.Unreadable | None) -> bool:
     return valid_heading(lines[0].removesuffix("\r")) and valid_session_line(lines[1].removesuffix("\r"))
 
 
-def api_object(url: str) -> dict | None:
+def interrupt_lookup(_signum: int, _frame: object) -> None:
+    """応答を少しずつ受信し続ける場合も、照会の時間予算を超えない。"""
+    raise TimeoutError
+
+
+def api_object(url: str, deadline: float) -> dict | None:
     """自リポジトリの既知の経路を認証情報なしで 1 回照会する。"""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None
+    timeout = min(LOOKUP_TIMEOUT, remaining)
     request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"}, method="GET")
+    has_timer = hasattr(signal, "setitimer")
+    previous_handler = signal.signal(signal.SIGALRM, interrupt_lookup) if has_timer else None
     try:
-        with urllib.request.urlopen(request, timeout=LOOKUP_TIMEOUT) as response:
+        if has_timer:
+            signal.setitimer(signal.ITIMER_REAL, timeout)
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read(LOOKUP_BYTES + 1)
+        if time.monotonic() > deadline:
+            return None
         payload = json.loads(raw) if len(raw) <= LOOKUP_BYTES else None
     except (OSError, ValueError, http.client.HTTPException):
         return None
+    finally:
+        if has_timer:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous_handler)
     return payload if isinstance(payload, dict) else None
 
 
-def lookup_comment_destination(repo: str, target: Target) -> Destination:
+def lookup_comment_destination(repo: str, target: Target, deadline: float) -> Destination:
     """共有経路の実体を確認する。コメントの応答からは同一 repo の Issue 番号だけを取る。"""
     base = API_BASE + repo + "/issues"
     number = target.number
     if target.kind == "comment":
-        comment = api_object(f"{base}/comments/{number}")
+        comment = api_object(f"{base}/comments/{number}", deadline)
         issue_url = (comment or {}).get("issue_url")
         match = re.fullmatch(re.escape(base) + rf"/({NUMBER})", issue_url, re.IGNORECASE) if isinstance(issue_url, str) else None
         if match is None:
             return Destination.UNKNOWN
         number = match[1]
-    issue = api_object(f"{base}/{number}")
+    issue = api_object(f"{base}/{number}", deadline)
     if issue is None or str(issue.get("number")) != number:
         return Destination.UNKNOWN
     return Destination.PR if "pull_request" in issue else Destination.ISSUE
 
 
-def violation(repo: str, comment: Comment) -> str | None:
+def violation(repo: str, comment: Comment, deadline: float) -> str | None:
     """正しい書式と確認済みの PR は通し、Issue と確認不能は理由を分けて止める。"""
     if valid_header(comment.body):
         return None
-    kind = lookup_comment_destination(repo, comment.target)
+    kind = lookup_comment_destination(repo, comment.target, deadline)
     if kind is Destination.PR:
         return None
     if kind is Destination.UNKNOWN:
@@ -275,20 +327,21 @@ def issue_comment_target(
 
 
 def cli_issue_comment(
-    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context, remote: Remote | None
+    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context,
+    repositories: RepositoryContext,
 ) -> Comment | None:
     """gh issue comment の投稿・編集を取り出す。画面で書く経路と削除は対象外。"""
     flags = lexer.parse_flags(args, ISSUE_COMMENT_FLAGS)
     positionals = [value for name, value in flags if name == ""]
     if len(positionals) != 2 or positionals[0] != "comment":
         return None
-    if any(last_flag(flags, name) in lexer.PFLAG_TRUE_VALUES for name in ("web", "delete-last")):
+    if any(last_flag(flags, name) in lexer.PFLAG_TRUE_VALUES for name in ("web", "editor", "delete-last")):
         return None
-    target = issue_comment_target(positionals[1], flags, env, context.self_repo, remote)
+    if not any(name in {"body", "body-file"} for name, _ in flags):
+        return None  # 本文を後から入力する呼び出しは、その入力を検査できない。
+    target = issue_comment_target(positionals[1], flags, env, context.self_repo, repositories.default)
     if target is None:
         return None
-    if last_flag(flags, "editor") in lexer.PFLAG_TRUE_VALUES:
-        return Comment(target, None)  # 起動したエディタで後から決まる本文は検査できない。
     bodies = lexer.sent_issue_body(
         [value for name, value in flags if name == "body"],
         [value for name, value in flags if name == "body-file"],
@@ -334,7 +387,8 @@ def api_body(
 
 
 def cli_api_comment(
-    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context, remote: Remote | None
+    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context,
+    repositories: RepositoryContext,
 ) -> Comment | None:
     """自リポジトリ宛の共有 REST 経路から宛先と送信される本文を取り出す。"""
     flags = lexer.parse_flags(args, lexer.API_FLAGS)
@@ -345,8 +399,8 @@ def cli_api_comment(
         return None
     # API のホストは認証側で決まり、Git の origin や GH_REPO のホストとは独立する。
     host = last_flag(flags, "hostname") or gh_setting(env, "GH_HOST")
-    base_host, base_repo = selected_repository(gh_setting(env, "GH_REPO"), "", remote)
-    has_non_public_context = base_host != "github.com" or (remote is not None and remote.host != "github.com")
+    base_host, base_repo = selected_repository(gh_setting(env, "GH_REPO"), "", repositories.default)
+    has_non_public_context = base_host != "github.com" or repositories.has_other_host
     if not host and has_non_public_context:
         return None  # 複数のホストがありうる環境の認証設定までは調べない。
     host = (host or "github.com").lower()
@@ -354,7 +408,7 @@ def cli_api_comment(
     return Comment(target, api_body(flags, segment, context)) if target else None
 
 
-def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -> list[Comment]:
+def bash_comments(command: str, context: lexer.Context, repositories: RepositoryContext) -> list[Comment]:
     """既存の字句分割を使い、引用の中ではなく実際に走るコマンドを読む。"""
     scanned = lexer.scan(command)
     if isinstance(scanned, lexer.Unreadable):
@@ -363,6 +417,8 @@ def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -
     if isinstance(tokens, lexer.Unreadable):
         return []
     comments = []
+    written: set[str] = set()
+    initial = context
     for segment in lexer.split_segments(tokens, scanned.bodies):
         env, words = lexer.split_command_prefixes(segment.words)
         if words[:1] == ("cd",) or words[:2] == ("builtin", "cd"):
@@ -371,30 +427,36 @@ def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -
             return comments
         read_comment = {("gh", "issue"): cli_issue_comment, ("gh", "api"): cli_api_comment}.get(words[:2])
         if read_comment is not None:
-            comment = read_comment(env, segment, words[2:], context, remote)
+            comment = read_comment(env, segment, words[2:], context, repositories)
             if comment is not None:
                 comments.append(comment)
         context = lexer.remember_written(segment, context)
+        if scanned.nested:
+            written.update(os.path.realpath(os.path.join(context.base_dir, path)) for path in segment.written_to)
+    # 走査結果にコマンド置換の位置はないので、親で書くファイルを後の内容で検査しない。
+    nested_context = initial._replace(uncertain_files=initial.uncertain_files | written)
     for nested in scanned.nested:
-        comments.extend(bash_comments(nested, context, remote))
+        comments.extend(bash_comments(nested, nested_context, repositories))
     return comments
 
 
-def findings(hook_input: dict, repo: str) -> list[str]:
+def first_violation(hook_input: dict, repo: str) -> str | None:
     """実際の投稿候補だけを検査する。"""
     tool, payload = hook_input.get("tool_name"), hook_input.get("tool_input")
     if not isinstance(payload, dict):
-        return []
+        return None
+    deadline = time.monotonic() + LOOKUP_BUDGET
     if tool in (MCP_ADD, MCP_UPDATE):
         comment = mcp_comment(tool, payload, repo)
-        message = violation(repo, comment) if comment is not None else None
-        return [message] if message else []
+        return violation(repo, comment, deadline) if comment is not None else None
     command = payload.get("command")
     if tool == "Bash" and isinstance(command, str):
         context = lexer.context_for(hook_input, "")._replace(self_repo=repo)
-        remote = cwd_remote(context.base_dir)
-        return [message for comment in bash_comments(command, context, remote) if (message := violation(repo, comment))]
-    return []
+        repositories = repository_context(context.base_dir)
+        for comment in bash_comments(command, context, repositories):
+            if message := violation(repo, comment, deadline):
+                return message
+    return None
 
 
 def main() -> int:
@@ -412,11 +474,10 @@ def main() -> int:
     if origin is None or origin.host != "github.com":
         return 0
     urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))
-    messages = findings(hook_input, origin.repo)
-    if not messages:
+    message = first_violation(hook_input, origin.repo)
+    if message is None:
         return 0
-    for message in dict.fromkeys(messages):
-        print(f"[issue-comment-format] {message}")
+    print(f"[issue-comment-format] {message}")
     guidance = "\n".join(f"- {heading}" for heading in HEADINGS)
     print(f"\n1 行目を次の見出しのいずれか、2 行目を {SESSION_PREFIX}<URL> にしてください。\n{guidance}")
     print("\n書式と本文の説明: implementation-flow の issue-comment-format.md")

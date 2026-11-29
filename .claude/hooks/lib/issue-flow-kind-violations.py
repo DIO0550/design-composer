@@ -170,11 +170,15 @@ class Segment(NamedTuple):
 
 
 class Context(NamedTuple):
-    """判定に要る周りの事実。`self_repo` が None なら、どのリポジトリも自分とみなす。"""
+    """判定に要る周りの事実。`self_repo` が None なら、どのリポジトリも自分とみなす。
+
+    `uncertain_files` は、実行順を確定できないため、現在の内容でも書き込み後の内容でも代用しないパス。
+    """
 
     base_dir: str
     self_repo: str | None
     written: dict[str, str]
+    uncertain_files: frozenset[str] = frozenset()
 
 
 class Finding(NamedTuple):
@@ -811,6 +815,8 @@ def read_body_file(path: str, context: Context) -> str | Unreadable:
     if UNSETTLED in path:
         return Unreadable(f"本文のパスが展開を含む（{path}）")
     full = os.path.join(context.base_dir, path)
+    if context.uncertain_files and os.path.realpath(full) in context.uncertain_files:
+        return Unreadable("コマンド置換と書き込みの順序を確定できない")
     if full in context.written:
         return context.written[full]
     if not os.path.isfile(full):

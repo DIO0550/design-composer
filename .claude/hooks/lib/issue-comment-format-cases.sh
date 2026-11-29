@@ -6,28 +6,56 @@ set -uo pipefail
 
 lib_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$lib_dir/cases-report.sh"
+. "$lib_dir/cases-fixtures.sh"
 
 root_dir="$(cd "$lib_dir/../../.." && pwd)"
-hook="$lib_dir/../block-issue-comment-format.sh"
-origin_url="$(git -C "$root_dir" remote get-url origin)" || exit 1
-self_repo="$(python3 -c 'import re, sys; print("/".join(re.split(r"[/:]", sys.argv[1].rstrip("/").removesuffix(".git"))[-2:]))' "$origin_url")" || exit 1
+self_repo="acme/widgets"
+origin_url="https://github.com/$self_repo.git"
 api_base="https://api.github.com/repos/$self_repo"
 url='https://claude.ai/code/session_test'
 valid_body="## 着手"$'\n'"セッション: $url"
 
 fixture_dir="$(mktemp -d)" || exit 1
 trap 'rm -rf -- "$fixture_dir"' EXIT
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_CONFIG GIT_CONFIG_PARAMETERS
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0
+hook_dir="$fixture_dir/hook"
+hook="$hook_dir/.claude/hooks/block-issue-comment-format.sh"
 other_dir="$fixture_dir/other"
 no_remote_dir="$fixture_dir/no-remote"
 enterprise_dir="$fixture_dir/enterprise"
+upstream_dir="$fixture_dir/upstream"
+override_dir="$fixture_dir/override"
+ambiguous_dir="$fixture_dir/ambiguous"
+rewrite_dir="$fixture_dir/rewrite"
 git init -q "$fixture_dir" &&
   git -C "$fixture_dir" remote add origin "$origin_url" &&
+  git init -q "$hook_dir" &&
+  git -C "$hook_dir" remote add origin "$origin_url" &&
   git init -q "$other_dir" &&
   git -C "$other_dir" remote add origin https://github.com/someone/elsewhere.git &&
   git init -q "$no_remote_dir" &&
   git init -q "$enterprise_dir" &&
-  git -C "$enterprise_dir" remote add origin "https://github.example.invalid/$self_repo.git" || exit 1
+  git -C "$enterprise_dir" remote add origin "https://github.example.invalid/$self_repo.git" &&
+  git init -q "$upstream_dir" &&
+  git -C "$upstream_dir" remote add origin https://github.com/someone/elsewhere.git &&
+  git -C "$upstream_dir" remote add upstream "$origin_url" &&
+  git -C "$upstream_dir" config remote.upstream.gh-resolved base &&
+  git init -q "$override_dir" &&
+  git -C "$override_dir" remote add origin https://github.com/someone/elsewhere.git &&
+  git -C "$override_dir" config remote.origin.gh-resolved "$self_repo" &&
+  git init -q "$ambiguous_dir" &&
+  git -C "$ambiguous_dir" remote add origin "$origin_url" &&
+  git -C "$ambiguous_dir" remote add upstream https://github.com/someone/elsewhere.git &&
+  git init -q "$rewrite_dir" &&
+  git -C "$rewrite_dir" remote add origin "$origin_url" &&
+  git -C "$rewrite_dir" config url.https://proxy.example.invalid/.insteadOf https://github.com/ || exit 1
+copy_repo_files "$hook_dir" .claude/hooks/block-issue-comment-format.sh \
+  .claude/hooks/lib/pre-tool-use-deny.sh .claude/hooks/lib/issue-comment-format-violations.py \
+  .claude/hooks/lib/issue-flow-kind-violations.py .github/scripts/lib/detector-precondition.sh \
+  .github/scripts/lib/detector-report.sh || exit 1
 printf '%s\n' '不正なコメント' >"$fixture_dir/invalid.md"
+printf '' >"$fixture_dir/empty.md"
 printf '%s\n' "$valid_body" >"$fixture_dir/valid.md"
 printf '%s\n' "$valid_body" >"$enterprise_dir/invalid.md"
 printf '%s\n' '不正なコメント' >"$enterprise_dir/wrong-format.md"
@@ -38,12 +66,17 @@ cat >"$fixture_dir/sitecustomize.py" <<'PY'
 import io
 import json
 import os
+import time
 from urllib.error import HTTPError
 from urllib.request import Request
 import urllib.request
 
 api = os.environ["COMMENT_CASE_API"]
 lookups = os.environ["COMMENT_CASE_LOOKUPS"]
+advance = float(os.environ["COMMENT_CASE_SECONDS"])
+elapsed = 0.0
+if advance:
+    time.monotonic = lambda: elapsed
 responses = {
     f"{api}/issues/1".casefold(): {"number": 1, "url": f"{api}/issues/1"},
     f"{api}/issues/2".casefold(): {"number": 2, "url": f"{api}/issues/2", "pull_request": {}},
@@ -52,10 +85,16 @@ responses = {
 }
 
 def urlopen(target, *args, **kwargs):
+    global elapsed
     url = target.full_url if isinstance(target, Request) else target
     method = target.get_method() if isinstance(target, Request) else "GET"
     with open(lookups, "a", encoding="utf-8") as log:
         print(f"{method} {url.casefold()}", file=log)
+    if advance:
+        timeout = kwargs.get("timeout", 0)
+        if not 0 < timeout <= min(8, 16 - elapsed):
+            raise RuntimeError("lookup used more than its remaining time budget")
+        elapsed += advance
     if method == "GET" and (response := responses.get(url.casefold())) is not None:
         return io.BytesIO(json.dumps(response).encode())
     raise HTTPError(url, 404, "fixture: no matching response", {}, None)
@@ -95,18 +134,17 @@ lookup_lines() {
 
 run_case() {
   local expected="$1" paths="$2" label="$3" tool="$4" input="$5"
-  local cwd="${6:-$fixture_dir}" payload output status decision reason observed
+  local cwd="${6:-$fixture_dir}" elapsed="${7:-0}" payload output status decision reason observed
   payload="$(jq -nc --arg n "$tool" --arg cwd "$cwd" --argjson input "$input" \
     '{tool_name: $n, cwd: $cwd, tool_input: $input}')" || exit 1
   : >"$lookup_log"
   output="$(env -u GH_HOST -u GH_REPO PYTHONPATH="$fixture_dir" PYTHONDONTWRITEBYTECODE=1 \
-    COMMENT_CASE_API="$api_base" COMMENT_CASE_LOOKUPS="$lookup_log" bash "$hook" <<<"$payload")"
+    COMMENT_CASE_API="$api_base" COMMENT_CASE_LOOKUPS="$lookup_log" COMMENT_CASE_SECONDS="$elapsed" bash "$hook" <<<"$payload")"
   status=$?
   decision="$(decide_by_permission "$output" "$status")"
   if [ "$decision" = "$expected" ]; then
     observed="$(cat "$lookup_log")"
-    # PR だと確かめて通すケースは、照会せずに通す骨組みでも通る。照会した場合の順序・宛先は検査する。
-    if ! { [ "$expected" = pass ] && [ -z "$observed" ]; } && [ "$observed" != "$(lookup_lines "$paths")" ]; then
+    if [ "$observed" != "$(lookup_lines "$paths")" ]; then
       decision="照会先不一致"
     elif [ "$expected" = deny ]; then
       reason="$(jq -er '.hookSpecificOutput.permissionDecisionReason' <<<"$output")" || reason=""
@@ -218,7 +256,44 @@ pass||.|cd 後の相対本文ファイルを移動前の cwd から読まない|
 deny|issues/1|enterprise|別 cwd の独立した呼び出しは明示ホストと相対本文で検査する|gh api --hostname github.com 'repos/@SELF/issues/1/comments' -F body=@wrong-format.md
 deny|issues/1|.|2 行目のホストが未評価の環境変数なら止める|gh issue comment 1 -b "## 着手@@セッション: https://${SESSION_HOST}"
 pass||.|3 行目の未評価の環境変数は検査しない|gh issue comment 1 -b "## 着手@@セッション: %URL%@@${BODY}"
+pass||.|フラグなしなら対話入力を照会しない|gh issue comment 1
+pass||.|エディタ入力は照会しない|gh issue comment 1 --editor
+pass||.|エディタと本文を併用すると gh が引数エラーにするので照会しない|gh issue comment 1 --editor --body bad
+deny|issues/1|.|明示した空の本文は対話入力ではない|gh issue comment 1 --body ''
+deny|issues/1|.|空の本文ファイルは対話入力ではない|gh issue comment 1 --body-file empty.md
+deny|issues/1|.|エディタを false にした明示本文は検査する|gh issue comment 1 --editor=false -b bad
+deny|issues/1|.|コマンド置換のあとで上書きされる本文で投稿を通さない|result="$(gh issue comment 1 -F invalid.md)"@@cat >invalid.md <<'EOF'@@## 着手@@セッション: %URL%@@EOF
+pass||.|同じ呼び出しで先に置いた本文ファイルから直接投稿する|cat >written.md <<'EOF'@@## 着手@@セッション: %URL%@@EOF@@gh issue comment 1 -F written.md
+pass||.|親側で書き換えない本文ならコマンド置換でも読める|result="$(gh issue comment 1 -F valid.md)"
+deny|issues/1|upstream|番号指定は origin より gh が選択済みの upstream が優先|gh issue comment 1 -b bad
+deny|issues/1|upstream|API のプレースホルダーも選択済みの upstream が優先|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+deny|issues/1|override|対象が owner/repo で保存された gh の既定値も使う|gh issue comment 1 -b bad
+pass||ambiguous|既定のない複数リモートで番号が来ても宛先を推測しない|gh issue comment 1 -b bad
+pass||ambiguous|既定のない複数リモートで API の宛先を推測しない|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+deny|issues/1|ambiguous|複数リモートでも明示した自リポジトリは検査する|gh issue comment -R @SELF 1 -b bad
+deny|issues/1|rewrite|接続用の URL 書き換えでは gh の検査対象を変えない|gh issue comment 1 -b bad
+deny|issues/1|.|最初に拒否が確定したら後続の照会をしない|gh issue comment 1 -b bad; gh issue comment 2 -b bad
 BASH_BOUNDARY
 report_cases_ran BASH_BOUNDARY "$cases_before"
+
+# 同じ URL の書き換えをフック設置側に設定しても、MCP の自リポジトリは raw origin で識別する。
+git -C "$hook_dir" config url.https://proxy.example.invalid/.insteadOf https://github.com/ || exit 1
+input="$(jq -nc --arg repo "$self_repo" '$repo | split("/") as [$owner, $name] |
+  {owner: $owner, repo: $name, issue_number: 1, body: "不正なコメント"}')" || exit 1
+run_case deny issues/1 "接続用の URL 書き換えでは MCP の検査対象を変えない" mcp__github__add_issue_comment "$input"
+# fetch が使う最初の URL を後続の URL で上書きしない。
+git -C "$hook_dir" config --add remote.origin.url https://github.com/someone/elsewhere.git || exit 1
+run_case deny issues/1 "複数の origin URL では最初の自リポジトリを検査する" mcp__github__add_issue_comment "$input"
+input_other="$(jq -nc '{owner: "someone", repo: "elsewhere", issue_number: 1, body: "不正なコメント"}')" || exit 1
+run_case pass "" "複数の origin URL では後続の別リポジトリを検査しない" mcp__github__add_issue_comment "$input_other"
+git -C "$hook_dir" config --unset-all remote.origin.url '^https://github\.com/someone/elsewhere\.git$' || exit 1
+git -C "$hook_dir" config --unset url.https://proxy.example.invalid/.insteadOf || exit 1
+
+# PR の編集を 2 回の照会で特定した時点で予算を使い切る。次の候補への GET を行わない。
+input="$(jq -nc --arg command "
+gh api 'repos/$self_repo/issues/comments/102' -X PATCH -f body=bad
+gh issue comment 2 -b bad
+" '{command: $command}')" || exit 1
+run_case deny issues/comments/102,issues/2 "コメント編集も同じ予算を使い、残り時間が無ければ照会しない" Bash "$input" "$fixture_dir" 8
 
 exit "$cases_failed"
