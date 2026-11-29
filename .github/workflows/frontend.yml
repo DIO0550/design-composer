@@ -55,6 +55,9 @@ jobs:
       - name: oxlint の設定の判定表
         run: bash .github/scripts/oxlint-config-cases.sh
 
+      - name: UI 案と Storybook の画像比較の判定表
+        run: node .github/scripts/visual-parity-cases.mjs
+
       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する
       - name: Test with coverage
         run: >-
