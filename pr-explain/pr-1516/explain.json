@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "pr": 1516,
+  "sha": "609f30406d6134bd7a946376a5339951d45022cb",
+  "issue": 1483,
+  "overview": {
+    "title": "同じ修正が続いたときの前提の再確認",
+    "lead": "差し戻しや検査失敗の繰り返しを見つけたら、元の局所修正から離れて前提を調べる。続行・やり直し・判断待ちの根拠を Issue に残す。",
+    "before": [
+      {
+        "text": "検証周回を抜ける基準はあったが、抜けたあとの確認と戻り先は定まらず、人の判断を一律に待つよう書かれていた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "同じ未解消指摘の再採用、上限での残件、同じ検査・原因の別実行での失敗を前提の再確認へ渡す。"
+      },
+      {
+        "text": "停止条件に当たるときだけ人の判断を待つ。前提が崩れたらゴールの確定へ戻る。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "合図の判定",
+        "text": "版番号や観点だけでなく、対象と原因が同じか確かめる。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/premise-recheck.md"
+        }
+      },
+      {
+        "title": "検証の通過条件",
+        "text": "再確認へ進んでも、未確定の結果や回帰を合格にしない。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/verification-loop.md"
+        }
+      }
+    ]
+  },
+  "calls": {
+    "boxes": [],
+    "edges": [],
+    "gist": "アプリや検査スクリプトの呼び出しは変更しない。"
+  },
+  "impact": {
+    "title": "直し続けるか、前提を見直すか",
+    "lead": "同じ問題が続いても、再開の根拠が Issue から分かる。",
+    "changed": {
+      "before": [
+        {
+          "text": "検証から抜けると、人の判断を待つことになっていた。"
+        }
+      ],
+      "after": [
+        {
+          "text": "まず元のゴールや検査条件を確かめ、人の判断が必要な場合だけ問いが届く。"
+        }
+      ]
+    },
+    "kept": [
+      {
+        "text": "未解決の指摘を見過ごしたり、別の差分での検査結果を根拠に先へ進んだりはしない。"
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "id": "v3-alone",
+      "kind": "yesno",
+      "title": "版番号だけで発火するか",
+      "prompt": "計画が第 3 版になったことだけで、前提の再確認に移りますか。",
+      "holds": false,
+      "why": "版番号だけでは同じ原因が残ったか分かりません。既に採用した指摘が未解消で再び採用された場合などが合図です。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/premise-recheck.md"
+        }
+      ]
+    },
+    {
+      "id": "next-check",
+      "kind": "yesno",
+      "title": "検査環境の復旧",
+      "prompt": "検査環境だけを復旧できたときは、前に取得した成功結果をそのまま使えますか。",
+      "holds": false,
+      "why": "現在の差分に対して同じ必須検査をもう一度行います。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/premise-recheck.md"
+        }
+      ]
+    }
+  ]
+}
