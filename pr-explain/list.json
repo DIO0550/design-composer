@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1517,
+      "title": "✨ [New Feature]: #1487 UI 案と Storybook の画面を比較する"
+    },
+    {
       "pr": 1516,
       "title": "✨ [New Feature]: #1483 修正が繰り返されたら前提を確かめ直す"
     },
