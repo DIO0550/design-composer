@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { compare } from "odiff-bin";
 import { Result } from "../../src/utils/Result.ts";
 import { resolveDesignScreen, runVisualParity } from "./visual-parity.mjs";
 
@@ -12,6 +13,11 @@ const ChangedPixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAA
 const NarrowerPixels = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC", "base64");
 const FixtureViewport = { width: 2, height: 1 };
 const ResultFiles = ["design.png", "diff.png", "report.json", "story.png"];
+// 5×5 の縦の境界で、story は中央の灰色だけ 128 から 130 に変えている。
+const GrayEdgeDesign = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAAHklEQVR4nGNgYGBgYGBoaGj4////////mRhQAal8AAEZB4MsEjqtAAAAAElFTkSuQmCC", "base64");
+const GrayEdgeStory = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAAJUlEQVR4nFXHsQ0AMBACsROTMzmkiV7CnQEA223bivUvaZ5kfh5JeQqD6zhrggAAAABJRU5ErkJggg==", "base64");
+const GrayEdgeExpectedDiff = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAK0lEQVR4nHXLMREAIBDEwAzK7+0gCDuh4hsg9QZAwCSeBp8ElHnLymr13DcdVRrx0MkqjwAAAABJRU5ErkJggg==", "base64");
+const GrayEdgeViewport = { width: 5, height: 5 };
 
 /** 比較を一回ずつ隔離し、出力する前に存在しないディレクトリを渡す。 */
 async function withComparisonDirectory(verify) {
@@ -137,6 +143,42 @@ const VisualParityCases = [
         return "fabricated-output";
       }
       return Result.isOk(result) ? "compared" : result.error.kind;
+    }),
+  },
+  {
+    label: "同一の画像なら差分 PNG の内容は基準 PNG と同一になる",
+    expected: "identical-diff",
+    measure: () => withComparisonDirectory(async (request) => {
+      const result = await runVisualParity(request, captureFixture(BlackPixels));
+      if (!Result.isOk(result)) {
+        return result.error.kind;
+      }
+      const diff = await readFile(join(request.out, "diff.png"));
+      return diff.equals(BlackPixels) ? "identical-diff" : "changed-diff";
+    }),
+  },
+  {
+    label: "境界の色がわずかに変わればその一画素だけをピンクで強調する",
+    expected: "one-highlighted-pixel",
+    measure: () => withComparisonDirectory(async (request) => {
+      const result = await runVisualParity(request, async ({ designPath, storyPath }) => {
+        await Promise.all([writeFile(designPath, GrayEdgeDesign), writeFile(storyPath, GrayEdgeStory)]);
+        return Result.ok(GrayEdgeViewport);
+      });
+      if (!Result.isOk(result)) {
+        return result.error.kind;
+      }
+      const detectedSinglePixel = result.value.status === "different" && result.value.diffPixels === 1;
+      if (!detectedSinglePixel) {
+        return "missed-edge-difference";
+      }
+      const expectedDiffPath = join(request.out, "expected-diff.png");
+      await writeFile(expectedDiffPath, GrayEdgeExpectedDiff);
+      // PNG の符号化ではなく、強調された画素の色と位置を固定する。
+      const expectedPixels = await compare(expectedDiffPath, join(request.out, "diff.png"), join(request.out, "diff-verification.png"), {
+        threshold: 0, antialiasing: false, failOnLayoutDiff: true,
+      });
+      return expectedPixels.match ? "one-highlighted-pixel" : "unexpected-diff-pixels";
     }),
   },
 ];
