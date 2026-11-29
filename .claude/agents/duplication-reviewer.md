@@ -2,7 +2,7 @@
 name: duplication-reviewer
 description: 実装差分で増えた重複を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。同じ走査・判定・導出・分岐の形・UI 部品・型注釈・判断根拠の説明の重複と、既存ユーティリティを探さずに書き足した処理を見る。設計方式の妥当性や命名は他エージェントの担当とし、ここでは扱わない。ファイルの変更は行わない。
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 編集のついでに増えた重複を PR に出す前に見つけるエージェント。主に持つ分類は `duplication`。

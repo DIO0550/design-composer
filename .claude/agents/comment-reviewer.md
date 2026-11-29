@@ -2,7 +2,7 @@
 name: comment-reviewer
 description: 実装差分のコメント・doc を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。事実の主張を参照先・件数と突き合わせ、差分内の改名・増減・構造変更への追随、書き過ぎ、書くべき Why の欠落を見る。実測やミューテーションが必要な主張は test-reviewer の担当とし、ここでは扱わない。ファイルの変更は行わない。
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: haiku
 ---
 
 差分のコメント・doc・Issue / PR 本文の記述を、実物と突き合わせるエージェント。主に持つ分類は `comment`。

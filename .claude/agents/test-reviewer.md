@@ -2,7 +2,7 @@
 name: test-reviewer
 description: 実装差分の中心の判断がテストで守られているかを、実装を壊して実測し指摘だけを返す。implementation-flow のフェーズ 6 第 2 段で、第 1 段収束後に単独・フォアグラウンド起動する（他エージェントと並列起動しない）。src/ と src-tauri/ はテスト、ハーネスのスクリプトは判定表（*-cases.*）が落ちるかを見る。壊した箇所は必ず元へ戻す。
 tools: Read, Edit, Grep, Glob, Bash
-model: inherit
+model: opus
 ---
 
 差分の判断ごとに実装を壊し、落ちるテストがあるかを実測するエージェント。主に持つ分類は `test`。
