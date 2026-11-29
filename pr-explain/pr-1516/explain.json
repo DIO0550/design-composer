@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 1516,
-  "sha": "609f30406d6134bd7a946376a5339951d45022cb",
+  "sha": "dd0c2edf8e56438240226040d43c9f6c16de5652",
   "issue": 1483,
   "overview": {
     "title": "同じ修正が続いたときの前提の再確認",
@@ -17,6 +17,9 @@
       },
       {
         "text": "停止条件に当たるときだけ人の判断を待つ。前提が崩れたらゴールの確定へ戻る。"
+      },
+      {
+        "text": "上限前に新しい根拠で残った修正を絞れた場合は、周番号を引き継ぎ、次の周で修正差分を確かめる。"
       }
     ],
     "highlights": [
@@ -34,6 +37,14 @@
         "go": {
           "kind": "file",
           "path": ".claude/skills/implementation-flow/verification-loop.md"
+        }
+      },
+      {
+        "title": "残りの周で確かめる条件",
+        "text": "再確認から戻る場合も上限と検証範囲は変わらない。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/premise-recheck.md"
         }
       }
     ]
@@ -55,6 +66,9 @@
       "after": [
         {
           "text": "まず元のゴールや検査条件を確かめ、人の判断が必要な場合だけ問いが届く。"
+        },
+        {
+          "text": "第2周で見落としを突き止め、前提を変えずに直せるなら、第3周でその修正を確かめられる。"
         }
       ]
     },
@@ -86,6 +100,20 @@
       "prompt": "検査環境だけを復旧できたときは、前に取得した成功結果をそのまま使えますか。",
       "holds": false,
       "why": "現在の差分に対して同じ必須検査をもう一度行います。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/premise-recheck.md"
+        }
+      ]
+    },
+    {
+      "id": "resume-round",
+      "kind": "yesno",
+      "title": "周回数の引き継ぎ",
+      "prompt": "第2周の再確認で直す箇所を絞れた場合、修正差分の再検証を第1周からやり直しますか。",
+      "holds": false,
+      "why": "終えた周の記録を引き継ぎ、残っている第3周で修正した箇所だけを確かめます。第4周は追加しません。",
       "go": [
         {
           "kind": "file",
