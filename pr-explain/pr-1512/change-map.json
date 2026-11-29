@@ -4,7 +4,7 @@
   "headBranch": "feat/1481-issue-progress-comment-format",
   "baseBranch": "main",
   "mergeBase": "b267d994555d5e273478247b155765fc155b3980",
-  "head": "07985d7381e94dcdda767a4836f998e62fab12a9",
+  "head": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
   "groups": [
     {
       "label": "ハーネス",
@@ -31,7 +31,7 @@
           "path": ".claude/hooks/block-issue-comment-format.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 23,
+          "additions": 24,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -101,7 +101,7 @@
           "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 224,
+          "additions": 299,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -110,7 +110,7 @@
           "path": ".claude/hooks/lib/issue-comment-format-violations.py",
           "status": "A",
           "oldPath": null,
-          "additions": 427,
+          "additions": 488,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -134,7 +134,12 @@
         },
         {
           "path": ".claude/hooks/lib/issue-flow-kind-violations.py",
-          "changed": false
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 1,
+          "changed": true,
+          "target": null
         },
         {
           "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
@@ -233,7 +238,7 @@
           "path": ".claude/skills/implementation-flow/issue-comment-format.md",
           "status": "A",
           "oldPath": null,
-          "additions": 47,
+          "additions": 48,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -765,6 +770,94 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T14:40:34+09:00",
+      "subject": "🐛 [Bug Fix]: #1481 Issue コメントの宛先と入力経路の判定を直す",
+      "body": "- 対話入力を検査から除き、未確定の本文ファイルは有効とみなさない\n- 書き換え前の Git URL と gh の既定リモートで宛先を判定する\n- 拒否確定後の照会を打ち切り、全照会に共通の時間予算を置く\n\n背景:\nレビューで、対話入力の誤拒否と、Git の設定や本文ファイルの\n実行順による検査漏れが再現した。\n\n採用理由:\n投稿時に確定している入力だけで判定し、共有経路で必要な\n読み取りは宛先の確認と拒否が確定するまでに絞る。\n\n影響とトレードオフ:\n間違った本文で通さないよう、コマンド置換と競合するファイルは\n未確認とする。共有経路の PR 通過には照会記録を必須にした。",
+      "files": [
+        {
+          "path": ".claude/hooks/block-issue-comment-format.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -13,7 +13,8 @@ source \"$detector_lib_dir/detector-report.sh\"\n source \"$hook_dir/lib/pre-tool-use-deny.sh\"\n python3_usable || exit 0\n \n-origin_url=\"$(git -C \"$hook_dir/../..\" remote get-url origin 2>/dev/null || true)\"\n+# fetch が使う最初の URL を、insteadOf の適用前に読む。\n+IFS= read -r -d '' origin_url < <(git -C \"$hook_dir/../..\" config --null --get-all remote.origin.url 2>/dev/null) || true\n detector=\"$hook_dir/lib/issue-comment-format-violations.py\"\n if ! report=\"$(printf '%s' \"$input\" | detector_report '^\\[' \"$detector\" --origin-url \"$origin_url\" 2>/dev/null)\"; then\n   print_deny \"Issue コメントの書式検査が異常終了しました。${detector} を確認してください。\"",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 83,
+          "deletions": 8,
+          "patch": "@@ -6,28 +6,56 @@ set -uo pipefail\n \n lib_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n . \"$lib_dir/cases-report.sh\"\n+. \"$lib_dir/cases-fixtures.sh\"\n \n root_dir=\"$(cd \"$lib_dir/../../..\" && pwd)\"\n-hook=\"$lib_dir/../block-issue-comment-format.sh\"\n-origin_url=\"$(git -C \"$root_dir\" remote get-url origin)\" || exit 1\n-self_repo=\"$(python3 -c 'import re, sys; print(\"/\".join(re.split(r\"[/:]\", sys.argv[1].rstrip(\"/\").removesuffix(\".git\"))[-2:]))' \"$origin_url\")\" || exit 1\n+self_repo=\"acme/widgets\"\n+origin_url=\"https://github.com/$self_repo.git\"\n api_base=\"https://api.github.com/repos/$self_repo\"\n url='https://claude.ai/code/session_test'\n valid_body=\"## 着手\"$'\\n'\"セッション: $url\"\n \n fixture_dir=\"$(mktemp -d)\" || exit 1\n trap 'rm -rf -- \"$fixture_dir\"' EXIT\n+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_CONFIG GIT_CONFIG_PARAMETERS\n+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=0\n+hook_dir=\"$fixture_dir/hook\"\n+hook=\"$hook_dir/.claude/hooks/block-issue-comment-format.sh\"\n other_dir=\"$fixture_dir/other\"\n no_remote_dir=\"$fixture_dir/no-remote\"\n enterprise_dir=\"$fixture_dir/enterprise\"\n+upstream_dir=\"$fixture_dir/upstream\"\n+override_dir=\"$fixture_dir/override\"\n+ambiguous_dir=\"$fixture_dir/ambiguous\"\n+rewrite_dir=\"$fixture_dir/rewrite\"\n git init -q \"$fixture_dir\" &&\n   git -C \"$fixture_dir\" remote add origin \"$origin_url\" &&\n+  git init -q \"$hook_dir\" &&\n+  git -C \"$hook_dir\" remote add origin \"$origin_url\" &&\n   git init -q \"$other_dir\" &&\n   git -C \"$other_dir\" remote add origin https://github.com/someone/elsewhere.git &&\n   git init -q \"$no_remote_dir\" &&\n   git init -q \"$enterprise_dir\" &&\n-  git -C \"$enterprise_dir\" remote add origin \"https://github.example.invalid/$self_repo.git\" || exit 1\n+  git -C \"$enterprise_dir\" remote add origin \"https://github.example.invalid/$self_repo.git\" &&\n+  git init -q \"$upstream_dir\" &&\n+  git -C \"$upstream_dir\" remote add origin https://github.com/someone/elsewhere.git &&\n+  git -C \"$upstream_dir\" remote add upstream \"$origin_url\" &&\n+  git -C \"$upstream_dir\" config remote.upstream.gh-resolved base &&\n+  git init -q \"$override_dir\" &&\n+  git -C \"$override_dir\" remote add origin https://github.com/someone/elsewhere.git &&\n+  git -C \"$override_dir\" config remote.origin.gh-resolved \"$self_repo\" &&\n+  git init -q \"$ambiguous_dir\" &&\n+  git -C \"$ambiguous_dir\" remote add origin \"$origin_url\" &&\n+  git -C \"$ambiguous_dir\" remote add upstream https://github.com/someone/elsewhere.git &&\n+  git init -q \"$rewrite_dir\" &&\n+  git -C \"$rewrite_dir\" remote add origin \"$origin_url\" &&\n+  git -C \"$rewrite_dir\" config url.https://proxy.example.invalid/.insteadOf https://github.com/ || exit 1\n+copy_repo_files \"$hook_dir\" .claude/hooks/block-issue-comment-format.sh \\\n+  .claude/hooks/lib/pre-tool-use-deny.sh .claude/hooks/lib/issue-comment-format-violations.py \\\n+  .claude/hooks/lib/issue-flow-kind-violations.py .github/scripts/lib/detector-precondition.sh \\\n+  .github/scripts/lib/detector-report.sh || exit 1\n printf '%s\\n' '不正なコメント' >\"$fixture_dir/invalid.md\"\n+printf '' >\"$fixture_dir/empty.md\"\n printf '%s\\n' \"$valid_body\" >\"$fixture_dir/valid.md\"\n printf '%s\\n' \"$valid_body\" >\"$enterprise_dir/invalid.md\"\n printf '%s\\n' '不正なコメント' >\"$enterprise_dir/wrong-format.md\"\n@@ -38,12 +66,17 @@ cat >\"$fixture_dir/sitecustomize.py\" <<'PY'\n import io\n import json\n import os\n+import time\n from urllib.error import HTTPError\n from urllib.request import Request\n import urllib.request\n \n api = os.environ[\"COMMENT_CASE_API\"]\n lookups = os.environ[\"COMMENT_CASE_LOOKUPS\"]\n+advance = float(os.environ[\"COMMENT_CASE_SECONDS\"])\n+elapsed = 0.0\n+if advance:\n+    time.monotonic = lambda: elapsed\n responses = {\n     f\"{api}/issues/1\".casefold(): {\"number\": 1, \"url\": f\"{api}/issues/1\"},\n     f\"{api}/issues/2\".casefold(): {\"number\": 2, \"url\": f\"{api}/issues/2\", \"pull_request\": {}},\n@@ -52,10 +85,16 @@ responses = {\n }\n \n def urlopen(target, *args, **kwargs):\n+    global elapsed\n     url = target.full_url if isinstance(target, Request) else target\n     method = target.get_method() if isinstance(target, Request) else \"GET\"\n     with open(lookups, \"a\", encoding=\"utf-8\") as log:\n         print(f\"{method} {url.casefold()}\", file=log)\n+    if advance:\n+        timeout = kwargs.get(\"timeout\", 0)\n+        if not 0 < timeout <= min(8, 16 - elapsed):\n+            raise RuntimeError(\"lookup used more than its remaining time budget\")\n+        elapsed += advance\n     if method == \"GET\" and (response := responses.get(url.casefold())) is not None:\n         return io.BytesIO(json.dumps(response).encode())\n     raise HTTPError(url, 404, \"fixture: no matching response\", {}, None)\n@@ -95,18 +134,17 @@ lookup_lines() {\n \n run_case() {\n   local expected=\"$1\" paths=\"$2\" label=\"$3\" tool=\"$4\" input=\"$5\"\n-  local cwd=\"${6:-$fixture_dir}\" payload output status decision reason observed\n+  local cwd=\"${6:-$fixture_dir}\" elapsed=\"${7:-0}\" payload output status decision reason observed\n   payload=\"$(jq -nc --arg n \"$tool\" --arg cwd \"$cwd\" --argjson input \"$input\" \\\n     '{tool_name: $n, cwd: $cwd, tool_input: $input}')\" || exit 1\n   : >\"$lookup_log\"\n   output=\"$(env -u GH_HOST -u GH_REPO PYTHONPATH=\"$fixture_dir\" PYTHONDONTWRITEBYTECODE=1 \\\n-    COMMENT_CASE_API=\"$api_base\" COMMENT_CASE_LOOKUPS=\"$lookup_log\" bash \"$hook\" <<<\"$payload\")\"\n+    COMMENT_CASE_API=\"$api_base\" COMMENT_CASE_LOOKUPS=\"$lookup_log\" COMMENT_CASE_SECONDS=\"$elapsed\" bash \"$hook\" <<<\"$payload\")\"\n   status=$?\n   decision=\"$(decide_by_permission \"$output\" \"$status\")\"\n   if [ \"$decision\" = \"$expected\" ]; then\n     observed=\"$(cat \"$lookup_log\")\"\n-    # PR だと確かめて通すケースは、照会せずに通す骨組みでも通る。照会した場合の順序・宛先は検査する。\n-    if ! { [ \"$expected\" = pass ] && [ -z \"$observed\" ]; } && [ \"$observed\" != \"$(lookup_lines \"$paths\")\" ]; then\n+    if [ \"$observed\" != \"$(lookup_lines \"$paths\")\" ]; then\n       decision=\"照会先不一致\"\n     elif [ \"$expected\" = deny ]; then\n       reason=\"$(jq -er '.hookSpecificOutput.permissionDecisionReason' <<<\"$output\")\" || reason=\"\"\n@@ -218,7 +256,44 @@ pass||.|cd 後の相対本文ファイルを移動前の cwd から読まない|\n deny|issues/1|enterprise|別 cwd の独立した呼び出しは明示ホストと相対本文で検査する|gh api --hostname github.com 'repos/@SELF/issues/1/comments' -F body=@wrong-format.md\n deny|issues/1|.|2 行目のホストが未評価の環境変数なら止める|gh issue comment 1 -b \"## 着手@@セッション: https://${SESSION_HOST}\"\n pass||.|3 行目の未評価の環境変数は検査しない|gh issue comment 1 -b \"## 着手@@セッション: %URL%@@${BODY}\"\n+pass||.|フラグなしなら対話入力を照会しない|gh issue comment 1\n+pass||.|エディタ入力は照会しない|gh issue comment 1 --editor\n+pass||.|エディタと本文を併用すると gh が引数エラーにするので照会しない|gh issue comment 1 --editor --body bad\n+deny|issues/1|.|明示した空の本文は対話入力ではない|gh issue comment 1 --body ''\n+deny|issues/1|.|空の本文ファイルは対話入力ではない|gh issue comment 1 --body-file empty.md\n+deny|issues/1|.|エディタを false にした明示本文は検査する|gh issue comment 1 --editor=false -b bad\n+deny|issues/1|.|コマンド置換のあとで上書きされる本文で投稿を通さない|result=\"$(gh issue comment 1 -F invalid.md)\"@@cat >invalid.md <<'EOF'@@## 着手@@セッション: %URL%@@EOF\n+pass||.|同じ呼び出しで先に置いた本文ファイルから直接投稿する|cat >written.md <<'EOF'@@## 着手@@セッション: %URL%@@EOF@@gh issue comment 1 -F written.md\n+pass||.|親側で書き換えない本文ならコマンド置換でも読める|result=\"$(gh issue comment 1 -F valid.md)\"\n+deny|issues/1|upstream|番号指定は origin より gh が選択済みの upstream が優先|gh issue comment 1 -b bad\n+deny|issues/1|upstream|API のプレースホルダーも選択済みの upstream が優先|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad\n+deny|issues/1|override|対象が owner/repo で保存された gh の既定値も使う|gh issue comment 1 -b bad\n+pass||ambiguous|既定のない複数リモートで番号が来ても宛先を推測しない|gh issue comment 1 -b bad\n+pass||ambiguous|既定のない複数リモートで API の宛先を推測しない|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad\n+deny|issues/1|ambiguous|複数リモートでも明示した自リポジトリは検査する|gh issue comment -R @SELF 1 -b bad\n+deny|issues/1|rewrite|接続用の URL 書き換えでは gh の検査対象を変えない|gh issue comment 1 -b bad\n+deny|issues/1|.|最初に拒否が確定したら後続の照会をしない|gh issue comment 1 -b bad; gh issue comment 2 -b bad\n BASH_BOUNDARY\n report_cases_ran BASH_BOUNDARY \"$cases_before\"\n \n+# 同じ URL の書き換えをフック設置側に設定しても、MCP の自リポジトリは raw origin で識別する。\n+git -C \"$hook_dir\" config url.https://proxy.example.invalid/.insteadOf https://github.com/ || exit 1\n+input=\"$(jq -nc --arg repo \"$self_repo\" '$repo | split(\"/\") as [$owner, $name] |\n+  {owner: $owner, repo: $name, issue_number: 1, body: \"不正なコメント\"}')\" || exit 1\n+run_case deny issues/1 \"接続用の URL 書き換えでは MCP の検査対象を変えない\" mcp__github__add_issue_comment \"$input\"\n+# fetch が使う最初の URL を後続の URL で上書きしない。\n+git -C \"$hook_dir\" config --add remote.origin.url https://github.com/someone/elsewhere.git || exit 1\n+run_case deny issues/1 \"複数の origin URL では最初の自リポジトリを検査する\" mcp__github__add_issue_comment \"$input\"\n+input_other=\"$(jq -nc '{owner: \"someone\", repo: \"elsewhere\", issue_number: 1, body: \"不正なコメント\"}')\" || exit 1\n+run_case pass \"\" \"複数の origin URL では後続の別リポジトリを検査しない\" mcp__github__add_issue_comment \"$input_other\"\n+git -C \"$hook_dir\" config --unset-all remote.origin.url '^https://github\\.com/someone/elsewhere\\.git$' || exit 1\n+git -C \"$hook_dir\" config --unset url.https://proxy.example.invalid/.insteadOf || exit 1\n+\n+# PR の編集を 2 回の照会で特定した時点で予算を使い切る。次の候補への GET を行わない。\n+input=\"$(jq -nc --arg command \"\n+gh api 'repos/$self_repo/issues/comments/102' -X PATCH -f body=bad\n+gh issue comment 2 -b bad\n+\" '{command: $command}')\" || exit 1\n+run_case deny issues/comments/102,issues/2 \"コメント編集も同じ予算を使い、残り時間が無ければ照会しない\" Bash \"$input\" \"$fixture_dir\" 8\n+\n exit \"$cases_failed\"",
+          "patchLines": 163,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "cat >\"$fixture_dir/sitecustomize.py\" <<'PY'",
+              "new": "cat >\"$fixture_dir/sitecustomize.py\" <<'PY'"
+            },
+            {
+              "old": "cat >\"$fixture_dir/sitecustomize.py\" <<'PY'",
+              "new": "cat >\"$fixture_dir/sitecustomize.py\" <<'PY'"
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 95,
+          "deletions": 34,
+          "patch": "@@ -11,8 +11,10 @@ import importlib.util\n import json\n import os\n import re\n+import signal\n import subprocess\n import sys\n+import time\n import urllib.request\n from enum import Enum, auto\n from pathlib import Path\n@@ -41,6 +43,7 @@ REPOSITORY = re.compile(r\"([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)\")\n NUMBER = r\"[1-9][0-9]{0,19}\"\n API_BASE = \"https://api.github.com/repos/\"\n LOOKUP_TIMEOUT = 8\n+LOOKUP_BUDGET = 16\n LOOKUP_BYTES = 1024 * 1024\n MCP_ADD = \"mcp__github__add_issue_comment\"\n MCP_UPDATE = \"mcp__github__update_issue_comment\"\n@@ -75,6 +78,13 @@ class Remote(NamedTuple):\n     repo: str\n \n \n+class RepositoryContext(NamedTuple):\n+    \"\"\"明示指定なしで使える remote と、公開 API だと推定できるかの材料。\"\"\"\n+\n+    default: Remote | None = None\n+    has_other_host: bool = False\n+\n+\n class Destination(Enum):\n     ISSUE = auto()\n     PR = auto()\n@@ -112,11 +122,11 @@ def remote_location(origin_url: str) -> Remote | None:\n     return Remote(origin.hostname, repo) if repo else None\n \n \n-def cwd_remote(cwd: str) -> Remote | None:\n-    \"\"\"フックの cwd の Git origin を読む。失敗時は暗黙のリポジトリを推測しない。\"\"\"\n+def repository_context(cwd: str) -> RepositoryContext:\n+    \"\"\"通信せず、raw URL と gh-resolved で作業ディレクトリのリポジトリを解決する。\"\"\"\n     try:\n         result = subprocess.run(\n-            [\"git\", \"remote\", \"get-url\", \"origin\"],\n+            [\"git\", \"config\", \"--null\", \"--get-regexp\", r\"^remote\\..*\\.(url|gh-resolved)$\"],\n             cwd=cwd,\n             capture_output=True,\n             encoding=\"utf-8\",\n@@ -125,8 +135,31 @@ def cwd_remote(cwd: str) -> Remote | None:\n             check=False,\n         )\n     except (OSError, ValueError, subprocess.TimeoutExpired):\n-        return None\n-    return remote_location(result.stdout.strip()) if result.returncode == 0 else None\n+        return RepositoryContext()\n+    if result.returncode != 0:\n+        return RepositoryContext()\n+    urls: dict[str, str] = {}\n+    resolutions: dict[str, str] = {}\n+    for entry in result.stdout.split(\"\\0\"):\n+        key, _, value = entry.partition(\"\\n\")\n+        name, _, setting = key.removeprefix(\"remote.\").rpartition(\".\")\n+        if setting == \"url\":\n+            urls.setdefault(name, value)  # fetch URL の最初の値を使う。\n+        elif setting == \"gh-resolved\" and value:\n+            resolutions[name] = value\n+    remotes = {name: remote for name, url in urls.items() if (remote := remote_location(url))}\n+    resolved = []\n+    for name, value in resolutions.items():\n+        remote = remotes.get(name)\n+        if remote is None:\n+            continue\n+        resolved_repo = remote.repo if value == \"base\" else repository_name(value)\n+        if resolved_repo:\n+            resolved.append(Remote(remote.host, resolved_repo))\n+    # 複数の候補から gh が非対話時に使う順序・対話時に照会するリポジトリは推測しない。\n+    candidates = set(resolved) if resolutions else set(remotes.values())\n+    default = next(iter(candidates)) if len(candidates) == 1 else None\n+    return RepositoryContext(default, any(remote.host != \"github.com\" for remote in remotes.values()))\n \n \n def numeric_github_id(value: object) -> str | None:\n@@ -175,40 +208,59 @@ def valid_header(body: str | lexer.Unreadable | None) -> bool:\n     return valid_heading(lines[0].removesuffix(\"\\r\")) and valid_session_line(lines[1].removesuffix(\"\\r\"))\n \n \n-def api_object(url: str) -> dict | None:\n+def interrupt_lookup(_signum: int, _frame: object) -> None:\n+    \"\"\"応答を少しずつ受信し続ける場合も、照会の時間予算を超えない。\"\"\"\n+    raise TimeoutError\n+\n+\n+def api_object(url: str, deadline: float) -> dict | None:\n     \"\"\"自リポジトリの既知の経路を認証情報なしで 1 回照会する。\"\"\"\n+    remaining = deadline - time.monotonic()\n+    if remaining <= 0:\n+        return None\n+    timeout = min(LOOKUP_TIMEOUT, remaining)\n     request = urllib.request.Request(url, headers={\"Accept\": \"application/vnd.github+json\"}, method=\"GET\")\n+    has_timer = hasattr(signal, \"setitimer\")\n+    previous_handler = signal.signal(signal.SIGALRM, interrupt_lookup) if has_timer else None\n     try:\n-        with urllib.request.urlopen(request, timeout=LOOKUP_TIMEOUT) as response:\n+        if has_timer:\n+            signal.setitimer(signal.ITIMER_REAL, timeout)\n+        with urllib.request.urlopen(request, timeout=timeout) as response:\n             raw = response.read(LOOKUP_BYTES + 1)\n+        if time.monotonic() > deadline:\n+            return None\n         payload = json.loads(raw) if len(raw) <= LOOKUP_BYTES else None\n     except (OSError, ValueError, http.client.HTTPException):\n         return None\n+    finally:\n+        if has_timer:\n+            signal.setitimer(signal.ITIMER_REAL, 0)\n+            signal.signal(signal.SIGALRM, previous_handler)\n     return payload if isinstance(payload, dict) else None\n \n \n-def lookup_comment_destination(repo: str, target: Target) -> Destination:\n+def lookup_comment_destination(repo: str, target: Target, deadline: float) -> Destination:\n     \"\"\"共有経路の実体を確認する。コメントの応答からは同一 repo の Issue 番号だけを取る。\"\"\"\n     base = API_BASE + repo + \"/issues\"\n     number = target.number\n     if target.kind == \"comment\":\n-        comment = api_object(f\"{base}/comments/{number}\")\n+        comment = api_object(f\"{base}/comments/{number}\", deadline)\n         issue_url = (comment or {}).get(\"issue_url\")\n         match = re.fullmatch(re.escape(base) + rf\"/({NUMBER})\", issue_url, re.IGNORECASE) if isinstance(issue_url, str) else None\n         if match is None:\n             return Destination.UNKNOWN\n         number = match[1]\n-    issue = api_object(f\"{base}/{number}\")\n+    issue = api_object(f\"{base}/{number}\", deadline)\n     if issue is None or str(issue.get(\"number\")) != number:\n         return Destination.UNKNOWN\n     return Destination.PR if \"pull_request\" in issue else Destination.ISSUE\n \n \n-def violation(repo: str, comment: Comment) -> str | None:\n+def violation(repo: str, comment: Comment, deadline: float) -> str | None:\n     \"\"\"正しい書式と確認済みの PR は通し、Issue と確認不能は理由を分けて止める。\"\"\"\n     if valid_header(comment.body):\n         return None\n-    kind = lookup_comment_destination(repo, comment.target)\n+    kind = lookup_comment_destination(repo, comment.target, deadline)\n     if kind is Destination.PR:\n         return None\n     if kind is Destination.UNKNOWN:\n@@ -275,20 +327,21 @@ def issue_comment_target(\n \n \n def cli_issue_comment(\n-    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context, remote: Remote | None\n+    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context,\n+    repositories: RepositoryContext,\n ) -> Comment | None:\n     \"\"\"gh issue comment の投稿・編集を取り出す。画面で書く経路と削除は対象外。\"\"\"\n     flags = lexer.parse_flags(args, ISSUE_COMMENT_FLAGS)\n     positionals = [value for name, value in flags if name == \"\"]\n     if len(positionals) != 2 or positionals[0] != \"comment\":\n         return None\n-    if any(last_flag(flags, name) in lexer.PFLAG_TRUE_VALUES for name in (\"web\", \"delete-last\")):\n+    if any(last_flag(flags, name) in lexer.PFLAG_TRUE_VALUES for name in (\"web\", \"editor\", \"delete-last\")):\n         return None\n-    target = issue_comment_target(positionals[1], flags, env, context.self_repo, remote)\n+    if not any(name in {\"body\", \"body-file\"} for name, _ in flags):\n+        return None  # 本文を後から入力する呼び出しは、その入力を検査できない。\n+    target = issue_comment_target(positionals[1], flags, env, context.self_repo, repositories.default)\n     if target is None:\n         return None\n-    if last_flag(flags, \"editor\") in lexer.PFLAG_TRUE_VALUES:\n-        return Comment(target, None)  # 起動したエディタで後から決まる本文は検査できない。\n     bodies = lexer.sent_issue_body(\n         [value for name, value in flags if name == \"body\"],\n         [value for name, value in flags if name == \"body-file\"],\n@@ -334,7 +387,8 @@ def api_body(\n \n \n def cli_api_comment(\n-    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context, remote: Remote | None\n+    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context,\n+    repositories: RepositoryContext,\n ) -> Comment | None:\n     \"\"\"自リポジトリ宛の共有 REST 経路から宛先と送信される本文を取り出す。\"\"\"\n     flags = lexer.parse_flags(args, lexer.API_FLAGS)\n@@ -345,8 +399,8 @@ def cli_api_comment(\n         return None\n     # API のホストは認証側で決まり、Git の origin や GH_REPO のホストとは独立する。\n     host = last_flag(flags, \"hostname\") or gh_setting(env, \"GH_HOST\")\n-    base_host, base_repo = selected_repository(gh_setting(env, \"GH_REPO\"), \"\", remote)\n-    has_non_public_context = base_host != \"github.com\" or (remote is not None and remote.host != \"github.com\")\n+    base_host, base_repo = selected_repository(gh_setting(env, \"GH_REPO\"), \"\", repositories.default)\n+    has_non_public_context = base_host != \"github.com\" or repositories.has_other_host\n     if not host and has_non_public_context:\n         return None  # 複数のホストがありうる環境の認証設定までは調べない。\n     host = (host or \"github.com\").lower()\n@@ -354,7 +408,7 @@ def cli_api_comment(\n     return Comment(target, api_body(flags, segment, context)) if target else None\n \n \n-def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -> list[Comment]:\n+def bash_comments(command: str, context: lexer.Context, repositories: RepositoryContext) -> list[Comment]:\n     \"\"\"既存の字句分割を使い、引用の中ではなく実際に走るコマンドを読む。\"\"\"\n     scanned = lexer.scan(command)\n     if isinstance(scanned, lexer.Unreadable):\n@@ -363,6 +417,8 @@ def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -\n     if isinstance(tokens, lexer.Unreadable):\n         return []\n     comments = []\n+    written: set[str] = set()\n+    initial = context\n     for segment in lexer.split_segments(tokens, scanned.bodies):\n         env, words = lexer.split_command_prefixes(segment.words)\n         if words[:1] == (\"cd\",) or words[:2] == (\"builtin\", \"cd\"):\n@@ -371,30 +427,36 @@ def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -\n             return comments\n         read_comment = {(\"gh\", \"issue\"): cli_issue_comment, (\"gh\", \"api\"): cli_api_comment}.get(words[:2])\n         if read_comment is not None:\n-            comment = read_comment(env, segment, words[2:], context, remote)\n+            comment = read_comment(env, segment, words[2:], context, repositories)\n             if comment is not None:\n                 comments.append(comment)\n         context = lexer.remember_written(segment, context)\n+        if scanned.nested:\n+            written.update(os.path.realpath(os.path.join(context.base_dir, path)) for path in segment.written_to)\n+    # 走査結果にコマンド置換の位置はないので、親で書くファイルを後の内容で検査しない。\n+    nested_context = initial._replace(uncertain_files=initial.uncertain_files | written)\n     for nested in scanned.nested:\n-        comments.extend(bash_comments(nested, context, remote))\n+        comments.extend(bash_comments(nested, nested_context, repositories))\n     return comments\n \n \n-def findings(hook_input: dict, repo: str) -> list[str]:\n+def first_violation(hook_input: dict, repo: str) -> str | None:\n     \"\"\"実際の投稿候補だけを検査する。\"\"\"\n     tool, payload = hook_input.get(\"tool_name\"), hook_input.get(\"tool_input\")\n     if not isinstance(payload, dict):\n-        return []\n+        return None\n+    deadline = time.monotonic() + LOOKUP_BUDGET\n     if tool in (MCP_ADD, MCP_UPDATE):\n         comment = mcp_comment(tool, payload, repo)\n-        message = violation(repo, comment) if comment is not None else None\n-        return [message] if message else []\n+        return violation(repo, comment, deadline) if comment is not None else None\n     command = payload.get(\"command\")\n     if tool == \"Bash\" and isinstance(command, str):\n         context = lexer.context_for(hook_input, \"\")._replace(self_repo=repo)\n-        remote = cwd_remote(context.base_dir)\n-        return [message for comment in bash_comments(command, context, remote) if (message := violation(repo, comment))]\n-    return []\n+        repositories = repository_context(context.base_dir)\n+        for comment in bash_comments(command, context, repositories):\n+            if message := violation(repo, comment, deadline):\n+                return message\n+    return None\n \n \n def main() -> int:\n@@ -412,11 +474,10 @@ def main() -> int:\n     if origin is None or origin.host != \"github.com\":\n         return 0\n     urllib.request.install_opener(urllib.request.build_opener(NoRedirect()))\n-    messages = findings(hook_input, origin.repo)\n-    if not messages:\n+    message = first_violation(hook_input, origin.repo)\n+    if message is None:\n         return 0\n-    for message in dict.fromkeys(messages):\n-        print(f\"[issue-comment-format] {message}\")\n+    print(f\"[issue-comment-format] {message}\")\n     guidance = \"\\n\".join(f\"- {heading}\" for heading in HEADINGS)\n     print(f\"\\n1 行目を次の見出しのいずれか、2 行目を {SESSION_PREFIX}<URL> にしてください。\\n{guidance}\")\n     print(\"\\n書式と本文の説明: implementation-flow の issue-comment-format.md\")",
+          "patchLines": 276,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 1,
+          "patch": "@@ -170,11 +170,15 @@ class Segment(NamedTuple):\n \n \n class Context(NamedTuple):\n-    \"\"\"判定に要る周りの事実。`self_repo` が None なら、どのリポジトリも自分とみなす。\"\"\"\n+    \"\"\"判定に要る周りの事実。`self_repo` が None なら、どのリポジトリも自分とみなす。\n+\n+    `uncertain_files` は、実行順を確定できないため、現在の内容でも書き込み後の内容でも代用しないパス。\n+    \"\"\"\n \n     base_dir: str\n     self_repo: str | None\n     written: dict[str, str]\n+    uncertain_files: frozenset[str] = frozenset()\n \n \n class Finding(NamedTuple):\n@@ -811,6 +815,8 @@ def read_body_file(path: str, context: Context) -> str | Unreadable:\n     if UNSETTLED in path:\n         return Unreadable(f\"本文のパスが展開を含む（{path}）\")\n     full = os.path.join(context.base_dir, path)\n+    if context.uncertain_files and os.path.realpath(full) in context.uncertain_files:\n+        return Unreadable(\"コマンド置換と書き込みの順序を確定できない\")\n     if full in context.written:\n         return context.written[full]\n     if not os.path.isfile(full):",
+          "patchLines": 26,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/issue-comment-format.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 3,
+          "patch": "@@ -40,8 +40,9 @@ _N_ はフェーズなら 1〜8、計画の版なら 1 から始まる整数。\n ## 投稿前の検査\n \n - Claude の PreToolUse は、`mcp__github__add_issue_comment`・`mcp__github__update_issue_comment`、Bash の `gh issue comment`・`gh api` の REST コメント投稿（`POST repos/<owner>/<repo>/issues/<番号>/comments`）と本文編集（`PATCH repos/<owner>/<repo>/issues/comments/<ID>`）で、自リポジトリ宛の先頭 2 行だけを検査する。要約、ラベル、本文の中身は検査しない。URL の実在性も照会しない。\n-- `origin` が `github.com` のリポジトリを検査対象とする。先頭 2 行が正しい場合や、PR 専用経路・明示の PR URL・他リポジトリと分かる場合は照会しない。不正な書式で Issue と PR が共有する経路だけ、公開 GitHub API の読み取りで区別する。PR と確認できれば通す。確認できなければその旨を示して止める。PR 宛なら `gh pr comment` などの専用経路を使う。\n-- 人が画面で書くコメント、CI の投稿、既存コメントの一括書き直しは対象外。Bash はフックが読める直接の呼び出しに限り、別スクリプト・エイリアス・GraphQL や計算した宛先は判定しない。暗黙のリポジトリ名は作業ディレクトリの Git `origin` で確かめる。`gh api` のホストは `--hostname`、`GH_HOST` の順で見る。指定がなく `origin` や `GH_REPO` が別ホストを指す場合は認証先を推測せず、通常の GitHub 環境でのみ `github.com` を既定とする。\n-- 相対パスの本文ファイルはフック入力の作業ディレクトリから読む。同じ Bash 呼び出しの `cd` 以降は現在地が分からず検査しないため、移動と投稿を分け、投稿する呼び出しに正しい作業ディレクトリを指定する。\n+- フックを置いたリポジトリの、書き換え前の `origin` URL が `github.com` を指す場合に検査する。先頭 2 行が正しい場合や、PR 専用経路・明示の PR URL・他リポジトリと分かる場合は照会しない。不正な書式で Issue と PR が共有する経路だけ、公開 GitHub API の読み取りで区別する。PR と確認できれば通す。照会には 1 回のフックで合計 16 秒の予算を使い、拒否が確定したら後続は照会しない。確認できなければその旨を示して止める。PR 宛なら `gh pr comment` などの専用経路を使う。\n+- 人が画面で書くコメント、`gh issue comment` の本文フラグなし・エディタでの入力、CI の投稿、既存コメントの一括書き直しは対象外。Bash はフックが読める直接の呼び出しに限り、別スクリプト・エイリアス・GraphQL や計算した宛先は判定しない。\n+- 暗黙のリポジトリ名は作業ディレクトリの Git 設定を読み、`gh repo set-default` の設定または候補が一意の remote から確かめる。候補を絞れない場合は `gh issue comment` で Issue URL または `--repo` を使うか、`gh api` でパスの owner/repo を明示する。`gh api` のホストは `--hostname`、`GH_HOST` の順で見る。指定がなく Git の remote や `GH_REPO` が別ホストを指す場合は認証先を推測せず、通常の GitHub 環境でのみ `github.com` を既定とする。\n+- 相対パスの本文ファイルはフック入力の作業ディレクトリから読む。同じ Bash 呼び出しの `cd` 以降は現在地が分からず検査しない。コマンド置換で本文ファイルを読むとき、その外側で書き換える同じファイルは実行順を確定できないため未確認とする。ディレクトリの移動やファイルの書き込みと投稿は分け、投稿する呼び出しに正しい作業ディレクトリを指定する。\n - Bash の本文で見出しや URL を変数から組み立てる場合は、先に展開した結果を本文ファイルへ書き、そのファイルを投稿に使う。フックでは、先頭 2 行に含まれる未評価の変数を有効な書式として扱わない。\n - 参照できる作業セッションの URL が発行されない環境では、URL を作って埋めない。下書きを残して、人に共有するか URL が発行されるセッションに申し送る。",
+          "patchLines": 13,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -804,8 +897,18 @@
       "status": "kept"
     },
     {
+      "from": ".claude/hooks/lib/issue-assign-violations.py",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
       "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
       "to": ".claude/hooks/block-issue-comment-format.sh",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
       "status": "added"
     },
     {
@@ -815,7 +918,32 @@
     },
     {
       "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/pre-tool-use-deny.sh",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
       "to": ".claude/settings.json",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".github/scripts/lib/detector-report.sh",
       "status": "added"
     },
     {
