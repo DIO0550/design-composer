@@ -82,6 +82,8 @@ resume_checks
 node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||
   skip_following_checks "node が無いか古い(Node 24 未満)"
 run_check "Storybook の動作検証の判定表" node .github/scripts/verify-storybook-cases.mjs
+pnpm_usable || skip_following_checks "pnpm / node_modules が無い"
+run_check "UI 案と Storybook の画像比較の判定表" node .github/scripts/visual-parity-cases.mjs
 resume_checks
 
 # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。

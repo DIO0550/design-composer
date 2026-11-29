@@ -1,11 +1,14 @@
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, open, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { Result } from "../../src/utils/Result.ts";
-import { captureScreenshot, evaluateInPage, findChrome, openCdp, requestJson, serveStatic } from "./lib/storybook-browser.mjs";
+import { parseOptionPairs } from "./lib/cli-options.mjs";
+import {
+  captureFrame, evaluateInPage, requestJson, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles,
+} from "./lib/storybook-browser.mjs";
 
 /**
  * Storybook の index から、完全一致する story を探す。
@@ -72,7 +75,7 @@ export async function runSteps(steps, driver) {
   return Result.ok({ screenshots, checks });
 }
 
-const Viewport = { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false };
+const Viewport = { width: 1280, height: 720 };
 const RenderTimeoutMs = 10_000;
 const ObservationTimeoutMs = 5_000;
 const Usage = "node .github/scripts/verify-storybook.mjs (--story ID | --title TITLE --name NAME) [--steps FILE] [--storybook-dir DIR] [--out DIR]";
@@ -89,17 +92,11 @@ const invalidInput = (message) => Result.err({ kind: "invalid-input", message })
 const nonempty = (value) => typeof value === "string" && value.trim().length > 0;
 
 function parseArguments(args) {
-  const options = new Map();
-  for (let index = 0; index < args.length; index += 2) {
-    const key = args[index];
-    const value = args[index + 1];
-    const isValidOption = ["--story", "--title", "--name", "--steps", "--storybook-dir", "--out"].includes(key)
-      && !options.has(key) && nonempty(value) && !value.startsWith("--");
-    if (!isValidOption) {
-      return invalidInput(`不正な引数: ${key}`);
-    }
-    options.set(key, value);
+  const parsed = parseOptionPairs(args, ["--story", "--title", "--name", "--steps", "--storybook-dir", "--out"]);
+  if (!Result.isOk(parsed)) {
+    return parsed;
   }
+  const options = parsed.value;
   const id = options.get("--story");
   const title = options.get("--title");
   const name = options.get("--name");
@@ -147,71 +144,6 @@ function validateSteps(steps) {
     return Result.ok(steps);
   }
   return Result.ok([...steps, { kind: "capture", name: "final", description: "全手順を終えた画面" }]);
-}
-
-/** 専用プロファイルに書かれた CDP ポートを待つ。 */
-async function waitForDebugOrigin(profile, browserExited) {
-  const deadline = Date.now() + 15_000;
-  while (!browserExited() && Date.now() < deadline) {
-    const portText = await readFile(join(profile, "DevToolsActivePort"), "utf8").catch((error) => {
-      if (error.code === "ENOENT") {
-        return "";
-      }
-      return Promise.reject(error);
-    });
-    const port = Number(portText.match(/^(\d+)\r?\n/)?.[1]);
-    const isValidPort = Number.isInteger(port) && port > 0 && port <= 65535;
-    if (isValidPort) {
-      return Result.ok(`http://127.0.0.1:${port}`);
-    }
-    await sleep(50);
-  }
-  return Result.err({ kind: "browser-start", message: "Chrome の CDP ポートが開きませんでした" });
-}
-
-/** 各回で起動した Chrome だけを使い、終了後にそのプロファイルを削除する。 */
-async function withChrome(verify) {
-  const binary = findChrome();
-  const profile = await mkdtemp(join(tmpdir(), "verify-storybook-chrome-"));
-  try {
-    const chrome = spawn(binary, [
-      "--headless=new", "--disable-gpu", "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`, "about:blank",
-    ], { stdio: ["ignore", "ignore", "pipe"] });
-    let stderr = "";
-    chrome.stderr.setEncoding("utf8").on("data", (chunk) => {
-      stderr = (stderr + chunk).slice(-2000);
-    });
-    let ended = false;
-    const stopped = new Promise((resolve) => {
-      chrome.once("exit", () => {
-        ended = true;
-        resolve();
-      });
-      chrome.once("error", (error) => {
-        ended = true;
-        stderr = errorMessage(error);
-        resolve();
-      });
-    });
-
-    try {
-      const debuggerOrigin = await waitForDebugOrigin(profile, () => ended);
-      if (!Result.isOk(debuggerOrigin)) {
-        return Result.err({ ...debuggerOrigin.error, stderr: stderr.trim() });
-      }
-      return await verify(debuggerOrigin.value);
-    } finally {
-      if (!ended) {
-        chrome.kill("SIGTERM");
-        const force = setTimeout(() => chrome.kill("SIGKILL"), 2000);
-        await stopped;
-        clearTimeout(force);
-      }
-    }
-  } finally {
-    await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
-  }
 }
 
 function renderState(id) {
@@ -307,15 +239,6 @@ async function inspectElement(selector, action, pressedAt = null) {
     return { kind: "not-hittable" };
   }
   return { kind: "visible", x, y };
-}
-
-async function captureFrame(cdp, path) {
-  await evaluateInPage(cdp, () => new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));
-  }));
-  const { data } = await captureScreenshot(cdp);
-  await writeFile(path, Buffer.from(data, "base64"), { flag: "wx" });
-  return path;
 }
 
 function createBrowserDriver(cdp, out) {
@@ -444,18 +367,9 @@ function createBrowserDriver(cdp, out) {
   };
 }
 
-async function verifyInBrowser({ origin, story, steps, out }, debuggerOrigin) {
-  const target = await requestJson(`${debuggerOrigin}/json/new?about:blank`, { method: "PUT", signal: AbortSignal.timeout(5000) });
-  const webSocket = new URL(target.webSocketDebuggerUrl);
-  const debuggerPort = new URL(debuggerOrigin).port;
-  const isOwnDebugEndpoint = webSocket.protocol === "ws:"
-    && webSocket.hostname === "127.0.0.1" && webSocket.port === debuggerPort;
-  if (!isOwnDebugEndpoint) {
-    return Result.err({ kind: "browser-start", message: "起動した Chrome とは異なる接続先が返りました" });
-  }
-  const cdp = await openCdp(webSocket);
-  try {
-    await cdp.send("Emulation.setDeviceMetricsOverride", Viewport);
+async function inspectInBrowser({ origin, story, viewport = Viewport }, debuggerOrigin, inspect) {
+  return withChromeTab(debuggerOrigin, async (cdp) => {
+    await setCaptureViewport(cdp, viewport);
     const iframe = new URL("/iframe.html", origin);
     iframe.search = new URLSearchParams({ id: story.id, viewMode: "story" });
     const navigation = await cdp.send("Page.navigate", { url: iframe.href });
@@ -466,10 +380,8 @@ async function verifyInBrowser({ origin, story, steps, out }, debuggerOrigin) {
     if (!Result.isOk(ready)) {
       return ready;
     }
-    return await runSteps(steps, createBrowserDriver(cdp, out));
-  } finally {
-    cdp.close();
-  }
+    return inspect(cdp);
+  });
 }
 
 async function buildStorybook(directory) {
@@ -484,8 +396,7 @@ async function buildStorybook(directory) {
   });
 }
 
-async function verifyStory(config, steps, out) {
-  const build = config.options.get("--storybook-dir");
+async function withStorybookStory({ build, selector }, inspect) {
   const directory = build ? resolve(build) : await mkdtemp(join(tmpdir(), "verify-storybook-build-"));
   try {
     if (!build) {
@@ -494,28 +405,42 @@ async function verifyStory(config, steps, out) {
         return built;
       }
     }
-    const { server, origin } = await serveStatic(directory);
-    try {
+    return await withStaticFiles(directory, async (origin) => {
       const index = await requestJson(`${origin}/index.json`, { signal: AbortSignal.timeout(5000) });
-      const story = resolveStory(index, config.selector);
+      const story = resolveStory(index, selector);
       if (!Result.isOk(story)) {
         return story;
       }
-      const result = await withChrome((debuggerOrigin) => verifyInBrowser({ origin, story: story.value, steps, out }, debuggerOrigin));
+      const result = await inspect({ origin, story: story.value });
       if (!Result.isOk(result)) {
         return Result.err({ ...result.error, story: story.value.id });
       }
       return Result.ok({ story: story.value.id, ...result.value });
-    } finally {
-      const closed = new Promise((resolve) => server.close(resolve));
-      server.closeAllConnections();
-      await closed;
-    }
+    });
   } finally {
     if (!build) {
       await rm(directory, { recursive: true, force: true });
     }
   }
+}
+
+function verifyStory(config, steps, out) {
+  return withStorybookStory({ build: config.options.get("--storybook-dir"), selector: config.selector }, (source) =>
+    withChrome((debuggerOrigin) => inspectInBrowser(source, debuggerOrigin, (cdp) =>
+      runSteps(steps, createBrowserDriver(cdp, out)),
+    )),
+  );
+}
+
+/** 指定したビューポートで story の描画を待ち、最後の画面を一枚撮影する。 */
+export function captureStoryViewport({ id, storybookDir, viewport, debuggerOrigin, path }) {
+  return withStorybookStory({ build: storybookDir, selector: { id } }, (source) =>
+    inspectInBrowser({ ...source, viewport }, debuggerOrigin, async (cdp) => {
+      await waitForPageFonts(cdp);
+      await captureFrame(cdp, path);
+      return Result.ok({});
+    }),
+  );
 }
 
 async function main(args) {
