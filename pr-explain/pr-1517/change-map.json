@@ -4,7 +4,7 @@
   "headBranch": "feat/1487-visual-parity",
   "baseBranch": "main",
   "mergeBase": "39f7670bd84f2ba9d341c395ca1bd3ab67cc583b",
-  "head": "ce15051eac1ca498cdd0cc504fdd38946c2c2743",
+  "head": "ae06b9b27469aa8d5206f2c770df01d15eef1f79",
   "groups": [
     {
       "label": "ハーネス",
@@ -213,7 +213,7 @@
           "path": ".github/scripts/visual-parity-browser-cases.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 123,
+          "additions": 131,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -518,6 +518,26 @@
           "deletions": 0,
           "patch": "@@ -58,6 +58,9 @@ jobs:\n       - name: UI 案と Storybook の画像比較の判定表\n         run: node .github/scripts/visual-parity-cases.mjs\n \n+      - name: UI 案と Storybook の比較 CLI の実ブラウザ検査\n+        run: node --test .github/scripts/visual-parity-browser-cases.mjs\n+\n       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する\n       - name: Test with coverage\n         run: >-",
           "patchLines": 10,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "ae06b9b27469aa8d5206f2c770df01d15eef1f79",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T23:13:31+09:00",
+      "subject": "🧪 [Tests]: #1487 一時出力の検査を CLI が所有する領域に絞る",
+      "body": "- 自動出力専用の接頭辞を持つ領域の残骸だけを検出する\n- Chrome などの別用途の一時ファイルがあっても保持する\n\n背景:\nGitHub Actions の Chrome は同じ TMPDIR に別の一時ファイルを\n作るため、フォルダ全体を空とみなすと回帰なしでも失敗する。\n\n採用理由:\n製品側が削除すべき対象だけに期待を置き、所有範囲外は消さない。",
+      "files": [
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 2,
+          "patch": "@@ -98,10 +98,14 @@ async function expectCliFailure(result, kind, surface) {\n   });\n }\n \n+async function readAutomaticOutputNames(temporary) {\n+  return (await readdir(temporary)).filter((name) => name.startsWith(\"visual-parity-\"));\n+}\n+\n test(\"未知の UI 案では自動出力用の一時領域を残さない\", async () => {\n   await withComparisonFixture(async (fixture) => {\n     await expectCliFailure(compareFromCli(fixture, { screen: \"Unknown\" }), \"unknown-design\");\n-    assert.deepEqual(await readdir(fixture.temporary), []);\n+    assert.deepEqual(await readAutomaticOutputNames(fixture.temporary), []);\n     const unavailableTemporary = { ...fixture, temporary: join(fixture.root, \"unavailable\") };\n     await expectCliFailure(compareFromCli(unavailableTemporary, { screen: \"Unknown\" }), \"unknown-design\");\n   });\n@@ -109,8 +113,12 @@ test(\"未知の UI 案では自動出力用の一時領域を残さない\", asyn\n \n test(\"story が存在せず途中で失敗しても自動出力を残さない\", async () => {\n   await withComparisonFixture(async (fixture) => {\n+    const chromeFile = join(fixture.temporary, \".com.google.Chrome.fixture\");\n+    const chromeFileContents = \"CLI の管理外\";\n+    await writeFile(chromeFile, chromeFileContents);\n     await expectCliFailure(compareFromCli(fixture, { screen: \"Default\", story: \"missing--story\" }), \"capture-failed\", \"story\");\n-    assert.deepEqual(await readdir(fixture.temporary), []);\n+    assert.deepEqual(await readAutomaticOutputNames(fixture.temporary), []);\n+    assert.equal(await readFile(chromeFile, \"utf8\"), chromeFileContents);\n   });\n });\n ",
+          "patchLines": 30,
           "truncated": false
         }
       ]
