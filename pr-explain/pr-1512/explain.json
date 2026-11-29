@@ -1,0 +1,489 @@
+{
+  "version": 1,
+  "pr": 1512,
+  "sha": "07985d7381e94dcdda767a4836f998e62fab12a9",
+  "issue": 1481,
+  "overview": {
+    "title": "Issue の経過を見出しで読み分ける",
+    "lead": "Claude の投稿前に先頭の見出しとセッション URL を確かめます。人や CI が投稿するコメントには適用しません。",
+    "before": [
+      {
+        "text": "経過コメントが自由な形式でも、投稿時には止まらなかった"
+      }
+    ],
+    "after": [
+      {
+        "text": "Issue の最初の 2 行が違うと投稿前に止まり、使える見出しが表示される",
+        "message": "result"
+      },
+      {
+        "text": "正しい書式や明示の PR 経路に宛先の照会は足さない"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "共有経路の扱い",
+        "text": "Issue と PR が同じ投稿口を使うため、本文が外れたときだけ読み取りで区別する。",
+        "go": {
+          "kind": "flow",
+          "id": "ambiguous"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "gate",
+      "label": "投稿前の書式検査",
+      "role": "対象の Issue コメントの最初の 2 行を検査する。"
+    },
+    {
+      "id": "contract",
+      "label": "経過コメントの書式",
+      "role": "8 種類の見出しと、種類ごとの本文の書き方を定める。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".claude/settings.json",
+      "name": "投稿前の登録",
+      "role": "Claude の Bash と MCP の追加・編集を検査へつなぐ。",
+      "feature": "gate"
+    },
+    {
+      "path": ".claude/hooks/block-issue-comment-format.sh",
+      "name": "投稿前フック",
+      "role": "入力を検出器へ渡し、止める場合は Claude に理由を返す。",
+      "feature": "gate"
+    },
+    {
+      "path": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "name": "書式検出器",
+      "role": "書式と宛先を照合し、止めるべき投稿を選ぶ。",
+      "feature": "gate"
+    },
+    {
+      "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "name": "判定表",
+      "role": "投稿せずに入力と判定の対応を確かめる。",
+      "feature": "gate"
+    },
+    {
+      "path": ".claude/skills/implementation-flow/issue-comment-format.md",
+      "name": "書式の定義",
+      "role": "セッションが投稿前に参照する経過コメントの決まり。",
+      "feature": "contract"
+    }
+  ],
+  "actors": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "role": "共有経路のコメント先が PR か Issue かを示す。",
+      "status": "added"
+    }
+  ],
+  "messages": [
+    {
+      "id": "input",
+      "from": ".claude/settings.json",
+      "to": ".claude/hooks/block-issue-comment-format.sh",
+      "name": "投稿前の入力",
+      "code": "PreToolUse",
+      "via": "exec",
+      "kind": "cmd",
+      "status": "added",
+      "returns": "投稿コマンドまたは MCP の入力"
+    },
+    {
+      "id": "inspection",
+      "from": ".claude/hooks/block-issue-comment-format.sh",
+      "to": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "name": "書式の検査",
+      "code": "issue-comment-format-violations.py",
+      "via": "exec",
+      "kind": "qry",
+      "status": "added",
+      "returns": "本文の先頭 2 行と対象を判定"
+    },
+    {
+      "id": "lookup",
+      "from": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "to": "github",
+      "name": "宛先の照会",
+      "code": "GET /repos/{owner}/{repo}/issues/{number}",
+      "via": "http",
+      "kind": "qry",
+      "status": "added",
+      "returns": "Issue または PR の情報"
+    },
+    {
+      "id": "result",
+      "from": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "to": ".claude/hooks/block-issue-comment-format.sh",
+      "name": "検査結果",
+      "code": "permissionDecision: deny",
+      "via": "call",
+      "kind": "evt",
+      "status": "added",
+      "returns": "止める理由と使える見出し"
+    }
+  ],
+  "flows": [
+    {
+      "id": "valid",
+      "label": "正しい 2 行での投稿",
+      "steps": [
+        "input",
+        "inspection"
+      ],
+      "beforeSteps": [],
+      "gist": "書式が合えば、宛先の追加照会なく通ります。",
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2
+        }
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "label": "形式外の共有経路",
+      "steps": [
+        "input",
+        "inspection",
+        "lookup",
+        "result"
+      ],
+      "beforeSteps": [],
+      "gist": "宛先の種類を読み取り、実 Issue なら修正を案内します。PR と確認できれば投稿は対象外です。",
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2
+        },
+        {
+          "status": "added",
+          "afterStep": 3
+        },
+        {
+          "status": "added",
+          "afterStep": 4
+        }
+      ]
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "e7d4bd67816998d067045ed8d92525983a9dce59",
+      "phase": "prep",
+      "role": "検査が必要な入力を先に固定する",
+      "why": "本実装の判断を真似たテストにしないよう、通過するだけの状態で拒否条件が落ちることを確かめた。",
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "start": 131,
+          "end": 131,
+          "feature": "gate",
+          "text": "URL が無いときの RED ケース"
+        }
+      ]
+    },
+    {
+      "sha": "56087d039b8dc0ea25946089250adab8db24e064",
+      "phase": "core",
+      "role": "書式と対象を判定できるようにする",
+      "why": "8 種類は固定しつつ、共有経路が PR だった場合に別の規約を押し付けないため。",
+      "flows": [
+        "valid",
+        "ambiguous"
+      ]
+    },
+    {
+      "sha": "e1fe0abdf6544db122d8d017463fb6cf30f10f38",
+      "phase": "revise",
+      "role": "レビューで見つけた境界を明確にする",
+      "why": "条件の組み合わせで対象外を巻き込んだり、対象を取りこぼしたりしないため。"
+    },
+    {
+      "sha": "07985d7381e94dcdda767a4836f998e62fab12a9",
+      "phase": "revise",
+      "role": "レビューで見つけた境界を明確にする",
+      "why": "条件の組み合わせで対象外を巻き込んだり、対象を取りこぼしたりしないため。"
+    }
+  ],
+  "suites": [
+    {
+      "id": "cases",
+      "label": "Issue コメントの判定表",
+      "file": ".claude/hooks/lib/issue-comment-format-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "ok-heading",
+      "suite": "cases",
+      "name": "着手の見出しを通す",
+      "why": "正しい形式が通るだけでなく、余計な照会もないことを守る。",
+      "given": "着手の見出しと有効なセッション URL",
+      "when": "Claude に渡る投稿入力をフックへ渡す",
+      "then": "照会せず通る",
+      "techniques": [
+        "equivalence"
+      ],
+      "commit": "e7d4bd67816998d067045ed8d92525983a9dce59",
+      "covers": [
+        "inspection"
+      ],
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 131,
+        "end": 131,
+        "text": "pass||着手の見出しを通す|## 着手@@セッション: %URL%"
+      }
+    },
+    {
+      "id": "no-url",
+      "suite": "cases",
+      "name": "2 行目に URL が無ければ止める",
+      "why": "見出しが正しくてもセッションへ戻れないコメントを止める。",
+      "given": "見出しは正しく、2 行目の URL が空",
+      "when": "Claude に渡る投稿入力をフックへ渡す",
+      "then": "使える 8 見出しを示して拒否する",
+      "techniques": [
+        "boundary"
+      ],
+      "commit": "e7d4bd67816998d067045ed8d92525983a9dce59",
+      "covers": [
+        "result"
+      ],
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 143,
+        "end": 143,
+        "text": "deny|issues/1|2 行目に URL が無ければ止める|## 着手@@セッション:"
+      }
+    },
+    {
+      "id": "pr-allowed",
+      "suite": "cases",
+      "name": "MCP の投稿が PR の会話なら書式を検査しない",
+      "why": "Issue と同じ投稿口を使う PR にも書式を課さない。",
+      "given": "不正な本文で共有経路を呼び、宛先は PR",
+      "when": "Claude に渡る投稿入力をフックへ渡す",
+      "then": "通る",
+      "techniques": [
+        "regression"
+      ],
+      "commit": "e7d4bd67816998d067045ed8d92525983a9dce59",
+      "covers": [
+        "lookup"
+      ],
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 165,
+        "end": 165,
+        "text": "pass|issues/2|mcp__github__add_issue_comment|MCP の投稿が PR の会話なら書式を検査しない|{\"owner\":\"@OWNER\",\"repo\":\"@REPO\",\"issue_number\":2,\"body\":\"不正なコメント\"}"
+      }
+    },
+    {
+      "id": "unknown-target",
+      "suite": "cases",
+      "name": "共有経路で宛先不明なら PR 専用経路を案内して止める",
+      "why": "未確認を Issue と断定して案内しない。",
+      "given": "不正な本文で共有経路を呼び、宛先の情報を取得できない",
+      "when": "Claude に渡る投稿入力をフックへ渡す",
+      "then": "止めて PR 専用経路を案内する",
+      "techniques": [
+        "error"
+      ],
+      "commit": "e7d4bd67816998d067045ed8d92525983a9dce59",
+      "covers": [
+        "result"
+      ],
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 177,
+        "end": 177,
+        "text": "deny|issues/3|Bash|共有経路で宛先不明なら PR 専用経路を案内して止める|gh api 'repos/{owner}/{repo}/issues/3/comments' -f 'body=不正なコメント'"
+      }
+    }
+  ],
+  "calls": {
+    "gist": "書式が合わず宛先が共用のときだけ、読み取りを挟む。",
+    "boxes": [
+      {
+        "id": "hook",
+        "name": "投稿前フック",
+        "role": "Claude の実行前の入力を受け取る。",
+        "module": ".claude/hooks/block-issue-comment-format.sh",
+        "status": "added",
+        "now": "検出器の報告を拒否の理由にする"
+      },
+      {
+        "id": "check",
+        "name": "検出器",
+        "role": "見出し、セッション URL、対象経路を見る。",
+        "module": ".claude/hooks/lib/issue-comment-format-violations.py",
+        "status": "added",
+        "now": "必要なときだけ共有経路の宛先を確認する"
+      }
+    ],
+    "edges": [
+      {
+        "id": "hook-check",
+        "from": "hook",
+        "to": "check",
+        "code": "python3 issue-comment-format-violations.py",
+        "status": "added",
+        "now": "入力を JSON で渡す"
+      }
+    ]
+  },
+  "impact": {
+    "title": "投稿前に直せる Issue の経過コメント",
+    "lead": "あとから Issue を開いた人が、コメントの種類と元の作業を辿りやすくなります。",
+    "changed": {
+      "before": [
+        {
+          "text": "最初の行だけではコメントの種類が分からないことがあった"
+        }
+      ],
+      "after": [
+        {
+          "text": "8 種類の見出しで始まり、次の行にセッションの URL がある",
+          "message": "inspection"
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1481,
+          "text": "経過コメントの書式と検査の範囲"
+        },
+        {
+          "issue": 1482,
+          "text": "判断待ちと決定ログの具体的な運用"
+        }
+      ],
+      "primers": [
+        "pre-tool",
+        "shared-path"
+      ]
+    },
+    "kept": [
+      {
+        "text": "PR の会話コメントは Issue の書式の対象外です。",
+        "tests": [
+          "pr-allowed"
+        ]
+      },
+      {
+        "text": "人が書くコメントと CI が投稿するコメントには適用されません。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "pre-tool",
+      "kind": "language",
+      "category": "Claude のツール実行",
+      "label": "PreToolUse",
+      "gist": "操作を実行する前に、ツール名と入力を受け取って判断する仕組みです。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "拒否の判断と理由を返すと、元の操作は実行されず、Claude が直すべき点を受け取れます。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/settings.json",
+          "text": "Bash、MCP の追加、MCP の編集を検査に接続している箇所。"
+        }
+      ]
+    },
+    {
+      "id": "shared-path",
+      "kind": "codebase",
+      "category": "投稿先の区別",
+      "label": "Issue と PR の共有経路",
+      "status": "added",
+      "gist": "GitHub では Issue と PR の会話の一部が、同じ REST の投稿経路を使います。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "パスに issues と書いてあるだけでは番号の種類は分かりません。書式に問題があるときにだけ、読み取りで対象を判断します。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-violations.py",
+          "text": "共有経路で不正な本文のときにだけ、宛先を読み取る。"
+        }
+      ],
+      "tests": [
+        "pr-allowed",
+        "unknown-target"
+      ],
+      "flows": [
+        "ambiguous"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "line",
+      "kind": "yesno",
+      "title": "URL の行",
+      "prompt": "セッション URL が 3 行目にあれば通る。",
+      "holds": false,
+      "why": "1 行目は見出し、2 行目は URL と決まっています。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/issue-comment-format.md"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "kind": "choice",
+      "title": "照会の条件",
+      "prompt": "追加で宛先を調べるのはどれですか。",
+      "options": [
+        "正しい書式の投稿",
+        "人がブラウザーで書く投稿",
+        "書式外で、Issue と PR の共有経路を使う投稿",
+        "明示的な PR 専用経路での投稿"
+      ],
+      "answer": 3,
+      "why": "共有経路だけでは PR と Issue を区別できず、書式が正しければ区別する必要もありません。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "ambiguous"
+        }
+      ]
+    }
+  ]
+}
