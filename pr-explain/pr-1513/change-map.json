@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1513,
+  "headBranch": "chore/harness-record-pr-1512",
+  "baseBranch": "main",
+  "mergeBase": "73f8a8c1a0b1e43dc5d22a6333c4979c078ffe32",
+  "head": "1500940eecb3b678ae902c78f31624e24772eabb",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1512.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 195,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "1500940eecb3b678ae902c78f31624e24772eabb",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T15:47:47+09:00",
+      "subject": "📝 [Doc]: PR #1512 のハーネス記録を追加する",
+      "body": "- bot のレビュー 6 件と、実装中の検証・手戻りを出どころ別に記録する\n- PR #1512 の結果を残し、規約やフックの追加介入は行わない",
+      "files": [
+        {
+          "path": "harness/records/pr-1512.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 195,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,195 @@\n+# PR #1512 Issue の経過コメントを投稿前に検査する\n+\n+- マージ日: 2026-11-29\n+- 関連 Issue: #1481\n+- 差分規模: 18 ファイル / +923 -47\n+\n+## ゴールと結果\n+\n+Claude の Issue 経過コメントを、先頭の 8 種類の見出しと 2 行目のセッション URL から読み分けられるようにした。書式の詳細は実装時に参照する文書へ置き、常時ロードの規約は変えていない。PreToolUse は対応する Bash・MCP 経路の先頭 2 行を検査する。人の対話入力・CI・PR コメントは対象外。Issue と PR が共有する経路で、書式外の候補だけ公開 API を読んで区別する。\n+\n+GitHub のレビュー本文・インライン・PR 会話と作業セッションを確認した。人の技術指摘はなく、bot のインライン指摘は 6 件（Codex 2 件、Devin 4 件）。修正コミット `5bc2e7094` で対応し、すべて返信・解決済み。初版と修正版で取得した [GitHub CI](https://github.com/DIO0550/design-composer/pull/1512/checks) は失敗なし。最終版の判定表 86 ケース、厳格 pre-push 41 検査、Vitest 6,136 件は通過。Claude Code の自動発火と実投稿は未実測。\n+\n+## 指摘\n+\n+### 1. 計画が別 repo と別ホストを誤認しうる\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: プレースホルダーを無条件で自リポジトリとみなすと、`GH_REPO` やホスト指定を取り違える。計画 v2 で宛先を先に解決し、対象外なら照会しないケースを追加した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 3〜4\n+\n+### 2. 判定表だけでは Claude への登録漏れに気づけない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: スクリプト単体が通っても PreToolUse の設定漏れは検出できない。登録を仕様の固定工程に移し、Bash と MCP の投稿・編集の 3 経路を判定表に含めた。\n+- 既存ルール: `.claude/agents/plan-reviewer.md` のテストの観点\n+\n+### 3. 共有経路の確認不能を Issue 確定と区別していない\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: Issue か PR か確認不能でも Issue と決めつけない。明示的な PR 経路は照会せず通し、確認不能時は専用経路を案内することにした。編集時も同一 repo の数値 ID から固定 API の宛先を作り直す。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 3〜4\n+\n+### 4. テストの URL 正規化が HTTP メソッドも小文字にした\n+\n+- 分類: `test`\n+- 出どころ: `自己修正`\n+- 内容: 実装前の判定表は期待ログ全体を小文字化しており、初めて照会すると実測の GET と一致しなかった。URL だけを小文字にし、修正後の仮実装で想定の拒否 16 件だけが落ちることを再確認した。\n+- 既存ルール: rules/testing.md「assert は『落ちうるか』と『1つの仕様か』で見る」\n+\n+### 5. 暗黙の Bash 投稿を設置先の repo で判定していた\n+\n+- 分類: `over-guard`\n+- 出どころ: `レビュー（over-guard-reviewer）`\n+- 形の名前: 仕様の範囲外への拡張\n+- 内容: 別 repo の作業ディレクトリから番号や REST プレースホルダーで投稿すると、フック設置先の Issue として照会・拒否した。Bash の作業ディレクトリと設置先を分けた。\n+- 既存ルール: `.claude/agents/over-guard-reviewer.md` の過剰なブロックの観点\n+\n+### 6. 未展開の変数を URL のホストとして認めていた\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 形の名前: ゴールを満たしているか\n+- 内容: Bash の字句解析が置いた未確定マーカーをホストとして認め、展開後はホストなしになりうる入力を通した。マーカーの拒否は最初の 2 行に限定した。\n+- 既存ルール: `.claude/agents/solution-reviewer.md` のゴールの観点\n+\n+### 7. 書式文書が要求するホストを Bash 経路で保証していなかった\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 形の名前: `tooling-rule-scope-gap`\n+- 内容: 別の観点からも、Bash の未評価変数が URL のホストとして通ることを再現。確定した本文を渡す手順と、2 行目の拒否・3 行目以降の許可を揃えた。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 8. 文書上の自リポジトリ限定と別 checkout からの挙動が違った\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 形の名前: `tooling-rule-scope-gap`\n+- 内容: 別 repo の checkout にいても、暗黙指定だけ設置側の repo を宛先としていた。明示指定と作業ディレクトリ由来の指定を分け、適用範囲を確認した。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 9. 別 repo 向けの操作で設置先の API に問い合わせていた\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（security-reviewer）`\n+- 内容: 別の Git origin を持つ一時 repo で番号指定と API のプレースホルダーを実行入力に使うと、設置先の API に不必要な GET が発生した。明示の自 repo 指定を変えず、暗黙の宛先だけ実際の作業場所に寄せた。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 10. 拒否 JSON の生成が 3 本目に重複した\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 内容: Issue 作成・assign と同じ PreToolUse の拒否 JSON を新しいフックにも複製していた。フック全体には手を広げず、jq に依存しない出力関数だけを共有した。\n+- 既存ルール: rules/coding.md「実装の基本ルール」\n+\n+### 11. Issue 作成用の JSON 解釈も共通化する案が出た\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 内容: 不採用。作成用の処理はラベルも解釈する。JSON 本文取得まで共通化すると今回の範囲を広げるため、既存の字句解析・本文取得の再利用までとした。\n+- 既存ルール: rules/coding.md「実装の基本ルール」\n+\n+### 12. 宛先を返す名前から通信が読み取れなかった\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 内容: `destination` は既存の値を読むだけに見えたが、実際は最大 2 回の GET をする。呼び出し側で読み取りの発生が分かる `lookup_comment_destination` にした。\n+- 既存ルール: rules/naming.md「名前と実体を一致させる」\n+\n+### 13. MCP のリアクション除外が複合条件に埋もれた\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 内容: 文字列の本文を持つかという確認に、追加ツールのリアクション操作かという別の判断を重ねていた。リアクション条件を `is_reaction` と名付けた。\n+- 既存ルール: rules/naming.md「条件を組んだ式に名前を付ける」\n+\n+### 14. 短いタイムアウトで実際の API 応答を取り逃がした\n+\n+- 分類: `harness`\n+- 出どころ: `自己修正`\n+- 内容: 2 秒では実際の読み取りで Issue・PR とも確認不能だったが、この環境で 6 秒にすると約 5 秒台で応答した。上限付きの 8 秒に変更し、合成 PreToolUse 入力で実 Issue の拒否と実 PR の通過を再確認した。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 15. 作業ディレクトリを変えた後の相対本文ファイルを誤って読めた\n+\n+- 分類: `over-guard`\n+- 出どころ: `レビュー（security-reviewer）`\n+- 内容: 第 2 周で、同じ Bash 呼び出しの `cd` 後に明示宛先で相対本文を渡すと、移動前のパスを参照する点を指摘。移動後の呼び出しを推測で検査せず、別ツール呼び出しに分ける制約を明記した。\n+- 既存ルール: `.claude/agents/over-guard-reviewer.md` の過剰なブロックの観点\n+\n+### 16. REST の送信先ホストに origin と GH_REPO を混ぜた\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 内容: 実際の gh と現行実装では、送信先ホストは認証設定またはホスト指定で決まり、owner/repo の展開とは別だった。第 3 周で分離し、曖昧なホストは明示指定を案内した。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 17. 対話で本文を書く前に拒否した\n+\n+- 分類: `over-guard`\n+- 出どころ: `レビュー（bot）`\n+- 内容: 本文フラグがない対話と `--editor` を未入力のまま拒否していた。対話は検査から除き、明示した空の本文・ファイルは検査する。[Codex の指摘](https://github.com/DIO0550/design-composer/pull/1512#discussion_r4729906477)。\n+- 既存ルール: `.claude/skills/implementation-flow/issue-comment-format.md`「投稿前の検査」\n+\n+### 18. コマンド置換の投稿に後続のファイル内容を使った\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 内容: 投稿後に正しい本文でファイルを上書きすると、上書き前の不正な投稿を通しうる。順序が確定できない本文は未確認扱いにした。[Codex の指摘](https://github.com/DIO0550/design-composer/pull/1512#discussion_r4729906478)。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 19. gh の既定リモートを origin だと仮定した\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 内容: gh で `upstream` を既定にしていると、番号と REST のプレースホルダーで自 repo に向かう投稿を見落とした。保存された既定を読み、選び切れない場合は明示指定を案内した。[Devin の指摘](https://github.com/DIO0550/design-composer/pull/1512#discussion_r4729907094)。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 20. 接続用の URL 書き換えで検査対象まで変わった\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 内容: `git remote get-url` は `insteadOf` を適用するため、接続用プロキシ経由だと明示 MCP 投稿まで素通りし、判定表も利用者設定に左右された。書き換え前の URL と独立した Git fixture に変更した。[Devin の指摘](https://github.com/DIO0550/design-composer/pull/1512#discussion_r4729907096)。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 21. PR と確認して通すテストが照会ゼロでも通った\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 内容: 通過時の空ログを常に許容していた。PR と確認して通すときは必要な GET、適正書式や対象外のときは照会なしを、実際のログと厳密に比較する。[Devin の指摘](https://github.com/DIO0550/design-composer/pull/1512#discussion_r4729907100)。\n+- 既存ルール: rules/testing.md「assert は『落ちうるか』と『1つの仕様か』で見る」\n+\n+### 22. 拒否後も残りの候補を直列に照会した\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 内容: 1 回の Bash 入力で拒否が確定しても、後続の候補に GET を重ねていた。最初の拒否で打ち切り、編集時の 2 回の GET も共通の 16 秒の予算に含めた。[Devin の指摘](https://github.com/DIO0550/design-composer/pull/1512#discussion_r4729907104)。\n+- 既存ルール: なし（個別照会に制限はあったが、全体の予算はなかった）\n+\n+### 23. 書き換え前でも複数の origin URL で最後を拾った\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 内容: bot 指摘の修正を再検証したところ、`git config --get` は最後の値を返し、先頭の fetch URL と違うことが分かった。全値から先頭を取り、自 repo の誤通過と別 repo の誤拒否の両方をテストした。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+## 手戻り\n+\n+- [計画 v2](https://github.com/DIO0550/design-composer/issues/1481#issuecomment-7249869073) で、他 repo と別ホストの扱い、確認不能時の案内、PreToolUse の配線検査を追加した。仕様の固定では仮実装で拒否 16 件だけが落ち、実装後は通過した。\n+- [実装検証](https://github.com/DIO0550/design-composer/issues/1481#issuecomment-7250131751) は 3 周。暗黙の宛先、未展開変数、Bash の作業場所と API ホストを修正した。[第 3 周](https://github.com/DIO0550/design-composer/issues/1481#issuecomment-7250158319) で採用 0 件となり、隔離環境で 8 つの判定の変更を判定表が検出することを確認した。\n+- bot のレビュー後は旧実装で回帰 13 件を再現し、追検証で複数 origin URL の誤通過・誤拒否 2 件も再現した。修正後の 86 ケースは全通過。意図した RED は CI 失敗には含めない。\n+- 作業環境の既定 pnpm 11 では依存を揃えられず、この操作が加えたワークスペース設定の変更を戻した。プロジェクト指定の pnpm 10.33.0 に揃えて、ソースや設定を変更せずに全検査を実行した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+作業は Codex で行い、対象セッションの Claude Code 発火ログの見出しを確認できなかった。Codex 上のサブエージェント呼び出しは発火回数に代用していない。\n+\n+## 規約への反映\n+\n+無し。PR #1512 本体での書式・フックの実装とは別に、この記録を理由とする規約やフックへの追加介入は行っていない。",
+          "patchLines": 196,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
