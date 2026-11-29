@@ -15,12 +15,23 @@
       },
       {
         "text": "承認済みの仕様を変える判断と、意図した視覚差分かどうかの判断は、人が行います。"
+      },
+      {
+        "text": "撮影された画像だけでなく比較元を確かめ、再撮影で承認した差分が変わっていないかを確認します。競合解消を中断した場合は、元の作業を保全して再開します。"
       }
     ],
     "highlights": [
       {
         "title": "PR 公開後の判断",
         "text": "変更・競合・新しいレビューがあれば、最新リビジョンで状態を取り直します。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/pr-babysit.md"
+        }
+      },
+      {
+        "title": "中断した競合解消",
+        "text": "開始時の二つのコミットを照合して、元の場所で続けるか、別の作業ツリーで取り込み直すかを決めます。",
         "go": {
           "kind": "file",
           "path": ".claude/skills/implementation-flow/pr-babysit.md"
@@ -77,5 +88,5 @@
     }
   ],
   "pr": 1518,
-  "sha": "b562ac748a9c6e6fec01646939fadede468d740a"
+  "sha": "d8b5d4ab779d5fac0ffa773b13a003c319700fc5"
 }
