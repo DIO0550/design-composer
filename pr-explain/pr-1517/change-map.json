@@ -1,0 +1,904 @@
+{
+  "version": 2,
+  "pr": 1517,
+  "headBranch": "feat/1487-visual-parity",
+  "baseBranch": "main",
+  "mergeBase": "39f7670bd84f2ba9d341c395ca1bd3ab67cc583b",
+  "head": "2d51d518fc6e16858750be2a73d34d3f1bfdb7bd",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/visual-parity/SKILL.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/cli-options.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 17,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/storybook-browser.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 129,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 39,
+          "deletions": 114,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 205,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/visual-parity.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 226,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "index.html",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "1b0e789f3a07182483fcdfbf16d19b8a655941cf",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T22:47:28+09:00",
+      "subject": "🧪 [Tests]: #1487 UI 案との画像比較の仕様を固定",
+      "body": "- 六画面の指定、差分、寸法不一致、撮影失敗、出力先の保護を固定する\n- 依存が導入される CI と pre-push の判定表に配線する\n\n背景:\nUI 案と story の比較は main 基準の視覚差分とは別に検証する必要がある。\n\n採用理由:\n既知の小さな PNG で差分の件数と出力を確認し、実装前に失敗を観測する。\n\n影響とトレードオフ:\nこのコミット単体では新しい判定表が期待どおり失敗する。",
+      "files": [
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 163,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,163 @@\n+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from \"node:fs/promises\";\n+import { tmpdir } from \"node:os\";\n+import { join } from \"node:path\";\n+import { isDeepStrictEqual } from \"node:util\";\n+import { Result } from \"../../src/utils/Result.ts\";\n+import { resolveDesignScreen, runVisualParity } from \"./visual-parity.mjs\";\n+\n+const DesignLabels = [\"Default\", \"Assets\", \"Assets · Instance\", \"Tokens\", \"Error\", \"Context menu\"];\n+const DefaultStory = \"features-editor-openeddocumenteditor--default\";\n+const BlackPixels = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAC0lEQVR4nGNgAAMAAAcAAbKGrPQAAAAASUVORK5CYII=\", \"base64\");\n+const ChangedPixel = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4//8/AwMDAA74Av7Ji4P1AAAAAElFTkSuQmCC\", \"base64\");\n+const NarrowerPixels = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC\", \"base64\");\n+const FixtureViewport = { width: 2, height: 1 };\n+const ResultFiles = [\"design.png\", \"diff.png\", \"report.json\", \"story.png\"];\n+\n+/** 比較を一回ずつ隔離し、出力する前に存在しないディレクトリを渡す。 */\n+async function withComparisonDirectory(verify) {\n+  const root = await mkdtemp(join(tmpdir(), \"visual-parity-cases-\"));\n+  try {\n+    return await verify({ design: \"Default\", story: DefaultStory, out: join(root, \"comparison\") });\n+  } finally {\n+    await rm(root, { recursive: true, force: true });\n+  }\n+}\n+\n+/** ブラウザ撮影の代わりに既知のピクセルを持つ PNG を書き出す。 */\n+function captureFixture(storyPng) {\n+  return async ({ designPath, storyPath }) => {\n+    await Promise.all([writeFile(designPath, BlackPixels), writeFile(storyPath, storyPng)]);\n+    return Result.ok(FixtureViewport);\n+  };\n+}\n+\n+/** 3 枚の PNG、差の画素数、レポートが比較結果と一致するかを確かめる。 */\n+async function compareFixture(storyPng, expected) {\n+  return withComparisonDirectory(async (request) => {\n+    const result = await runVisualParity(request, captureFixture(storyPng));\n+    if (!Result.isOk(result)) {\n+      return result.error.kind;\n+    }\n+    const files = (await readdir(request.out)).sort();\n+    if (!isDeepStrictEqual(files, ResultFiles)) {\n+      return \"incomplete-output\";\n+    }\n+    const [design, story, diff, report] = await Promise.all([\n+      readFile(join(request.out, \"design.png\")),\n+      readFile(join(request.out, \"story.png\")),\n+      readFile(join(request.out, \"diff.png\")),\n+      readFile(join(request.out, \"report.json\"), \"utf8\").then(JSON.parse),\n+    ]);\n+    const pngHeader = BlackPixels.subarray(0, 24);\n+    const capturesMatch = design.equals(BlackPixels) && story.equals(storyPng);\n+    const diffIsPngOfSameSize = diff.subarray(0, 24).equals(pngHeader);\n+    const countMatches = result.value.diffPixels === expected.diffPixels && report.diffPixels === expected.diffPixels;\n+    const statusMatches = result.value.status === expected.status && report.status === expected.status;\n+    const hasExpectedProof = capturesMatch && diffIsPngOfSameSize && countMatches && statusMatches;\n+    if (!hasExpectedProof) {\n+      return \"incorrect-output\";\n+    }\n+    return `${expected.status}-with-3-png`;\n+  });\n+}\n+\n+const VisualParityCases = [\n+  {\n+    label: \"UI 案の六つの名前をその画面として解決する\",\n+    expected: \"accepted-six\",\n+    measure() {\n+      const resolved = DesignLabels.map((label) => resolveDesignScreen(label));\n+      const failure = resolved.find((result) => !Result.isOk(result));\n+      if (failure) {\n+        return failure.error.kind;\n+      }\n+      const actual = resolved.map(({ value }) => value);\n+      return isDeepStrictEqual(actual, DesignLabels) ? \"accepted-six\" : \"different-label\";\n+    },\n+  },\n+  {\n+    label: \"UI 案にない名前を拒否する\",\n+    expected: \"unknown-design\",\n+    measure() {\n+      const result = resolveDesignScreen(\"__proto__\");\n+      return Result.isOk(result) ? \"accepted\" : result.error.kind;\n+    },\n+  },\n+  {\n+    label: \"同寸の画像に違う画素があれば画素数と三枚の PNG を出す\",\n+    expected: \"different-with-3-png\",\n+    measure: () => compareFixture(ChangedPixel, { status: \"different\", diffPixels: 1 }),\n+  },\n+  {\n+    label: \"同一の画像なら差をゼロとし三枚の PNG を出す\",\n+    expected: \"match-with-3-png\",\n+    measure: () => compareFixture(BlackPixels, { status: \"match\", diffPixels: 0 }),\n+  },\n+  {\n+    label: \"寸法の違う画像を比較の失敗として返す\",\n+    expected: \"dimension-mismatch\",\n+    measure: () => withComparisonDirectory(async (request) => {\n+      const result = await runVisualParity(request, captureFixture(NarrowerPixels));\n+      return Result.isOk(result) ? \"compared\" : result.error.kind;\n+    }),\n+  },\n+  {\n+    label: \"既存の出力先を拒否し内容を残す\",\n+    expected: \"refused-output\",\n+    measure: () => withComparisonDirectory(async (request) => {\n+      const contents = \"別の作業の記録\";\n+      const marker = join(request.out, \"keep.txt\");\n+      await mkdir(request.out);\n+      await writeFile(marker, contents);\n+      const result = await runVisualParity(request, captureFixture(ChangedPixel));\n+      const files = await readdir(request.out).catch(() => []);\n+      const saved = await readFile(marker, \"utf8\").catch(() => \"\");\n+      const preservesOutput = isDeepStrictEqual(files, [\"keep.txt\"]) && saved === contents;\n+      if (!preservesOutput) {\n+        return \"changed-output\";\n+      }\n+      return Result.isOk(result) ? \"compared\" : result.error.kind;\n+    }),\n+  },\n+  {\n+    label: \"story の撮影に失敗したら比較結果を出さない\",\n+    expected: \"capture-failed\",\n+    measure: () => withComparisonDirectory(async (request) => {\n+      const result = await runVisualParity(request, async ({ designPath }) => {\n+        await writeFile(designPath, BlackPixels);\n+        return Result.err({ kind: \"capture-failed\", surface: \"story\", message: \"撮影できない story\" });\n+      });\n+      const files = await readdir(request.out).catch(() => []);\n+      const fabricatedPng = files.includes(\"diff.png\") || files.includes(\"story.png\");\n+      const report = await readFile(join(request.out, \"report.json\"), \"utf8\")\n+        .then(JSON.parse, () => ({}));\n+      const fabricatedVerdict = \"diffPixels\" in report || [\"match\", \"different\"].includes(report.status);\n+      const fabricatedOutput = fabricatedPng || fabricatedVerdict;\n+      if (fabricatedOutput) {\n+        return \"fabricated-output\";\n+      }\n+      return Result.isOk(result) ? \"compared\" : result.error.kind;\n+    }),\n+  },\n+];\n+\n+const caseId = process.argv[2];\n+const selected = caseId === undefined\n+  ? VisualParityCases\n+  : VisualParityCases.filter((_test, index) => String(index + 1) === caseId);\n+if (selected.length === 0) {\n+  console.error(`比較の判定表にケース ${caseId} はありません`);\n+  process.exitCode = 1;\n+}\n+for (const { label, expected, measure } of selected) {\n+  const actual = await Promise.resolve().then(measure).catch((error) => {\n+    console.error(error);\n+    return \"broken\";\n+  });\n+  if (actual === expected) {\n+    console.log(`ok   ${label}`);\n+    continue;\n+  }\n+  console.log(`NG   expected=${expected} got=${actual}  ${label}`);\n+  process.exitCode = 1;\n+}",
+          "patchLines": 164,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/visual-parity.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 22,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,22 @@\n+import { Result } from \"../../src/utils/Result.ts\";\n+\n+/**\n+ * UI 案の画面名を確定する。\n+ *\n+ * @param label 比較対象として入力された画面名\n+ * @returns 確定した画面名、または未知の画面を表す失敗\n+ */\n+export function resolveDesignScreen(_label) {\n+  return Result.err({ kind: \"not-run\" });\n+}\n+\n+/**\n+ * 指定した画面を撮影し、差分の画像と比較結果を出力する。\n+ *\n+ * @param request 比較する画面名・story ID と、新規出力先の指定\n+ * @param captureScreens 画面名・story ID・両撮影先を受け取り、ビューポートまたは失敗を返す撮影口\n+ * @returns 比較結果、または実行できなかった理由\n+ */\n+export async function runVisualParity(_request, _captureScreens) {\n+  return Result.err({ kind: \"not-run\" });\n+}",
+          "patchLines": 23,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -55,6 +55,9 @@ jobs:\n       - name: oxlint の設定の判定表\n         run: bash .github/scripts/oxlint-config-cases.sh\n \n+      - name: UI 案と Storybook の画像比較の判定表\n+        run: node .github/scripts/visual-parity-cases.mjs\n+\n       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する\n       - name: Test with coverage\n         run: >-",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -26,6 +26,7 @@ run_check \"oxlint\" pnpm run lint\n run_check \"biome\" pnpm exec biome check\n # .oxlintrc.json の判定表。node_modules の oxlint を呼ぶので、ここに置く。\n run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-cases.sh\n+run_check \"UI 案と Storybook の画像比較の判定表\" node .github/scripts/visual-parity-cases.mjs\n resume_checks\n \n run_check \"テスト規約\" bash .claude/hooks/lib/test-rules-scan.sh src",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "dcdc20cc5597af4f2fdff60dc40a56b1667380d7",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T22:47:39+09:00",
+      "subject": "✨ [New Feature]: #1487 UI 案と Storybook を同じ寸法で比較",
+      "body": "- UI 案の六画面から指定の枠を切り出し、Storybook と同じ寸法で撮る\n- 既存の撮影・描画完了待ちと ODiff を使って差の画像と結果を残す\n- 撮影から修正までの手順と、残す差を承認・記録する方法を追加する\n\n背景:\nUI 案と Storybook を比べるたびに、撮る範囲、寸法、差分出力を\n個別に揃える必要があった。\n\n採用理由:\n原本の画面枠を基準とし、同じブラウザ条件で Storybook を撮る。\n上帯など比較範囲に含まれる表示は変えず、許容差も足さない。\n\n代替案:\nmain の VRT を使う案は、ベースラインと比較結果の意味が異なる。\n画像の縮尺変更やフォント差を隠す案は、本来確認する差を消す。\n\n影響とトレードオフ:\n実際のサンプルや選択状態が異なると差の画素数にも含まれる。\n既存 VRT の設定や製品 UI は変更しない。",
+      "files": [
+        {
+          "path": ".claude/skills/visual-parity/SKILL.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,32 @@\n+---\n+name: visual-parity\n+description: \"Design Composer の UI 案と対応する Storybook の画面を同じビューポートで撮影し、3枚の PNG と差の画素数を残す。実装を UI 案に揃えるとき、差の場所を調べるときに使う。\"\n+---\n+\n+# UI 案と Storybook を比べる\n+\n+[UI 表示確認規約](../../../rules/ui-verification.md)に従い、[UI 案](../../../docs/Design%20Composer.html)で画面と状態を確かめる。編集画面全体が表示され、同じ状態にできる story を選ぶ。操作後の状態なら、その操作を `play` で再現する story を選ぶ。操作途中の見え方を確かめるときは [verify-storybook](../verify-storybook/SKILL.md) を使う。\n+\n+## 撮る\n+\n+リポジトリのルートで実行する。Node 24 と `pnpm install --frozen-lockfile` で導入した依存関係、Chrome または Chromium が必要。PATH にない場合は `CHROME_BIN` に実行ファイルを指定する。Linux で再現するときは CI と同じ `fonts-noto-cjk` を入れ、再撮影も同じ OS、ブラウザ、フォント環境で行う。\n+\n+```bash\n+node .github/scripts/visual-parity.mjs \\\n+  --design Default \\\n+  --story features-editor-openeddocumenteditor--default\n+```\n+\n+- `--design` は UI 案にある `Default`、`Assets`、`Assets · Instance`、`Tokens`、`Error`、`Context menu` のいずれかを完全一致で指定する。空白を含む名前は引用符で囲む。\n+- 同じコミットの静的 Storybook がある場合は `--storybook-dir DIR` を付けて再利用できる。省略時は一時領域にビルドする。\n+- `--out NEW_DIR` を省くと一時領域へ出力する。指定する場合は親が存在し、出力先自体は存在しないパスを渡す。既存の出力は上書きしない。\n+- UI 案は、ページの説明を除いて上帯を含むモック枠全体を原寸で切り出す。Storybook は同寸・DPR 1 で描画して撮る。どちらもフォントと描画を待つ。UI 案のファイルは書き換えない。\n+\n+## 比べて直す\n+\n+1. 標準出力の `reportPath` で `report.json` と同じ場所の `design.png`、`story.png`、`diff.png` を開く。`diff.png` は違う場所だけをピンクで強調する。一致時は強調箇所のない基準画像になる。`status: different` は比較の実行に成功し、差が見つかった状態であり、終了コードは 0。撮影不能や寸法不一致は非ゼロで止まる。\n+2. 差分と両方の元画像を突き合わせる。サンプルデータや状態が異なれば、まず比較の入力を揃える。フォント差が疑わしければ環境を合わせて撮り直す。差を隠すために閾値を変えたり、色や領域を無視したりしない。\n+3. 寄せるべき差は実装を直し、同じ画面・story・撮影条件で未使用の出力先に撮り直す。差が 0、または個別に承認を得た意図的な差だけになるまで繰り返す。\n+4. PR 本文に再現コマンド、元画像 2 枚と差分画像、差の画素数と確認結果を残す。UI 案と違う形を残す場合は実装前に承認を得て、**対象画面・差の内容・残す理由**を PR 本文と対応 Issue の両方に書く。差がある結果だけを根拠に承認済みとは扱わない。\n+\n+これは UI 案との比較。main を基準にした Storybook の VRT は別に確認する。",
+          "patchLines": 33,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/storybook-browser.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 127,
+          "deletions": 3,
+          "patch": "@@ -1,7 +1,10 @@\n-import { spawnSync } from \"node:child_process\";\n-import { readFile, realpath, stat } from \"node:fs/promises\";\n+import { spawn, spawnSync } from \"node:child_process\";\n+import { mkdtemp, readFile, realpath, rm, stat, writeFile } from \"node:fs/promises\";\n import { createServer } from \"node:http\";\n-import { extname, isAbsolute, relative, resolve, sep } from \"node:path\";\n+import { tmpdir } from \"node:os\";\n+import { extname, isAbsolute, join, relative, resolve, sep } from \"node:path\";\n+import { setTimeout as sleep } from \"node:timers/promises\";\n+import { Result } from \"../../../src/utils/Result.ts\";\n \n const ContentTypes = {\n   \".html\": \"text/html\",\n@@ -13,6 +16,7 @@ const ContentTypes = {\n   \".ico\": \"image/x-icon\",\n };\n const CdpTimeoutMs = 15_000;\n+const errorMessage = (error) => error instanceof Error ? error.message : String(error);\n \n /** ビルドの実ファイルだけを loopback の空きポートで配信する。 */\n export async function serveStatic(root) {\n@@ -52,6 +56,18 @@ export async function serveStatic(root) {\n   return { server, origin: `http://127.0.0.1:${port}` };\n }\n \n+/** 配信したファイルを使う処理が終わったら接続を閉じる。 */\n+export async function withStaticFiles(root, useFiles) {\n+  const { server, origin } = await serveStatic(root);\n+  try {\n+    return await useFiles(origin);\n+  } finally {\n+    const closed = new Promise((resolve) => server.close(resolve));\n+    server.closeAllConnections();\n+    await closed;\n+  }\n+}\n+\n /** HTTP の不成立を JSON の読み取りエラーと区別する。 */\n export async function requestJson(url, options) {\n   const response = await fetch(url, options);\n@@ -145,3 +161,111 @@ export async function evaluateInPage(cdp, probe, args = []) {\n export function captureScreenshot(cdp) {\n   return cdp.send(\"Page.captureScreenshot\", { format: \"png\", captureBeyondViewport: false });\n }\n+\n+/** 専用プロファイルに書かれた CDP ポートを待つ。 */\n+async function waitForDebugOrigin(profile, browserExited) {\n+  const deadline = Date.now() + CdpTimeoutMs;\n+  while (!browserExited() && Date.now() < deadline) {\n+    const portText = await readFile(join(profile, \"DevToolsActivePort\"), \"utf8\").catch((error) => {\n+      if (error.code === \"ENOENT\") {\n+        return \"\";\n+      }\n+      return Promise.reject(error);\n+    });\n+    const port = Number(portText.match(/^(\\d+)\\r?\\n/)?.[1]);\n+    const isValidPort = Number.isInteger(port) && port > 0 && port <= 65535;\n+    if (isValidPort) {\n+      return Result.ok(`http://127.0.0.1:${port}`);\n+    }\n+    await sleep(50);\n+  }\n+  return Result.err({ kind: \"browser-start\", message: \"Chrome の CDP ポートが開きませんでした\" });\n+}\n+\n+/** 各回で起動した Chrome だけを使い、終了後にそのプロファイルを削除する。 */\n+export async function withChrome(verify) {\n+  const binary = findChrome();\n+  const profile = await mkdtemp(join(tmpdir(), \"verify-storybook-chrome-\"));\n+  try {\n+    const chrome = spawn(binary, [\n+      \"--headless=new\", \"--disable-gpu\", \"--remote-debugging-port=0\",\n+      `--user-data-dir=${profile}`, \"about:blank\",\n+    ], { stdio: [\"ignore\", \"ignore\", \"pipe\"] });\n+    let stderr = \"\";\n+    chrome.stderr.setEncoding(\"utf8\").on(\"data\", (chunk) => {\n+      stderr = (stderr + chunk).slice(-2000);\n+    });\n+    let ended = false;\n+    const stopped = new Promise((resolve) => {\n+      chrome.once(\"exit\", () => {\n+        ended = true;\n+        resolve();\n+      });\n+      chrome.once(\"error\", (error) => {\n+        ended = true;\n+        stderr = errorMessage(error);\n+        resolve();\n+      });\n+    });\n+\n+    try {\n+      const debuggerOrigin = await waitForDebugOrigin(profile, () => ended);\n+      if (!Result.isOk(debuggerOrigin)) {\n+        return Result.err({ ...debuggerOrigin.error, stderr: stderr.trim() });\n+      }\n+      return await verify(debuggerOrigin.value);\n+    } finally {\n+      if (!ended) {\n+        chrome.kill(\"SIGTERM\");\n+        const force = setTimeout(() => chrome.kill(\"SIGKILL\"), 2000);\n+        await stopped;\n+        clearTimeout(force);\n+      }\n+    }\n+  } finally {\n+    await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });\n+  }\n+}\n+\n+/** 専用 Chrome のタブを開き、処理が終わったら CDP 接続を閉じる。 */\n+export async function withChromeTab(debuggerOrigin, useTab) {\n+  const target = await requestJson(`${debuggerOrigin}/json/new?about:blank`, { method: \"PUT\", signal: AbortSignal.timeout(5000) });\n+  const webSocket = new URL(target.webSocketDebuggerUrl);\n+  const debuggerPort = new URL(debuggerOrigin).port;\n+  const isOwnDebugEndpoint = webSocket.protocol === \"ws:\"\n+    && webSocket.hostname === \"127.0.0.1\" && webSocket.port === debuggerPort;\n+  if (!isOwnDebugEndpoint) {\n+    return Result.err({ kind: \"browser-start\", message: \"起動した Chrome とは異なる接続先が返りました\" });\n+  }\n+  const cdp = await openCdp(webSocket);\n+  try {\n+    return await useTab(cdp);\n+  } finally {\n+    cdp.close();\n+  }\n+}\n+\n+/** CSS ピクセルと PNG の画素を一対一にするデスクトップのビューポートを設定する。 */\n+export function setCaptureViewport(cdp, viewport) {\n+  return cdp.send(\"Emulation.setDeviceMetricsOverride\", { ...viewport, deviceScaleFactor: 1, mobile: false });\n+}\n+\n+/** ページに適用されるフォントの読み込みを待つ。 */\n+export function waitForPageFonts(cdp) {\n+  return evaluateInPage(cdp, async () => {\n+    await document.fonts.ready;\n+    return true;\n+  });\n+}\n+\n+/** 描画を待ち、ビューポートまたは指定したページ座標の PNG を保存する。 */\n+export async function captureFrame(cdp, path, clip) {\n+  await evaluateInPage(cdp, () => new Promise((resolve) => {\n+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));\n+  }));\n+  const { data } = clip\n+    ? await cdp.send(\"Page.captureScreenshot\", { format: \"png\", captureBeyondViewport: true, clip: { ...clip, scale: 1 } })\n+    : await captureScreenshot(cdp);\n+  await writeFile(path, Buffer.from(data, \"base64\"), { flag: \"wx\" });\n+  return path;\n+}",
+          "patchLines": 153,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 34,
+          "deletions": 104,
+          "patch": "@@ -1,11 +1,13 @@\n import { spawn } from \"node:child_process\";\n-import { mkdir, mkdtemp, open, readFile, rm, writeFile } from \"node:fs/promises\";\n+import { mkdir, mkdtemp, open, readFile, rm } from \"node:fs/promises\";\n import { tmpdir } from \"node:os\";\n import { join, resolve } from \"node:path\";\n import { setTimeout as sleep } from \"node:timers/promises\";\n import { pathToFileURL } from \"node:url\";\n import { Result } from \"../../src/utils/Result.ts\";\n-import { captureScreenshot, evaluateInPage, findChrome, openCdp, requestJson, serveStatic } from \"./lib/storybook-browser.mjs\";\n+import {\n+  captureFrame, evaluateInPage, requestJson, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles,\n+} from \"./lib/storybook-browser.mjs\";\n \n /**\n  * Storybook の index から、完全一致する story を探す。\n@@ -72,7 +74,7 @@ export async function runSteps(steps, driver) {\n   return Result.ok({ screenshots, checks });\n }\n \n-const Viewport = { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false };\n+const Viewport = { width: 1280, height: 720 };\n const RenderTimeoutMs = 10_000;\n const ObservationTimeoutMs = 5_000;\n const Usage = \"node .github/scripts/verify-storybook.mjs (--story ID | --title TITLE --name NAME) [--steps FILE] [--storybook-dir DIR] [--out DIR]\";\n@@ -149,71 +151,6 @@ function validateSteps(steps) {\n   return Result.ok([...steps, { kind: \"capture\", name: \"final\", description: \"全手順を終えた画面\" }]);\n }\n \n-/** 専用プロファイルに書かれた CDP ポートを待つ。 */\n-async function waitForDebugOrigin(profile, browserExited) {\n-  const deadline = Date.now() + 15_000;\n-  while (!browserExited() && Date.now() < deadline) {\n-    const portText = await readFile(join(profile, \"DevToolsActivePort\"), \"utf8\").catch((error) => {\n-      if (error.code === \"ENOENT\") {\n-        return \"\";\n-      }\n-      return Promise.reject(error);\n-    });\n-    const port = Number(portText.match(/^(\\d+)\\r?\\n/)?.[1]);\n-    const isValidPort = Number.isInteger(port) && port > 0 && port <= 65535;\n-    if (isValidPort) {\n-      return Result.ok(`http://127.0.0.1:${port}`);\n-    }\n-    await sleep(50);\n-  }\n-  return Result.err({ kind: \"browser-start\", message: \"Chrome の CDP ポートが開きませんでした\" });\n-}\n-\n-/** 各回で起動した Chrome だけを使い、終了後にそのプロファイルを削除する。 */\n-async function withChrome(verify) {\n-  const binary = findChrome();\n-  const profile = await mkdtemp(join(tmpdir(), \"verify-storybook-chrome-\"));\n-  try {\n-    const chrome = spawn(binary, [\n-      \"--headless=new\", \"--disable-gpu\", \"--remote-debugging-port=0\",\n-      `--user-data-dir=${profile}`, \"about:blank\",\n-    ], { stdio: [\"ignore\", \"ignore\", \"pipe\"] });\n-    let stderr = \"\";\n-    chrome.stderr.setEncoding(\"utf8\").on(\"data\", (chunk) => {\n-      stderr = (stderr + chunk).slice(-2000);\n-    });\n-    let ended = false;\n-    const stopped = new Promise((resolve) => {\n-      chrome.once(\"exit\", () => {\n-        ended = true;\n-        resolve();\n-      });\n-      chrome.once(\"error\", (error) => {\n-        ended = true;\n-        stderr = errorMessage(error);\n-        resolve();\n-      });\n-    });\n-\n-    try {\n-      const debuggerOrigin = await waitForDebugOrigin(profile, () => ended);\n-      if (!Result.isOk(debuggerOrigin)) {\n-        return Result.err({ ...debuggerOrigin.error, stderr: stderr.trim() });\n-      }\n-      return await verify(debuggerOrigin.value);\n-    } finally {\n-      if (!ended) {\n-        chrome.kill(\"SIGTERM\");\n-        const force = setTimeout(() => chrome.kill(\"SIGKILL\"), 2000);\n-        await stopped;\n-        clearTimeout(force);\n-      }\n-    }\n-  } finally {\n-    await rm(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });\n-  }\n-}\n-\n function renderState(id) {\n   const body = document.body;\n   const showsRenderError = body?.classList.contains(\"sb-show-errordisplay\")\n@@ -309,15 +246,6 @@ async function inspectElement(selector, action, pressedAt = null) {\n   return { kind: \"visible\", x, y };\n }\n \n-async function captureFrame(cdp, path) {\n-  await evaluateInPage(cdp, () => new Promise((resolve) => {\n-    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)));\n-  }));\n-  const { data } = await captureScreenshot(cdp);\n-  await writeFile(path, Buffer.from(data, \"base64\"), { flag: \"wx\" });\n-  return path;\n-}\n-\n function createBrowserDriver(cdp, out) {\n   let pointer = { x: 0, y: 0, pressed: false };\n \n@@ -444,18 +372,9 @@ function createBrowserDriver(cdp, out) {\n   };\n }\n \n-async function verifyInBrowser({ origin, story, steps, out }, debuggerOrigin) {\n-  const target = await requestJson(`${debuggerOrigin}/json/new?about:blank`, { method: \"PUT\", signal: AbortSignal.timeout(5000) });\n-  const webSocket = new URL(target.webSocketDebuggerUrl);\n-  const debuggerPort = new URL(debuggerOrigin).port;\n-  const isOwnDebugEndpoint = webSocket.protocol === \"ws:\"\n-    && webSocket.hostname === \"127.0.0.1\" && webSocket.port === debuggerPort;\n-  if (!isOwnDebugEndpoint) {\n-    return Result.err({ kind: \"browser-start\", message: \"起動した Chrome とは異なる接続先が返りました\" });\n-  }\n-  const cdp = await openCdp(webSocket);\n-  try {\n-    await cdp.send(\"Emulation.setDeviceMetricsOverride\", Viewport);\n+async function inspectInBrowser({ origin, story, viewport = Viewport }, debuggerOrigin, inspect) {\n+  return withChromeTab(debuggerOrigin, async (cdp) => {\n+    await setCaptureViewport(cdp, viewport);\n     const iframe = new URL(\"/iframe.html\", origin);\n     iframe.search = new URLSearchParams({ id: story.id, viewMode: \"story\" });\n     const navigation = await cdp.send(\"Page.navigate\", { url: iframe.href });\n@@ -466,10 +385,8 @@ async function verifyInBrowser({ origin, story, steps, out }, debuggerOrigin) {\n     if (!Result.isOk(ready)) {\n       return ready;\n     }\n-    return await runSteps(steps, createBrowserDriver(cdp, out));\n-  } finally {\n-    cdp.close();\n-  }\n+    return inspect(cdp);\n+  });\n }\n \n async function buildStorybook(directory) {\n@@ -484,8 +401,7 @@ async function buildStorybook(directory) {\n   });\n }\n \n-async function verifyStory(config, steps, out) {\n-  const build = config.options.get(\"--storybook-dir\");\n+async function withStorybookStory({ build, selector }, inspect) {\n   const directory = build ? resolve(build) : await mkdtemp(join(tmpdir(), \"verify-storybook-build-\"));\n   try {\n     if (!build) {\n@@ -494,23 +410,18 @@ async function verifyStory(config, steps, out) {\n         return built;\n       }\n     }\n-    const { server, origin } = await serveStatic(directory);\n-    try {\n+    return await withStaticFiles(directory, async (origin) => {\n       const index = await requestJson(`${origin}/index.json`, { signal: AbortSignal.timeout(5000) });\n-      const story = resolveStory(index, config.selector);\n+      const story = resolveStory(index, selector);\n       if (!Result.isOk(story)) {\n         return story;\n       }\n-      const result = await withChrome((debuggerOrigin) => verifyInBrowser({ origin, story: story.value, steps, out }, debuggerOrigin));\n+      const result = await inspect({ origin, story: story.value });\n       if (!Result.isOk(result)) {\n         return Result.err({ ...result.error, story: story.value.id });\n       }\n       return Result.ok({ story: story.value.id, ...result.value });\n-    } finally {\n-      const closed = new Promise((resolve) => server.close(resolve));\n-      server.closeAllConnections();\n-      await closed;\n-    }\n+    });\n   } finally {\n     if (!build) {\n       await rm(directory, { recursive: true, force: true });\n@@ -518,6 +429,25 @@ async function verifyStory(config, steps, out) {\n   }\n }\n \n+function verifyStory(config, steps, out) {\n+  return withStorybookStory({ build: config.options.get(\"--storybook-dir\"), selector: config.selector }, (source) =>\n+    withChrome((debuggerOrigin) => inspectInBrowser(source, debuggerOrigin, (cdp) =>\n+      runSteps(steps, createBrowserDriver(cdp, out)),\n+    )),\n+  );\n+}\n+\n+/** 指定したビューポートで story の描画を待ち、最後の画面を一枚撮影する。 */\n+export function captureStoryViewport({ id, storybookDir, viewport, debuggerOrigin, path }) {\n+  return withStorybookStory({ build: storybookDir, selector: { id } }, (source) =>\n+    inspectInBrowser({ ...source, viewport }, debuggerOrigin, async (cdp) => {\n+      await waitForPageFonts(cdp);\n+      await captureFrame(cdp, path);\n+      return Result.ok({});\n+    }),\n+  );\n+}\n+\n async function main(args) {\n   const requestsHelp = args.length === 1 && args[0] === \"--help\";\n   if (requestsHelp) {",
+          "patchLines": 212,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/visual-parity.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 208,
+          "deletions": 4,
+          "patch": "@@ -1,4 +1,23 @@\n+import { constants } from \"node:fs\";\n+import { copyFile, mkdir, mkdtemp, writeFile } from \"node:fs/promises\";\n+import { tmpdir } from \"node:os\";\n+import { join, resolve } from \"node:path\";\n+import { setTimeout as sleep } from \"node:timers/promises\";\n+import { fileURLToPath, pathToFileURL } from \"node:url\";\n+import { compare } from \"odiff-bin\";\n import { Result } from \"../../src/utils/Result.ts\";\n+import { captureFrame, evaluateInPage, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles } from \"./lib/storybook-browser.mjs\";\n+import { captureStoryViewport } from \"./verify-storybook.mjs\";\n+\n+const RenderTimeoutMs = 10_000;\n+const DesignDirectory = fileURLToPath(new URL(\"../../docs/\", import.meta.url));\n+const DesignDocument = \"/Design%20Composer.html\";\n+const InitialViewport = { width: 1440, height: 900 };\n+const Usage = \"node .github/scripts/visual-parity.mjs --design SCREEN --story ID [--storybook-dir DIR] [--out NEW_DIR]\";\n+const PixelComparison = { threshold: 0, antialiasing: false, failOnLayoutDiff: true, diffColor: \"#ff00aa\" };\n+const errorMessage = (error) => error instanceof Error ? error.message : String(error);\n+\n+const DesignScreens = [\"Default\", \"Assets\", \"Assets · Instance\", \"Tokens\", \"Error\", \"Context menu\"];\n \n /**\n  * UI 案の画面名を確定する。\n@@ -6,8 +25,11 @@ import { Result } from \"../../src/utils/Result.ts\";\n  * @param label 比較対象として入力された画面名\n  * @returns 確定した画面名、または未知の画面を表す失敗\n  */\n-export function resolveDesignScreen(_label) {\n-  return Result.err({ kind: \"not-run\" });\n+export function resolveDesignScreen(label) {\n+  if (!DesignScreens.includes(label)) {\n+    return Result.err({ kind: \"unknown-design\", message: `UI 案の画面名を指定してください: ${DesignScreens.join(\" / \")}` });\n+  }\n+  return Result.ok(label);\n }\n \n /**\n@@ -17,6 +39,188 @@ export function resolveDesignScreen(_label) {\n  * @param captureScreens 画面名・story ID・両撮影先を受け取り、ビューポートまたは失敗を返す撮影口\n  * @returns 比較結果、または実行できなかった理由\n  */\n-export async function runVisualParity(_request, _captureScreens) {\n-  return Result.err({ kind: \"not-run\" });\n+export async function runVisualParity(request, captureScreens) {\n+  const { design, story, out } = request;\n+  const screen = resolveDesignScreen(design);\n+  if (!Result.isOk(screen)) {\n+    return screen;\n+  }\n+  const directory = await mkdir(out).then(Result.ok, (error) =>\n+    Result.err({ kind: error.code === \"EEXIST\" ? \"refused-output\" : \"output-failed\", message: errorMessage(error) }),\n+  );\n+  if (!Result.isOk(directory)) {\n+    return directory;\n+  }\n+\n+  const designPath = join(out, \"design.png\");\n+  const storyPath = join(out, \"story.png\");\n+  const diffPath = join(out, \"diff.png\");\n+  const capture = await captureScreens({ design: screen.value, story, designPath, storyPath });\n+  if (!Result.isOk(capture)) {\n+    return capture;\n+  }\n+  const difference = await compare(designPath, storyPath, diffPath, PixelComparison)\n+    .then(Result.ok, (error) => Result.err({ kind: \"compare-failed\", message: errorMessage(error) }));\n+  if (!Result.isOk(difference)) {\n+    return difference;\n+  }\n+  if (difference.value.match) {\n+    // ODiff は一致時に差分画像を書かないので、強調箇所ゼロの基準画像を出す。\n+    const copied = await copyFile(designPath, diffPath, constants.COPYFILE_EXCL).then(\n+      Result.ok, (error) => Result.err({ kind: \"output-failed\", message: errorMessage(error) }),\n+    );\n+    if (!Result.isOk(copied)) {\n+      return copied;\n+    }\n+  }\n+  if (!difference.value.match && difference.value.reason === \"layout-diff\") {\n+    return Result.err({ kind: \"dimension-mismatch\", message: \"UI 案と Storybook の PNG の寸法が一致しません\" });\n+  }\n+  const report = {\n+    design: screen.value, story, scope: \"editor-window\",\n+    viewport: { ...capture.value, deviceScaleFactor: 1 },\n+    status: difference.value.match ? \"match\" : \"different\",\n+    diffPixels: difference.value.match ? 0 : difference.value.diffCount,\n+    reportPath: join(out, \"report.json\"),\n+  };\n+  return writeFile(report.reportPath, JSON.stringify(report, null, 2) + \"\\n\", { flag: \"wx\" })\n+    .then(() => Result.ok(report), (error) => Result.err({ kind: \"output-failed\", message: errorMessage(error) }));\n+}\n+\n+function readDesignFrame(label) {\n+  const matches = [...document.querySelectorAll(\"#dc-root [data-screen-label]\")]\n+    .filter((screen) => screen.dataset.screenLabel === label);\n+  if (matches.length !== 1) {\n+    return { kind: \"pending\" };\n+  }\n+  // 画面ラベルを持つ要素の第1子は説明、第2子が上帯を含むモックの枠。\n+  const frame = matches[0].children[1];\n+  if (!frame?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {\n+    return { kind: \"pending\" };\n+  }\n+  const { x, y, width, height } = frame.getBoundingClientRect();\n+  if (width === 0 || height === 0) {\n+    return { kind: \"pending\" };\n+  }\n+  return { kind: \"ready\", clip: { x: x + window.scrollX, y: y + window.scrollY, width, height } };\n+}\n+\n+async function waitForDesignFrame(cdp, design) {\n+  const deadline = Date.now() + RenderTimeoutMs;\n+  while (Date.now() < deadline) {\n+    const frame = await evaluateInPage(cdp, readDesignFrame, [design]);\n+    if (frame.kind === \"ready\") {\n+      return Result.ok(frame.clip);\n+    }\n+    await sleep(50);\n+  }\n+  return Result.err({ kind: \"render-timeout\", message: `${design} の表示枠が一意に見つかりません` });\n+}\n+\n+function captureDesignWindow({ design, path }, debuggerOrigin) {\n+  return withStaticFiles(DesignDirectory, (origin) => withChromeTab(debuggerOrigin, async (cdp) => {\n+    await setCaptureViewport(cdp, InitialViewport);\n+    const navigated = await cdp.send(\"Page.navigate\", { url: new URL(DesignDocument, origin).href });\n+    if (navigated.errorText) {\n+      return Result.err({ kind: \"render-error\", message: navigated.errorText });\n+    }\n+    const frame = await waitForDesignFrame(cdp, design);\n+    if (!Result.isOk(frame)) {\n+      return frame;\n+    }\n+    const { width, height } = frame.value;\n+    if (!Number.isInteger(width) || !Number.isInteger(height)) {\n+      return Result.err({ kind: \"frame-size\", message: \"UI 案の表示枠の寸法が整数ではありません\" });\n+    }\n+    const viewport = { width, height };\n+    await setCaptureViewport(cdp, viewport);\n+    await waitForPageFonts(cdp);\n+    const ready = await waitForDesignFrame(cdp, design);\n+    if (!Result.isOk(ready)) {\n+      return ready;\n+    }\n+    if (ready.value.width !== width || ready.value.height !== height) {\n+      return Result.err({ kind: \"frame-size\", message: \"ビューポートを設定した後に UI 案の表示枠の寸法が変わりました\" });\n+    }\n+    await captureFrame(cdp, path, ready.value);\n+    return Result.ok(viewport);\n+  }));\n+}\n+\n+async function captureSurface(surface, capture) {\n+  const photographed = await capture().catch((error) => Result.err({ message: errorMessage(error) }));\n+  if (!Result.isOk(photographed)) {\n+    return Result.err({ kind: \"capture-failed\", surface, cause: photographed.error });\n+  }\n+  return photographed;\n+}\n+\n+function captureInBrowser({ design, story, designPath, storyPath }, storybookDir) {\n+  return withChrome(async (debuggerOrigin) => {\n+    const designFrame = await captureSurface(\"design\", () =>\n+      captureDesignWindow({ design, path: designPath }, debuggerOrigin),\n+    );\n+    if (!Result.isOk(designFrame)) {\n+      return designFrame;\n+    }\n+    const viewport = designFrame.value;\n+    const storyFrame = await captureSurface(\"story\", () =>\n+      captureStoryViewport({ id: story, storybookDir, viewport, debuggerOrigin, path: storyPath }),\n+    );\n+    if (!Result.isOk(storyFrame)) {\n+      return storyFrame;\n+    }\n+    return Result.ok(viewport);\n+  });\n+}\n+\n+function parseArguments(args) {\n+  const options = new Map();\n+  for (let index = 0; index < args.length; index += 2) {\n+    const key = args[index];\n+    const value = args[index + 1];\n+    const isValidOption = [\"--design\", \"--story\", \"--storybook-dir\", \"--out\"].includes(key)\n+      && !options.has(key) && value?.trim() && !value.startsWith(\"--\");\n+    if (!isValidOption) {\n+      return Result.err({ kind: \"invalid-input\", message: `不正な引数: ${key}` });\n+    }\n+    options.set(key, value);\n+  }\n+  if (!options.has(\"--design\") || !options.has(\"--story\")) {\n+    return Result.err({ kind: \"invalid-input\", message: \"--design と --story が必要です\" });\n+  }\n+  return Result.ok(options);\n+}\n+\n+async function main(args) {\n+  if (args.length === 1 && args[0] === \"--help\") {\n+    console.log(Usage);\n+    console.log(`SCREEN: ${DesignScreens.join(\" / \")}`);\n+    return 0;\n+  }\n+  const parsed = parseArguments(args);\n+  if (!Result.isOk(parsed)) {\n+    console.error(`${parsed.error.message}\\n${Usage}`);\n+    return 1;\n+  }\n+  const options = parsed.value;\n+  const out = options.has(\"--out\")\n+    ? resolve(options.get(\"--out\"))\n+    : join(await mkdtemp(join(tmpdir(), \"visual-parity-\")), \"comparison\");\n+  const request = { design: options.get(\"--design\"), story: options.get(\"--story\"), out };\n+  const comparison = await runVisualParity(request, (screens) => captureInBrowser(screens, options.get(\"--storybook-dir\")));\n+  if (!Result.isOk(comparison)) {\n+    console.error(JSON.stringify(comparison.error, null, 2));\n+    return 1;\n+  }\n+  console.log(JSON.stringify(comparison.value, null, 2));\n+  return 0;\n+}\n+\n+const isScriptEntry = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;\n+if (isScriptEntry) {\n+  process.exitCode = await main(process.argv.slice(2)).catch((error) => {\n+    console.error(errorMessage(error));\n+    return 1;\n+  });\n }",
+          "patchLines": 229,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "a1bf596cc053787e0a1f54f011a5a7d573f7b33b",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T22:47:53+09:00",
+      "subject": "♻️ [Refactoring]: #1487 比較 CLI の共通処理と検査条件を揃える",
+      "body": "- 二つの撮影 CLI で同じ値ペア解釈を共有する\n- 配信と比較の語彙を整理し、判定表に Node 24 の前提を加える\n\n採用理由:\n同じ引数規則を別々に変えられる状態を解消し、旧 Node 環境で新設の\n判定表だけが誤って起動しないようにする。\n\n影響とトレードオフ:\n各 CLI の公開条件、既存判定表の実行条件、比較の画像は変えない。",
+      "files": [
+        {
+          "path": ".github/scripts/lib/cli-options.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 17,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,17 @@\n+import { Result } from \"../../../src/utils/Result.ts\";\n+\n+/** 許可したフラグと値を、重複しないペアとして読む。 */\n+export function parseOptionPairs(args, allowedFlags) {\n+  const options = new Map();\n+  for (let index = 0; index < args.length; index += 2) {\n+    const flag = args[index];\n+    const value = args[index + 1];\n+    const hasOptionValue = typeof value === \"string\" && value.trim().length > 0 && !value.startsWith(\"--\");\n+    const isValidOption = allowedFlags.includes(flag) && !options.has(flag) && hasOptionValue;\n+    if (!isValidOption) {\n+      return Result.err({ kind: \"invalid-input\", message: `不正な引数: ${flag}` });\n+    }\n+    options.set(flag, value);\n+  }\n+  return Result.ok(options);\n+}",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/storybook-browser.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -18,7 +18,7 @@ const ContentTypes = {\n const CdpTimeoutMs = 15_000;\n const errorMessage = (error) => error instanceof Error ? error.message : String(error);\n \n-/** ビルドの実ファイルだけを loopback の空きポートで配信する。 */\n+/** 指定ディレクトリ内の実ファイルだけを loopback の空きポートで配信する。 */\n export async function serveStatic(root) {\n   const rootPath = await realpath(root);\n   const server = createServer(async (request, response) => {\n@@ -42,7 +42,7 @@ export async function serveStatic(root) {\n         response.writeHead(404).end(\"not found\");\n         return;\n       }\n-      response.writeHead(500).end(\"Could not read Storybook asset\");\n+      response.writeHead(500).end(\"Could not read static file\");\n     }\n   });\n   await new Promise((resolve, reject) => {",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 10,
+          "patch": "@@ -5,6 +5,7 @@ import { join, resolve } from \"node:path\";\n import { setTimeout as sleep } from \"node:timers/promises\";\n import { pathToFileURL } from \"node:url\";\n import { Result } from \"../../src/utils/Result.ts\";\n+import { parseOptionPairs } from \"./lib/cli-options.mjs\";\n import {\n   captureFrame, evaluateInPage, requestJson, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles,\n } from \"./lib/storybook-browser.mjs\";\n@@ -91,17 +92,11 @@ const invalidInput = (message) => Result.err({ kind: \"invalid-input\", message })\n const nonempty = (value) => typeof value === \"string\" && value.trim().length > 0;\n \n function parseArguments(args) {\n-  const options = new Map();\n-  for (let index = 0; index < args.length; index += 2) {\n-    const key = args[index];\n-    const value = args[index + 1];\n-    const isValidOption = [\"--story\", \"--title\", \"--name\", \"--steps\", \"--storybook-dir\", \"--out\"].includes(key)\n-      && !options.has(key) && nonempty(value) && !value.startsWith(\"--\");\n-    if (!isValidOption) {\n-      return invalidInput(`不正な引数: ${key}`);\n-    }\n-    options.set(key, value);\n+  const parsed = parseOptionPairs(args, [\"--story\", \"--title\", \"--name\", \"--steps\", \"--storybook-dir\", \"--out\"]);\n+  if (!Result.isOk(parsed)) {\n+    return parsed;\n   }\n+  const options = parsed.value;\n   const id = options.get(\"--story\");\n   const title = options.get(\"--title\");\n   const name = options.get(\"--name\");",
+          "patchLines": 30,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/visual-parity.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 19,
+          "patch": "@@ -6,12 +6,13 @@ import { setTimeout as sleep } from \"node:timers/promises\";\n import { fileURLToPath, pathToFileURL } from \"node:url\";\n import { compare } from \"odiff-bin\";\n import { Result } from \"../../src/utils/Result.ts\";\n+import { parseOptionPairs } from \"./lib/cli-options.mjs\";\n import { captureFrame, evaluateInPage, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles } from \"./lib/storybook-browser.mjs\";\n import { captureStoryViewport } from \"./verify-storybook.mjs\";\n \n const RenderTimeoutMs = 10_000;\n const DesignDirectory = fileURLToPath(new URL(\"../../docs/\", import.meta.url));\n-const DesignDocument = \"/Design%20Composer.html\";\n+const DesignMockupUrlPath = \"/Design%20Composer.html\";\n const InitialViewport = { width: 1440, height: 900 };\n const Usage = \"node .github/scripts/visual-parity.mjs --design SCREEN --story ID [--storybook-dir DIR] [--out NEW_DIR]\";\n const PixelComparison = { threshold: 0, antialiasing: false, failOnLayoutDiff: true, diffColor: \"#ff00aa\" };\n@@ -73,7 +74,8 @@ export async function runVisualParity(request, captureScreens) {\n       return copied;\n     }\n   }\n-  if (!difference.value.match && difference.value.reason === \"layout-diff\") {\n+  const hasLayoutDifference = !difference.value.match && difference.value.reason === \"layout-diff\";\n+  if (hasLayoutDifference) {\n     return Result.err({ kind: \"dimension-mismatch\", message: \"UI 案と Storybook の PNG の寸法が一致しません\" });\n   }\n   const report = {\n@@ -99,7 +101,8 @@ function readDesignFrame(label) {\n     return { kind: \"pending\" };\n   }\n   const { x, y, width, height } = frame.getBoundingClientRect();\n-  if (width === 0 || height === 0) {\n+  const hasEmptyDimensions = width === 0 || height === 0;\n+  if (hasEmptyDimensions) {\n     return { kind: \"pending\" };\n   }\n   return { kind: \"ready\", clip: { x: x + window.scrollX, y: y + window.scrollY, width, height } };\n@@ -120,7 +123,7 @@ async function waitForDesignFrame(cdp, design) {\n function captureDesignWindow({ design, path }, debuggerOrigin) {\n   return withStaticFiles(DesignDirectory, (origin) => withChromeTab(debuggerOrigin, async (cdp) => {\n     await setCaptureViewport(cdp, InitialViewport);\n-    const navigated = await cdp.send(\"Page.navigate\", { url: new URL(DesignDocument, origin).href });\n+    const navigated = await cdp.send(\"Page.navigate\", { url: new URL(DesignMockupUrlPath, origin).href });\n     if (navigated.errorText) {\n       return Result.err({ kind: \"render-error\", message: navigated.errorText });\n     }\n@@ -129,7 +132,8 @@ function captureDesignWindow({ design, path }, debuggerOrigin) {\n       return frame;\n     }\n     const { width, height } = frame.value;\n-    if (!Number.isInteger(width) || !Number.isInteger(height)) {\n+    const hasNonIntegerDimensions = !Number.isInteger(width) || !Number.isInteger(height);\n+    if (hasNonIntegerDimensions) {\n       return Result.err({ kind: \"frame-size\", message: \"UI 案の表示枠の寸法が整数ではありません\" });\n     }\n     const viewport = { width, height };\n@@ -139,7 +143,8 @@ function captureDesignWindow({ design, path }, debuggerOrigin) {\n     if (!Result.isOk(ready)) {\n       return ready;\n     }\n-    if (ready.value.width !== width || ready.value.height !== height) {\n+    const captureViewportChangedFrame = ready.value.width !== width || ready.value.height !== height;\n+    if (captureViewportChangedFrame) {\n       return Result.err({ kind: \"frame-size\", message: \"ビューポートを設定した後に UI 案の表示枠の寸法が変わりました\" });\n     }\n     await captureFrame(cdp, path, ready.value);\n@@ -175,25 +180,20 @@ function captureInBrowser({ design, story, designPath, storyPath }, storybookDir\n }\n \n function parseArguments(args) {\n-  const options = new Map();\n-  for (let index = 0; index < args.length; index += 2) {\n-    const key = args[index];\n-    const value = args[index + 1];\n-    const isValidOption = [\"--design\", \"--story\", \"--storybook-dir\", \"--out\"].includes(key)\n-      && !options.has(key) && value?.trim() && !value.startsWith(\"--\");\n-    if (!isValidOption) {\n-      return Result.err({ kind: \"invalid-input\", message: `不正な引数: ${key}` });\n-    }\n-    options.set(key, value);\n+  const parsed = parseOptionPairs(args, [\"--design\", \"--story\", \"--storybook-dir\", \"--out\"]);\n+  if (!Result.isOk(parsed)) {\n+    return parsed;\n   }\n-  if (!options.has(\"--design\") || !options.has(\"--story\")) {\n+  const hasComparisonOptions = parsed.value.has(\"--design\") && parsed.value.has(\"--story\");\n+  if (!hasComparisonOptions) {\n     return Result.err({ kind: \"invalid-input\", message: \"--design と --story が必要です\" });\n   }\n-  return Result.ok(options);\n+  return parsed;\n }\n \n async function main(args) {\n-  if (args.length === 1 && args[0] === \"--help\") {\n+  const requestsHelp = args.length === 1 && args[0] === \"--help\";\n+  if (requestsHelp) {\n     console.log(Usage);\n     console.log(`SCREEN: ${DesignScreens.join(\" / \")}`);\n     return 0;",
+          "patchLines": 98,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -26,7 +26,6 @@ run_check \"oxlint\" pnpm run lint\n run_check \"biome\" pnpm exec biome check\n # .oxlintrc.json の判定表。node_modules の oxlint を呼ぶので、ここに置く。\n run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-cases.sh\n-run_check \"UI 案と Storybook の画像比較の判定表\" node .github/scripts/visual-parity-cases.mjs\n resume_checks\n \n run_check \"テスト規約\" bash .claude/hooks/lib/test-rules-scan.sh src\n@@ -83,6 +82,8 @@ resume_checks\n node -e 'process.exit(Number(process.versions.node.split(\".\")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||\n   skip_following_checks \"node が無いか古い(Node 24 未満)\"\n run_check \"Storybook の動作検証の判定表\" node .github/scripts/verify-storybook-cases.mjs\n+pnpm_usable || skip_following_checks \"pnpm / node_modules が無い\"\n+run_check \"UI 案と Storybook の画像比較の判定表\" node .github/scripts/visual-parity-cases.mjs\n resume_checks\n \n # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。",
+          "patchLines": 17,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "2d51d518fc6e16858750be2a73d34d3f1bfdb7bd",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T22:48:06+09:00",
+      "subject": "🧪 [Tests]: #1487 比較画像の強調箇所と厳密差分を固定",
+      "body": "- 一致時に基準画像をそのまま出力することを確認する\n- アンチエイリアスの小さな差が1画素だけ強調されることを確認する\n\n背景:\n従来のケースは、閾値や差分画像の内容を壊しても通った。\n\n採用理由:\n実 ODiff の結果を小さな既知の画像と比較し、差が隠れないことを\n確認する。仕様を固定した当初の7ケースは維持する。",
+      "files": [
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "patch": "@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from \"node:fs/promis\n import { tmpdir } from \"node:os\";\n import { join } from \"node:path\";\n import { isDeepStrictEqual } from \"node:util\";\n+import { compare } from \"odiff-bin\";\n import { Result } from \"../../src/utils/Result.ts\";\n import { resolveDesignScreen, runVisualParity } from \"./visual-parity.mjs\";\n \n@@ -12,6 +13,11 @@ const ChangedPixel = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAA\n const NarrowerPixels = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC\", \"base64\");\n const FixtureViewport = { width: 2, height: 1 };\n const ResultFiles = [\"design.png\", \"diff.png\", \"report.json\", \"story.png\"];\n+// 5×5 の縦の境界で、story は中央の灰色だけ 128 から 130 に変えている。\n+const GrayEdgeDesign = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAAHklEQVR4nGNgYGBgYGBoaGj4////////mRhQAal8AAEZB4MsEjqtAAAAAElFTkSuQmCC\", \"base64\");\n+const GrayEdgeStory = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAAJUlEQVR4nFXHsQ0AMBACsROTMzmkiV7CnQEA223bivUvaZ5kfh5JeQqD6zhrggAAAABJRU5ErkJggg==\", \"base64\");\n+const GrayEdgeExpectedDiff = Buffer.from(\"iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAK0lEQVR4nHXLMREAIBDEwAzK7+0gCDuh4hsg9QZAwCSeBp8ElHnLymr13DcdVRrx0MkqjwAAAABJRU5ErkJggg==\", \"base64\");\n+const GrayEdgeViewport = { width: 5, height: 5 };\n \n /** 比較を一回ずつ隔離し、出力する前に存在しないディレクトリを渡す。 */\n async function withComparisonDirectory(verify) {\n@@ -139,6 +145,42 @@ const VisualParityCases = [\n       return Result.isOk(result) ? \"compared\" : result.error.kind;\n     }),\n   },\n+  {\n+    label: \"同一の画像なら差分 PNG の内容は基準 PNG と同一になる\",\n+    expected: \"identical-diff\",\n+    measure: () => withComparisonDirectory(async (request) => {\n+      const result = await runVisualParity(request, captureFixture(BlackPixels));\n+      if (!Result.isOk(result)) {\n+        return result.error.kind;\n+      }\n+      const diff = await readFile(join(request.out, \"diff.png\"));\n+      return diff.equals(BlackPixels) ? \"identical-diff\" : \"changed-diff\";\n+    }),\n+  },\n+  {\n+    label: \"境界の色がわずかに変わればその一画素だけをピンクで強調する\",\n+    expected: \"one-highlighted-pixel\",\n+    measure: () => withComparisonDirectory(async (request) => {\n+      const result = await runVisualParity(request, async ({ designPath, storyPath }) => {\n+        await Promise.all([writeFile(designPath, GrayEdgeDesign), writeFile(storyPath, GrayEdgeStory)]);\n+        return Result.ok(GrayEdgeViewport);\n+      });\n+      if (!Result.isOk(result)) {\n+        return result.error.kind;\n+      }\n+      const detectedSinglePixel = result.value.status === \"different\" && result.value.diffPixels === 1;\n+      if (!detectedSinglePixel) {\n+        return \"missed-edge-difference\";\n+      }\n+      const expectedDiffPath = join(request.out, \"expected-diff.png\");\n+      await writeFile(expectedDiffPath, GrayEdgeExpectedDiff);\n+      // PNG の符号化ではなく、強調された画素の色と位置を固定する。\n+      const expectedPixels = await compare(expectedDiffPath, join(request.out, \"diff.png\"), join(request.out, \"diff-verification.png\"), {\n+        threshold: 0, antialiasing: false, failOnLayoutDiff: true,\n+      });\n+      return expectedPixels.match ? \"one-highlighted-pixel\" : \"unexpected-diff-pixels\";\n+    }),\n+  },\n ];\n \n const caseId = process.argv[2];",
+          "patchLines": 63,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".github/scripts/lib/storybook-browser.mjs",
+      "to": "index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
