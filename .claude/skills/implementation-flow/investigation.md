@@ -15,7 +15,7 @@
 
 ## フェーズ 3: 調査（`investigator`）
 
-**`investigator` に調べさせ、返ってきた結果を親が Issue に書く。** 親は自分で調べない（`SKILL.md`「役割の分担」と同じ理由で、親のコンテキストに調査過程を積まないため）。渡す内容:
+**`investigator` に調べさせ、返ってきた結果を親が Issue の [`## 報告（フェーズ 3）`](issue-comment-format.md) に書く。** 親は自分で調べない（`SKILL.md`「役割の分担」と同じ理由で、親のコンテキストに調査過程を積まないため）。渡す内容:
 
 ```text
 ゴール: <ゴール>
@@ -55,7 +55,7 @@ Issue: #<番号>
 
 ## フェーズ 8: 結果を書いて閉じる
 
-1. 調査結果（`.claude/agents/investigator.md`「返すもの」の項目）と、続きの Issue のリンクを Issue に書く
+1. 調査結果（`.claude/agents/investigator.md`「返すもの」の項目）と、続きの Issue のリンクを Issue の `## 報告（フェーズ 8）` に書く
 2. **Issue を手動で閉じる**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外）。閉じる起点になる PR がないため、閉じないと「PR を出さずに止まった Issue」と見分けがつかなくなる
 
    ```bash
