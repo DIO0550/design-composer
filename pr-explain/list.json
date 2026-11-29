@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1511,
+      "title": "📝 [Doc]: #1510 ハーネス文書・スキル・エージェント定義の整合性修正と整理"
+    },
+    {
       "pr": 1509,
       "title": "harness: Issue へ assign する呼び出しを PreToolUse フックで止める（parallel-issue-work）"
     },
