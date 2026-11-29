@@ -14,7 +14,7 @@
 # 追加行に載らなければ緑になる)。塞ぐには全検出器の入口で例外を捕まえて終了コードを分けることになる。
 #
 # 使う側: `.github/scripts/check-added-*.sh` / `.claude/hooks/lib/pre-push-detector.sh` / `.claude/hooks/lib/edit-detector.sh` /
-# `.claude/hooks/block-issue-without-flow-kind.sh`
+# `.claude/hooks/block-issue-without-flow-kind.sh` / `.claude/hooks/block-issue-assign.sh`
 
 # 検出器を python3 で走らせ、検査できたなら標準出力をそのまま書く。検査できなかったなら、
 # 標準出力を標準エラーへ回す(使い方の説明など、落ちた理由を出力に残すため)。
