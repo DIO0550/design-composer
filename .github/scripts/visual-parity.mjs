@@ -1,5 +1,5 @@
 import { constants } from "node:fs";
-import { copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -204,17 +204,31 @@ async function main(args) {
     return 1;
   }
   const options = parsed.value;
-  const out = options.has("--out")
-    ? resolve(options.get("--out"))
-    : join(await mkdtemp(join(tmpdir(), "visual-parity-")), "comparison");
-  const request = { design: options.get("--design"), story: options.get("--story"), out };
-  const comparison = await runVisualParity(request, (screens) => captureInBrowser(screens, options.get("--storybook-dir")));
-  if (!Result.isOk(comparison)) {
-    console.error(JSON.stringify(comparison.error, null, 2));
+  const screen = resolveDesignScreen(options.get("--design"));
+  if (!Result.isOk(screen)) {
+    console.error(JSON.stringify(screen.error, null, 2));
     return 1;
   }
-  console.log(JSON.stringify(comparison.value, null, 2));
-  return 0;
+
+  const temporaryRoot = options.has("--out") ? null : await mkdtemp(join(tmpdir(), "visual-parity-"));
+  let comparisonSucceeded = false;
+  try {
+    const out = temporaryRoot === null ? resolve(options.get("--out")) : join(temporaryRoot, "comparison");
+    const request = { design: screen.value, story: options.get("--story"), out };
+    const comparison = await runVisualParity(request, (screens) => captureInBrowser(screens, options.get("--storybook-dir")));
+    if (!Result.isOk(comparison)) {
+      console.error(JSON.stringify(comparison.error, null, 2));
+      return 1;
+    }
+    console.log(JSON.stringify(comparison.value, null, 2));
+    comparisonSucceeded = true;
+    return 0;
+  } finally {
+    const shouldRemoveOutput = temporaryRoot !== null && !comparisonSucceeded;
+    if (shouldRemoveOutput) {
+      await rm(temporaryRoot, { recursive: true, force: true });
+    }
+  }
 }
 
 const isScriptEntry = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;

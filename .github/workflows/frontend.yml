@@ -58,6 +58,9 @@ jobs:
       - name: UI 案と Storybook の画像比較の判定表
         run: node .github/scripts/visual-parity-cases.mjs
 
+      - name: UI 案と Storybook の比較 CLI の実ブラウザ検査
+        run: node --test .github/scripts/visual-parity-browser-cases.mjs
+
       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する
       - name: Test with coverage
         run: >-
