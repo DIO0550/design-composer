@@ -64,7 +64,7 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co
 | 止める条件 | 例・確かめるもの |
 | --- | --- |
 | 取り消せない操作に承認がない | 共有ブランチへの force-push、データ削除、依頼範囲を超える外部公開。依頼範囲内の通常の PR 作成はこれだけを理由に止めない |
-| 規約・既存手順が人の確認を求める | [設計判断の確認](../../../AGENTS.md#設計判断の確認)、[プロトタイプと異なる形にする場合](../../../rules/ui-verification.md#uiの拠り所は-docsdesign-composerhtml)、[検証の周回](verification-loop.md#収束と打ち切り)で前提の再確認に移る場合 |
+| 規約・既存手順が人の確認を求める | [設計判断の確認](../../../AGENTS.md#設計判断の確認)、[プロトタイプと異なる形にする場合](../../../rules/ui-verification.md#uiの拠り所は-docsdesign-composerhtml) |
 | ゴールや完了条件に必要な仕様・事実を確定できない | 資料や試作で確かめても、再現に必須の入力・状態が分からず、報告者に聞く必要がある |
 | `flow:*` ラベルが未確定 | フェーズ 1「種類の確定」。未設定、複数、未知の値、種類の見直しが必要な場合 |
 | 並行実装のおそれがある | 他セッションが作業中だと分かる着手コメント、同じ Issue を閉じる別の open の PR、自動起動へ任せる合図の assignee。このセッションが assign から起動した場合や同じセッション URL の経過コメントがすでにある場合は、assignee だけでは止めない。引用・終了記録中の URL や別 Issue の PR との変更ファイルの重なりだけでは該当しない |
@@ -184,7 +184,7 @@ Issue: #<番号>
 
 採否と次の行き先は [検証の周回](verification-loop.md) に従う。次の周へ進むと決めたら、前回の計画・採用した指摘・種類を `planner` に渡して直させ、新しい版を Issue に書く。`plan-reviewer` には上の入力に加えて、前後の計画の版とその差分、前周で採用した指摘とその観点を渡す。計画全体は文脈として渡し、再検証では指定した観点で修正差分だけを見てもらう。
 
-収束したらフェーズ 5 へ進む。指摘がゴール自体を揺らしている場合や種類が変わる場合はフェーズ 1 へ戻る。前提を確かめ直す合図に当たる場合はそちらを先に扱う。人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う。
+[前提の再確認](premise-recheck.md) に移る場合はそちらを先に行う。それ以外では、収束したらフェーズ 5 へ進み、指摘がゴール自体を揺らしている場合や種類が変わる場合はフェーズ 1 へ戻る。人の判断が論点になったときは、[止める条件](#止める条件)に従う。
 
 ## フェーズ 5: 実装
 
@@ -250,7 +250,7 @@ diff_text | grep -ciE 'innerhtml|url\('              # security-reviewer の語
 diff_text | grep -ciE 'UI 案|Design Composer\.html'   # ui-reviewer の語
 ```
 
-- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** 方式の「置き換え」を採るなら局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る。[前提を確かめ直す合図](verification-loop.md) に当たる場合はそちらを先に扱う
+- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る
 - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う
 - **エージェントをまたいで根本原因が同じ指摘は、対応方針を決めるときだけ束ねる。** 再検証する観点を失わないよう、束ねても出どころを残す。`harness-record` は元の指摘ごとに書く（出どころの書式は `.claude/skills/harness-record/templates/record.md`「出どころの語彙」）
 - `solution-reviewer` を 1 段目の前に単独で走らせることはしない（方式はフェーズ 4 で検証済みであり、「置き換え」になる頻度は低いため）
@@ -262,7 +262,7 @@ diff_text | grep -ciE 'UI 案|Design Composer\.html'   # ui-reviewer の語
 - **PR 本文は `pull-request` スキルで書く。** 意思決定の書き方は `.claude/.pr-template.yml` の `decision_record` に従い、材料にはコミット本文に加えて Issue の計画・却下案を使う（Issue からは省かない → `AGENTS.md`「実装の進め方」）
 - 仮決めの記録は [止めない分岐の決定ログ](#止めない分岐の決定ログ) に従う
 - **本文に `Closes #<Issue 番号>` を書く**（`AGENTS.md`「着手した Issue は、その回で閉じる」。閉じる Issue がない PR は `.github/workflows/pr-closing-issue.yml` が落とす）
-- CI（lint / typecheck / test / 視覚差分）を通す。push 前検査や CI が落ちた場合、修正は種類（と工程）と一緒に `implementer` へ渡す（判断を伴わない自動修正コマンドだけは親が走らせてよい →「役割の分担」）
+- CI（lint / typecheck / test / 視覚差分）を通す。push 前検査や CI が落ちたら、修正や再実行の前に [前提を確かめ直す合図](premise-recheck.md#前提を確かめ直す合図) を判定し、当たれば [前提の再確認](premise-recheck.md#前提を確かめ直す手順) へ移る。それ以外の修正は種類（と工程）と一緒に `implementer` へ渡す（判断を伴わない自動修正コマンドだけは親が走らせてよい →「役割の分担」）
 - **PR を出したら `pr-explain` スキルで解説（`explain.json`）を書く。** 振る舞いが変わる push をしたら書き直す（`.claude/skills/pr-explain/`）
 
 ### push 前の確認
@@ -332,6 +332,7 @@ pnpm visual:capture -- --storybook-dir storybook-static --out visual-actual  # �
 | `.claude/agents/implementer.md` | 実装するエージェントの入力・出力 | フェーズ 5 / 6 / 7 |
 | `.claude/agents/` の `plan-reviewer.md`・`investigation-reviewer.md` 以外の `*-reviewer.md` | 実装の検証観点（エージェントが読む） | フェーズ 6 |
 | [`verification-loop.md`](verification-loop.md) | 計画・実装の再検証、周回の記録、終了条件 | フェーズ 4 / 6 |
+| [`premise-recheck.md`](premise-recheck.md) | 前提を確かめ直す合図、記録、戻り先 | フェーズ 4 / 6 の第 1 段 / 7 の失敗時 |
 | [`reviewer-instructions.md`](reviewer-instructions.md) | 実装の検証の観点別エージェントへの共通指示（エージェントが読む） | フェーズ 6 |
 | [`feature.md`](feature.md) | `flow:feature` の追加手順 | `flow:feature` で「作業の種類」の表にあるフェーズ |
 | [`bugfix.md`](bugfix.md) | `flow:bugfix` の追加手順 | `flow:bugfix` で「作業の種類」の表にあるフェーズ |
