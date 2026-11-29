@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "issue": 1487,
+  "overview": {
+    "title": "UI 案と Storybook を同じ条件で比べる",
+    "lead": "UI 案の指定画面と story を原寸で撮影し、差の画素を強調した画像を得る。",
+    "before": [
+      {
+        "text": "Storybook は撮れたが、UI 案と比較する元画像や差分は手作業で揃える必要があった。"
+      }
+    ],
+    "after": [
+      {
+        "text": "画面名と story ID を渡すと、元画像2枚、差分画像、結果の JSON が揃う。"
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "capture",
+      "label": "同じ条件で撮影",
+      "role": "UI 案の枠と story を同じサイズ・倍率で撮る。"
+    },
+    {
+      "id": "diff",
+      "label": "差分を記録",
+      "role": "同寸の元画像から厳密な画素差分とレポートを出す。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/scripts/visual-parity.mjs",
+      "name": "比較コマンド",
+      "role": "画面の指定、撮影、比較、レポートの入口。",
+      "feature": "diff"
+    },
+    {
+      "path": ".github/scripts/verify-storybook.mjs",
+      "name": "Storybook の撮影",
+      "role": "story の解決と描画の完了を待つ。",
+      "feature": "capture"
+    },
+    {
+      "path": ".github/scripts/lib/storybook-browser.mjs",
+      "name": "ブラウザの撮影口",
+      "role": "ローカルの Chromium に接続し、画面を PNG で取得する。",
+      "feature": "capture"
+    },
+    {
+      "path": ".github/scripts/visual-parity-cases.mjs",
+      "name": "比較の判定表",
+      "role": "比較の成否、寸法、差の件数と既存出力の保護を確認する。",
+      "feature": "diff"
+    }
+  ],
+  "actors": [
+    {
+      "id": "operator",
+      "label": "UI を見比べる人",
+      "role": "UI 案の画面と同じ状態の story を選ぶ。",
+      "icon": "person"
+    }
+  ],
+  "messages": [
+    {
+      "id": "choose",
+      "from": "operator",
+      "to": ".github/scripts/visual-parity.mjs",
+      "kind": "cmd",
+      "name": "比較を指定",
+      "code": "--design … --story …",
+      "via": "call"
+    },
+    {
+      "id": "capture",
+      "from": ".github/scripts/visual-parity.mjs",
+      "to": ".github/scripts/verify-storybook.mjs",
+      "kind": "qry",
+      "name": "同寸で story を撮影",
+      "code": "比較面と同じ寸法を渡す",
+      "via": "call"
+    },
+    {
+      "id": "return",
+      "from": ".github/scripts/visual-parity.mjs",
+      "to": "operator",
+      "kind": "evt",
+      "name": "画像と結果が揃う",
+      "code": "元画像2枚・差分画像・レポート",
+      "via": "file"
+    }
+  ],
+  "flows": [
+    {
+      "id": "compare",
+      "label": "UI 案と story を比べる",
+      "gist": "同じビューポートに揃えた画像を比較する。",
+      "beforeSteps": [],
+      "steps": [
+        "choose",
+        "capture",
+        "return"
+      ],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "change": "対象画面と story を選ぶ。"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "change": "同じ寸法と描画条件で撮る。"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "change": "差の位置と画素数を確認できる。"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "boxes": [
+      {
+        "id": "parity",
+        "name": "runVisualParity",
+        "role": "比較結果を組み立てる。",
+        "module": ".github/scripts/visual-parity.mjs",
+        "status": "added",
+        "now": "元画像と画素差をまとめる。"
+      },
+      {
+        "id": "story",
+        "name": "captureStoryViewport",
+        "role": "比較面と同じ大きさで story を撮る。",
+        "module": ".github/scripts/verify-storybook.mjs",
+        "status": "added",
+        "now": "既存の story 選択と描画完了判定を共用する。"
+      }
+    ],
+    "edges": [
+      {
+        "id": "story-shot",
+        "from": "parity",
+        "to": "story",
+        "code": "captureStoryViewport({ id, viewport, … })",
+        "status": "added",
+        "now": "比較面のサイズを渡す。"
+      }
+    ]
+  },
+  "impact": {
+    "title": "対応する画面の違いを見つける",
+    "lead": "表示の違いを画像で確認しながら、必要な変更だけに取り組める。",
+    "changed": {
+      "before": [
+        {
+          "text": "二つの画面を揃えて差を出す作業は手で組み立てていた。"
+        }
+      ],
+      "after": [
+        {
+          "text": "画面と操作例を指定すると撮影から差分の作成まで一度にできる。"
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1487,
+          "text": "対象の画面、比較方法、実例の要件。"
+        }
+      ]
+    },
+    "kept": [
+      {
+        "text": "既存の見た目の回帰検査とアプリの表示は変わらない。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "viewport",
+      "kind": "codebase",
+      "category": "画像比較",
+      "label": "比較の座標系",
+      "gist": "同じ幅・高さ・倍率で撮ると、画像の同じ座標を比較できる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "外側の資料の見出しは比較に含めず、ウィンドウ枠の内側は変更しない。フォントが原因と思われる場合は設定を揃えて撮り直す。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/visual-parity.mjs",
+          "text": "選んだ基準面を測り、同じ条件を story に指定する。"
+        }
+      ],
+      "status": "added"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "different",
+      "kind": "yesno",
+      "title": "差分が出ても撮影は成功",
+      "prompt": "画像に違いがあることと、撮影・比較の実行に失敗したことは同じですか？",
+      "holds": false,
+      "why": "差分がある場合も3枚の画像が揃う。撮影や寸法確認に失敗した場合は比較結果を作らない。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "compare"
+        }
+      ]
+    }
+  ],
+  "pr": 1517,
+  "sha": "2d51d518fc6e16858750be2a73d34d3f1bfdb7bd",
+  "commitStories": [
+    {
+      "sha": "1b0e789f3a07182483fcdfbf16d19b8a655941cf",
+      "phase": "prep",
+      "role": "比較 CLI の仕様を先に固定する。",
+      "why": "画面名、同寸、出力先、撮影失敗の仕様を実装前に確認する。"
+    },
+    {
+      "sha": "dcdc20cc5597af4f2fdff60dc40a56b1667380d7",
+      "phase": "core",
+      "role": "同じ条件で撮り、差を出す。",
+      "why": "UI 案の原寸枠に揃え、既存の回帰検査と混ぜずに比較する。"
+    },
+    {
+      "sha": "a1bf596cc053787e0a1f54f011a5a7d573f7b33b",
+      "phase": "revise",
+      "role": "共通の引数規則と検査環境を揃える。",
+      "why": "比較と動作検証の解釈を一箇所にし、既存の CLI の外側は変えない。"
+    },
+    {
+      "sha": "2d51d518fc6e16858750be2a73d34d3f1bfdb7bd",
+      "phase": "hard",
+      "role": "強調箇所の中身もテストする。",
+      "why": "閾値やアンチエイリアスの設定を変えると小さな差が消えるため。"
+    }
+  ]
+}
