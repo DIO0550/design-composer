@@ -1,6 +1,6 @@
 ---
 name: investigation-reviewer
-description: `flow:investigation` の調査結果を検証して指摘だけを返す。implementation-flow の `flow:investigation` の調査の検証から呼ぶ。investigator の返り値を受け取り、答えが問いと終わりの条件を満たしているか、確かめた事実が確かめ方で再現するかを、`investigator` の定義が許す形のコマンドで走らせ直して確かめる。ファイルの変更は行わない。
+description: "`flow:investigation` の調査結果を検証して指摘だけを返す。implementation-flow の `flow:investigation` の調査の検証から呼ぶ。investigator の返り値を受け取り、答えが問いと終わりの条件を満たしているか、確かめた事実が確かめ方で再現するかを、`investigator` の定義が許す形のコマンドで走らせ直して確かめる。調べ直し・ファイルの変更は行わない。"
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

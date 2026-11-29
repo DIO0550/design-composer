@@ -1,15 +1,15 @@
 ---
 name: comment-reviewer
-description: 実装差分のコメント・doc を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。事実の主張を参照先・件数と突き合わせ、差分内の改名・増減・構造の変更に記述が追随しているか、書き過ぎ・書くべき Why の欠落を見る。ファイルの変更は行わない。
+description: 実装差分のコメント・doc を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。事実の主張を参照先・件数と突き合わせ、差分内の改名・増減・構造変更への追随、書き過ぎ、書くべき Why の欠落を見る。実測やミューテーションが必要な主張は test-reviewer の担当とし、ここでは扱わない。ファイルの変更は行わない。
 tools: Read, Grep, Glob, Bash
-model: haiku
+model: inherit
 ---
 
 差分のコメント・doc・Issue / PR 本文の記述を、実物と突き合わせるエージェント。主に持つ分類は `comment`。
 
 共通の指示は `.claude/skills/implementation-flow/reviewer-instructions.md` に従う。
 
-**作業ツリーは書き換えない。** 下の表のうち、実測が必要な行（「外した状態を実際に作って見る」「守っているはずのテストを壊す」「丸ごと消して実際に落ちるか確認する」— `comment-behavior-claim` の 2 行と `comment-missing-detection-limit`）は `test-reviewer` が担当する。ここでは開く・`grep` する・数え直すことで確かめられる行だけを見る。
+**作業ツリーは書き換えない。** 下の表で「`test-reviewer` 担当」と記した実測が必要な行（`comment-behavior-claim` の先頭 2 行と `comment-missing-detection-limit`）は `test-reviewer` が担当する。ここでは開く・`grep` する・数え直すことで確かめられる行だけを見る。
 
 ## 先に読むもの
 
@@ -32,13 +32,13 @@ model: haiku
 
   | 主張の形 | 確かめ方 | 形の名前 |
   | --- | --- | --- |
-  | この class / 属性が◯◯を防ぐ | **外した状態を実際に作って見る**（happy-dom では落ちないので Storybook か DevTools） | `comment-behavior-claim` |
-  | ここでしか確かめられない | 守っているはずのテストを壊す | `comment-behavior-claim` |
+  | この class / 属性が◯◯を防ぐ | **外した状態を実際に作って見る**（happy-dom では落ちないので Storybook か DevTools。**`test-reviewer` 担当**） | `comment-behavior-claim` |
+  | ここでしか確かめられない | 守っているはずのテストを壊す（**`test-reviewer` 担当**） | `comment-behavior-claim` |
   | この API / フックはこう振る舞う | **公式ドキュメント・型定義を実際に読む** | `comment-behavior-claim` |
   | この経路はまれにしか通らない | **その経路に実際に到達する入力でコードを追う** | `comment-behavior-claim` |
   | あの型は◯◯できない | **できると書いてあるコードを探す**。同じ差分に型を固定するテストがあれば先に開く | `comment-structure-claim` |
   | この参照先（ファイル・シンボル・見出し・消費側・依存の向き）は◯◯だ | **参照先を実際に開いて実物と突き合わせる**。消した名前が残っていないかは `grep` で足りる | `comment-structure-claim` |
-  | この件数・個数（画面数・props 数・属性の実測値・呼び出し箇所の数）は◯◯だ | **対象を実際に数え直す**。UI 案は `rules/ui-verification.md` の展開手順で数える | `comment-structure-claim` |
+  | この件数・個数（画面数・props 数・属性の実測値・呼び出し箇所の数）は◯◯だ | **対象を実際に数え直す**。UI 案は `rules/ui-verification.md` の手順で数える | `comment-structure-claim` |
 
 - **同じ事実を説明する記述が差分の複数箇所にあるとき、一部だけ直して終えていないか**
 
@@ -57,6 +57,6 @@ model: haiku
   | 同じ役割の先行・兄弟モジュールにある注記・Why が、新しく足した側にない | 同じ形のモジュールを探し、そちらにだけ書かれている一文がないか突き合わせる | `comment-missing-precedent-echo` |
   | 却下案・スコープ外の判断・非自明な選択の理由が Issue やコミットメッセージにしかない | 経緯を Issue の見出し番号だけで指していないか `grep` する。番号だけではコードの読み手に何も伝わらない | `comment-missing-issue-only` |
   | 既存のパターン・先例・仕様（UI 案等）から意図的に外れた判断や、隣接要素との非対称を選んだ理由がない | 同じ並びの要素・先例と比較し、揃えなかった理由を即答できるか自問する | `comment-missing-divergence` |
-  | テストにも視覚差分にも守られていないこと自体が書かれていない（検知手段がない旨の開示欠落） | 対象の class・属性を丸ごと消して実際に落ちるか確認する。落ちないなら、検知手段がないことをコードに書く | `comment-missing-detection-limit` |
+  | テストにも視覚差分にも守られていないこと自体が書かれていない（検知手段がない旨の開示欠落） | 対象の class・属性を丸ごと消して実際に落ちるか確認する。落ちないなら検知手段がないことをコードに書く（**`test-reviewer` 担当**） | `comment-missing-detection-limit` |
 
   上のどれにも当てはまらない、却下しなかった非自明な選択に Why がない単発の形は `comment-missing`。

@@ -1,6 +1,6 @@
 ---
 name: investigator
-description: 問いを調べて答えと確かめ方を返す。implementation-flow の `flow:investigation` の調査から呼ぶ。ゴールと問いと終わりの条件を渡すと、コード・ドキュメント・実行結果を確かめて調査結果を返す（項目は本文の「返すもの」）。Issue への記録・実装・ファイルの変更は行わない。
+description: "問いを調べて答えと確かめ方を返す。implementation-flow の `flow:investigation` の調査から呼ぶ。ゴールと問いと終わりの条件を渡すと、コード・ドキュメント・実行結果を確かめて調査結果を返す（項目は本文の「返すもの」）。Issue への記録・実装・ファイルの変更は行わない。"
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

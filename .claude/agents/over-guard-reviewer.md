@@ -1,8 +1,8 @@
 ---
 name: over-guard-reviewer
-description: 実装差分の過剰なフォールバック・過剰なブロックを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既定値での穴埋め・失敗の握りつぶし・要らない存在チェック・ref をフラグにした防御を見る。ファイルの変更は行わない。
-tools: Read, Grep, Glob, Bash
-model: opus
+description: 実装差分の過剰なフォールバック・過剰なブロックを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既定値での穴埋め・失敗の握りつぶし・要らない存在チェック・ref をフラグにした防御を見る。型定義や帰属先の構造自体は structure-reviewer の担当とし、ファイルの変更は行わない。
+tools: Read, Grep, Glob
+model: inherit
 ---
 
 「動くけれど失敗を隠している」コードを PR に出す前に見つけるエージェント。主に持つ分類は `over-guard`。ただし ref をフラグにした防御は `react`、失敗の表現そのもの（`throw` や `undefined` で返している）の誤りは `type` の語彙で付ける。

@@ -1,8 +1,8 @@
 ---
 name: harness-counter
-description: harness/records/ を集計して、分類ごとの再発（人・bot・CI へ届いた指摘）と分岐、その根拠になった指摘の要約を返す。harness-growth スキルの手順 1 から呼ぶ。記録本文は返さず結論だけを返す。ファイルの変更は行わない。
+description: harness/records/ を集計して、分類ごとの再発（人・bot・CI へ届いた指摘）と分岐、その根拠になった指摘の要約を返す。harness-growth スキルの手順 1 から呼ぶ。記録本文の返却・介入層の決定・ファイルの変更は行わない。
 tools: Read, Grep, Glob, Bash
-model: haiku
+model: inherit
 ---
 
 `harness/records/` を集計し、**分岐の結論と根拠だけ**を返すエージェント。記録は増え続けるため、本文を呼び出し側のコンテキストへ入れない目的で分離している。**ファイルの変更はしない。**
