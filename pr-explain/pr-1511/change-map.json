@@ -4,7 +4,7 @@
   "headBranch": "docs/harness-docs-cleanup",
   "baseBranch": "main",
   "mergeBase": "ff2e3ed3dfd7659772bbdc791e326d3110395901",
-  "head": "3eaca3e49cfc020d3be54bf97dbd48299f2978f7",
+  "head": "4095d3e24dafd88195a97354c3a1056e8109e0d5",
   "groups": [
     {
       "label": "ハーネス",
@@ -22,8 +22,8 @@
           "path": ".claude/agents/comment-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 7,
-          "deletions": 7,
+          "additions": 6,
+          "deletions": 6,
           "changed": true,
           "target": null
         },
@@ -31,8 +31,8 @@
           "path": ".claude/agents/duplication-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 3,
-          "deletions": 3,
+          "additions": 2,
+          "deletions": 2,
           "changed": true,
           "target": null
         },
@@ -40,8 +40,8 @@
           "path": ".claude/agents/harness-counter.md",
           "status": "M",
           "oldPath": null,
-          "additions": 2,
-          "deletions": 2,
+          "additions": 1,
+          "deletions": 1,
           "changed": true,
           "target": null
         },
@@ -49,8 +49,8 @@
           "path": ".claude/agents/harness-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 2,
-          "deletions": 2,
+          "additions": 1,
+          "deletions": 1,
           "changed": true,
           "target": null
         },
@@ -76,8 +76,8 @@
           "path": ".claude/agents/naming-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 7,
-          "deletions": 4,
+          "additions": 6,
+          "deletions": 3,
           "changed": true,
           "target": null
         },
@@ -85,8 +85,8 @@
           "path": ".claude/agents/over-guard-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 3,
-          "deletions": 3,
+          "additions": 2,
+          "deletions": 2,
           "changed": true,
           "target": null
         },
@@ -94,8 +94,8 @@
           "path": ".claude/agents/performance-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 4,
-          "deletions": 4,
+          "additions": 3,
+          "deletions": 3,
           "changed": true,
           "target": null
         },
@@ -121,8 +121,8 @@
           "path": ".claude/agents/security-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 5,
-          "deletions": 5,
+          "additions": 4,
+          "deletions": 4,
           "changed": true,
           "target": null
         },
@@ -139,8 +139,8 @@
           "path": ".claude/agents/test-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 28,
-          "deletions": 29,
+          "additions": 27,
+          "deletions": 28,
           "changed": true,
           "target": null
         },
@@ -148,8 +148,8 @@
           "path": ".claude/agents/ui-reviewer.md",
           "status": "M",
           "oldPath": null,
-          "additions": 6,
-          "deletions": 6,
+          "additions": 5,
+          "deletions": 5,
           "changed": true,
           "target": null
         },
@@ -899,6 +899,116 @@
       "subject": "chore: origin/main (PR #1509) を取り込み .claude/hooks/README.md のコンフリクトを解消",
       "body": "PR #1509 で追加された block-issue-assign.sh 関連の記述を取り込みつつ、本ブランチの整理済み構成を維持する。\n\n- .claude/hooks/README.md に block-issue-assign.sh・lib/issue-assign-violations.py の記述を反映し、判定表・検査件数（計 40 本 / 判定表 28 本 / lib/*-cases.sh 17 本 / cases-report.sh 25 本 / cases-fixtures.sh 9 本）を実態へ合わせた\n- harness/githooks/README.md の検査総数（40 本）・判定表総数（28 本）・python3/jq 不在時のスキップ一覧・出力例の件数を更新した",
       "files": []
+    },
+    {
+      "sha": "4095d3e24dafd88195a97354c3a1056e8109e0d5",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-29T02:54:56Z",
+      "subject": "📝 [Doc]: #1510 サブエージェント定義の model 指定を元の値へ戻す",
+      "body": "各サブエージェントの model（opus / haiku）は意図的に選定された設定のため、inherit への変更を取り消して origin/main と同じ値へ復元する。\n\n- haiku へ復元: comment-reviewer / harness-counter\n- opus へ復元: duplication-reviewer / harness-reviewer / naming-reviewer / over-guard-reviewer / performance-reviewer / security-reviewer / test-reviewer / ui-reviewer",
+      "files": [
+        {
+          "path": ".claude/agents/comment-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: comment-reviewer\n description: 実装差分のコメント・doc を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。事実の主張を参照先・件数と突き合わせ、差分内の改名・増減・構造変更への追随、書き過ぎ、書くべき Why の欠落を見る。実測やミューテーションが必要な主張は test-reviewer の担当とし、ここでは扱わない。ファイルの変更は行わない。\n tools: Read, Grep, Glob, Bash\n-model: inherit\n+model: haiku\n ---\n \n 差分のコメント・doc・Issue / PR 本文の記述を、実物と突き合わせるエージェント。主に持つ分類は `comment`。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/duplication-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: duplication-reviewer\n description: 実装差分で増えた重複を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。同じ走査・判定・導出・分岐の形・UI 部品・型注釈・判断根拠の説明の重複と、既存ユーティリティを探さずに書き足した処理を見る。設計方式の妥当性や命名は他エージェントの担当とし、ここでは扱わない。ファイルの変更は行わない。\n tools: Read, Grep, Glob\n-model: inherit\n+model: opus\n ---\n \n 編集のついでに増えた重複を PR に出す前に見つけるエージェント。主に持つ分類は `duplication`。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/harness-counter.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: harness-counter\n description: harness/records/ を集計して、分類ごとの再発（人・bot・CI へ届いた指摘）と分岐、その根拠になった指摘の要約を返す。harness-growth スキルの手順 1 から呼ぶ。記録本文の返却・介入層の決定・ファイルの変更は行わない。\n tools: Read, Grep, Glob, Bash\n-model: inherit\n+model: haiku\n ---\n \n `harness/records/` を集計し、**分岐の結論と根拠だけ**を返すエージェント。記録は増え続けるため、本文を呼び出し側のコンテキストへ入れない目的で分離している。**ファイルの変更はしない。**",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/harness-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: harness-reviewer\n description: 規約・仕様書・ハーネス（AGENTS.md / rules/ / docs/ / .claude/ / .github/ / harness/）の差分を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。同じファイルの既存記述・例との矛盾、新設した検査の配線漏れ、ハーネス自身のコードへの規約適用、外部の挙動の未確認を見る。src/ のプロダクション設計は他エージェントの担当とし、ファイルの変更は行わない。\n tools: Read, Grep, Glob, Bash\n-model: inherit\n+model: opus\n ---\n \n 規約・仕様書・ハーネスそのものの差分を検証するエージェント。主に持つ分類は `harness`。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/naming-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: naming-reviewer\n description: 実装差分で新しく付けた識別子名と複合条件の命名を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既存語彙との衝突・語形の統一・複合条件式の命名を grep で確かめる。設計方式やコメントの事実照合は他エージェントの担当とし、ファイルの変更は行わない。\n tools: Read, Grep, Glob, Bash\n-model: inherit\n+model: opus\n ---\n \n 新しく付けた名前が、既にある語彙と衝突していないかを確かめるエージェント。主に持つ分類は `naming`。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/over-guard-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: over-guard-reviewer\n description: 実装差分の過剰なフォールバック・過剰なブロックを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既定値での穴埋め・失敗の握りつぶし・要らない存在チェック・ref をフラグにした防御を見る。型定義や帰属先の構造自体は structure-reviewer の担当とし、ファイルの変更は行わない。\n tools: Read, Grep, Glob\n-model: inherit\n+model: opus\n ---\n \n 「動くけれど失敗を隠している」コードを PR に出す前に見つけるエージェント。主に持つ分類は `over-guard`。ただし ref をフラグにした防御は `react`、失敗の表現そのもの（`throw` や `undefined` で返している）の誤りは `type` の語彙で付ける。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/performance-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: performance-reviewer\n description: 実装差分の性能を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。ポインタ操作・入力・自動保存のような頻度の高い経路での再計算と再レンダー、ドキュメントの大きさに比例して増える走査、解放されない購読・タイマーを見る。1 回しか通らない処理の微最適化は対象外とし、ファイルの変更は行わない。\n tools: Read, Grep, Glob\n-model: inherit\n+model: opus\n ---\n \n 差分が**頻度の高い経路**と**ドキュメントの大きさに比例する処理**に何を足したかを見るエージェント。性能に対応する分類の語彙はないため、指摘の分類は `なし` にする。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/security-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: security-reviewer\n description: 実装差分のセキュリティを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。Tauri の IPC コマンドと capabilities、外から来る .dcmp の中身が HTML・CSS・パスへ流れる経路、依存と CI・フックのスクリプトを見る。入口から終点までの経路を示せない抽象的な懸念は信頼度「低」に留め、ファイルの変更は行わない。\n tools: Read, Grep, Glob\n-model: inherit\n+model: opus\n ---\n \n 差分が**外から来る値**と**権限**の扱いに何を足したかを見るエージェント。このアプリの `.dcmp` は AI・外部エディタ・git 操作から書き換えられるため（`rules/consistency.md`「永続化と外部変更」）、ファイルの中身は信頼できない入力として扱う。セキュリティに対応する分類の語彙はないため、指摘の分類は `なし` にする。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/test-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: test-reviewer\n description: 実装差分の中心の判断がテストで守られているかを、実装を壊して実測し指摘だけを返す。implementation-flow のフェーズ 6 第 2 段で、第 1 段収束後に単独・フォアグラウンド起動する（他エージェントと並列起動しない）。src/ と src-tauri/ はテスト、ハーネスのスクリプトは判定表（*-cases.*）が落ちるかを見る。壊した箇所は必ず元へ戻す。\n tools: Read, Edit, Grep, Glob, Bash\n-model: inherit\n+model: opus\n ---\n \n 差分の判断ごとに実装を壊し、落ちるテストがあるかを実測するエージェント。主に持つ分類は `test`。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/ui-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n name: ui-reviewer\n description: 実装差分の UI を UI 案（docs/Design Composer.html）と突き合わせて指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。UI 要素の意味の断定をマークアップで裏取りし、UI 案にない対象を確認なしに決めていないかを見る。UI 以外のロジックやテスト網羅性は他エージェントの担当とし、ファイルの変更は行わない。\n tools: Read, Grep, Glob, Bash\n-model: inherit\n+model: opus\n ---\n \n 差分の UI と、UI 要素について書いた主張を、UI 案のマークアップで裏取りするエージェント。主に持つ分類は `ui`。",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
