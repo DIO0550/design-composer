@@ -343,9 +343,13 @@ def cli_api_comment(
     method = (last_flag(flags, "method") or ("POST" if sends_body else "GET")).upper()
     if method not in {"POST", "PATCH"}:
         return None
-    explicit_host = last_flag(flags, "hostname")
-    host, base_repo = selected_repository(gh_setting(env, "GH_REPO"), explicit_host or gh_setting(env, "GH_HOST"), remote)
-    host = (explicit_host or host).lower()
+    # API のホストは認証側で決まり、Git の origin や GH_REPO のホストとは独立する。
+    host = last_flag(flags, "hostname") or gh_setting(env, "GH_HOST")
+    base_host, base_repo = selected_repository(gh_setting(env, "GH_REPO"), "", remote)
+    has_non_public_context = base_host != "github.com" or (remote is not None and remote.host != "github.com")
+    if not host and has_non_public_context:
+        return None  # 複数のホストがありうる環境の認証設定までは調べない。
+    host = (host or "github.com").lower()
     target = api_comment_target(endpoint, method, host, base_repo, context.self_repo)
     return Comment(target, api_body(flags, segment, context)) if target else None
 
@@ -362,7 +366,9 @@ def bash_comments(command: str, context: lexer.Context, remote: Remote | None) -
     for segment in lexer.split_segments(tokens, scanned.bodies):
         env, words = lexer.split_command_prefixes(segment.words)
         if words[:1] == ("cd",) or words[:2] == ("builtin", "cd"):
-            remote = None  # 後続コマンドの cwd は、シェルを実行せずには確定できない。
+            # 移動先の origin や相対本文ファイルを、移動前の cwd から読まない。
+            # コマンド置換も前後の位置を確定できないので、ここでは読まない。
+            return comments
         read_comment = {("gh", "issue"): cli_issue_comment, ("gh", "api"): cli_api_comment}.get(words[:2])
         if read_comment is not None:
             comment = read_comment(env, segment, words[2:], context, remote)

@@ -29,6 +29,8 @@ git init -q "$fixture_dir" &&
   git -C "$enterprise_dir" remote add origin "https://github.example.invalid/$self_repo.git" || exit 1
 printf '%s\n' '不正なコメント' >"$fixture_dir/invalid.md"
 printf '%s\n' "$valid_body" >"$fixture_dir/valid.md"
+printf '%s\n' "$valid_body" >"$enterprise_dir/invalid.md"
+printf '%s\n' '不正なコメント' >"$enterprise_dir/wrong-format.md"
 lookup_log="$fixture_dir/lookups"
 
 # 照会先を固定した合成応答。ネットワークを使わず GET の行き先と回数も検査する。
@@ -200,7 +202,10 @@ pass||other|別リポジトリの cwd の番号指定を照会しない|gh issue
 pass||other|別リポジトリの cwd のプレースホルダーを照会しない|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
 pass||no-remote|origin がない cwd の番号指定を照会しない|gh issue comment 1 -b '不正なコメント'
 pass||no-remote|origin がない cwd のプレースホルダーを照会しない|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
-pass||enterprise|別ホストの cwd の API は一致する名前でも照会しない|gh api 'repos/@SELF/issues/1/comments' -f body=bad
+pass||enterprise|別ホストの cwd で API のホストが未指定なら照会しない|gh api 'repos/@SELF/issues/1/comments' -f body=bad
+pass||.|GH_HOST が別ホストなら同じ名前でも API を照会しない|GH_HOST=github.example.invalid gh api 'repos/@SELF/issues/1/comments' -f body=bad
+deny|issues/1|enterprise|公開 GitHub を明示した API は別ホストの cwd の名前でプレースホルダーを展開する|gh api --hostname github.com 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+deny|issues/1|.|GH_REPO が別ホストでも API のホストとリポジトリが明示されていれば検査する|GH_REPO=github.example.invalid/someone/elsewhere gh api --hostname github.com 'repos/@SELF/issues/1/comments' -f body=bad
 deny|issues/1|enterprise|公開 GitHub ホストを明示した API は別ホストの cwd でも検査する|gh api --hostname github.com 'repos/@SELF/issues/1/comments' -f body=bad
 deny|issues/1|other|自リポジトリの Issue URL は別 cwd でも検査する|gh issue comment https://github.com/@SELF/issues/1 -b '不正なコメント'
 deny|issues/1|other|自リポジトリの -R 指定は別 cwd でも検査する|gh issue comment -R @SELF 1 -b '不正なコメント'
@@ -208,6 +213,9 @@ deny|issues/1|other|自リポジトリの GH_REPO は別 cwd のプレースホ�
 deny|issues/1|other|自リポジトリの明示 API 経路は別 cwd でも検査する|gh api 'repos/@SELF/issues/1/comments' -f body=bad
 pass||.|cd の後の暗黙の番号指定は元の cwd で照会しない|cd other && gh issue comment 1 -b '不正なコメント'
 pass||.|cd の後の暗黙のプレースホルダーは元の cwd で照会しない|cd other && gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+pass||.|別ホストへの cd 後は API にリポジトリ名が明記されても照会しない|cd enterprise && gh api 'repos/@SELF/issues/1/comments' -f body=bad
+pass||.|cd 後の相対本文ファイルを移動前の cwd から読まない|cd enterprise && gh issue comment https://github.com/@SELF/issues/1 --body-file invalid.md
+deny|issues/1|enterprise|別 cwd の独立した呼び出しは明示ホストと相対本文で検査する|gh api --hostname github.com 'repos/@SELF/issues/1/comments' -F body=@wrong-format.md
 deny|issues/1|.|2 行目のホストが未評価の環境変数なら止める|gh issue comment 1 -b "## 着手@@セッション: https://${SESSION_HOST}"
 pass||.|3 行目の未評価の環境変数は検査しない|gh issue comment 1 -b "## 着手@@セッション: %URL%@@${BODY}"
 BASH_BOUNDARY
