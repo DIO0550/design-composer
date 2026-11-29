@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-1efon4",
   "baseBranch": "main",
   "mergeBase": "7babab6d2c27f907f39d8ddcf3299d2474dc51d8",
-  "head": "fd14f5e18f3a4db11022a3c150bc354e988c1d7f",
+  "head": "3b38bc7477797003d373d31b1aae38351be40964",
   "groups": [
     {
       "label": "ハーネス",
@@ -71,7 +71,7 @@
           "path": ".claude/hooks/lib/issue-assign-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 77,
+          "additions": 87,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -80,7 +80,7 @@
           "path": ".claude/hooks/lib/issue-assign-violations.py",
           "status": "A",
           "oldPath": null,
-          "additions": 241,
+          "additions": 289,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -442,6 +442,60 @@
           "patch": "@@ -441,3 +441,4 @@ GitHub 上の人のレビューは 0 件だった。`get_reviews` / `get_review_\n \n 再発に数えるのは指摘 2（`parallel-issue-work`、人）だけ。これに対しては、この回の途中ですでに #1440（assign しない規範）が入っている。\n - 対策済: `なし` 層=case-law at pr-1468\n+- 対策済: `parallel-issue-work` 層=hook at pr-1509",
           "patchLines": 5,
           "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "b6384df388bafc77f5cb6f0aa4261ce8e22a317a",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-11-29T00:17:57Z",
+      "subject": "🐛 [Bug Fix]: #1508 assign の検出器が gh issue new・Issue の URL・--input を取りこぼす",
+      "body": "- gh issue create の別名 gh issue new も作成として読む\n- gh issue edit に Issue の URL を渡したら、-R / GH_REPO より URL の\n  リポジトリを宛先にする（他リポジトリの URL は通す）\n- gh api の Issue の作成・更新で --input があれば、その JSON の\n  assignee / assignees を見る。JSON を確定できなければ止める\n\n背景:\nPR #1509 の Codex レビューの 3 件。gh issue create --help の ALIASES と\ngh issue edit --help の {<numbers> | <urls>}、gh api --help の --input を\n手元の gh で確かめた。\n\n採用理由:\n--input の読み方は issue-flow-kind-violations.py の read_body_file /\nstdin_body / remember_written を使い、本文の確定の規則を 2 本で持たない。\n確定できない本文を通すと assign を素通しするので、止める側に倒した。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2SJQz5KnbdD6A1AUks",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/issue-assign-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 62,
+          "deletions": 14,
+          "patch": "@@ -10,10 +10,14 @@ assign とみなす呼び出しは次のとおり（自リポジトリへのも\n `targets_self`）。\n \n - `mcp__github__issue_write` の `assignees` が空でない（`create` / `update` を問わない）\n-- Bash の `gh issue create` の `-a` / `--assignee`\n-- Bash の `gh issue edit` の `--add-assignee`（`--remove-assignee` は外すだけなので通す）\n+- Bash の `gh issue create`（別名 `gh issue new`）の `-a` / `--assignee`\n+- Bash の `gh issue edit` の `--add-assignee`（`--remove-assignee` は外すだけなので通す）。宛先は、Issue の URL を\n+  渡していればその URL のリポジトリ（gh は `-R` より URL を優先する）、無ければ `-R` / `GH_REPO`\n - Bash の `gh api` で、エンドポイントが `repos/<owner>/<repo>/issues/<番号>/assignees` の POST、または\n-  `repos/<owner>/<repo>/issues[/<番号>]` へ `assignee` / `assignees` / `assignees[]` のフィールドを送るもの\n+  `repos/<owner>/<repo>/issues[/<番号>]` への POST / PATCH で `assignee` / `assignees` を送るもの。送るものは\n+  `--input` があればその JSON（gh は `-f` / `-F` を URL のクエリに回す）、無ければ `-f` / `-F` のフィールド。\n+  `--input` の JSON を確定できなければ（ファイルが無い・標準入力がヒアドキュメントでない・JSON のオブジェクトで\n+  ない）、assign かどうかを確かめられないとして止める\n \n 報告する違反は 1 種類。\n \n@@ -57,11 +61,13 @@ ISSUE_EDIT_FLAGS = lexer.FlagSpec(\n     valued=lexer.ISSUE_CREATE_FLAGS.valued\n     | frozenset({\"add-assignee\", \"remove-assignee\", \"add-label\", \"remove-label\", \"add-project\", \"remove-project\"}),\n )\n-# `gh issue create` は `-a`、`gh issue edit` は `--add-assignee` で付ける。\n-ASSIGN_FLAGS = {\"create\": \"assignee\", \"edit\": \"add-assignee\"}\n+# `gh issue create`（別名 `new`）は `-a`、`gh issue edit` は `--add-assignee` で付ける。\n+ASSIGN_FLAGS = {\"create\": \"assignee\", \"new\": \"assignee\", \"edit\": \"add-assignee\"}\n+ISSUE_URL = re.compile(r\"^https?://[^/]+/([^/]+/[^/]+)/(?:issues|pull)/[0-9]+\")\n API_ASSIGNEES_ENDPOINT = re.compile(r\"(?:^|/)repos/([^/]+/[^/]+)/issues/[^/]+/assignees/?$\")\n API_ISSUE_ENDPOINT = re.compile(r\"(?:^|/)repos/([^/]+/[^/]+)/issues(?:/[^/]+)?/?$\")\n ASSIGNEE_FIELD_KEYS = frozenset({\"assignee\", \"assignees\", \"assignees[]\"})\n+ASSIGNEE_JSON_KEYS = (\"assignee\", \"assignees\")\n MCP_ISSUE_WRITE = \"mcp__github__issue_write\"\n USAGE = \"使い方: issue-assign-violations.py --origin-url <URL>（標準入力に PreToolUse の JSON のオブジェクト）\"\n \n@@ -100,17 +106,54 @@ def issue_finding(env: dict[str, str], args: tuple[str, ...], context: \"lexer.Co\n     if assign_flag is None:\n         return None\n     assignees = [value for name, value in flags if name == assign_flag]\n-    repos = [value for name, value in flags if name == \"repo\"] or [env.get(\"GH_REPO\")]\n-    assigns = bool(assignees) and assigns_in_self(repos[-1], context)\n+    url_repos = [url.group(1) for value in positionals[1:] if (url := ISSUE_URL.match(value))]\n+    repos = url_repos or [([value for name, value in flags if name == \"repo\"] or [env.get(\"GH_REPO\")])[-1]]\n+    assigns = bool(assignees) and any(assigns_in_self(repo, context) for repo in repos)\n     if not assigns:\n         return None\n     return Finding(ASSIGN, f\"gh issue {subcommand}\", f\"assignee を付ける（{', '.join(assignees)}）\")\n \n \n-def api_finding(args: tuple[str, ...], context: \"lexer.Context\") -> Finding | None:\n+def sent_assignee(flags: list[tuple[str, str]], segment: \"lexer.Segment\", context: \"lexer.Context\") -> str | None:\n+    \"\"\"Issue の作成・更新が送るものに assignee があるかを見る。\n+\n+    @param flags `gh api` のフラグと値の並び\n+    @param segment コマンド\n+    @param context 判定の周りの事実\n+    @returns assignee を送るなら報告の文。`--input` を確定できなければその理由の文。送らないなら None\n+    \"\"\"\n+    inputs = [value for name, value in flags if name == \"input\"]\n+    if not inputs:\n+        field_keys = {value.partition(\"=\")[0] for name, value in flags if name in (\"field\", \"raw-field\")}\n+        return \"assignee を付ける\" if field_keys & ASSIGNEE_FIELD_KEYS else None\n+    # `--input` があると、gh はその最後の 1 つを本文として送る。\n+    path = inputs[-1]\n+    raw = lexer.stdin_body(segment, \"--input -\") if path == \"-\" else lexer.read_body_file(path, context)\n+    payload = json_object(raw) if isinstance(raw, str) else None\n+    if payload is None:\n+        reason = raw.reason if isinstance(raw, lexer.Unreadable) else \"--input が JSON のオブジェクトでない\"\n+        return f\"assign かどうかを確定できない（{reason}）\"\n+    return \"assignee を付ける\" if any(payload.get(key) for key in ASSIGNEE_JSON_KEYS) else None\n+\n+\n+def json_object(text: str) -> dict | None:\n+    \"\"\"文字列を JSON のオブジェクトとして読む。\n+\n+    @param text 文字列\n+    @returns オブジェクト。JSON でないか、オブジェクトでなければ None\n+    \"\"\"\n+    try:\n+        payload = json.loads(text)\n+    except json.JSONDecodeError:\n+        return None\n+    return payload if isinstance(payload, dict) else None\n+\n+\n+def api_finding(args: tuple[str, ...], segment: \"lexer.Segment\", context: \"lexer.Context\") -> Finding | None:\n     \"\"\"`gh api` の後ろの語が、Issue に assignee を付けるものなら報告する。\n \n     @param args `gh api` の後ろの語\n+    @param segment コマンド（`--input -` の標準入力を読む）\n     @param context 判定の周りの事実\n     @returns 違反なら Finding。対象外なら None\n     \"\"\"\n@@ -121,13 +164,13 @@ def api_finding(args: tuple[str, ...], context: \"lexer.Context\") -> Finding | No\n     method = methods[-1] if methods else (\"POST\" if sends_body else \"GET\")\n     assignees_endpoint = API_ASSIGNEES_ENDPOINT.search(endpoint)\n     issue_endpoint = API_ISSUE_ENDPOINT.search(endpoint)\n-    field_keys = {value.partition(\"=\")[0] for name, value in flags if name in (\"field\", \"raw-field\")}\n     adds_to_assignees = assignees_endpoint is not None and method == \"POST\"\n-    writes_assignee_field = issue_endpoint is not None and method in (\"POST\", \"PATCH\") and bool(field_keys & ASSIGNEE_FIELD_KEYS)\n-    matched = assignees_endpoint if adds_to_assignees else issue_endpoint if writes_assignee_field else None\n+    writes_issue = issue_endpoint is not None and method in (\"POST\", \"PATCH\")\n+    matched = assignees_endpoint if adds_to_assignees else issue_endpoint if writes_issue else None\n     if matched is None or not assigns_in_self(matched.group(1), context):\n         return None\n-    return Finding(ASSIGN, f\"gh api {endpoint}\", \"assignee を付ける\")\n+    detail = \"assignee を付ける\" if adds_to_assignees else sent_assignee(flags, segment, context)\n+    return Finding(ASSIGN, f\"gh api {endpoint}\", detail) if detail else None\n \n \n def segment_finding(segment: \"lexer.Segment\", context: \"lexer.Context\") -> Finding | None:\n@@ -143,7 +186,7 @@ def segment_finding(segment: \"lexer.Segment\", context: \"lexer.Context\") -> Findi\n     if words[1:2] == (\"issue\",):\n         return issue_finding(env, words[2:], context)\n     if words[1:2] == (\"api\",):\n-        return api_finding(words[2:], context)\n+        return api_finding(words[2:], segment, context)\n     return None\n \n \n@@ -159,7 +202,12 @@ def bash_findings(command: str, context: \"lexer.Context\") -> list[Finding]:\n     if isinstance(tokens, lexer.Unreadable):\n         unreadable = [Finding(ASSIGN, \"Bash のコマンド\", f\"assign かどうかを確定できない（{tokens.reason}）\")]\n         return unreadable if lexer.MENTIONS_GH.search(command) else []\n-    findings = [f for segment in lexer.split_segments(tokens, scanned.bodies) if (f := segment_finding(segment, context))]\n+    findings: list[Finding] = []\n+    for segment in lexer.split_segments(tokens, scanned.bodies):\n+        finding = segment_finding(segment, context)\n+        findings += [finding] if finding else []\n+        # `cat > P <<EOF` で書いたファイルを、後ろの `--input P` で読めるようにする。\n+        context = lexer.remember_written(segment, context)\n     nested = [finding for inner in scanned.nested for finding in bash_findings(inner, context)]\n     return findings + nested\n ",
+          "patchLines": 133,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "3b38bc7477797003d373d31b1aae38351be40964",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-11-29T00:17:57Z",
+      "subject": "🧪 [Tests]: #1508 assign の判定表に gh issue new・URL・--input の行を足す",
+      "body": "- deny: gh issue new -a、-R に他リポジトリを書いた自リポジトリの URL、\n  --input - のヒアドキュメント・前の断片で書いたファイルの assignees、\n  ヒアドキュメントでない標準入力の --input -\n- pass: 他リポジトリの URL、assignees の無い / 空の --input\n- 入力の @@ を改行、¦ を | に戻す\n\n採用理由:\n直した 3 箇所をそれぞれ戻すと、足した行が NG になることを確かめた。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2SJQz5KnbdD6A1AUks",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 1,
+          "patch": "@@ -7,7 +7,7 @@\n # 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら判定が変わっている。\n #\n # 表は 2 つで、どちらも `期待|ケース名|入力`(入力は最後の列なので `|` を含んでよい)。期待の種類は `cases-report.sh` の\n-# `normalize_miss`。Bash の表の入力はコマンド、MCP の表の入力は `mcp__github__issue_write` の `tool_input` の JSON。\n+# `normalize_miss`。入力の `@@` は改行、`¦` は `|` に戻してから渡す。Bash の表の入力はコマンド、MCP の表の入力は `mcp__github__issue_write` の `tool_input` の JSON。\n # `cases-fixtures.sh` の `report_bash_call_cases` を使わないのは、検出器が `tool_name` で Bash を見分けるのに、\n # あちらの入力(`bash_call_input`)は `tool_name` を載せないため。自リポジトリはフックがリポジトリの origin から決めるので、MCP の表の\n # 自リポジトリは `@SELF_OWNER` / `@SELF_REPO`(origin の末尾 2 要素。origin が無ければどのリポジトリも自分とみなすので任意)と書く。\n@@ -30,6 +30,8 @@ report_cases() {\n   while IFS='|' read -r expected label text; do\n     text=\"${text//@SELF_OWNER/${self_repo%%/*}}\"\n     text=\"${text//@SELF_REPO/${self_repo#*/}}\"\n+    text=\"${text//@@/$'\\n'}\"\n+    text=\"${text//¦/|}\"\n     if [ \"$tool_name\" = \"Bash\" ]; then\n       tool_input=\"$(jq -n --arg c \"$text\" '{command: $c}')\"\n     else\n@@ -53,10 +55,18 @@ deny|gh api の assignees への POST を止める|gh api -X POST repos/{owner}/\n deny|-X を省いて -f を送る assignees への gh api を止める|gh api repos/{owner}/{repo}/issues/1/assignees -f 'assignees[]=DIO0550'\n deny|gh api で Issue を作るときの assignees[] を止める|gh api repos/{owner}/{repo}/issues -f title=t -f 'assignees[]=DIO0550'\n deny|gh api の PATCH で assignees[] を送るのを止める|gh api -X PATCH repos/{owner}/{repo}/issues/1 -f 'assignees[]=DIO0550'\n+deny|別名 gh issue new の -a を止める|gh issue new -t t -b b -a @me\n+deny|-R に他リポジトリを書いても、自リポジトリの Issue の URL への assign は止める（gh は URL を優先する）|gh issue edit https://github.com/@SELF_OWNER/@SELF_REPO/issues/1 -R someone/elsewhere --add-assignee @me\n+deny|gh api の PATCH で --input - のヒアドキュメントに assignees を書くのを止める|gh api -X PATCH repos/{owner}/{repo}/issues/1 --input - <<'EOF'@@{\"assignees\":[\"DIO0550\"]}@@EOF\n+deny|前の断片で書いたファイルを --input で送る assignees を止める|cat > body.json <<'EOF'@@{\"assignee\":\"DIO0550\"}@@EOF@@gh api -X PATCH repos/{owner}/{repo}/issues/1 --input body.json\n+deny|--input の標準入力がヒアドキュメントでないなら、確かめられないとして止める|echo '{\"assignees\":[\"x\"]}' ¦ gh api -X PATCH repos/{owner}/{repo}/issues/1 --input -\n pass|assignee を付けない gh issue create は通す|gh issue create -t t -b b --label flow:feature\n pass|gh issue edit の --remove-assignee は通す|gh issue edit 1 --remove-assignee @me\n pass|gh issue list の --assignee は通す（絞り込みで付けない）|gh issue list --assignee @me\n pass|他リポジトリへの assign は通す|gh issue edit 1 -R someone/elsewhere --add-assignee @me\n+pass|他リポジトリの Issue の URL への assign は通す|gh issue edit https://github.com/someone/elsewhere/issues/1 --add-assignee @me\n+pass|gh api の PATCH で --input の JSON に assignees が無ければ通す|gh api -X PATCH repos/{owner}/{repo}/issues/1 --input - <<'EOF'@@{\"title\":\"t\"}@@EOF\n+pass|gh api の PATCH で assignees を空にするのは通す（外すだけ）|gh api -X PATCH repos/{owner}/{repo}/issues/1 --input - <<'EOF'@@{\"assignees\":[]}@@EOF\n pass|本文に書いた --assignee は通す|gh issue comment 1 --body 'gh issue edit 1 --add-assignee @me はしない'\n pass|gh api の assignees の GET は通す|gh api repos/{owner}/{repo}/issues/1/assignees\n pass|gh api の assignees からの DELETE は通す|gh api -X DELETE repos/{owner}/{repo}/issues/1/assignees -f 'assignees[]=DIO0550'",
+          "patchLines": 37,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
         }
       ]
     }
