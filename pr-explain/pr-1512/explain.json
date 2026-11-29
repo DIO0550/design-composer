@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 1512,
-  "sha": "07985d7381e94dcdda767a4836f998e62fab12a9",
+  "sha": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
   "issue": 1481,
   "overview": {
     "title": "Issue の経過を見出しで読み分ける",
@@ -18,6 +18,9 @@
       },
       {
         "text": "正しい書式や明示の PR 経路に宛先の照会は足さない"
+      },
+      {
+        "text": "本文を後から入力する対話経路には書式検査をかけません。暗黙の投稿先は GitHub CLI の既定リポジトリを参照します。"
       }
     ],
     "highlights": [
@@ -218,6 +221,34 @@
       "phase": "revise",
       "role": "レビューで見つけた境界を明確にする",
       "why": "条件の組み合わせで対象外を巻き込んだり、対象を取りこぼしたりしないため。"
+    },
+    {
+      "sha": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
+      "phase": "revise",
+      "role": "投稿経路の認識と必要な照会だけに絞る",
+      "why": "レビューで、対話入力の誤拒否、リモート設定の違いによる検査漏れ、まだ書き込まれていない本文を読む問題を再現したため。",
+      "review": [
+        "明示された本文と対話入力を区別すること。",
+        "既定リポジトリと接続先のURLを書き換えるGit設定を混同しないこと。",
+        "共有経路の確認は最初の拒否と共通時間予算で打ち切ること。"
+      ],
+      "notes": [
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "start": 275,
+          "end": 275,
+          "text": "先頭の候補が不正な Issue コメントなら、あとに PR 候補があっても照会しません。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "start": 260,
+          "end": 260,
+          "feature": "gate",
+          "text": "対話入力は検査せず通過"
+        }
+      ]
     }
   ],
   "suites": [
@@ -248,8 +279,8 @@
       ],
       "excerpt": {
         "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
-        "start": 131,
-        "end": 131,
+        "start": 169,
+        "end": 169,
         "text": "pass||着手の見出しを通す|## 着手@@セッション: %URL%"
       }
     },
@@ -273,8 +304,8 @@
       ],
       "excerpt": {
         "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
-        "start": 143,
-        "end": 143,
+        "start": 181,
+        "end": 181,
         "text": "deny|issues/1|2 行目に URL が無ければ止める|## 着手@@セッション:"
       }
     },
@@ -298,8 +329,8 @@
       ],
       "excerpt": {
         "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
-        "start": 165,
-        "end": 165,
+        "start": 203,
+        "end": 203,
         "text": "pass|issues/2|mcp__github__add_issue_comment|MCP の投稿が PR の会話なら書式を検査しない|{\"owner\":\"@OWNER\",\"repo\":\"@REPO\",\"issue_number\":2,\"body\":\"不正なコメント\"}"
       }
     },
@@ -323,9 +354,109 @@
       ],
       "excerpt": {
         "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
-        "start": 177,
-        "end": 177,
+        "start": 215,
+        "end": 215,
         "text": "deny|issues/3|Bash|共有経路で宛先不明なら PR 専用経路を案内して止める|gh api 'repos/{owner}/{repo}/issues/3/comments' -f 'body=不正なコメント'"
+      }
+    },
+    {
+      "id": "interactive",
+      "suite": "cases",
+      "name": "エディタ入力は照会しない",
+      "why": "人がこれから本文を書くため、入力前に拒否しないことを確認する。",
+      "given": "本文フラグを付けずエディタを指定",
+      "when": "合成した投稿前の入力を渡す",
+      "then": "宛先を照会しない",
+      "techniques": [
+        "regression"
+      ],
+      "commit": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "covers": [
+        "inspection"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 260,
+        "end": 260,
+        "text": "pass||.|エディタ入力は照会しない|gh issue comment 1 --editor"
+      }
+    },
+    {
+      "id": "future-body",
+      "suite": "cases",
+      "name": "コマンド置換のあとで上書きされる本文で投稿を通さない",
+      "why": "後続の書き込みを手前の投稿内容として使わない。",
+      "given": "不正な本文ファイルを使う投稿と、後続の正しい内容への上書き",
+      "when": "合成した投稿前の入力を渡す",
+      "then": "手前の投稿を通さない",
+      "techniques": [
+        "regression"
+      ],
+      "commit": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "covers": [
+        "result"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 265,
+        "end": 265,
+        "text": "deny|issues/1|.|コマンド置換のあとで上書きされる本文で投稿を通さない|result=\"$(gh issue comment 1 -F invalid.md)\"@@cat >invalid.md <<'EOF'@@## 着手@@セッション: %URL%@@EOF"
+      }
+    },
+    {
+      "id": "default-remote",
+      "suite": "cases",
+      "name": "番号指定は origin より gh が選択済みの upstream が優先",
+      "why": "接続先の名前ではなく、ユーザーが選んだ既定リポジトリを使う。",
+      "given": "別リポジトリの origin と、自リポジトリの既定 upstream",
+      "when": "合成した投稿前の入力を渡す",
+      "then": "自リポジトリの書式を検査する",
+      "techniques": [
+        "regression"
+      ],
+      "commit": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 268,
+        "end": 268,
+        "text": "deny|issues/1|upstream|番号指定は origin より gh が選択済みの upstream が優先|gh issue comment 1 -b bad"
+      }
+    },
+    {
+      "id": "single-deny",
+      "suite": "cases",
+      "name": "最初に拒否が確定したら後続の照会をしない",
+      "why": "止まることが確定した呼び出しに通信を増やさない。",
+      "given": "不正な Issue コメントのあとに PR 宛ての候補がある",
+      "when": "合成した投稿前の入力を渡す",
+      "then": "最初の候補を見つけた時点で拒否し、後続を照会しない",
+      "techniques": [
+        "regression"
+      ],
+      "commit": "5bc2e70940c20d5940ad7c324a06d09bd3ae45d4",
+      "targets": [
+        ".claude/hooks/lib/issue-comment-format-violations.py"
+      ],
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+        "start": 275,
+        "end": 275,
+        "text": "deny|issues/1|.|最初に拒否が確定したら後続の照会をしない|gh issue comment 1 -b bad; gh issue comment 2 -b bad"
       }
     }
   ],
@@ -399,6 +530,12 @@
       },
       {
         "text": "人が書くコメントと CI が投稿するコメントには適用されません。"
+      },
+      {
+        "text": "エディタでこれから入力する本文は、入力前には検査しません。",
+        "tests": [
+          "interactive"
+        ]
       }
     ]
   },
@@ -443,7 +580,8 @@
       ],
       "tests": [
         "pr-allowed",
-        "unknown-target"
+        "unknown-target",
+        "single-deny"
       ],
       "flows": [
         "ambiguous"
