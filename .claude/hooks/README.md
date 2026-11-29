@@ -28,6 +28,7 @@ Claude Code で `rules/` 配下の実装規約を**強制**するためのフッ
 | `block-git-during-verification-agent.sh` | `PreToolUse`（Bash） | **作業ツリーを書き換えるサブエージェント実行中の git 操作を拒否**。マーカーがある間は `git add` / `commit` / `push` を deny し、ミューテーション実測や実装途中の書き換えがコミットへ混入する事故を防ぐ。古いマーカーは無視する（種類ごとの有効期間と理由はフック本文。拒否文にマーカーのディレクトリを出す） |
 | `block-parent-session-edit.sh` | `PreToolUse`（Edit/Write） | **`implementation-flow` 中の親セッションによる編集を拒否**（`implementation-flow`「役割の分担」）。入力に `agent_id` がない（親の）Edit / Write で、リポジトリ内のファイルを指し、発火ログの最後の区切りが flow 内なら deny する（区切りになる起動と通す入力はフック冒頭を参照） |
 | `block-issue-without-flow-kind.sh` | `PreToolUse`（Bash/MCP） | **作業の種類または本文の共通節が揃っていない Issue 作成を拒否**（`implementation-flow` フェーズ 1「種類の確定」の手順 4）。作成とみなす形・通す条件・行の書式は `lib/issue-flow-kind-violations.py` の docstring と定数を参照。python3 が使えなければ通し、検出器が異常終了したら deny する |
+| `block-issue-assign.sh` | `PreToolUse`（Bash/MCP） | **自リポジトリの Issue に assignee を付ける呼び出しを拒否**（`AGENTS.md`「Issue に紐づいて起動したら、セッションの URL を Issue に残す」。`parallel-issue-work`）。assign とみなす形は `lib/issue-assign-violations.py` の docstring を参照。python3 が使えなければ通し、検出器が異常終了したら deny する |
 | `block-git-add-all.sh` | `PreToolUse`（Bash） | **一括ステージング禁止**（対応する規範は `commit` スキル「禁止事項」）。`git add -A` / `--all` / `.` / `-a` を拒否する。ヒアドキュメントの本文と引用符の中（コマンド置換を含まないもの）は見ない |
 | `block-commit-md-heading.sh` | `PreToolUse`（Bash） | **コミット本文の行頭 `#` 禁止**（対応する規範は `commit` スキルの本文の「書式」）。引用符の外に `git commit` があれば、ヒアドキュメントの本文（無ければコマンド全体）の行頭 `#` を拒否する |
 | `block-protected-branch-edit.sh` | `PreToolUse`（Edit/Write/MultiEdit/NotebookEdit） | **保護ブランチでの編集禁止**。フックの作業ディレクトリのブランチが保護ブランチ（一覧はフックの `protected_branches`）なら拒否する。入力は読まず、どのツールで止めるかは matcher が決める |
@@ -81,6 +82,8 @@ Claude Code で `rules/` 配下の実装規約を**強制**するためのフッ
 | `lib/issue-flow-kind-cases.sh` | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（「動作確認」でも手動実行） | `issue-flow-kind-violations.py` と `block-issue-without-flow-kind.sh` の判定表。検出器の表は python3 を 1 回だけ起動して検出器を import し、ケースごとに判定の関数を呼ぶ。フックの表はフックを一時ディレクトリへ複製し、検出器を CLI として走らせて deny / pass と拒否文の並びを検証する。食い違いがあれば exit 1 |
 | `lib/issue-flow-kind-real-gh-cases.sh` | `frontend.yml` の `rules-check`（「動作確認」でも手動実行） | `issue-flow-kind-violations.py` が通す作成を、実物の bash と gh で走らせる判定表。入力は `issue-flow-kind-cases.sh` の検出器の表（`miss` 以外の `bash` 形）と、それに送るものを変える指定を 1 つ足した形。gh はダミーのサーバーへ向け、検出器が pass なのに自リポジトリへ種類や共通節が揃っていない作成を送ったら exit 1 |
 | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成の判定表 2 本が共有する前提（自リポジトリの origin・提案の行・共通節・本文のファイルを置く `place_files`） |
+| `lib/issue-assign-violations.py` | `block-issue-assign.sh` | Issue に assignee を付ける呼び出しを見つける。Bash の字句への分け方は `issue-flow-kind-violations.py` を import して使う。assign とみなす形は検出器の docstring を参照 |
+| `lib/issue-assign-cases.sh` | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（「動作確認」でも手動実行） | `block-issue-assign.sh` の判定表。Bash と `mcp__github__issue_write` の入力をフックへ流し、deny / pass を検証する。食い違いがあれば exit 1 |
 | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | コマンド文字列から、すべてのヒアドキュメントの本文を出す `heredoc_bodies` と、本文と引用符の中を除いて 1 行にする `command_line_outside_literals`。awk（POSIX の機能だけ）と sed で近似し、字句解析は持たない |
 | `lib/git-add-all-cases.sh` | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（「動作確認」でも手動実行） | `block-git-add-all.sh` の判定表。deny（止めすぎも含む）/ pass / miss を検証する。食い違いがあれば exit 1 |
 | `lib/commit-md-heading-cases.sh` | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（「動作確認」でも手動実行） | `block-commit-md-heading.sh` の判定表。deny（止めすぎも含む）/ pass / miss を検証する。食い違いがあれば exit 1 |
@@ -194,6 +197,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `lib/canary-cases.sh` | あり | あり（`python3` と `jq` が揃う環境のみ） |
 | `lib/pre-push-detector-cases.sh` | あり | あり（`python3` と `jq` が揃う環境のみ） |
 | `lib/edit-detector-cases.sh` | あり | あり（`python3` と `jq` が揃う環境のみ） |
+| `lib/issue-assign-cases.sh` | あり | あり（`python3` と `jq` が揃う環境のみ） |
 | `lib/verification-agent-cases.sh` | あり | あり |
 | `lib/parent-session-edit-cases.sh` | あり | あり |
 | `lib/cases-report-cases.sh` | あり | あり |
@@ -213,7 +217,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `.github/scripts/oxlint-config-cases.sh` | あり（`check` ジョブ） | あり（`pnpm` と `node_modules` がある環境のみ） |
 | `harness/githooks/lib/check-tally-cases.sh` | あり | あり |
 
-- **層 3 の部品を検査する 9 本（`canary-cases.sh` / `verification-agent-cases.sh` / `parent-session-edit-cases.sh` / `pre-push-detector-cases.sh` / `edit-detector-cases.sh` / `issue-flow-kind-cases.sh` / `git-add-all-cases.sh` / `commit-md-heading-cases.sh` / `protected-branch-edit-cases.sh`）も層 2・層 1 で走らせる。** ゲートが見ているのは「リポジトリ内のスクリプト判定が変わっていないか」であり、使用層とは独立している。フェーズ 7 はカナリア出力で不発を判定し、フェーズ 5・6 は検証エージェント実行中の git ブロックを前提にしているため、判定が黙って変わると手順が破綻する。また `lib/pre-push-detector.sh` と `lib/edit-detector.sh` は壊れても git hooks や CI が検出器を直接呼ぶため緑のまま残る。`edit-detector-cases.sh` は対象フック 3 本ごと一時ディレクトリへ複製して検証する。`issue-flow-kind-violations.py` を呼ぶ層は層 3 しか無く、字句への分け方が退行しても判定表のほかに落ちるものが無い。git 操作の 3 本は移植元の判定を直して載せたので、判定表のほかに退行を捕まえるものがない
+- **層 3 の部品を検査する 10 本（`canary-cases.sh` / `verification-agent-cases.sh` / `parent-session-edit-cases.sh` / `pre-push-detector-cases.sh` / `edit-detector-cases.sh` / `issue-flow-kind-cases.sh` / `issue-assign-cases.sh` / `git-add-all-cases.sh` / `commit-md-heading-cases.sh` / `protected-branch-edit-cases.sh`）も層 2・層 1 で走らせる。** ゲートが見ているのは「リポジトリ内のスクリプト判定が変わっていないか」であり、使用層とは独立している。フェーズ 7 はカナリア出力で不発を判定し、フェーズ 5・6 は検証エージェント実行中の git ブロックを前提にしているため、判定が黙って変わると手順が破綻する。また `lib/pre-push-detector.sh` と `lib/edit-detector.sh` は壊れても git hooks や CI が検出器を直接呼ぶため緑のまま残る。`edit-detector-cases.sh` は対象フック 3 本ごと一時ディレクトリへ複製して検証する。`issue-flow-kind-violations.py` と `issue-assign-violations.py` を呼ぶ層は層 3 しか無く、字句への分け方が退行しても判定表のほかに落ちるものが無い。git 操作の 3 本は移植元の判定を直して載せたので、判定表のほかに退行を捕まえるものがない
 - **`check-added-cases.sh` だけは層 1 のジョブが `rules-check` ではなく `lint-suppress`。** 対象の `check-added-*` と同じジョブに置き、`python3` と git だけで完結させる
 - **`oxlint-config-cases.sh` は層 1 のジョブが `rules-check` ではなく `check`。** 実物の oxlint を `node_modules` から呼ぶため、`pnpm install` をしない `rules-check` では走らない
 - **層 2 に載せる判断基準は、`pre-push` 全体の所要時間への影響。** `pre-push` 全体は 73.0 秒（実測・`node_modules` あり）。各判定表の実測時間は次のとおり: `check-pr-closing-issue-cases.sh` 0.8 秒（5xx 再試行待ちを差し替え口で 0 化、#1034）・`lib/canary-cases.sh` 1.0 秒（ともに全体 105.8 秒の別環境実測）、解説ページ 5 本合計 16.2 秒（地図 3.4・置き場 5.6［再試行待ち 0 化］・解説の検査 4.3・枠の検査 2.8・核 0.1）、`check-tally-cases.sh` 0.1 秒未満、`lib/import-rule-cases.sh` 2.2 秒、`lib/edit-detector-cases.sh` 1.5 秒、`upsert-sticky-comment-cases.sh` 0.9 秒（再試行待ち 0 化）、`lib/issue-flow-kind-cases.sh` 1.4 秒（検出器の表は python3 を 1 回だけ起動して回す。ケースごとに起動した形は 8.0 秒）、`lib/git-add-all-cases.sh` 0.6 秒・`lib/commit-md-heading-cases.sh` 0.6 秒・`lib/protected-branch-edit-cases.sh` 0.5 秒（3 回の中央値）、`oxlint-config-cases.sh` 2.7 秒（うち oxlint 0.2 秒。3 回の中央値。ケースごとに起動すると 1 回 0.07 秒 × 163 件で約 11 秒の見積もり）
@@ -486,6 +490,9 @@ bash .claude/hooks/lib/issue-flow-kind-cases.sh; echo "exit=$?"
 
 # 検出器が通す作成を実物の bash と gh で走らせる判定表(gh と openssl が要る)。CI だけが走らせる
 bash .claude/hooks/lib/issue-flow-kind-real-gh-cases.sh; echo "exit=$?"
+
+# Issue の assign の拒否の判定表(`ok` だけなら期待どおり)。pre-push と CI も走らせる
+bash .claude/hooks/lib/issue-assign-cases.sh; echo "exit=$?"
 ```
 
 ```bash
