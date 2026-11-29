@@ -14,18 +14,8 @@ hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 detector_lib_dir="$(cd "$hook_dir/../../.github/scripts/lib" && pwd)"
 source "$detector_lib_dir/detector-precondition.sh"
 source "$detector_lib_dir/detector-report.sh"
+source "$hook_dir/lib/pre-tool-use-deny.sh"
 detector="$hook_dir/lib/issue-assign-violations.py"
-
-# deny の JSON を標準出力へ書く。jq を使わない理由は `block-issue-without-flow-kind.sh` の同名の関数と同じ。
-#
-# $1 deny の理由
-print_deny() {
-  printf '%s' "$1" | python3 -c '
-import json, sys
-reason = sys.stdin.read()
-print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}, ensure_ascii=False))
-'
-}
 
 input="$(cat)"
 
