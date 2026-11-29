@@ -98,10 +98,14 @@ async function expectCliFailure(result, kind, surface) {
   });
 }
 
+async function readAutomaticOutputNames(temporary) {
+  return (await readdir(temporary)).filter((name) => name.startsWith("visual-parity-"));
+}
+
 test("未知の UI 案では自動出力用の一時領域を残さない", async () => {
   await withComparisonFixture(async (fixture) => {
     await expectCliFailure(compareFromCli(fixture, { screen: "Unknown" }), "unknown-design");
-    assert.deepEqual(await readdir(fixture.temporary), []);
+    assert.deepEqual(await readAutomaticOutputNames(fixture.temporary), []);
     const unavailableTemporary = { ...fixture, temporary: join(fixture.root, "unavailable") };
     await expectCliFailure(compareFromCli(unavailableTemporary, { screen: "Unknown" }), "unknown-design");
   });
@@ -109,8 +113,12 @@ test("未知の UI 案では自動出力用の一時領域を残さない", asyn
 
 test("story が存在せず途中で失敗しても自動出力を残さない", async () => {
   await withComparisonFixture(async (fixture) => {
+    const chromeFile = join(fixture.temporary, ".com.google.Chrome.fixture");
+    const chromeFileContents = "CLI の管理外";
+    await writeFile(chromeFile, chromeFileContents);
     await expectCliFailure(compareFromCli(fixture, { screen: "Default", story: "missing--story" }), "capture-failed", "story");
-    assert.deepEqual(await readdir(fixture.temporary), []);
+    assert.deepEqual(await readAutomaticOutputNames(fixture.temporary), []);
+    assert.equal(await readFile(chromeFile, "utf8"), chromeFileContents);
   });
 });
 
