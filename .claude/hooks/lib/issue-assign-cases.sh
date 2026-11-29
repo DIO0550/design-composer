@@ -7,7 +7,7 @@
 # 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら判定が変わっている。
 #
 # 表は 2 つで、どちらも `期待|ケース名|入力`(入力は最後の列なので `|` を含んでよい)。期待の種類は `cases-report.sh` の
-# `normalize_miss`。Bash の表の入力はコマンド、MCP の表の入力は `mcp__github__issue_write` の `tool_input` の JSON。
+# `normalize_miss`。入力の `@@` は改行、`¦` は `|` に戻してから渡す。Bash の表の入力はコマンド、MCP の表の入力は `mcp__github__issue_write` の `tool_input` の JSON。
 # `cases-fixtures.sh` の `report_bash_call_cases` を使わないのは、検出器が `tool_name` で Bash を見分けるのに、
 # あちらの入力(`bash_call_input`)は `tool_name` を載せないため。自リポジトリはフックがリポジトリの origin から決めるので、MCP の表の
 # 自リポジトリは `@SELF_OWNER` / `@SELF_REPO`(origin の末尾 2 要素。origin が無ければどのリポジトリも自分とみなすので任意)と書く。
@@ -30,6 +30,8 @@ report_cases() {
   while IFS='|' read -r expected label text; do
     text="${text//@SELF_OWNER/${self_repo%%/*}}"
     text="${text//@SELF_REPO/${self_repo#*/}}"
+    text="${text//@@/$'\n'}"
+    text="${text//¦/|}"
     if [ "$tool_name" = "Bash" ]; then
       tool_input="$(jq -n --arg c "$text" '{command: $c}')"
     else
@@ -53,10 +55,18 @@ deny|gh api の assignees への POST を止める|gh api -X POST repos/{owner}/
 deny|-X を省いて -f を送る assignees への gh api を止める|gh api repos/{owner}/{repo}/issues/1/assignees -f 'assignees[]=DIO0550'
 deny|gh api で Issue を作るときの assignees[] を止める|gh api repos/{owner}/{repo}/issues -f title=t -f 'assignees[]=DIO0550'
 deny|gh api の PATCH で assignees[] を送るのを止める|gh api -X PATCH repos/{owner}/{repo}/issues/1 -f 'assignees[]=DIO0550'
+deny|別名 gh issue new の -a を止める|gh issue new -t t -b b -a @me
+deny|-R に他リポジトリを書いても、自リポジトリの Issue の URL への assign は止める（gh は URL を優先する）|gh issue edit https://github.com/@SELF_OWNER/@SELF_REPO/issues/1 -R someone/elsewhere --add-assignee @me
+deny|gh api の PATCH で --input - のヒアドキュメントに assignees を書くのを止める|gh api -X PATCH repos/{owner}/{repo}/issues/1 --input - <<'EOF'@@{"assignees":["DIO0550"]}@@EOF
+deny|前の断片で書いたファイルを --input で送る assignees を止める|cat > body.json <<'EOF'@@{"assignee":"DIO0550"}@@EOF@@gh api -X PATCH repos/{owner}/{repo}/issues/1 --input body.json
+deny|--input の標準入力がヒアドキュメントでないなら、確かめられないとして止める|echo '{"assignees":["x"]}' ¦ gh api -X PATCH repos/{owner}/{repo}/issues/1 --input -
 pass|assignee を付けない gh issue create は通す|gh issue create -t t -b b --label flow:feature
 pass|gh issue edit の --remove-assignee は通す|gh issue edit 1 --remove-assignee @me
 pass|gh issue list の --assignee は通す（絞り込みで付けない）|gh issue list --assignee @me
 pass|他リポジトリへの assign は通す|gh issue edit 1 -R someone/elsewhere --add-assignee @me
+pass|他リポジトリの Issue の URL への assign は通す|gh issue edit https://github.com/someone/elsewhere/issues/1 --add-assignee @me
+pass|gh api の PATCH で --input の JSON に assignees が無ければ通す|gh api -X PATCH repos/{owner}/{repo}/issues/1 --input - <<'EOF'@@{"title":"t"}@@EOF
+pass|gh api の PATCH で assignees を空にするのは通す（外すだけ）|gh api -X PATCH repos/{owner}/{repo}/issues/1 --input - <<'EOF'@@{"assignees":[]}@@EOF
 pass|本文に書いた --assignee は通す|gh issue comment 1 --body 'gh issue edit 1 --add-assignee @me はしない'
 pass|gh api の assignees の GET は通す|gh api repos/{owner}/{repo}/issues/1/assignees
 pass|gh api の assignees からの DELETE は通す|gh api -X DELETE repos/{owner}/{repo}/issues/1/assignees -f 'assignees[]=DIO0550'
