@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 #
-# セッション URL の提示: セッションの開始時に、そのセッションの URL と
-# 「Issue に紐づく作業ならその Issue へコメントする」ことを AI へ渡す SessionStart フック。
+# セッション URL の提示: セッションの開始時に、URL と Issue の手掛かり、着手前の確認先を渡す。
 #
 # 対応する規約: AGENTS.md「Issue に紐づいて起動したら、セッションの URL を Issue に残す」
 #
@@ -13,15 +12,14 @@
 # **対象の Issue 番号までは決められない。** ブランチ名が `claude/issue-<N>-...` の形なら
 # そこから引けるが、`claude/epic-fermi-8egj5r` のような自動生成名で起動するセッションも
 # あり、そちらは痕跡が残らない。番号を引けたときだけ添え、引けなければ「紐づく Issue が
-# あれば」の形で渡して、対象の特定は自分のプロンプトを読める AI 側に委ねる。
+# あれば」依頼内容から特定するよう案内する。
 #
 # フックから直接コメントを投げない。投げるには対象の Issue 番号が要るが、
 # 上のとおりフックからは確実に決められない。宛先を間違えたコメントは消しても通知が残る。
 #
-# **外部コマンドに依存しない。** SessionStart の失敗はフェイルオープンかつサイレントで、
+# **JSON の組み立てに jq を使わない。** SessionStart の失敗はフェイルオープンかつサイレントで、
 # 「渡されなかった」ことに誰も気づけない(hook-canary.sh と同じ理由)。jq が無い環境で
-# 黙って落ちると、まさに防ぎたい「URL が残らない」状態に戻るため、判定も出力も
-# bash の組み込みだけで完結させる。
+# 黙って落ちると、まさに防ぎたい「URL が残らない」状態に戻るため。
 set -uo pipefail
 
 # 標準入力の SessionStart ペイロードは読み捨てる。使う値(URL の素とブランチ)は
@@ -50,24 +48,14 @@ if [[ "$branch" =~ $issue_branch_pattern ]]; then
 fi
 
 if [ -n "$issue_number" ]; then
-  target="ブランチ ${branch} から、対象は #${issue_number} と読める。"
+  target="ブランチ名から、対象は #${issue_number} と読める。"
 else
-  target="紐づく Issue があれば(自分が受け取った依頼を読んで判断すること)、"
+  target="紐づく Issue は受け取った依頼から判断すること。"
 fi
 
-# 出力は JSON。message には二重引用符・バックスラッシュ・生の改行を入れない
-# (jq を使わずに組み立てるため。改行は \n のまま JSON のエスケープとして渡す)。
-#
-# **他セッションの着手表明を、コメントする前に確認する一文を含む。** `duplicate-issue-pr`
-# (`.github/workflows/pr-closing-issue.yml`)は PR が開いた後にしか重複を検出できず、
-# 着手時点の確認は手順に書かれていなかった(`harness/records/pr-639.md` 指摘1・
-# `pr-692.md`・`pr-718.md`・`pr-743.md` 指摘1、分類 `parallel-issue-work`)。確認そのものは
-# GitHub への問い合わせが要るためこのスクリプトの外(AI 自身の gh 呼び出し)に置く。
-# このスクリプトが外部コマンドに依存しない理由は変わらない(直上の Why)
-# assignee は着手の印として読まない(#1425 では全セッションが同じアカウントで書き、誰が着手したかを見分けられなかった)。
-# 有無だけを、assign を起点に起動するルーティンへ任せた合図として見る(AGENTS.md の同じ節)
-# この URL のコメントが既にあれば assignee では止めない(旧規約で着手時に自分を assign した Issue を再開すると、その assignee が残っているため)。
-message="このセッションの URL は ${session_url}。${target}着手する前に、その Issue の既存コメントと assignees を見て、他のセッションの URL コメントが無いか、また(自分が assign から起動したのでなく、この URL のコメントもまだ無ければ)assignee が付いていないか確認すること(assign はそれを起点に起動するルーティンへ任せる合図)。あれば着手を止め、並行実装になっている旨と選択肢を Issue の「## 判断待ち（フェーズ 1）」に書く。無ければ、着手時に「## 着手」でコメントし、assignee は付けないこと(AGENTS.md「Issue に紐づいて起動したら、セッションの URL を Issue に残す」)。\\n同じ URL の着手コメントが既にあれば着手を繰り返さない。着手と判断待ちを含む経過コメントの 2 行目は「セッション: ${session_url}」にする。全体の書式は implementation-flow の issue-comment-format.md を参照する。"
+# URL と Issue 番号の可変部分は検証済み。JSON へ埋める文には二重引用符・改行を入れない。
+# 止める判定と問い合わせ方は通知に写さず、実装フローの共通手順へ委ねる。
+message="このセッションの URL は ${session_url}。${target}着手前に、その Issue の既存コメント・assignees・同じ Issue を閉じる open の PR を確認すること。停止の判定と問い合わせ方は .claude/skills/implementation-flow/SKILL.md の「止める条件」と「フェーズ 1」に従う。経過コメントの書式は .claude/skills/implementation-flow/issue-comment-format.md を参照する。"
 
 cat <<JSON
 {
