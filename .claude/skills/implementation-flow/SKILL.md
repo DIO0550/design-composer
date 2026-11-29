@@ -262,7 +262,7 @@ diff_text | grep -ciE 'UI 案|Design Composer\.html'   # ui-reviewer の語
 - **PR 本文は `pull-request` スキルで書く。** 意思決定の書き方は `.claude/.pr-template.yml` の `decision_record` に従い、材料にはコミット本文に加えて Issue の計画・却下案を使う（Issue からは省かない → `AGENTS.md`「実装の進め方」）
 - 仮決めの記録は [止めない分岐の決定ログ](#止めない分岐の決定ログ) に従う
 - **本文に `Closes #<Issue 番号>` を書く**（`AGENTS.md`「着手した Issue は、その回で閉じる」。閉じる Issue がない PR は `.github/workflows/pr-closing-issue.yml` が落とす）
-- CI（lint / typecheck / test / 視覚差分）を通す。push 前検査や CI が落ちたら、修正や再実行の前に [前提を確かめ直す合図](premise-recheck.md#前提を確かめ直す合図) を判定し、当たれば [前提の再確認](premise-recheck.md#前提を確かめ直す手順) へ移る。それ以外の修正は種類（と工程）と一緒に `implementer` へ渡す（判断を伴わない自動修正コマンドだけは親が走らせてよい →「役割の分担」）
+- push 前検査が落ちたら、修正や再実行の前に [前提を確かめ直す合図](premise-recheck.md#前提を確かめ直す合図) を判定し、当たれば [前提の再確認](premise-recheck.md#前提を確かめ直す手順) へ移る。それ以外の修正は種類（と工程）と一緒に `implementer` へ渡す（判断を伴わない自動修正コマンドだけは親が走らせてよい →「役割の分担」）
 - **PR を出したら `pr-explain` スキルで解説（`explain.json`）を書く。** 振る舞いが変わる push をしたら書き直す（`.claude/skills/pr-explain/`）
 
 ### push 前の確認
@@ -300,9 +300,13 @@ pnpm visual:capture -- --storybook-dir storybook-static --out visual-actual  # �
 
 **`src-tauri/` に差分があるときは、`TAURI_SETUP.md`「Rust 側の検査」の 2 コマンドも走らせる**（ゲートは CI の `src-tauri.yml` のみが持つ。層 2 へ置かない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」。実行できなかった場合はその旨を PR 本文に書く）。
 
+### PR 公開後の仕上げ
+
+PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュー・CI（lint / typecheck / test / 視覚差分）・コンフリクトを追い、マージ可能になったら人に引き渡す。
+
 ## フェーズ 8: マージ後の追記
 
-マージされたら次の 3 つを行う（マージは `.claude/hooks/post-merge-review.sh` が検知して提示する）。
+対象の PR が **GitHub 上でマージ済み**と確認できたら次の 3 つを行う。`.claude/hooks/post-merge-review.sh` の案内は確認のきっかけにし、人からの連絡や再開時には案内がなくても PR の状態を確認する。マージ可能での引き渡しや、マージせずクローズされた状態では始めない。
 
 1. **意思決定が変わった点があれば該当 Issue の `## 報告（フェーズ 8）` に残す**（計画では A としたがレビューで B に移した／却下案を採用した／ゴールの範囲が変わった等）。変わっていないなら書かない。**Issue は `Closes` で閉じているが、閉じたままコメントを残し再オープンしない**
 2. **続きの作業が必要なら新しい Issue を立てて元の Issue の `## 申し送り` からリンクする**（`AGENTS.md`「着手した Issue は、その回で閉じる」）。スコープ外にした項目や決定変更で作り直しになった項目が該当する。種類はフェーズ 1「種類の確定」の手順 4 で決める
