@@ -11,10 +11,10 @@
 ```bash
 git diff <第 1 工程のコミット> HEAD -- \
   ':(glob)**/__tests__/**' ':(glob)**/*_test.rs' ':(glob)**/test_support.rs' \
-  ':(glob)**/*-cases.sh' ':(glob)**/cases-fixtures.sh' ':(glob)**/cases-report.sh' \
+  ':(glob)**/*-cases.sh' ':(glob)**/*-cases.mjs' ':(glob)**/cases-fixtures.sh' ':(glob)**/cases-report.sh' \
   src/test-setup.ts ':(glob)**/*.stories.tsx' ':(glob)**/__stories__/**'
 git diff -U0 <第 1 工程のコミット> HEAD -- src-tauri .github/workflows vite.config.ts harness/githooks/pre-push \
-  | grep -E '^-.*(mod [a-z0-9_]+_test;|mod test_support;|-cases\.sh|setupFiles)'
+  | grep -E '^-.*(mod [a-z0-9_]+_test;|mod test_support;|-cases\.(sh|mjs)|setupFiles)'
 ```
 
 書き換えない範囲で**しないこと**:
@@ -48,7 +48,7 @@ git diff -U0 <第 1 工程のコミット> HEAD -- src-tauri .github/workflows v
    - 2 つ目の出力に出た削除行が、移動表に記載した移動元に対応するか確かめる
    - 外れていたら、該当行を指摘として `implementer` に戻す
 
-これら 2 つのコマンドは目視確認を省くものではない。import の書き換えを除いて比較する機械検査は #1406 で判定表付きのスクリプトにする（判定表のないコードをこの文書に埋めない）。
+これら 2 つのコマンドは目視確認を省くものではない（判定表のない検査コードはこの文書に埋めない）。
 
 ## フェーズ 6: 直しでも既存テストを変えない
 

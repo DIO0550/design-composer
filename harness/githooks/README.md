@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 
 ## 何が走るか
 
-### `pre-push` が呼ぶ検査一覧（計 38 本）
+### `pre-push` が呼ぶ検査一覧（計 40 本）
 
 | カテゴリ | 検査 | 呼んでいるもの |
 | --- | --- | --- |
@@ -25,6 +25,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 | 差分ベース検査と判定表（3 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.github/scripts/check-added-cases.sh` |
 | 検出器・フックの判定表（17 本） | oxlint の設定 / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/oxlint-config-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |
 | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |
+| Storybook 検証の判定表（1 本） | Storybook の動作検証の判定表 | `.github/scripts/verify-storybook-cases.mjs` |
 | PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |
 
 ### このディレクトリの補助スクリプト
@@ -39,21 +40,22 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 
 - **検査本体は `.claude/hooks/lib/` と共有する。** Claude Code のフックは同じスクリプトを走らせる即時フィードバック版とし、二重管理を避ける
 - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ
-- **PR 解説ページの判定表 5 本も `.github/scripts/` に置く。** 対象が `pr-explain.yml`・`pr-explain-list.yml` と `pr-explain` スキルから呼ばれるスクリプトと同じ場所にあるため
+- **PR 解説ページの判定表 5 本と Storybook 検証の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため
 - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため
-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.sh` 計 26 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照
+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 28 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照
 
 ### 道具がない環境でのスキップ条件
 
-**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 5 つ。
+**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 6 つ。
 
 | ないもの | 飛ぶ検査 |
 | --- | --- |
 | `pnpm` または `node_modules` | 型 / lint / format / oxlint の設定の判定表 |
 | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |
-| `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 |
+| `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 |
 | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |
 | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |
+| `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |
 
 **飛ばしたことを出力に「飛ばします」と残し、最後の行の件数にも数える。** 通常の成功と同じ出力だと、検査が本当に走った証拠にならないため。
 
@@ -67,7 +69,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 ```
 pre-push: 失敗した検査: typecheck
 pre-push: 飛ばした検査: カナリアの判定表
-pre-push: 結果 失敗(失敗 1 / 通過 18 / 飛ばした 1)
+pre-push: 結果 失敗(失敗 1 / 通過 38 / 飛ばした 1)
 ```
 
 | 最後の行 | 終了コード | 意味 |

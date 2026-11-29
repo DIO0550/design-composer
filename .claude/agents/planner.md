@@ -14,13 +14,13 @@ model: inherit
 - **ゴール** — 何ができるようになれば終わりか
 - **Issue 番号** — 背景と、これまでの判断の置き場所
 - **分割の判断** — フェーズ 2 で分けた／分けなかったことと、スコープ外にしたもの
-- **種類** — Issue の `flow:*` ラベル（`SKILL.md`「作業の種類」）
+- **種類** — Issue の `flow:*` ラベル（`.claude/skills/implementation-flow/SKILL.md`「作業の種類」）
 - （直しのときだけ）**前回の計画と、採用した `plan-reviewer` の指摘**
 
 ## 先に読むもの
 
 - `.claude/skills/implementation-flow/SKILL.md` のフェーズ 3 — 計画に書く 4 項目と、渡す前に踏む 9 つの手順。**手順はこのファイルへ写さない**
-- 種類別手順ファイル（`SKILL.md`「作業の種類」の表）があれば、そのフェーズ 3 — 計画に足すもの
+- 種類別手順ファイル（`.claude/skills/implementation-flow/SKILL.md`「作業の種類」の表）があれば、そのフェーズ 3 — 計画に足すもの
 - `.claude/skills/claim-verification/SKILL.md` — 事実の主張を書いたら確かめる手順
 - `rules/` の各規約と `harness/case-law/planning.md`
 - `AGENTS.md`「実装を始める前に」の読む順

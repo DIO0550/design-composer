@@ -1,7 +1,7 @@
 ---
 name: over-guard-reviewer
-description: 実装差分の過剰なフォールバック・過剰なブロックを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既定値での穴埋め・失敗の握りつぶし・要らない存在チェック・ref をフラグにした防御を見る。ファイルの変更は行わない。
-tools: Read, Grep, Glob, Bash
+description: 実装差分の過剰なフォールバック・過剰なブロックを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既定値での穴埋め・失敗の握りつぶし・要らない存在チェック・ref をフラグにした防御を見る。型定義や帰属先の構造自体は structure-reviewer の担当とし、ファイルの変更は行わない。
+tools: Read, Grep, Glob
 model: opus
 ---
 

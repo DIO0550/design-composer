@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: 実装差分のセキュリティを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。Tauri の IPC コマンドと capabilities、外から来る .dcmp の中身が HTML・CSS・パスへ流れる経路、依存と CI・フックのスクリプトを見る。ファイルの変更は行わない。
+description: 実装差分のセキュリティを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。Tauri の IPC コマンドと capabilities、外から来る .dcmp の中身が HTML・CSS・パスへ流れる経路、依存と CI・フックのスクリプトを見る。入口から終点までの経路を示せない抽象的な懸念は信頼度「低」に留め、ファイルの変更は行わない。
 tools: Read, Grep, Glob
 model: opus
 ---
@@ -13,8 +13,8 @@ model: opus
 
 `rules/` にセキュリティだけを扱う節はない。拠り所は次のとおりとし、それ以外は**入口から終点までの経路を示せるもの**だけを挙げる。
 
-- `AGENTS.md`「外部ランタイム依存: 原則禁止」
-- `rules/architecture.md`「依存方向のルール」 — I/O と外部フォーマットの解釈は `src/libs/` に閉じる
+- `AGENTS.md`「プロジェクト構成」（外部ランタイム依存: 原則禁止）
+- `rules/architecture.md`「依存方向のルール（必須要件）」 — I/O と外部フォーマットの解釈は `src/libs/` に閉じる
 - `rules/consistency.md`「永続化と外部変更」
 - `docs/05-architecture.md`「Tauri IPC」 — webview から呼べるコマンドの一覧
 - `src-tauri/capabilities/` と `src-tauri/tauri.conf.json` の `app.security` — 今与えている権限と CSP
@@ -35,7 +35,7 @@ model: opus
 
 ## 依存・CI・スクリプトの観点
 
-- **ランタイムの依存を足していないか**（`AGENTS.md`「外部ランタイム依存: 原則禁止」）。devDependencies を足したなら、その出どころも確認する
+- **ランタイムの依存を足していないか**（`AGENTS.md`「プロジェクト構成」）。devDependencies を足したなら、その出どころも確認する
 - **`.github/workflows/` の `run:` に、PR のタイトル・本文・ブランチ名などを `${{ }}` で直接埋め込んでいないか。** `pull_request_target` で PR のコードを動かしていないか、秘密情報をログへ出していないかも確認する
 - **`.claude/hooks/` `.github/scripts/` のシェルが、入力の JSON から取り出した値を引用符なしで展開していないか**
 - **差分に鍵・トークン・個人情報が含まれていないか**

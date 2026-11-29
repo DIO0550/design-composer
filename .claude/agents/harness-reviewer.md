@@ -1,6 +1,6 @@
 ---
 name: harness-reviewer
-description: 規約・仕様書・ハーネス（.claude/ .github/ harness/）の差分を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。同じファイルの既存記述・例との矛盾、新設した検査の配線漏れ、ハーネス自身のコードへの規約適用、外部の挙動の未確認を見る。ファイルの変更は行わない。
+description: 規約・仕様書・ハーネス（AGENTS.md / rules/ / docs/ / .claude/ / .github/ / harness/）の差分を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。同じファイルの既存記述・例との矛盾、新設した検査の配線漏れ、ハーネス自身のコードへの規約適用、外部の挙動の未確認を見る。src/ のプロダクション設計は他エージェントの担当とし、ファイルの変更は行わない。
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

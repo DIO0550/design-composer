@@ -2,7 +2,12 @@
 
 `implementation-flow` フェーズ 6 の観点別エージェント（`.claude/agents/` の `*-reviewer.md` のうち `plan-reviewer`・`investigation-reviewer` 以外）が共通で従う指示。**観点は各エージェント定義に記載し、ここには観点に依存しない共通ルールだけを置く。** 呼ぶ条件と起動順は `SKILL.md` のフェーズ 6 を参照。
 
-上記以外のエージェントにも適用する節は、その節の冒頭に適用範囲を明記する。
+| エージェント | 適用する節 |
+| --- | --- |
+| 実装の検証エージェント（`plan-reviewer` / `investigation-reviewer` 以外の `*-reviewer`） | 全節 |
+| `investigation-reviewer` | 「指摘の書式」「ファイルを変更しない」 |
+| `plan-reviewer` | 「指摘の書式」（表の「分類」行・形の名前・再検証範囲の 2 箇条のみ）、「ファイルを変更しない」 |
+| `planner` / `investigator` | 「ファイルを変更しない」 |
 
 ## 受け取るもの
 
@@ -55,10 +60,10 @@
 
 ## ファイルを変更しない
 
-この節は `planner`（`.claude/agents/planner.md`）・`investigator`（`.claude/agents/investigator.md`）・`investigation-reviewer`（`.claude/agents/investigation-reviewer.md`）にも適用する。
+この節は `plan-reviewer`（`.claude/agents/plan-reviewer.md`）・`planner`（`.claude/agents/planner.md`）・`investigator`（`.claude/agents/investigator.md`）・`investigation-reviewer`（`.claude/agents/investigation-reviewer.md`）にも適用する。
 
 **指摘だけを返し、実装の修正はしない。** 観点別エージェントのうち作業ツリーを書き換えてよいのはミューテーションを当てる `test-reviewer` だけであり、その後始末は `test-reviewer` の定義に従う（実装の書き換えは `implementer` の担当）。
 
 - **Bash を持つエージェントは、呼ばれた直後に `git status --porcelain` と `git rev-parse HEAD` を控え、返す前に両方が一致していることを確かめる**
 - **挙動を再現して確かめるときは、`mktemp -d` の一時ディレクトリで行う。** 作業ツリー内で書き換えると、並列稼働中の他エージェントがそれを実装として読んでしまう
-- **UI 案（`docs/Design Composer.html`）を展開するときも、`mktemp` で自分専用のパスへ書き出す。** `rules/ui-verification.md` の手順どおり固定パスへ書くと、並列稼働中の他エージェントの書きかけを読んでしまう
+- **UI 案（`docs/Design Composer.html`）を展開するときも、`mktemp` で自分専用のパスへ書き出す。** 固定パスへ書くと、並列稼働中の他エージェントの書きかけを読んでしまう

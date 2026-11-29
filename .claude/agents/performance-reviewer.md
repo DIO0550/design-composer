@@ -1,6 +1,6 @@
 ---
 name: performance-reviewer
-description: 実装差分の性能を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。ポインタ操作・入力・自動保存のような頻度の高い経路での再計算と再レンダー、ドキュメントの大きさに比例して増える走査、解放されない購読・タイマーを見る。ファイルの変更は行わない。
+description: 実装差分の性能を検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。ポインタ操作・入力・自動保存のような頻度の高い経路での再計算と再レンダー、ドキュメントの大きさに比例して増える走査、解放されない購読・タイマーを見る。1 回しか通らない処理の微最適化は対象外とし、ファイルの変更は行わない。
 tools: Read, Grep, Glob
 model: opus
 ---
@@ -25,9 +25,9 @@ model: opus
 
 | 経路 | 例 |
 | --- | --- |
-| ポインタ操作の 1 イベントごと | ドラッグ・リサイズ・範囲選択・パン（`features/editor/features/canvas/hooks/`） |
+| ポインタ操作の 1 イベントごと | ドラッグ・リサイズ・範囲選択・パン（`src/features/editor/features/canvas/hooks/`） |
 | キー入力・値の編集の 1 回ごと | プロパティ・トークンの編集、テキスト入力 |
-| 保存・外部変更の取り込みの 1 回ごと | 自動保存（`features/editor/features/document-sync/`）、ファイル監視 |
+| 保存・外部変更の取り込みの 1 回ごと | 自動保存（`src/features/editor/features/document-sync/`）、ファイル監視 |
 | ノード・トークン・部品の数に比例 | ドキュメント全体の走査、描画用の表現（`src/domains/compiled/`）の作り直し |
 
 ## 再計算と再レンダーの観点
