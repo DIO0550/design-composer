@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1513,
+      "title": "📝 [Doc]: PR #1512 のハーネス記録を残す"
+    },
+    {
       "pr": 1512,
       "title": "✨ [New Feature]: #1481 Issue の経過コメントを投稿前に検査する"
     },
