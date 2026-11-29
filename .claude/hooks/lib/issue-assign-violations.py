@@ -10,10 +10,14 @@ assign とみなす呼び出しは次のとおり（自リポジトリへのも�
 `targets_self`）。
 
 - `mcp__github__issue_write` の `assignees` が空でない（`create` / `update` を問わない）
-- Bash の `gh issue create` の `-a` / `--assignee`
-- Bash の `gh issue edit` の `--add-assignee`（`--remove-assignee` は外すだけなので通す）
+- Bash の `gh issue create`（別名 `gh issue new`）の `-a` / `--assignee`
+- Bash の `gh issue edit` の `--add-assignee`（`--remove-assignee` は外すだけなので通す）。宛先は、Issue の URL を
+  渡していればその URL のリポジトリ（gh は `-R` より URL を優先する）、無ければ `-R` / `GH_REPO`
 - Bash の `gh api` で、エンドポイントが `repos/<owner>/<repo>/issues/<番号>/assignees` の POST、または
-  `repos/<owner>/<repo>/issues[/<番号>]` へ `assignee` / `assignees` / `assignees[]` のフィールドを送るもの
+  `repos/<owner>/<repo>/issues[/<番号>]` への POST / PATCH で `assignee` / `assignees` を送るもの。送るものは
+  `--input` があればその JSON（gh は `-f` / `-F` を URL のクエリに回す）、無ければ `-f` / `-F` のフィールド。
+  `--input` の JSON を確定できなければ（ファイルが無い・標準入力がヒアドキュメントでない・JSON のオブジェクトで
+  ない）、assign かどうかを確かめられないとして止める
 
 報告する違反は 1 種類。
 
@@ -57,11 +61,13 @@ ISSUE_EDIT_FLAGS = lexer.FlagSpec(
     valued=lexer.ISSUE_CREATE_FLAGS.valued
     | frozenset({"add-assignee", "remove-assignee", "add-label", "remove-label", "add-project", "remove-project"}),
 )
-# `gh issue create` は `-a`、`gh issue edit` は `--add-assignee` で付ける。
-ASSIGN_FLAGS = {"create": "assignee", "edit": "add-assignee"}
+# `gh issue create`（別名 `new`）は `-a`、`gh issue edit` は `--add-assignee` で付ける。
+ASSIGN_FLAGS = {"create": "assignee", "new": "assignee", "edit": "add-assignee"}
+ISSUE_URL = re.compile(r"^https?://[^/]+/([^/]+/[^/]+)/(?:issues|pull)/[0-9]+")
 API_ASSIGNEES_ENDPOINT = re.compile(r"(?:^|/)repos/([^/]+/[^/]+)/issues/[^/]+/assignees/?$")
 API_ISSUE_ENDPOINT = re.compile(r"(?:^|/)repos/([^/]+/[^/]+)/issues(?:/[^/]+)?/?$")
 ASSIGNEE_FIELD_KEYS = frozenset({"assignee", "assignees", "assignees[]"})
+ASSIGNEE_JSON_KEYS = ("assignee", "assignees")
 MCP_ISSUE_WRITE = "mcp__github__issue_write"
 USAGE = "使い方: issue-assign-violations.py --origin-url <URL>（標準入力に PreToolUse の JSON のオブジェクト）"
 
@@ -100,17 +106,54 @@ def issue_finding(env: dict[str, str], args: tuple[str, ...], context: "lexer.Co
     if assign_flag is None:
         return None
     assignees = [value for name, value in flags if name == assign_flag]
-    repos = [value for name, value in flags if name == "repo"] or [env.get("GH_REPO")]
-    assigns = bool(assignees) and assigns_in_self(repos[-1], context)
+    url_repos = [url.group(1) for value in positionals[1:] if (url := ISSUE_URL.match(value))]
+    repos = url_repos or [([value for name, value in flags if name == "repo"] or [env.get("GH_REPO")])[-1]]
+    assigns = bool(assignees) and any(assigns_in_self(repo, context) for repo in repos)
     if not assigns:
         return None
     return Finding(ASSIGN, f"gh issue {subcommand}", f"assignee を付ける（{', '.join(assignees)}）")
 
 
-def api_finding(args: tuple[str, ...], context: "lexer.Context") -> Finding | None:
+def sent_assignee(flags: list[tuple[str, str]], segment: "lexer.Segment", context: "lexer.Context") -> str | None:
+    """Issue の作成・更新が送るものに assignee があるかを見る。
+
+    @param flags `gh api` のフラグと値の並び
+    @param segment コマンド
+    @param context 判定の周りの事実
+    @returns assignee を送るなら報告の文。`--input` を確定できなければその理由の文。送らないなら None
+    """
+    inputs = [value for name, value in flags if name == "input"]
+    if not inputs:
+        field_keys = {value.partition("=")[0] for name, value in flags if name in ("field", "raw-field")}
+        return "assignee を付ける" if field_keys & ASSIGNEE_FIELD_KEYS else None
+    # `--input` があると、gh はその最後の 1 つを本文として送る。
+    path = inputs[-1]
+    raw = lexer.stdin_body(segment, "--input -") if path == "-" else lexer.read_body_file(path, context)
+    payload = json_object(raw) if isinstance(raw, str) else None
+    if payload is None:
+        reason = raw.reason if isinstance(raw, lexer.Unreadable) else "--input が JSON のオブジェクトでない"
+        return f"assign かどうかを確定できない（{reason}）"
+    return "assignee を付ける" if any(payload.get(key) for key in ASSIGNEE_JSON_KEYS) else None
+
+
+def json_object(text: str) -> dict | None:
+    """文字列を JSON のオブジェクトとして読む。
+
+    @param text 文字列
+    @returns オブジェクト。JSON でないか、オブジェクトでなければ None
+    """
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def api_finding(args: tuple[str, ...], segment: "lexer.Segment", context: "lexer.Context") -> Finding | None:
     """`gh api` の後ろの語が、Issue に assignee を付けるものなら報告する。
 
     @param args `gh api` の後ろの語
+    @param segment コマンド（`--input -` の標準入力を読む）
     @param context 判定の周りの事実
     @returns 違反なら Finding。対象外なら None
     """
@@ -121,13 +164,13 @@ def api_finding(args: tuple[str, ...], context: "lexer.Context") -> Finding | No
     method = methods[-1] if methods else ("POST" if sends_body else "GET")
     assignees_endpoint = API_ASSIGNEES_ENDPOINT.search(endpoint)
     issue_endpoint = API_ISSUE_ENDPOINT.search(endpoint)
-    field_keys = {value.partition("=")[0] for name, value in flags if name in ("field", "raw-field")}
     adds_to_assignees = assignees_endpoint is not None and method == "POST"
-    writes_assignee_field = issue_endpoint is not None and method in ("POST", "PATCH") and bool(field_keys & ASSIGNEE_FIELD_KEYS)
-    matched = assignees_endpoint if adds_to_assignees else issue_endpoint if writes_assignee_field else None
+    writes_issue = issue_endpoint is not None and method in ("POST", "PATCH")
+    matched = assignees_endpoint if adds_to_assignees else issue_endpoint if writes_issue else None
     if matched is None or not assigns_in_self(matched.group(1), context):
         return None
-    return Finding(ASSIGN, f"gh api {endpoint}", "assignee を付ける")
+    detail = "assignee を付ける" if adds_to_assignees else sent_assignee(flags, segment, context)
+    return Finding(ASSIGN, f"gh api {endpoint}", detail) if detail else None
 
 
 def segment_finding(segment: "lexer.Segment", context: "lexer.Context") -> Finding | None:
@@ -143,7 +186,7 @@ def segment_finding(segment: "lexer.Segment", context: "lexer.Context") -> Findi
     if words[1:2] == ("issue",):
         return issue_finding(env, words[2:], context)
     if words[1:2] == ("api",):
-        return api_finding(words[2:], context)
+        return api_finding(words[2:], segment, context)
     return None
 
 
@@ -159,7 +202,12 @@ def bash_findings(command: str, context: "lexer.Context") -> list[Finding]:
     if isinstance(tokens, lexer.Unreadable):
         unreadable = [Finding(ASSIGN, "Bash のコマンド", f"assign かどうかを確定できない（{tokens.reason}）")]
         return unreadable if lexer.MENTIONS_GH.search(command) else []
-    findings = [f for segment in lexer.split_segments(tokens, scanned.bodies) if (f := segment_finding(segment, context))]
+    findings: list[Finding] = []
+    for segment in lexer.split_segments(tokens, scanned.bodies):
+        finding = segment_finding(segment, context)
+        findings += [finding] if finding else []
+        # `cat > P <<EOF` で書いたファイルを、後ろの `--input P` で読めるようにする。
+        context = lexer.remember_written(segment, context)
     nested = [finding for inner in scanned.nested for finding in bash_findings(inner, context)]
     return findings + nested
 
