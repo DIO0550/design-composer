@@ -204,6 +204,9 @@ jobs:
       - name: 編集時の検査フックの判定表
         run: bash .claude/hooks/lib/edit-detector-cases.sh
 
+      - name: Issue の assign の拒否の判定表
+        run: bash .claude/hooks/lib/issue-assign-cases.sh
+
       - name: 作業ツリーを書き換えるサブエージェントの実行中フラグの判定表
         run: bash .claude/hooks/lib/verification-agent-cases.sh
 
