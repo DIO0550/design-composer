@@ -10,15 +10,8 @@ hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 detector_lib_dir="$(cd "$hook_dir/../../.github/scripts/lib" && pwd)"
 source "$detector_lib_dir/detector-precondition.sh"
 source "$detector_lib_dir/detector-report.sh"
+source "$hook_dir/lib/pre-tool-use-deny.sh"
 python3_usable || exit 0
-
-print_deny() {
-  printf '%s' "$1" | python3 -c '
-import json, sys
-reason = sys.stdin.read()
-print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}, ensure_ascii=False))
-'
-}
 
 origin_url="$(git -C "$hook_dir/../.." remote get-url origin 2>/dev/null || true)"
 detector="$hook_dir/lib/issue-comment-format-violations.py"

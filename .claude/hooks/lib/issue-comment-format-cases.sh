@@ -17,6 +17,16 @@ valid_body="## 着手"$'\n'"セッション: $url"
 
 fixture_dir="$(mktemp -d)" || exit 1
 trap 'rm -rf -- "$fixture_dir"' EXIT
+other_dir="$fixture_dir/other"
+no_remote_dir="$fixture_dir/no-remote"
+enterprise_dir="$fixture_dir/enterprise"
+git init -q "$fixture_dir" &&
+  git -C "$fixture_dir" remote add origin "$origin_url" &&
+  git init -q "$other_dir" &&
+  git -C "$other_dir" remote add origin https://github.com/someone/elsewhere.git &&
+  git init -q "$no_remote_dir" &&
+  git init -q "$enterprise_dir" &&
+  git -C "$enterprise_dir" remote add origin "https://github.example.invalid/$self_repo.git" || exit 1
 printf '%s\n' '不正なコメント' >"$fixture_dir/invalid.md"
 printf '%s\n' "$valid_body" >"$fixture_dir/valid.md"
 lookup_log="$fixture_dir/lookups"
@@ -83,8 +93,8 @@ lookup_lines() {
 
 run_case() {
   local expected="$1" paths="$2" label="$3" tool="$4" input="$5"
-  local payload output status decision reason observed
-  payload="$(jq -nc --arg n "$tool" --arg cwd "$fixture_dir" --argjson input "$input" \
+  local cwd="${6:-$fixture_dir}" payload output status decision reason observed
+  payload="$(jq -nc --arg n "$tool" --arg cwd "$cwd" --argjson input "$input" \
     '{tool_name: $n, cwd: $cwd, tool_input: $input}')" || exit 1
   : >"$lookup_log"
   output="$(env -u GH_HOST -u GH_REPO PYTHONPATH="$fixture_dir" PYTHONDONTWRITEBYTECODE=1 \
@@ -176,5 +186,31 @@ pass||Bash|直近のコメントの削除なら照会しない|gh issue comment 
 pass||Bash|他のコマンドの引数にある投稿文字列は照会しない|echo "gh api repos/{owner}/{repo}/issues/1/comments -f body=bad"
 ROUTES
 report_cases_ran ROUTES "$cases_before"
+
+cases_before=$cases_reported
+while IFS='|' read -r expected paths directory label command; do
+  command="${command//@SELF/$self_repo}"
+  command="${command//@@/$'\n'}"
+  command="${command//%URL%/$url}"
+  input="$(jq -nc --arg command "$command" '{command: $command}')" || exit 1
+  run_case "$expected" "$paths" "$label" Bash "$input" "$fixture_dir/$directory"
+done <<'BASH_BOUNDARY'
+deny|issues/1|.|フックが置かれた repo と同じ cwd の番号指定は検査する|gh issue comment 1 -b '不正なコメント'
+pass||other|別リポジトリの cwd の番号指定を照会しない|gh issue comment 1 -b '不正なコメント'
+pass||other|別リポジトリの cwd のプレースホルダーを照会しない|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+pass||no-remote|origin がない cwd の番号指定を照会しない|gh issue comment 1 -b '不正なコメント'
+pass||no-remote|origin がない cwd のプレースホルダーを照会しない|gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+pass||enterprise|別ホストの cwd の API は一致する名前でも照会しない|gh api 'repos/@SELF/issues/1/comments' -f body=bad
+deny|issues/1|enterprise|公開 GitHub ホストを明示した API は別ホストの cwd でも検査する|gh api --hostname github.com 'repos/@SELF/issues/1/comments' -f body=bad
+deny|issues/1|other|自リポジトリの Issue URL は別 cwd でも検査する|gh issue comment https://github.com/@SELF/issues/1 -b '不正なコメント'
+deny|issues/1|other|自リポジトリの -R 指定は別 cwd でも検査する|gh issue comment -R @SELF 1 -b '不正なコメント'
+deny|issues/1|other|自リポジトリの GH_REPO は別 cwd のプレースホルダーに優先する|GH_REPO=@SELF gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+deny|issues/1|other|自リポジトリの明示 API 経路は別 cwd でも検査する|gh api 'repos/@SELF/issues/1/comments' -f body=bad
+pass||.|cd の後の暗黙の番号指定は元の cwd で照会しない|cd other && gh issue comment 1 -b '不正なコメント'
+pass||.|cd の後の暗黙のプレースホルダーは元の cwd で照会しない|cd other && gh api 'repos/{owner}/{repo}/issues/1/comments' -f body=bad
+deny|issues/1|.|2 行目のホストが未評価の環境変数なら止める|gh issue comment 1 -b "## 着手@@セッション: https://${SESSION_HOST}"
+pass||.|3 行目の未評価の環境変数は検査しない|gh issue comment 1 -b "## 着手@@セッション: %URL%@@${BODY}"
+BASH_BOUNDARY
+report_cases_ran BASH_BOUNDARY "$cases_before"
 
 exit "$cases_failed"

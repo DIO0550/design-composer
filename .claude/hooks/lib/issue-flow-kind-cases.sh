@@ -426,6 +426,7 @@ hook="$hook_copy/.claude/hooks/block-issue-without-flow-kind.sh"
 # フックと、フックが読むものだけを、リポジトリと同じ相対位置で一時ディレクトリへ写す。
 copy_hook() {
   copy_repo_files "$hook_copy" .claude/hooks/block-issue-without-flow-kind.sh .claude/hooks/lib/issue-flow-kind-violations.py \
+    .claude/hooks/lib/pre-tool-use-deny.sh \
     .github/scripts/lib/detector-precondition.sh .github/scripts/lib/detector-report.sh
 }
 

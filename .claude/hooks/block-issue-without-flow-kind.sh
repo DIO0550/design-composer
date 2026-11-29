@@ -13,19 +13,8 @@ hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 detector_lib_dir="$(cd "$hook_dir/../../.github/scripts/lib" && pwd)"
 source "$detector_lib_dir/detector-precondition.sh"
 source "$detector_lib_dir/detector-report.sh"
+source "$hook_dir/lib/pre-tool-use-deny.sh"
 detector="$hook_dir/lib/issue-flow-kind-violations.py"
-
-# deny の JSON を標準出力へ書く。jq の無い環境では exit 127 で素通りになるので、`lib/pre-push-detector.sh` の
-# jq 版には寄せずに python3 で組む。
-#
-# $1 deny の理由
-print_deny() {
-  printf '%s' "$1" | python3 -c '
-import json, sys
-reason = sys.stdin.read()
-print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}, ensure_ascii=False))
-'
-}
 
 input="$(cat)"
 
