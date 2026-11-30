@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1520,
+      "title": "📝 [Doc]: #1519 harness-reviewer に外部ツールの利用者設定への依存を見る観点を足す"
+    },
+    {
       "pr": 1518,
       "title": "✨ [New Feature]: #1488 PR 公開後の仕上げ手順を追加"
     },
