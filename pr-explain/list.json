@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1521,
+      "title": "📝 [Doc]: PR #1518 のハーネス記録を追加"
+    },
+    {
       "pr": 1520,
       "title": "📝 [Doc]: #1519 harness-reviewer に外部ツールの利用者設定への依存を見る観点を足す"
     },
