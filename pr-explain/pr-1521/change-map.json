@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1521,
+  "headBranch": "chore/harness-record-pr-1518",
+  "baseBranch": "main",
+  "mergeBase": "fb9ef0855aba00e696ee9d15aaff10e662b22838",
+  "head": "6797fe77d6344f71995546020348d80e3f80ddb4",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1518.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 115,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "6797fe77d6344f71995546020348d80e3f80ddb4",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-11-30T21:08:28+09:00",
+      "subject": "📝 [Doc]: PR #1518 のハーネス記録を追加",
+      "body": "- 計画・実装のレビュー、GitHub 上の指摘と対応を分類して記録する。\n- CI と VRT の実測、今回発生しなかった分岐を分けて残す。\n\n背景:\n#1518 のマージ後に今回のレビュー指摘と実運用を振り返る。\n\n採用理由:\n新規の記録ファイルだけにまとめ、対象 PR の実装と分ける。\n\n影響とトレードオフ:\n規約・フック・スキルには変更しない。\n\n参考:\nhttps://github.com/DIO0550/design-composer/pull/1518",
+      "files": [
+        {
+          "path": "harness/records/pr-1518.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 115,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,115 @@\n+# PR #1518 PR 公開後の仕上げ手順を追加\n+\n+- マージ日: 2026-11-30\n+- 関連 Issue: #1488\n+- 差分規模: 2 ファイル / +63 -2\n+\n+## ゴールと結果\n+\n+フェーズ 7 の公開後にレビュー、CI、main との競合、VRT を追い、最新の状態でマージ可能と確認して人に渡す手順を追加した。承認済みの仕様・公開契約・設計方針を変える指摘や、仕様から採否が決められない指摘は人に返す。VRT の承認とマージは人の担当のまま。フェーズ 8 は GitHub 上の実マージを確認してから始める。[対象 PR と実運用の記録](https://github.com/DIO0550/design-composer/pull/1518#pr-公開後の実運用)\n+\n+同じ PR で、レビュー取得、採否、実装修正、返信・スレッド解決、最新 head での再確認まで行った。GitHub のレビュー本文・インライン・PR 会話を確認し、人の技術指摘は 0 件、Devin の指摘は 3 件（総評は重複集計しない）。[修正コミット](https://github.com/DIO0550/design-composer/commit/d8b5d4ab779d5fac0ffa773b13a003c319700fc5) で全件対応し、個別に返信・解決済み。\n+\n+初版と修正版の PR 用 CI、および [本文編集後の Issue 終了チェック](https://github.com/DIO0550/design-composer/actions/runs/46276770669) は成功。最終版の [VRT](https://github.com/DIO0550/design-composer/actions/runs/46276103782) では比較元ありで 212 件を比較し、差分 0 件。厳格 pre-push は 42 項目、Vitest は 6,136 件が通過した。実 PR での CI 失敗、main との競合、視覚差分の人による承認は未発生。VRT の比較元欠落と中断した競合の保全はローカルで別途再現した。マージ後の後処理 run は撮影・比較の根拠に含めない。\n+\n+## 指摘\n+\n+### 1. 旧ラベルで現行 VRT が緑になる経路が計画に足りなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: 旧 head の承認を流用しないだけでは、ラベルが残ったまま緑になった新しい run を見落とす。計画 v2 では現行レポートと人の承認を照合し、現行差分なしを確認できたときだけ再承認を不要とした。\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 2. 競合なしだけではマージ阻害を確認できなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: マージ可否はレビュー・必須チェック・保護ルールと合わせて判断することにした。本文編集で走る `pr-closing-issue` は編集後の回を確認し、確認結果を足すためだけに本文を再編集しない。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 7\n+\n+### 3. 並行 PR の照会経路と件数が計画に載っていなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: 計画 v2 に、GitHub 検索と REST 双方で確認した open PR 0 件、変更予定との重なり 0 件、実 PR の観測手順を記録した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 3「計画を渡す前に踏む 9 つの手順」\n+\n+### 4. 親による merge 開始が既存の役割分担と衝突した\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 内容: 初版では親に `git merge --no-commit --no-ff` を任せていた。競合がなくても index と作業ツリーが変わるため、merge 開始と競合解消を implementer に移し、親は確認・ステージ・反映を担うことにした。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「役割の分担」\n+\n+### 5. main の機械的な取り込みも親には許されていなかった\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 形の名前: `rules-consistency`\n+- 内容: 同じ役割の矛盾を規約との突き合わせで指摘。作業ツリーの編集を親に許す例外は増やさず、implementer の担当とした。指摘 4・6 と同じ修正で解消した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「役割の分担」\n+\n+### 6. 自動取り込みの差分まで計画外と誤判定できた\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 形の名前: `comment-module-sibling-drift`\n+- 内容: 一時リポジトリでは競合パスのほか、main 由来の非競合パスもステージされた。取り込み直後の状態を控え、親は競合解消の編集を自動取り込みと分けて照合する。指摘 4・5 と同じ修正で解消した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「サブエージェントの使い方」\n+\n+### 7. 必要な CI が取り消しとスキップだけで止まる経路が抜けていた\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 内容: 同じ head で VRT が [取り消し](https://github.com/DIO0550/design-composer/actions/runs/46204827896) と [スキップ](https://github.com/DIO0550/design-composer/actions/runs/46204833375) だけになった既存例を確認。必要な検査が実際に動くイベントまたは run を選び、予定された対象外のスキップとは分けた。\n+- 既存ルール: `.claude/skills/implementation-flow/premise-recheck.md`「前提を確かめ直す合図」\n+\n+### 8. 返信の後に解決済みスレッドを閉じる担当がなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 内容: 解消を確認できたら親が返信し、権限があればスレッドを解決する。未合意・判断待ち・権限不足は残して相手へ返し、正式な変更要求の解除とは分けた。\n+- 既存ルール: なし（PR 公開後のスレッド処理は未定義だった）\n+\n+### 9. 同一 head で別の VRT run の画像を取り違えられた\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 内容: `reportVersion` は head SHA だけで run や試行を区別しない。当該 run・試行の成果物、または同じ実行に由来すると確認できた公開レポートのみを根拠にした。\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 10. 比較元の取得に失敗した VRT でも緑になった\n+\n+- 分類: `ui`\n+- 出どころ: `レビュー（bot）`\n+- 内容: [Devin（P2）](https://github.com/DIO0550/design-composer/pull/1518#discussion_r4731876155)。既存 CLI で比較元なしの PNG が `new=1 / passed=0` で終了コード 0 になることを再現。ラベルと結論に関係なく最新成果物で比較元と既存 story の比較を確認し、初回作成と取得失敗を分けた。\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 11. ラベル付与後の再撮影で承認した画像と別の結果が使えた\n+\n+- 分類: `ui`\n+- 出どころ: `レビュー（bot）`\n+- 内容: [Devin（P2）](https://github.com/DIO0550/design-composer/pull/1518#discussion_r4731876160)。同じ head の再撮影でも比較元が変わりうる。人が見た run・試行と画像を記録し、引き渡し時の成果物を照合する。承認が必要な差分が変わっていたら人に返す。\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 12. 中断した競合解消が新規開始の clean 条件を満たせなかった\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 内容: [Devin（P2）](https://github.com/DIO0550/design-composer/pull/1518#discussion_r4731876161)。開始時の `HEAD`・`MERGE_HEAD` と最新の head/base を照合し、同じなら続行、異なれば旧作業ツリーを保全して別ツリーで取り込み直す。一時 Git リポジトリで旧 index が残ることを確認した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「止める条件」\n+\n+## 手戻り\n+\n+- [計画検証](https://github.com/DIO0550/design-composer/issues/1488#issuecomment-7257443247) は 2 周、[実装検証](https://github.com/DIO0550/design-composer/issues/1488#issuecomment-7257568549) も 2 周。実装検証の merge 担当の指摘は修正時に一つに束ね、記録は各出どころに分けた。\n+- PR 公開後に届いた 3 件により、VRT の比較根拠、ラベル付与後の承認対象、競合中断からの再開を同じ PR で補った。公開後の実運用で生じた変更であり、CI 失敗や実 PR の競合による手戻りではない。\n+- 既定の pnpm 11 で依存を入れた際にワークスペース設定が自動編集されたため戻し、指定の pnpm 10.33.0 でやり直した。設定差分は含めていない。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。記録だけを追加する。対象 PR 内の手順修正とは別に、規約・フック・スキルの介入は行わない。",
+          "patchLines": 116,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
