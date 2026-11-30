@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1525,
+  "headBranch": "chore/harness-record-pr-1524",
+  "baseBranch": "main",
+  "mergeBase": "e721163f13d5010ed74c437cfcd406e5ee1a9f82",
+  "head": "e792868329f41085516e9848804c0d35b49924d4",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1524.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 118,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "e792868329f41085516e9848804c0d35b49924d4",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-01T00:01:03+09:00",
+      "subject": "📝 [Doc]: PR #1524 のハーネス記録を追加",
+      "body": "- 計画・実装レビューの指摘と再検証の結果を記録する\n- マージ前の CI と Storybook の比較結果をまとめる\n\n採用理由:\n引き継ぎの判断と、計画・実装で何を修正したかを後から確認できるようにする。",
+      "files": [
+        {
+          "path": "harness/records/pr-1524.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 118,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,118 @@\n+# PR #1524 別セッションの作業を引き継ぐ手順を追加\n+\n+- マージ日: 2026-11-30\n+- 関連 Issue: #1490\n+- 差分規模: 3 ファイル / +31 -2\n+\n+## ゴールと結果\n+\n+別セッションの途中作業について、Issue の経過、Git の現物、同じ Issue の PR を照合する手順を着手前に追加した。前の作業の停止または担当移管と対象の差分を確認できる既存ブランチを優先し、最初の未完了・未確認の手順から再開する。着手の本文には引き継ぎ元と再開地点を残す。停止側の手順は変更していない。[対象 PR](https://github.com/DIO0550/design-composer/pull/1524) のマージと [Issue #1490](https://github.com/DIO0550/design-composer/issues/1490) のクローズを確認した。\n+\n+過去の #1424 ではフェーズ 3 からの着手と、その後の並行作業による停止を確認した。#1425 は並行中に停止し、元回答と現行差分の検証を照合できたときに限り既存 PR の仕上げに進めた、と推定した。元回答そのものは未確認。これは過去の記録を使った読み合わせで、新しいセッションで実際の引き継ぎを実演した結果ではない。ローカルの Git では、ref の不存在と照会失敗、履歴の先行と分岐、後続の clone からは見えない先行ツリーの差分を対照した。\n+\n+GitHub のレビュー本文・インライン・PR 会話を確認し、人の指摘は 0 件、bot の要対応指摘は 0 件。既存ブランチ優先は事前の必須確認への依頼者の回答で、修正指摘には数えない。厳格 pre-push は 42 項目、Vitest は 757 ファイル・6,136 件が通過した。対象 head の GitHub CI に失敗はなく、[マージ前の VRT](https://github.com/DIO0550/design-composer/actions/runs/46435721231) は 212 件通過、変更・追加・削除は各 0 件だった。\n+\n+## 指摘\n+\n+### 1. 既存 PR を引き継ぐだけで検証済みと扱えた\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: open PR と担当移管はフェーズ 4・6 の完了を証明しない。現行の計画と差分で裏付けがない最初の手順へ戻り、既存 PR は維持する。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 4・6・7\n+\n+### 2. 現行 Issue の条件と先行計画の照合が抜けていた\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: ゴール・種類・判断範囲を比較してから計画を引き継ぐ。種類が変わった場合はフェーズ 1 で確定し直し、フェーズ 3 に戻す。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「種類の確定」\n+\n+### 3. 最初の確認後に別の着手が始まる場合を扱えていなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: 最初の変更直前と PR の作成・更新直前にも、Issue の経過・担当・PR・対象 head を読み直して停止条件を判定し直す計画に変更した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「止める条件」\n+\n+### 4. 過去事例だけではブランチ選択の境界を確認できなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 内容: 再利用できるケース、不存在または関連差分なしと確認して新規作成するケース、取得失敗・分岐を不在扱いしないケースを分けて検証に加えた。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 3「計画を渡す前に踏む 9 つの手順」\n+\n+### 5. 着手前の 1 回の照会だけで変更を始められた\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 形の名前: `plan-scope-premise-verification`\n+- 内容: 後続セッションが同時に確認して着手を投稿しても、互いの着手を読まず変更を始められる記述だった。着手を残した後の再開直前と最初のブランチ・作業ツリー変更前に再照会する順にした。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「止める条件」\n+\n+### 6. 着手コメントの投稿指示が入口と補助手順にあった\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 内容: フェーズ 1 は引き継ぎ手順を参照するだけにし、着手の投稿と既存の分岐を補助手順の一箇所にまとめた。\n+- 既存ルール: rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」\n+\n+### 7. 現行の ref にないコミットをローカルのみと断定できた\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 形の名前: `comment-behavior-claim`\n+- 内容: 現行ブランチが巻き戻っても PR head や別 ref から取得できることがある。実際の照会先から取得可能、確認範囲内ではローカルのみ、双方未確認を分け、過去の push の有無を推定しない。\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 8. 着手の投稿指示に同じ URL・URL 未発行の扱いがなかった\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 形の名前: `comment-premise-drift`\n+- 内容: 無条件に投稿する記述では、同じセッション URL での再投稿禁止や、現在 URL がないときに下書きに留める書式と食い違う。既存の両方の分岐を参照した。\n+- 既存ルール: `.claude/skills/implementation-flow/issue-comment-format.md`「投稿前の検査」\n+\n+### 9. ブランチ未特定で計画からの再開も止めかねなかった\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 内容: 方式への補足指摘。先行セッションが計画前に止まった場合は対象 ref がないことがある。既存の停止条件がなければ再開地点を先に決め、変更を伴わない手順を進められるようにした。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 3「計画」\n+\n+### 10. 「新規作成」の対象がブランチか PR か分かりにくかった\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 内容: 直前に open PR が登場するため、PR の新設とも読めた。ブランチを作る判断であることを明記した。\n+- 既存ルール: rules/naming.md「名前と実体を一致させる」\n+\n+### 11. 引き継ぎの着手投稿が既存の書式ルールと競合した\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 形の名前: `rules-consistency`\n+- 内容: 同じ URL での再実行と URL のない環境でどの手順が優先か不明だった。指摘 6・8 と同じ修正で、再投稿せず、URL 未発行時は下書きに留める手順を参照した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 1「ゴールの確定」\n+\n+### 12. マージ後の処理よりブランチ選択が先だった\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 形の名前: `rules-consistency`\n+- 内容: 中断中に PR がマージされてブランチが削除されることがある。マージ済みなら新規の着手やブランチ選択をせず、フェーズ 8 に移る順にした。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md` フェーズ 8「マージ後の追記」\n+\n+## 手戻り\n+\n+- 計画の初回検証で出た 4 件を計画 v2 へ入れ、採用観点の再検証で解消を確認した。実装の初回検証で出た 8 件は局所修正にまとめ、[修正コミット](https://github.com/DIO0550/design-composer/commit/bda2098ebb50f9a126f074247fba4e9c61b2228b) の差分を採用観点で再検証した。既存ブランチ優先の合意は変えていない。\n+- 既定の pnpm 11 による依存導入時のワークスペース設定の書き換えを戻し、指定の pnpm 10.33.0 で環境を整え直した。設定の差分は PR に含めなかった。\n+- 現在のセッション URL が発行されない環境だったため、Issue の経過コメントは下書きに留め、判断と検証結果を PR 本文に残した。PR 解説の JSON 検査は通ったが、公開先への Git 認証がなく配置できなかった。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。この回の評価記録だけを追加し、規約・フック・スキルへの新たな介入や集計は行わない。",
+          "patchLines": 119,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
