@@ -38,7 +38,7 @@
 
 ## 集計の索引と再現
 
-`pr-番号#指摘番号` は `records/pr-番号.md` の `### 指摘番号.` を指す。分類は基準版の [`count.sh`](records/count.sh) の `fold_tag` で旧語彙を畳んだ。「なし」は元記録に分類がなかったという意味であり、未カバーの件数ではない。
+`pr-番号#指摘番号` は `records/pr-番号.md` の `### 指摘番号.` を指す。分類は基準版の [`count.sh`](records/count.sh) の `fold_tag` で旧語彙を畳んだ。「なし」は元記録で該当する分類がないとして明示された値であり、未カバーの件数ではない。
 
 <details>
 <summary>明示的な人の指摘 146 件の索引</summary>
@@ -79,9 +79,11 @@ for path in Path(sys.argv[1], "harness/records").glob("pr-*.md"):
     inside, number, category, fence = False, "", "", ""
     for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         marker = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        closes_fence = fence and marker and marker[1].startswith(fence) and not marker[2].strip()
+        if closes_fence:
+            fence = ""
+            continue
         if fence:
-            if marker and marker[1].startswith(fence) and not marker[2].strip():
-                fence = ""
             continue
         if marker:
             fence = marker[1]
