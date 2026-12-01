@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1527,
+      "title": "👷 [CI]: #1526 VRT の比較元の取得失敗を初回と分けて落とす（harness-growth: ui）"
+    },
+    {
       "pr": 1525,
       "title": "📝 [Doc]: PR #1524 のハーネス記録を追加"
     },
