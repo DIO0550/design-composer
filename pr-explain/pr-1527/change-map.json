@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-vrr0ah",
   "baseBranch": "main",
   "mergeBase": "e721163f13d5010ed74c437cfcd406e5ee1a9f82",
-  "head": "b2815037da7e9b32201e3dee09cb88efa6d1a95f",
+  "head": "520dbd71c4d76831af87713bd1004c727561a530",
   "groups": [
     {
       "label": "ハーネス",
@@ -263,6 +263,15 @@
         {
           "path": "harness/records/count.sh",
           "changed": false
+        },
+        {
+          "path": "harness/records/pr-1518.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
         }
       ]
     },
@@ -414,6 +423,26 @@
           "deletions": 2,
           "patch": "@@ -82,12 +82,13 @@ resume_checks\n node -e 'process.exit(Number(process.versions.node.split(\".\")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||\n   skip_following_checks \"node が無いか古い(Node 24 未満)\"\n run_check \"Storybook の動作検証の判定表\" node .github/scripts/verify-storybook-cases.mjs\n-# VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。\n-run_check \"VRT の比較元の取得の判定表\" bash .github/scripts/fetch-visual-baseline-cases.sh\n pnpm_usable || skip_following_checks \"pnpm / node_modules が無い\"\n run_check \"UI 案と Storybook の画像比較の判定表\" node .github/scripts/visual-parity-cases.mjs\n resume_checks\n \n+# VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。\n+run_check \"VRT の比較元の取得の判定表\" bash .github/scripts/fetch-visual-baseline-cases.sh\n+\n # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。\n run_check \"行数のラチェット\" bash harness/records/count.sh --ratchet\n ",
           "patchLines": 16,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "520dbd71c4d76831af87713bd1004c727561a530",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-01T00:13:00Z",
+      "subject": "📝 [Doc]: #1526 ui の再発の起点を pr-1527 の hook に移す",
+      "body": "- ui が最後に出た記録 pr-1518 の「規約への反映」へ対策済の行を足す\n  （次の窓は pr-1527 から開く）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NuCQZnM5KkffSPq8r",
+      "files": [
+        {
+          "path": "harness/records/pr-1518.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -113,3 +113,5 @@\n ## 規約への反映\n \n 無し。記録だけを追加する。対象 PR 内の手順修正とは別に、規約・フック・スキルの介入は行わない。\n+\n+- 対策済: `ui` 層=hook at pr-1527",
+          "patchLines": 6,
           "truncated": false
         }
       ]
