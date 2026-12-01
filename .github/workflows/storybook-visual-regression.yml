@@ -94,13 +94,10 @@ jobs:
         if: github.event.action != 'closed'
         run: pnpm build-storybook
 
+      # 取得の失敗を初回と取り違えると全ストーリーが New になって緑になるので、分けて落とす。
       - name: Fetch visual baseline
         if: github.event.action != 'closed'
-        run: |
-          mkdir -p visual-baseline
-          if git fetch origin +gh-pages:refs/remotes/origin/gh-pages 2>/dev/null; then
-            git checkout origin/gh-pages -- visual-baseline 2>/dev/null || true
-          fi
+        run: bash .github/scripts/fetch-visual-baseline.sh visual-baseline
 
       - name: Capture Storybook screenshots
         if: github.event.action != 'closed'

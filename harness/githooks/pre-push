@@ -86,6 +86,9 @@ pnpm_usable || skip_following_checks "pnpm / node_modules が無い"
 run_check "UI 案と Storybook の画像比較の判定表" node .github/scripts/visual-parity-cases.mjs
 resume_checks
 
+# VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。
+run_check "VRT の比較元の取得の判定表" bash .github/scripts/fetch-visual-baseline-cases.sh
+
 # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。
 run_check "行数のラチェット" bash harness/records/count.sh --ratchet
 
