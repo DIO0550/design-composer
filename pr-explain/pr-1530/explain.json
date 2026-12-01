@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "pr": 1530,
+  "sha": "52d13bbcf7c7ae67f22bea35c718a569ff9b1cc1",
+  "issue": 1492,
+  "overview": {
+    "title": "操作中と確定を分けて見る計画レビュー",
+    "lead": "過去の人の指摘を調べ、既存の担当レビュアーが実装前に確認する観点を一つ追加しました。",
+    "before": [
+      {
+        "text": "動作の途中は、主に実装後の撮影で確認していました。"
+      }
+    ],
+    "after": [
+      {
+        "text": "枠の表示と候補の更新を、終了時に確定する内容とは分けて確認します。"
+      },
+      {
+        "text": "根拠があれば、終了時だけの更新も認めます。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "過去の指摘と既存観点の照合",
+        "text": "明示的な人の指摘146件を索引にまとめ、新しい観点の根拠と既存のチェックを分けています。",
+        "go": {
+          "kind": "file",
+          "path": "harness/owner-review-findings.md"
+        }
+      },
+      {
+        "title": "操作中の候補表示",
+        "text": "枠が表示されるだけでは、候補が操作中に見えるかは分かりません。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/agents/plan-reviewer.md"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "records",
+      "label": "過去記録の根拠",
+      "role": "人からの指摘を出どころと判断の形で分け、既存レビューと照合する。"
+    },
+    {
+      "id": "review",
+      "label": "操作中と確定の確認",
+      "role": "途中の表示や候補と、離したときに確定する結果を別に確認する。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "harness/owner-review-findings.md",
+      "name": "人の指摘をまとめた調査資料",
+      "role": "既存の観点に重なる指摘と、新しいレビュー観点の根拠をたどる。",
+      "feature": "records"
+    },
+    {
+      "path": ".claude/agents/plan-reviewer.md",
+      "name": "計画レビュー",
+      "role": "実装前の計画を読み、振る舞いの未決や検証の抜けを返す。",
+      "feature": "review"
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "3401a685311299e56d6587c11477b3959cff2c9a",
+      "phase": "core",
+      "role": "記録を分析し、途中表示と確定の確認を追加する",
+      "why": "確定できないことだけで途中表示を戻す計画が、人のレビューまで届いたため。",
+      "notes": [
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "start": 83,
+          "end": 83,
+          "text": "確定可否と途中表示の根拠を分ける。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "start": 83,
+          "end": 83,
+          "feature": "review",
+          "text": "計画のUI・表示確認に追加。"
+        },
+        {
+          "path": "harness/owner-review-findings.md",
+          "start": 1,
+          "end": 100,
+          "feature": "records",
+          "text": "既存の観点との照合と出典索引。"
+        }
+      ]
+    },
+    {
+      "sha": "6174b264c59d484bcbffd76d44547dd9f665b7f4",
+      "phase": "revise",
+      "role": "索引の分類値と再現コードを明確にする",
+      "why": "「なし」と記録欄そのものの欠落は意味が違い、コードの分岐が深い必要もなかったため。"
+    },
+    {
+      "sha": "52d13bbcf7c7ae67f22bea35c718a569ff9b1cc1",
+      "phase": "revise",
+      "role": "枠に加えて選択候補の更新時点を見る",
+      "why": "初稿で過去の計画を読み直しても、枠の存在テストだけで途中表示が十分と判断されたため。",
+      "notes": [
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "start": 83,
+          "end": 83,
+          "text": "途中に候補を表示するかを問い、終了時だけでも根拠があれば認める。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "start": 83,
+          "end": 83,
+          "feature": "review",
+          "text": "過去の計画を再読した結果を反映。"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "boxes": [],
+    "edges": []
+  },
+  "impact": {
+    "title": "離すまで何が見えるか、計画のうちに確認する",
+    "lead": "候補をいつ・どう見せるかが未決なら、実装前に問いとして返します。",
+    "changed": {
+      "before": [
+        {
+          "text": "離したときの結果と枠の表示が書かれていても、候補が途中で更新されるかは見落とせました。"
+        }
+      ],
+      "after": [
+        {
+          "text": "途中の候補と確定の結果を分け、表示する時点と根拠を確認します。"
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1492,
+          "text": "人の指摘を計画レビューで先に見られるようにする"
+        }
+      ]
+    },
+    "kept": [
+      {
+        "text": "合意済みの動作、アプリの挙動、判例・フックに使う再発条件は変更しません。"
+      }
+    ]
+  }
+}
