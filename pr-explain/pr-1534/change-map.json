@@ -1,0 +1,355 @@
+{
+  "version": 2,
+  "pr": 1534,
+  "headBranch": "harness/1493-flow-perf",
+  "baseBranch": "main",
+  "mergeBase": "222c4d8cc7c69f3b7494bd125f03af5416f27f49",
+  "head": "e2c43e551e43caab5b8cdc803a49552e160a93bd",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/implementer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/block-issue-without-flow-kind.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-fixtures.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-tool-use-deny.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/perf.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 29,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/perf.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 73,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "3ce3670cdddad6a0c2bc6aec076d2fe2d55e1d52",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T22:52:15+09:00",
+      "subject": "✨ [New Feature]: #1493 基準と比べて遅さを直す flow:perf を追加",
+      "body": "- 性能改善の Issue フォームと、修正前の計測を固定する 2 工程を追加する\n- 起票判定と実物 gh のリクエストで新しいラベルを確認する\n\n背景:\n既存のバグ修正は期待結果と異なる挙動をテストで再現するが、性能改善には\n同じ条件で修正前後を測るための手順がなかった。\n\n採用理由:\n性能改善を独立した種類とし、修正前に計測方法と基準値を固定する。\n計測値と計測範囲、律速箇所の根拠を PR でまとめて確認できるようにする。\n\n代替案:\nバグ修正の派生では性能を比べるための基準が揃わない。起票フックの\n既存の汎用判定をラベルの許可リストにするのは不要なので採らない。\n\n影響とトレードオフ:\n計測の再現には追加の手間がかかる。環境のばらつきで合否が変わらないよう、\n今回の変更では所要時間を CI の合否条件にしない。\n\n参考:\nIssue #1493、親 Issue #1484、Issue フォームの方針 #1479。",
+      "files": [
+        {
+          "path": ".claude/agents/implementer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -14,7 +14,7 @@ model: inherit\n - **ゴール**\n - **計画と却下案** — `plan-reviewer` を通した計画。却下済みの案を新しい根拠なしに採らない\n - **Issue 番号**\n-- **種類** — Issue の `flow:*` ラベル。`flow:feature` / `flow:bugfix` / `flow:refactor` では**工程**も渡される（値は `.claude/skills/implementation-flow/SKILL.md` フェーズ 5 の渡すもの）\n+- **種類** — Issue の `flow:*` ラベル。2 工程に分ける種類では**工程**も渡される（対象と値は `.claude/skills/implementation-flow/SKILL.md` フェーズ 5 の渡すもの）\n - （直しのときだけ）**直す指摘** — 呼び出し側が採用したものだけ。採らなかった指摘には手を出さない\n \n ## 先に読むもの",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -222,6 +222,9 @@ miss|-|bash|71 graphql の createIssue は読まない|gh api graphql -f query='\n miss|-|bash|72 curl は読まない|curl -X POST https://api.github.com/repos/acme/widgets/issues -d '{\"title\":\"x\"}'\n deny|missing|mcp|73 MCP でラベルも行もなければ止める|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"本文\"}\n pass|-|mcp|74 MCP の flow:* ラベルで通す|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"@SJ\",\"labels\":[\"flow:feature\"]}\n+pass|-|mcp|74 MCP で flow:perf 単独と共通節が揃えば通す|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"@SJ\",\"labels\":[\"flow:perf\"]}\n+deny|multiple|mcp|75 MCP で flow:perf と flow:bugfix があれば止める|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"@SJ\",\"labels\":[\"flow:perf\",\"flow:bugfix\"]}\n+deny|sections|mcp|74 MCP で flow:perf でも共通節を欠けば止める|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"本文\",\"labels\":[\"flow:perf\"]}\n deny|multiple|mcp|75 MCP で異なる flow:* が 2 つなら止める|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"labels\":[\"flow:feature\",\"flow:bugfix\"]}\n pass|-|mcp|76 MCP で同じ flow:* が 2 つなら通す|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"@SJ\",\"labels\":[\"flow:feature\",\"flow:feature\"]}\n pass|-|mcp|77 MCP の body の提案の行で通す|{\"method\":\"create\",\"owner\":\"acme\",\"repo\":\"widgets\",\"title\":\"x\",\"body\":\"前置き\\n種類の提案: flow:feature（根拠）\\n\\n@SJ\"}",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 8,
+          "patch": "@@ -69,7 +69,7 @@ VARIANTS = {\n     \"api\": (\" --input @W/in-plain.json\", \" -f body=本文だけ\"),\n }\n # ダミーのサーバーが持つラベル。gh issue create は名前を id に引けないと作成を送らない。\n-LABEL_NAMES = {\"bug\", \"type:plan\", \"flow:\", \"flow:feature\", \"flow:bugfix\", \"flow:refactor\", \"flow:investigation\"}\n+LABEL_NAMES = {\"bug\", \"type:plan\", \"flow:\", \"flow:feature\", \"flow:bugfix\", \"flow:perf\", \"flow:refactor\", \"flow:investigation\"}\n requests = []\n \n \n@@ -240,7 +240,7 @@ for line in sys.stdin:\n         print(f\"NG|{name}|検出器は通したが、実物は{reason}作成を送った\" if reason else f\"ok|{name}|-\")\n \n \n-def wire_canary_failure(route, command):\n+def wire_canary_failure(route, label, command):\n     # 通常のリプレイは、作成しない操作も含む。既知の作成だけは、正しい本文が実際に届かなければ失敗にする。\n     try:\n         result = run_command(command, subprocess.PIPE)\n@@ -252,20 +252,20 @@ def wire_canary_failure(route, command):\n     received_routes = [request[0] for request in requests]\n     if received_routes != [route]:\n         return f\"{route} の作成 1 件を期待したが、受信した経路は {received_routes}\"\n-    expected_creation = ([\"flow:feature\"], expand(\"@S\"))\n+    expected_creation = ([label], expand(\"@S\"))\n     if list(own_creations()) != [expected_creation]:\n         return \"ラベルと本文が揃った自リポジトリへの作成を受信していない\"\n     return unmet(*expected_creation)\n \n \n wire_canaries = (\n-    (\"graphql\", \"gh issue create -t x -l flow:feature -b '@S'\"),\n-    (\"rest\", \"gh api -X POST repos/acme/widgets/issues -f title=x -f 'labels[]=flow:feature' -f 'body=@S'\"),\n+    (\"graphql\", \"flow:perf\", \"gh issue create -t x -l {label} -b '@S'\"),\n+    (\"rest\", \"flow:feature\", \"gh api -X POST repos/acme/widgets/issues -f title=x -f 'labels[]={label}' -f 'body=@S'\"),\n )\n-for route, text in wire_canaries:\n-    name = f\"wire-canary {route} の実物 gh が完全な作成を 1 件送る\"\n+for route, label, text in wire_canaries:\n+    name = f\"wire-canary {route} の実物 gh が {label} を付けた完全な作成を 1 件送る\"\n     try:\n-        reason = wire_canary_failure(route, expand(text))\n+        reason = wire_canary_failure(route, label, expand(text.format(label=label)))\n     except Exception:\n         traceback.print_exc()\n         reason = \"送信確認が例外で落ちた\"",
+          "patchLines": 45,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": "replay_runner=\"$(cat <<'PY'",
+              "new": "replay_runner=\"$(cat <<'PY'"
+            },
+            {
+              "old": "replay_runner=\"$(cat <<'PY'",
+              "new": "replay_runner=\"$(cat <<'PY'"
+            },
+            {
+              "old": "replay_runner=\"$(cat <<'PY'",
+              "new": "replay_runner=\"$(cat <<'PY'"
+            }
+          ]
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 5,
+          "patch": "@@ -1,6 +1,6 @@\n ---\n name: implementation-flow\n-description: \"design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 観点別のサブエージェント（*-reviewer）による実装検証 → PR → マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。\"\n+description: \"design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 観点別のサブエージェント（*-reviewer）による実装検証 → PR → マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・性能改善・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。\"\n ---\n \n # 実装フロー\n@@ -30,6 +30,7 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co\n | --- | --- | --- |\n | `flow:feature` | [`feature.md`](feature.md) | 3 / 5 / 6 / 7 に追加 |\n | `flow:bugfix` | [`bugfix.md`](bugfix.md) | 1 / 3 / 5 / 6 / 7 に追加 |\n+| `flow:perf` | [`perf.md`](perf.md) | 1 / 3 / 5 / 7 に追加 |\n | `flow:refactor` | [`refactor.md`](refactor.md) | 3 / 5 / 6 / 7 に追加 |\n | `flow:investigation` | [`investigation.md`](investigation.md) | 1 に追加、3 / 4 / 8 を置換、5〜7 はなし |\n \n@@ -106,12 +107,14 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co\n - 対応する Issue がなければ**先に作る**。Issue なしで実装を始めない（判断の置き場所がなくなるため）\n   - 自分で進める Issue は、作成の呼び出しでも後からでも assignee を付けない（理由は `AGENTS.md`「Issue に紐づいて起動したら、セッションの URL を Issue に残す」）。フェーズ 2 で分けた Issue のうち、このセッションで続けて進めるものも同じ\n - 仕様の拠り所は `docs/`、UI の拠り所は `docs/Design Composer.html`（`rules/ui-verification.md`）\n-- 5 つのフォームの共通必須欄は **ゴール・完了の確かめ方・拠り所・決めてよい範囲**。AI が Issue を作るときも同じ欄を埋める。各欄の書き方は[機能追加フォーム](../../../.github/ISSUE_TEMPLATE/feature.yml)の欄の説明を参照する\n+- フォームの共通必須欄は **ゴール・完了の確かめ方・拠り所・決めてよい範囲**。AI が Issue を作るときも同じ欄を埋める。各欄の書き方は[機能追加フォーム](../../../.github/ISSUE_TEMPLATE/feature.yml)の欄の説明を参照する\n - フォームが生成する見出しは `### <欄名>`、AI が API で作る本文の共通 4 節は `## <欄名>`。既存の本文を読むときは欄名で参照し、フォームの本文を AI の新規作成に再利用するときは共通 4 節の見出しを `##` で書く\n \n ### 種類の確定\n \n-ゴールと同時に作業の種類（「作業の種類」）を確定する。**種類を決めるのは人。** GitHub の Issue フォームでは、人が `feature.yml` / `bugfix.yml` / `refactor.yml` / `investigation.yml` を選ぶと、対応する `flow:*` ラベルが付く。`epic.yml` は `epic` のみ。既存の `bug` / `enhancement` / `feature` / `refactor` ラベルは分類用であり、作業の種類は決めない。\n+ゴールと同時に作業の種類（「作業の種類」）を確定する。**種類を決めるのは人。** GitHub の Issue フォームでは、人が `feature.yml` / `bugfix.yml` / `perf.yml` / `refactor.yml` / `investigation.yml` を選ぶと、対応する `flow:*` ラベルが付く。`epic.yml` は `epic` のみ。既存の `bug` / `enhancement` / `feature` / `refactor` ラベルは分類用であり、作業の種類は決めない。\n+\n+- 既存の振る舞いの誤りを直すことがゴールなら `flow:bugfix`、遅さを同じ条件の実測で改善することがゴールなら `flow:perf` を提案する。\n \n 1. Issue の `flow:*` ラベルを読む\n \n@@ -195,12 +198,12 @@ Issue: #<番号>\n ゴール: <ゴール>\n Issue: #<番号>\n 種類: <`flow:*` のラベル>\n-工程: <`flow:feature` は 仕様の固定 / 仕様の実現、`flow:bugfix` は 再現テスト / 修正、`flow:refactor` は 現状の固定 / リファクタ。この 3 つのときだけ>\n+工程: <`flow:feature` は 仕様の固定 / 仕様の実現、`flow:bugfix` は 再現テスト / 修正、`flow:perf` は 計測の固定 / 修正、`flow:refactor` は 現状の固定 / リファクタ。この 4 つのときだけ>\n 計画: <plan-reviewer を通した計画と却下案>\n ```\n \n - 実装の手順は `.claude/agents/implementer.md` を参照\n-- **`flow:feature` / `flow:bugfix` / `flow:refactor` では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う\n+- **`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う\n   - **第 1 工程では、種類別手順ファイルのフェーズ 5 が第 1 工程に書かせるとしたものだけを書かせる。** 返ってきたら「サブエージェントの使い方」の `git status --porcelain` の突き合わせ対象を、計画のファイル表で第 1 工程に挙げたファイルだけに絞る。種類別手順ファイルの確認に合格したら commit し、これを**第 1 工程のコミット**として第 2 工程以降の比較基準にする\n   - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）\n   - **第 2 工程で実装を変えさせる。** フェーズ 6・7 の修正でも第 2 工程の値を渡す\n@@ -342,6 +345,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ\n | [`reviewer-instructions.md`](reviewer-instructions.md) | 実装の検証の観点別エージェントへの共通指示（エージェントが読む） | フェーズ 6 |\n | [`feature.md`](feature.md) | `flow:feature` の追加手順 | `flow:feature` で「作業の種類」の表にあるフェーズ |\n | [`bugfix.md`](bugfix.md) | `flow:bugfix` の追加手順 | `flow:bugfix` で「作業の種類」の表にあるフェーズ |\n+| [`perf.md`](perf.md) | `flow:perf` の追加手順 | `flow:perf` で「作業の種類」の表にあるフェーズ |\n | [`refactor.md`](refactor.md) | `flow:refactor` の追加手順 | `flow:refactor` で「作業の種類」の表にあるフェーズ |\n | [`investigation.md`](investigation.md) | `flow:investigation` の追加・置換手順 | `flow:investigation` で「作業の種類」の表にあるフェーズ |\n | `.claude/agents/investigator.md` | 調査するエージェントの入力・出力（調査結果の項目）・信頼の境界（許可コマンドの形） | `flow:investigation` の調査 |",
+          "patchLines": 56,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/perf.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 28,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,28 @@\n+# `flow:perf`: 遅さを計測で固定し、直した結果を同じ条件で比べる\n+\n+`flow:perf` の Issue で、`SKILL.md` の各フェーズに**追加する**手順。記載のないフェーズは `SKILL.md` のままとする。\n+\n+## フェーズ 1: 遅さの再現条件と指標を書く\n+\n+ゴールに加えて、操作と初期状態（再現手順）、ドキュメントの大きさ（ノード数など負荷に効く規模）、計測環境（実行先・OS・ブラウザまたはアプリの版など）、計測する指標（開始・終了と単位）を Issue に書く。[性能改善フォーム](../../../.github/ISSUE_TEMPLATE/perf.yml)の欄と揃える。\n+\n+## フェーズ 3: 修正前を測り、目標と測り方を決める\n+\n+- 未修正のコミットで遅さを計測し、暫定の基準値とばらつき、狙う値とその根拠を Issue の計画に書く。指標が症状に対応するか、狙う差を普段のばらつきと区別できるかを確かめる。\n+- 比較で固定する操作・初期状態・試料・ビルド設定・実行環境・計測の開始点と終了点・単位・集計方法を決める。ウォームアップは集計から外し、既定は前後それぞれ 5 回の試行で、生値・中央値・最小〜最大を残す。計画で理由を示せば、反復回数や集計方法は指標に合わせて変更できる。\n+- UI の遅さは、実際の操作経路を再現できるなら Storybook の実ブラウザで測る。Tauri の IPC や保存など、Storybook では対象の経路を再現できない場合は実アプリで測る。\n+- ブラウザのプロファイラは、操作から描画まで何に時間がかかるかを調べるのに使う。開始・終了を明示できる区間を繰り返し測る必要がある場合だけ `performance.now()` を使う。関数内の時間など、ユーザー操作の一部だけを測った値を操作全体の所要時間として扱わない。前後で指標や計測の道具を混ぜない。\n+- 計測結果は PR で比較し、実行時間のしきい値を今回の CI 合否には使わない。\n+\n+## フェーズ 5: 計測を固定してから修正する\n+\n+2 工程に分ける仕組みは [共通手順](SKILL.md#フェーズ-5-実装)を参照する。\n+\n+1. **第 1 工程（`工程: 計測の固定`）:** 操作手順、同じ入力を作れる試料または生成方法、必要な計測コード、測る対象のコミットを固定する。まだ性能修正は行わず、最終の手順で測った基準値と生値をその条件とともに記録する。親は計画の指標と条件を満たすことを確かめてコミットする。暫定値ではなくここで得た基準値を比較に使う。手動計測でも、手順と観測値を残すため第 1 工程は省かない。\n+2. **第 2 工程（`工程: 修正`）:** 遅さの原因を修正し、第 1 工程の計測手順と入力を変えずに再計測する。親は計測用ファイルと試料が第 1 工程のコミットから変わっていないことと、返った値が同じ条件で取れていることを確かめる。測り方を直す必要が分かったら計画に戻り、変更した方法で修正前後の両方を測り直す。\n+\n+## フェーズ 7: 前後の数値と妥当性を PR に書く\n+\n+- 修正前後の対象コミット、計測条件、指標・単位・試行数、中央値とばらつき、目標への到達結果を並べ、生値と再現手順を参照できるようにする。\n+- どこが律速していたか、何を根拠に判断したか、指標が狙った遅さを測れているかを書く。律速箇所が不明なら不明と書く。差がばらつきに埋もれるなら改善が確かめられたとは書かない。\n+- 比較は現行の PR head を対象とする。レビュー中などに計測へ影響する修正が入ったら修正後を再計測し、比較元が変わったら同じ条件で前後を取り直して更新する。計測対象に影響しない変更で既存値を使う場合は、その理由と実測したコミットを明記する。",
+          "patchLines": 29,
+          "truncated": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/perf.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 73,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,73 @@\n+name: 性能改善（基準と比べて遅さを直す）\n+description: 操作の遅さを修正前後の同じ条件で計測し、数値で改善を確かめる作業\n+labels:\n+  - flow:perf\n+body:\n+  - type: textarea\n+    id: goal\n+    attributes:\n+      label: ゴール\n+      description: どの操作の遅さが解消されれば終わりか\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: completion\n+    attributes:\n+      label: 完了の確かめ方\n+      description: 何をどう比較して改善を確かめるか。基準値と狙う値は計画で確定する\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: basis\n+    attributes:\n+      label: 拠り所\n+      description: 遅さの報告、再現用のドキュメント、既存の計測など。無ければ「無し」と、決める必要があることを書く\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: decision-scope\n+    attributes:\n+      label: 決めてよい範囲\n+      description: 聞かずに決めてよいことと、必ず人に聞くこと。追加の指定が無ければ「既定に従う」と書く\n+      placeholder: |\n+        - 聞かずに決めてよい:\n+        - 必ず聞く:\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: steps\n+    attributes:\n+      label: 再現手順\n+      description: どの入力・操作・初期状態で遅さが出るか\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: document-size\n+    attributes:\n+      label: ドキュメントの大きさ\n+      description: ノード数など、負荷に効く規模。試料や生成手順があれば添える\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: environment\n+    attributes:\n+      label: 計測環境\n+      description: 実行先、OS、ブラウザまたはアプリの版など、再現に必要な条件\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: metric\n+    attributes:\n+      label: 計測する指標\n+      description: 何をどこからどこまで測り、どの単位で比べるか\n+    validations:\n+      required: true\n+  - type: textarea\n+    id: split\n+    attributes:\n+      label: 分割の判断\n+      description: 分けるならその軸と理由、分けないならその理由を書く\n+  - type: textarea\n+    id: out-of-scope\n+    attributes:\n+      label: スコープ外",
+          "patchLines": 74,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "e2c43e551e43caab5b8cdc803a49552e160a93bd",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T22:52:35+09:00",
+      "subject": "📝 [Doc]: #1493 計測条件と工程の案内を揃える",
+      "body": "- 計画時の暫定値と、修正前に固定する正式な基準値を区別する\n- 計画で選んだ集計方法と作業種別の案内を関係する手順で揃える\n\n背景:\n第 1 工程で計測の仕組みを確定すると、計画時と観測値が変わり得る。\n\n採用理由:\n正式な基準の再現性と目標との差を確認してから修正に進むことで、\n比較できない値を基準にすることを防ぐ。\n\n影響とトレードオフ:\n遅さが再現しない場合は計画を見直す。起票フックや CI は変えない。",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -203,7 +203,7 @@ Issue: #<番号>\n ```\n \n - 実装の手順は `.claude/agents/implementer.md` を参照\n-- **`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う\n+- **上の `工程` に示した種類では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う\n   - **第 1 工程では、種類別手順ファイルのフェーズ 5 が第 1 工程に書かせるとしたものだけを書かせる。** 返ってきたら「サブエージェントの使い方」の `git status --porcelain` の突き合わせ対象を、計画のファイル表で第 1 工程に挙げたファイルだけに絞る。種類別手順ファイルの確認に合格したら commit し、これを**第 1 工程のコミット**として第 2 工程以降の比較基準にする\n   - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）\n   - **第 2 工程で実装を変えさせる。** フェーズ 6・7 の修正でも第 2 工程の値を渡す",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -34,7 +34,7 @@\n - 型テスト（`expectTypeOf`）は RED の対象外とする（シグネチャ自体が骨組みであり、第 1 工程の typecheck で通る）\n - 判定表を持つスクリプトの骨組みは「何も出さず exit 0」にする（`NG expected=deny got=pass` で落ちる。スクリプトがないと `got=broken`）\n - **第 1 工程を省く条件:** 自動テストで落とせるものがない場合（doc・設定だけ、判定表を持たないスクリプト、位置・大きさ・class だけの見た目）。省くときは理由と代わりの確かめ方を書く。一部だけ当たるなら、その部分を第 1 工程に置かず理由を書く\n-- 既存の振る舞いの誤りを直す作業（拠り所が既存の `docs/` やテストにある）は `flow:bugfix`、振る舞いを変えない作業は `flow:refactor` であり、`flow:feature` に合わない作業なので、計画せずに止めて `SKILL.md` フェーズ 1「種類の確定」の 6 に従う\n+- 既存の振る舞いの誤りを直す作業（拠り所が既存の `docs/` やテストにある）は `flow:bugfix`、振る舞いを保ったまま構造だけを変える作業は `flow:refactor`、遅さを実測で改善する作業は `flow:perf` であり、`flow:feature` に合わない作業なので、計画せずに止めて `SKILL.md` フェーズ 1「種類の確定」の 6 に従う\n \n ## フェーズ 5: 工程ごとに書かせるものと確かめること\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/perf.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 2,
+          "patch": "@@ -9,6 +9,7 @@\n ## フェーズ 3: 修正前を測り、目標と測り方を決める\n \n - 未修正のコミットで遅さを計測し、暫定の基準値とばらつき、狙う値とその根拠を Issue の計画に書く。指標が症状に対応するか、狙う差を普段のばらつきと区別できるかを確かめる。\n+- 計画のファイル表は「計測の固定」と「修正」に分け、手順・試料または生成方法・基準値の記録先を第 1 工程に載せる。\n - 比較で固定する操作・初期状態・試料・ビルド設定・実行環境・計測の開始点と終了点・単位・集計方法を決める。ウォームアップは集計から外し、既定は前後それぞれ 5 回の試行で、生値・中央値・最小〜最大を残す。計画で理由を示せば、反復回数や集計方法は指標に合わせて変更できる。\n - UI の遅さは、実際の操作経路を再現できるなら Storybook の実ブラウザで測る。Tauri の IPC や保存など、Storybook では対象の経路を再現できない場合は実アプリで測る。\n - ブラウザのプロファイラは、操作から描画まで何に時間がかかるかを調べるのに使う。開始・終了を明示できる区間を繰り返し測る必要がある場合だけ `performance.now()` を使う。関数内の時間など、ユーザー操作の一部だけを測った値を操作全体の所要時間として扱わない。前後で指標や計測の道具を混ぜない。\n@@ -18,11 +19,11 @@\n \n 2 工程に分ける仕組みは [共通手順](SKILL.md#フェーズ-5-実装)を参照する。\n \n-1. **第 1 工程（`工程: 計測の固定`）:** 操作手順、同じ入力を作れる試料または生成方法、必要な計測コード、測る対象のコミットを固定する。まだ性能修正は行わず、最終の手順で測った基準値と生値をその条件とともに記録する。親は計画の指標と条件を満たすことを確かめてコミットする。暫定値ではなくここで得た基準値を比較に使う。手動計測でも、手順と観測値を残すため第 1 工程は省かない。\n+1. **第 1 工程（`工程: 計測の固定`）:** 操作手順、同じ入力を作れる試料または生成方法、必要な計測コード、測る対象のコミットを固定する。まだ性能修正は行わず、最終の手順で測った基準値と生値をその条件とともに記録する。親は計画の指標と条件で遅さが再現し、狙う差を実測のばらつきと区別できることを確かめてコミットする。確かめられなければ第 2 工程に進まず、計画に戻る。暫定値ではなくここで得た基準値を比較に使う。手動計測でも、手順と観測値を残すため第 1 工程は省かない。\n 2. **第 2 工程（`工程: 修正`）:** 遅さの原因を修正し、第 1 工程の計測手順と入力を変えずに再計測する。親は計測用ファイルと試料が第 1 工程のコミットから変わっていないことと、返った値が同じ条件で取れていることを確かめる。測り方を直す必要が分かったら計画に戻り、変更した方法で修正前後の両方を測り直す。\n \n ## フェーズ 7: 前後の数値と妥当性を PR に書く\n \n-- 修正前後の対象コミット、計測条件、指標・単位・試行数、中央値とばらつき、目標への到達結果を並べ、生値と再現手順を参照できるようにする。\n+- 修正前後の対象コミット、計測条件、指標・単位・試行数、計画で決めた集計値（既定は中央値）とばらつき、目標への到達結果を並べ、生値と再現手順を参照できるようにする。\n - どこが律速していたか、何を根拠に判断したか、指標が狙った遅さを測れているかを書く。律速箇所が不明なら不明と書く。差がばらつきに埋もれるなら改善が確かめられたとは書かない。\n - 比較は現行の PR head を対象とする。レビュー中などに計測へ影響する修正が入ったら修正後を再計測し、比較元が変わったら同じ条件で前後を取り直して更新する。計測対象に影響しない変更で既存値を使う場合は、その理由と実測したコミットを明記する。",
+          "patchLines": 22,
+          "truncated": false
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/perf.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -14,7 +14,7 @@ body:\n     id: completion\n     attributes:\n       label: 完了の確かめ方\n-      description: 何をどう比較して改善を確かめるか。基準値と狙う値は計画で確定する\n+      description: 何をどう比較して改善を確かめるか。計画で暫定の基準値と狙う値を書き、修正に入る前の計測で比較用の基準値を固定する\n     validations:\n       required: true\n   - type: textarea",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/block-issue-without-flow-kind.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/pre-tool-use-deny.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".github/scripts/lib/detector-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    }
+  ]
+}
