@@ -137,6 +137,7 @@ pass|-|bash|2 --label flow:feature で通す|gh issue create -t x --label flow:f
 pass|-|bash|3 -l bug,flow:bugfix で通す|gh issue create -t x -l bug,flow:bugfix --body-file @W/sections.md
 pass|-|bash|4 --label=flow:refactor で通す|gh issue create -t x --label=flow:refactor --body-file @W/sections.md
 pass|-|bash|5 -lflow:feature で通す|gh issue create -t x -lflow:feature --body-file @W/sections.md
+pass|-|bash|5 -l flow:perf と -b の共通節で通す|gh issue create -t x -l flow:perf -b '@S'
 deny|missing|bash|6 flow: で始まらないラベルだけなら止める|gh issue create -t x --label bug --label noflow:x
 deny|missing|bash|7 空の flow: だけなら止める|gh issue create -t x --label flow:
 deny|multiple|bash|8 異なる flow:* が 2 つなら止める|gh issue create -t x --label flow:feature --label flow:bugfix
