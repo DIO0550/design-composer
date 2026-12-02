@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1536,
+      "title": "📝 [Doc]: #1535 ハーネス新規追加文書・スキル・README・エージェント定義の整合性整理"
+    },
+    {
       "pr": 1534,
       "title": "✨ [New Feature]: #1493 基準と比べて遅さを直す flow:perf を追加"
     },
