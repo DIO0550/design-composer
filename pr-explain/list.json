@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1534,
+      "title": "✨ [New Feature]: #1493 基準と比べて遅さを直す flow:perf を追加"
+    },
+    {
       "pr": 1533,
       "title": "📝 [Doc]: PR #1530 のハーネス記録を追加"
     },
