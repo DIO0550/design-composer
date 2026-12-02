@@ -1,0 +1,562 @@
+{
+  "version": 2,
+  "pr": 1536,
+  "headBranch": "docs/1535-harness-docs-cleanup",
+  "baseBranch": "main",
+  "mergeBase": "222c4d8cc7c69f3b7494bd125f03af5416f27f49",
+  "head": "df3b03dcb3753e70ce8158338734dcebb3a6b170",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/over-guard-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/claim-verification/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/issue-comment-format.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/premise-recheck.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/refactor.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/visual-parity/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/why/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "changed": false
+        },
+        {
+          "path": "AGENTS.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/architecture.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/process.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/experiment.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/presets.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 6,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        },
+        {
+          "path": "rules/ui-verification.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "9af5074d46c012d350b74674e5af8929fb0729c2",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T14:02:18Z",
+      "subject": "📝 [Doc]: #1535 githooks と hooks README を最新の検査・判定表・スキル一覧へ同期",
+      "body": "- harness/githooks/README.md の検査件数（43 本・判定表 31 本）、\n  visual-parity-cases.mjs の項目、スキップ条件（7 単位）を pre-push へ同期\n- .claude/hooks/README.md の cases-fixtures.sh 参照数（10 本）、\n  層別の判定表数（層 1・2: 31 本 / 層 1 専用: 3 本 / 手動: 1 本）、\n  動作確認コマンド、関連スキル表（visual-parity / why と追加フック）を同期\n\n背景:\nPR #1512・#1517・#1522・#1527 で判定表・フック・スキルが追加されたが、\ngithooks と hooks の両 README の件数・一覧・スキップ表が旧構成のままで\n実スクリプトおよび frontend.yml と食い違っていた。\n\n採用理由:\n実スクリプト（harness/githooks/pre-push と .github/workflows/frontend.yml）の\n全 35 本の判定表と全 11 スキルを 1 対 1 で反映し、外部スクリプトが参照する\n既存見出し名と probe 免除の制約は変えずに同期した。\n\n代替案:\n手動専用の verify-storybook-browser-cases.mjs を表から省く案もあったが、\nリポジトリ内の全 *-cases.* の配置を README 上で閉じさせる方が抜け漏れを\n検知しやすいため 1 行で明記した。\n\n影響とトレードオフ:\nドキュメントの同期のみで動作への影響はない。今後も判定表追加時は\n両 README の件数・一覧を合わせて更新する必要がある。\n\n参考:\nIssue #1535",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 8,
+          "patch": "@@ -59,7 +59,7 @@\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n | `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 27 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n-| `lib/cases-fixtures.sh` | 判定表 9 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n+| `lib/cases-fixtures.sh` | 判定表 10 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（18 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n \n@@ -124,10 +124,13 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 30 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` のみ `lint-suppress`、`oxlint-config-cases.sh` のみ `check`）\n-- **層 1（CI）のみに置く（計 2 本）**:\n-  - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため。対象変更時は手動実行する\n-  - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため。対象変更時は手動実行する\n+- **層 1・層 2 の両方に置く（計 31 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` のみ `lint-suppress`、`oxlint-config-cases.sh` と `visual-parity-cases.mjs` のみ `check`）\n+- **層 1（CI）のみに置く（計 3 本）**:\n+  - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n+  - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n+  - `.github/scripts/visual-parity-browser-cases.mjs` — 実ブラウザの起動と撮影を伴うため（`check`）。対象変更時は手動実行する\n+- **層 1・層 2 に置かず手動実行する（1 本）**:\n+  - `.github/scripts/verify-storybook-browser-cases.mjs` — 実ブラウザで Storybook 操作の境界を確認する検査（[verify-storybook](../skills/verify-storybook/SKILL.md) の検証 CLI 変更時に手動実行する）\n \n #### 撮影範囲の検査は層 1 と層 4 にしかない\n \n@@ -202,22 +205,24 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 42 本（判定表 30 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 43 本（判定表 31 本を含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"\n ```\n \n-層 1（CI）専用の判定表 2 本と主要判定表の個別実行:\n+層 1（CI）専用の判定表 3 本と主要判定表の個別実行:\n \n ```bash\n # 層 1 専用（対象スクリプト変更時に手動実行）\n bash .claude/hooks/lib/issue-flow-kind-real-gh-cases.sh; echo \"exit=$?\"\n bash .github/scripts/check-duplicate-issue-pr-cases.sh; echo \"exit=$?\"\n+node --test .github/scripts/visual-parity-browser-cases.mjs; echo \"exit=$?\"\n \n # 個別の判定表・全体検査の例\n bash .claude/hooks/lib/named-path-cases.sh; echo \"exit=$?\"\n node .github/scripts/verify-storybook-cases.mjs; echo \"exit=$?\"\n+node .github/scripts/visual-parity-cases.mjs; echo \"exit=$?\"\n python3 .claude/hooks/lib/import-rule-violations.py src; echo \"exit=$?\"\n python3 .claude/hooks/lib/story-title-violations.py src; echo \"exit=$?\"\n python3 .claude/hooks/lib/named-path-violations.py; echo \"exit=$?\"\n@@ -271,7 +276,7 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts\n \n | スキル | 内容 | フックとの関わり |\n | --- | --- | --- |\n-| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `track-verification-agent-activity.sh` |\n+| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `track-verification-agent-activity.sh` |\n | `.claude/skills/commit/` | コミットメッセージと分割 | `block-git-add-all.sh` / `block-commit-md-heading.sh` |\n | `.claude/skills/pull-request/` | PR 作成と本文テンプレート | — |\n | `.claude/skills/harness-record/` | マージ後の評価記録 | `post-merge-review.sh`（入口）/ `record-firings.sh`（発火ログ） |\n@@ -280,3 +285,5 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts\n | `.claude/skills/claim-verification/` | 事実主張の実物照合 | — |\n | `.claude/skills/pr-explain/` | PR 解説ページ生成・公開 | `build-pr-explain-cases.sh` ほか判定表 5 本 |\n | `.claude/skills/verify-storybook/` | Storybook 実ブラウザ操作検証 | `verify-storybook-cases.mjs` |\n+| `.claude/skills/visual-parity/` | UI 案と Storybook の見た目比較 | `visual-parity-cases.mjs` / `visual-parity-browser-cases.mjs` |\n+| `.claude/skills/why/` | コードから設計判断と却下案の経緯を調査 | — |",
+          "patchLines": 69,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 6,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 42 本）\n+### `pre-push` が呼ぶ検査一覧（計 43 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -25,7 +25,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | 差分ベース検査と判定表（3 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.github/scripts/check-added-cases.sh` |\n | 検出器・フックの判定表（18 本） | oxlint の設定 / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/oxlint-config-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n-| Storybook 検証の判定表（2 本） | Storybook の動作検証の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n+| Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n@@ -40,13 +40,13 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n - **検査本体は `.claude/hooks/lib/` と共有する。** Claude Code のフックは同じスクリプトを走らせる即時フィードバック版とし、二重管理を避ける\n - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ\n-- **PR 解説ページの判定表 5 本と Storybook 検証の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n+- **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 30 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 31 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n \n-**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 6 つ。\n+**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 7 つ。\n \n | ないもの | 飛ぶ検査 |\n | --- | --- |\n@@ -56,6 +56,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n+| `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |\n \n **飛ばしたことを出力に「飛ばします」と残し、最後の行の件数にも数える。** 通常の成功と同じ出力だと、検査が本当に走った証拠にならないため。\n \n@@ -69,7 +70,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n ```\n pre-push: 失敗した検査: typecheck\n pre-push: 飛ばした検査: カナリアの判定表\n-pre-push: 結果 失敗(失敗 1 / 通過 38 / 飛ばした 1)\n+pre-push: 結果 失敗(失敗 1 / 通過 41 / 飛ばした 1)\n ```\n \n | 最後の行 | 終了コード | 意味 |",
+          "patchLines": 52,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "5041ed52b7245a3a91efc57baaca696282cfb4a9",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T14:04:16Z",
+      "subject": "📝 [Doc]: #1535 implementation-flow 関連文書のドリフト解消と参照整理",
+      "body": "- pr-babysit.md の VRT ベースライン取得記述を PR #1527\n  （fetch-visual-baseline.sh で取得失敗を落とし、未作成の初回のみ進む）へ同期\n- issue-comment-format.md の未解決 Issue #1482 参照を\n  SKILL.md#止めない分岐の決定ログ へ置き換え、計画 <details> 記述の重複を整理\n- premise-recheck.md の試作制約の重複文を SKILL.md#止める前にすること への参照へ統一\n- bugfix.md・refactor.md に残っていた旧 playwright-cli 表記を\n  verify-storybook / Playwright 等へ統一\n- SKILL.md の「参照ファイル」表へ pr-babysit.md と関連スキル 6 件を追加\n\n背景:\nPR #1512・#1514・#1516・#1518・#1524・#1527 が短期間に並行追加された結果、\n後から入った修正（fetch-visual-baseline.sh や #1482 マージ済み）との事実ズレ、\n旧ツール名、参照表の抜け漏れ、試作制約の重複が残っていた。\n\n採用理由:\n既存のアンカー（#止める条件 等）と open な PR #1534 の編集範囲\n（flow:perf 関連の行）に触れずに、ドリフトと参照漏れだけを解消した。\n\n代替案:\nSKILL.md の「止める条件」一式を stop-conditions.md へ分離する案もあったが、\nsession-url-notice.sh や 6 文書からの直接参照を壊さず整理するため見送った。\n\n影響とトレードオフ:\n手順の判定基準やフェーズ構成は変わらない。SKILL.md の長さ自体は据え置きとなる。\n\n参考:\nIssue #1535",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 2,
+          "patch": "@@ -339,6 +339,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ\n | `.claude/agents/` の `plan-reviewer.md`・`investigation-reviewer.md` 以外の `*-reviewer.md` | 実装の検証観点（エージェントが読む） | フェーズ 6 |\n | [`verification-loop.md`](verification-loop.md) | 計画・実装の再検証、周回の記録、終了条件 | フェーズ 4 / 6 |\n | [`premise-recheck.md`](premise-recheck.md) | 前提を確かめ直す合図、記録、戻り先 | フェーズ 4 / 6 の第 1 段 / 7 の失敗時 |\n+| [`pr-babysit.md`](pr-babysit.md) | PR 公開後のレビュー・CI・競合・VRT 確認と引き渡し | フェーズ 7 の PR 公開後 |\n | [`reviewer-instructions.md`](reviewer-instructions.md) | 実装の検証の観点別エージェントへの共通指示（エージェントが読む） | フェーズ 6 |\n | [`feature.md`](feature.md) | `flow:feature` の追加手順 | `flow:feature` で「作業の種類」の表にあるフェーズ |\n | [`bugfix.md`](bugfix.md) | `flow:bugfix` の追加手順 | `flow:bugfix` で「作業の種類」の表にあるフェーズ |\n@@ -346,7 +347,13 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ\n | [`investigation.md`](investigation.md) | `flow:investigation` の追加・置換手順 | `flow:investigation` で「作業の種類」の表にあるフェーズ |\n | `.claude/agents/investigator.md` | 調査するエージェントの入力・出力（調査結果の項目）・信頼の境界（許可コマンドの形） | `flow:investigation` の調査 |\n | `.claude/agents/investigation-reviewer.md` | 調査結果の検証観点（エージェントが読む） | `flow:investigation` の調査の検証 |\n-| `.claude/skills/claim-verification/SKILL.md` | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |\n-| `.claude/skills/pr-explain/SKILL.md` | PR の解説ページの書き方と公開手順 | フェーズ 7 |\n+| [`.claude/skills/grill/SKILL.md`](../grill/SKILL.md) | 新規 Issue・Epic の起票前に仕様と判断を詰める手順 | フェーズ 1 / 2 / 8 で対話起票するとき |\n+| [`.claude/skills/claim-verification/SKILL.md`](../claim-verification/SKILL.md) | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |\n+| [`.claude/skills/verify-storybook/SKILL.md`](../verify-storybook/SKILL.md) | Storybook の実ブラウザ操作・途中撮影による表示確認 | 止める前の試作比較 / フェーズ 5・6 の UI 確認 |\n+| [`.claude/skills/visual-parity/SKILL.md`](../visual-parity/SKILL.md) | UI 案と Storybook を同寸で撮影・比較する手順 | UI 案に見た目を揃えるとき |\n+| [`.claude/skills/commit/SKILL.md`](../commit/SKILL.md) | コミットの件名・本文の書式と禁止コマンド | フェーズ 5 / 6 / 7 の commit 時 |\n+| [`.claude/skills/pull-request/SKILL.md`](../pull-request/SKILL.md) | PR タイトル・本文テンプレートと意思決定の書き方 | フェーズ 7 の PR 作成時 |\n+| [`.claude/skills/pr-explain/SKILL.md`](../pr-explain/SKILL.md) | PR の解説ページの書き方と公開手順 | フェーズ 7 |\n+| [`.claude/skills/harness-record/SKILL.md`](../harness-record/SKILL.md) | マージ済み PR の振り返り記録の作成手順 | フェーズ 8 |\n | [`harness/case-law/planning.md`](../../../harness/case-law/planning.md) | 計画で過去に踏んだ実例 | フェーズ 3 |\n | [`harness/case-law/process.md`](../../../harness/case-law/process.md) | サブエージェント・フック環境の実例 | フェーズ 4 / 6 / 7 |",
+          "patchLines": 24,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -25,7 +25,7 @@\n - 修正前のコードで、**どの assert がどの値で落ちるか**（期待値と実際の値。判定表なら該当ケースの期待と実際）\n - **今ある公開 API だけで書く。** 修正で追加する API を呼ぶと、修正前コードでは実行時の `TypeError` や import 失敗で落ちて assert まで届かない（vitest は型を検査しない）\n - **第 2 工程（修正）で書き換える既存テストと同じファイルに置かない。** 同じファイルだと `SKILL.md` フェーズ 5 の `git diff --exit-code` が再現テストの書き換えと既存テストの書き換えを見分けられない\n-- **自動テストで再現できない場合は、その理由と代替の確認方法**（playwright-cli で撮影する等）を書く。このときは再現テストを置かず第 1 工程を省く\n+- **自動テストで再現できない場合は、その理由と代替の確認方法**（[verify-storybook](../verify-storybook/SKILL.md) や Playwright 等で撮影する等）を書く。このときは再現テストを置かず第 1 工程を省く\n - 期待する結果の拠り所が `docs/` にも既存テストにもないと分かったら、それは仕様変更であり `flow:bugfix` に合わない作業なので、計画せずに止めて `SKILL.md` フェーズ 1「種類の確定」の 6 に従う\n \n ## フェーズ 5: 工程ごとに書かせるものと確かめること",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/issue-comment-format.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -28,13 +28,13 @@ _N_ はフェーズなら 1〜8、計画の版なら 1 から始まる整数。\n \n ## 本文の書き方\n \n-- 長いコメントは、先頭 2 行のあとに 5 行以内の要約を置き、全文を `<details>` に入れる。計画は、要約のあとに常に 4 項目を `<details>` へ置く。\n+- 長いコメント（および `## 計画 v<N>` の全文）は、先頭 2 行のあとに 5 行以内の要約を置き、全文を `<details>` に入れる。\n - 判断待ちでは、問いを `Q1`、`Q2`、案を `A`、`B` のように番号・記号で示し、各問いの推奨案を明示する。末尾に「`Q1=A, Q2=B` の形で回答してください。『推奨でOK』は全問の推奨案を選ぶ回答です」と添える。停止条件そのものはこの書式では決めない。\n - 根拠ラベルを付ける対象は、判断待ちの選択肢の利点・欠点、計画の前提、判断待ちと報告に書く数値。読み手が根拠を見分けられるよう、表なら根拠欄、それ以外なら該当する文に添える。\n   - `measured: <確かめ方>` — このセッションの実行、検索、読解などで確かめた。何をどう確かめたかを添える。\n   - `inferred` — 確かめた事実から導いた。元になる事実が分かるように書く。\n   - `guess` — 確かめていない。\n-- [#1482](https://github.com/DIO0550/design-composer/issues/1482) の決定ログは、該当する `## 報告（フェーズ <N>）` の本文に `### 決定ログ` として置く。見出しを増やさない。\n+- [止めない分岐の決定ログ](SKILL.md#止めない分岐の決定ログ)は、該当する `## 報告（フェーズ <N>）` の本文に `### 決定ログ` として置く。見出しを増やさない。\n - フロー外のメモも、フェーズの報告・申し送りなど目的に合うものがあれば上表から選ぶ。目的に合う見出しがなければ、Issue コメントではなく、該当する PR や記録ファイルに残す。\n \n ## 投稿前の検査",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -39,7 +39,7 @@\n \n [Storybook の視覚差分（VRT）](../../../rules/ui-verification.md#storybook-の視覚差分vrt) に従う。チェックの色やラベルによらず、当該 PR の現行 head で撮影と比較を行った run・試行の `storybook-visual-report` 成果物を優先して取得し、レポートの版（`summary.json` の `reportVersion`）を照合する。公開レポートを使う場合も、その run・試行の結果と確認できるものに限る。同じ head の別実行では版が一致しても根拠にしない。\n \n-- [ワークフロー](../../../.github/workflows/storybook-visual-regression.yml)は比較元の取得に失敗しても先へ進むことがある。比較元として必要な画像が取得され、現行にも残る既存 story が比較されたことを、取得のログや成果物の `expected` 画像・`summary.json` の比較結果で確かめる。緑でも、比較元の欠落で既存 story が `new` になった結果は通過にしない。取得不能・欠落は保留し、比較元を取得できる状態で再実行する。初回作成のために比較元がないと明示されているときは、比較による退行確認とは区別して扱う。\n+- [ワークフロー](../../../.github/workflows/storybook-visual-regression.yml)は [`fetch-visual-baseline.sh`](../../../.github/scripts/fetch-visual-baseline.sh) で比較元の取得失敗を落とすが、`gh-pages` や `visual-baseline/` が未作成の初回は比較元なしで先へ進む。比較元として必要な画像が取得され、現行にも残る既存 story が比較されたことを、取得のログや成果物の `expected` 画像・`summary.json` の比較結果で確かめる。緑でも、比較元の欠落で既存 story が `new` になった結果は通過にしない。取得不能・欠落は保留し、比較元を取得できる状態で再実行する。初回作成のために比較元がないと確認できるときは、比較による退行確認とは区別して扱う。\n - 撮影・比較の実行・レポート公開が失敗して現行の比較結果を確かめられない場合は [CI の失敗](#ci-の失敗) として扱う。撮影失敗は画像差分と分け、ラベルで通さない。レポートが未取得、旧版、または実行を照合できない場合は判定を保留する。\n - 承認が必要な差分のある story、比較画像と対応する run・試行を示し、意図した変更かは **人に判断を返す**。意図した差分は人が `visual-approved` を付け、親は何を承認したか追えるよう対象の run・試行と比較画像を記録する。意図しない差分は `implementer` に修正を渡す。[`flow:refactor` では承認ラベルで通さない](refactor.md#フェーズ-7-vrt-の差分を承認しない)。\n - ラベルは PR 単位で付き、ワークフローは承認対象の SHA と照合しない。付与による再撮影でも同じ比較元を使うとは限らない。**緑でも承認対象を取り違えない。** 引き渡しに使う再実行の成果物を、承認時の成果物と story ごとの比較元・撮影画像・差分で照合する。承認が必要な差分が現行版にあり、旧 head、比較元や差分の変化、承認対象の不明などで今回の差分に承認が対応しないときは、再度人に判断を返す。承認が必要な差分がないと確認できた場合は再承認を求めない。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/premise-recheck.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -15,7 +15,7 @@\n ## 前提を確かめ直す手順\n \n 1. 局所修正を止め、まず既存の記録だけを読む。Issue の決定、計画と差分、検証結果や失敗ログを突き合わせ、ゴールと完了条件、作業の種類、方式（責務の帰属先や型の境界など）、拠り所（仕様や必須検査の設定など）のどれが反復を説明するかを確かめる。手元と CI の実際の環境が既定の条件と異なるだけかも確かめる\n-2. 前提を切り分けるために試作や追加検証が必要なら、先に [止める前にすること](SKILL.md#止める前にすること) の試作の範囲を確認し、許可された範囲で最小限に行う。並行実装の疑いがあるときは重複する試作をせず、承認待ちの操作も行わない。確認できたことと未確定なことを分ける\n+2. 前提を切り分けるために試作や追加検証が必要なら、[止める前にすること](SKILL.md#止める前にすること) の試作の範囲と制約に従って最小限に行い、確認できたことと未確定なことを分ける\n 3. 確認結果をもとに [止める条件](SKILL.md#止める条件) を当て直し、下の表を上から順に判定する。**合図や上限だけでは人の判断を待たない。** 対話中も人がいないときも、既存の停止条件に当たるときだけ判断待ちにする\n 4. [経過コメントの書式](issue-comment-format.md) に従い、移る前のフェーズ番号で `## 報告（フェーズ <N>）`、判断待ちなら `## 判断待ち（フェーズ <N>）` に残す。移った理由（合図または上限）、疑った前提と確認結果・根拠、未解決の指摘や検査、戻る先と再開条件を書く。中断を選んだ場合だけ、別途 `## 中断` に作業の引き継ぎ情報を残す\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/refactor.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -59,5 +59,5 @@ git diff -U0 <第 1 工程のコミット> HEAD -- src-tauri .github/workflows v\n ## フェーズ 7: VRT の差分を承認しない\n \n - **`Storybook Visual Regression` の差分は `visual-approved` で通さない。** 振る舞いを変えない変更で見た目が変わったなら直す対象（`rules/ui-verification.md`「Storybook の視覚差分（VRT）」）\n-- **改名表にない story の `title` や export 名を変えない。** 変えると story の id が変わり、VRT は差分ではなく new と deleted の組として扱う。new は落ちないため見た目がずれても緑のまま通ってしまう（`harness/case-law/process.md`「`vrt-blind-spot`」）。**ストーリーファイルを動かす、または `title` / export 名を変える場合は、** 計画で id 変更を予告し（フェーズ 3）、第 1 工程のコミットと HEAD をそれぞれ playwright-cli で撮影して目視で比べる（`rules/ui-verification.md`「表示確認」）\n+- **改名表にない story の `title` や export 名を変えない。** 変えると story の id が変わり、VRT は差分ではなく new と deleted の組として扱う。new は落ちないため見た目がずれても緑のまま通ってしまう（`harness/case-law/process.md`「`vrt-blind-spot`」）。**ストーリーファイルを動かす、または `title` / export 名を変える場合は、** 計画で id 変更を予告し（フェーズ 3）、第 1 工程のコミットと HEAD をそれぞれ [verify-storybook](../verify-storybook/SKILL.md) で撮影して目視で比べる（`rules/ui-verification.md`「表示確認」）\n - **story の `args` を変えない。** 描画される中身が変わると、差分が出ても出なくても比較したことにならない",
+          "patchLines": 7,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "cd1b135ea79f1f00f142d4219475302b1f87c641",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T14:05:35Z",
+      "subject": "📝 [Doc]: #1535 over-guard-reviewer の権限矛盾と新設スキル・記録の導線を整備",
+      "body": "- .claude/agents/over-guard-reviewer.md に Bash 権限を復元（model 指定は維持）\n- visual-parity / why スキルの description に非対象境界を明記し、\n  visual-parity に CLI 変更時の判定表・実ブラウザ検査コマンドを追記\n- harness/records/README.md から孤立していた harness/owner-review-findings.md へリンク\n- README.md の harness/・rules/ 説明へ整合性（consistency.md）・harness/evals/・\n  owner-review-findings.md を補完\n\n背景:\nPR #1511 で over-guard-reviewer から未使用 Bash を外した直後に、\nPR #1532 で「止める判定ごとに実物を動かした結果と照らす」観点が追加され\nツール権限と観点が矛盾していた。また visual-parity・why・\nowner-review-findings.md は他文書から参照がなく孤立していた。\n\n採用理由:\nharness-reviewer 等と同様に over-guard-reviewer へ Bash を戻すことで\n実物実行による照合を可能にし、新設スキル・調査結果も既存の README 群と\n同じ体裁・導線に揃えた。\n\n代替案:\nover-guard-reviewer を Read/Grep/Glob のまま保ち観点を記録照合へ絞る案も\nあったが、PR #1532 の意図（実物を動かした結果と照らす）を直接満たすため\nBash 復元を選んだ。\n\n影響とトレードオフ:\nover-guard-reviewer に Bash が戻るが、作業ツリー非変更の共通指示\n（reviewer-instructions.md）により変更抑止の前提は維持される。\n\n参考:\nIssue #1535",
+      "files": [
+        {
+          "path": ".claude/agents/over-guard-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1,7 +1,7 @@\n ---\n name: over-guard-reviewer\n description: 実装差分の過剰なフォールバック・過剰なブロックを検証して指摘だけを返す。implementation-flow のフェーズ 6 から呼ぶ。既定値での穴埋め・失敗の握りつぶし・要らない存在チェック・ref をフラグにした防御を見る。型定義や帰属先の構造自体は structure-reviewer の担当とし、ファイルの変更は行わない。\n-tools: Read, Grep, Glob\n+tools: Read, Grep, Glob, Bash\n model: opus\n ---\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/visual-parity/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -1,6 +1,6 @@\n ---\n name: visual-parity\n-description: \"Design Composer の UI 案と対応する Storybook の画面を同じビューポートで撮影し、3枚の PNG と差の画素数を残す。実装を UI 案に揃えるとき、差の場所を調べるときに使う。\"\n+description: \"Design Composer の UI 案と対応する Storybook の画面を同じビューポートで撮影し、3枚の PNG と差の画素数を残す。実装を UI 案に揃えるとき、差の場所を調べるときに使う。main を基準にした Storybook VRT の確認や、操作途中の見え方の検証（verify-storybook）には使わない。\"\n ---\n \n # UI 案と Storybook を比べる\n@@ -30,3 +30,5 @@ node .github/scripts/visual-parity.mjs \\\n 4. PR 本文に再現コマンド、元画像 2 枚と差分画像、差の画素数と確認結果を残す。UI 案と違う形を残す場合は実装前に承認を得て、**対象画面・差の内容・残す理由**を PR 本文と対応 Issue の両方に書く。差がある結果だけを根拠に承認済みとは扱わない。\n \n これは UI 案との比較。main を基準にした Storybook の VRT は別に確認する。\n+\n+比較 CLI 自体を変えたときは `node .github/scripts/visual-parity-cases.mjs` と `node --test .github/scripts/visual-parity-browser-cases.mjs` で判定表と実ブラウザの挙動を再確認する。",
+          "patchLines": 14,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/why/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1,6 +1,6 @@\n ---\n name: why\n-description: \"design-composer のコードがなぜ今の形なのか、別の案がなぜ採られなかったのかを Git・PR・Issue の記録から調べる。対象のファイルと行または識別子を受け取り、根拠リンクと記録が見つからない箇所を返す。\"\n+description: \"design-composer のコードがなぜ今の形なのか、別の案がなぜ採られなかったのかを Git・PR・Issue の記録から調べる。対象のファイルと行または識別子を受け取り、根拠リンクと記録が見つからない箇所を返す。ファイルの変更・設計判断の新規作成・Issue の起票には使わない。\"\n argument-hint: \"<ファイル>:<行> | [<ファイル>] <識別子>\"\n context: fork\n agent: Explore",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "patch": "@@ -90,7 +90,7 @@ src/                # React フロントエンド\n src-tauri/          # Tauri（Rust 側）。JSON の読み書きと file watch\n docs/               # 仕様書\n rules/              # 実装規約（常時ロード）\n-harness/            # 判例・git hooks・振り返りの記録\n+harness/            # 判例・git hooks・振り返りの記録・評価\n .claude/            # サブエージェント・フック・スキル\n .storybook/         # Storybook 設定\n .devcontainer/      # Dev Container 設定\n@@ -109,11 +109,12 @@ harness/            # 判例・git hooks・振り返りの記録\n \n このリポジトリの実装は [AGENTS.md](AGENTS.md) の規約に従う。\n \n-- [`rules/`](rules/) — アーキテクチャ・コーディング・命名・テスト・hooks・コンポーネント・UI 表示確認の**規範**\n+- [`rules/`](rules/) — アーキテクチャ・整合性・コーディング・命名・テスト・hooks・コンポーネント・UI 表示確認の**規範**\n - [`harness/case-law/`](harness/case-law/) — 過去に指摘された NG / OK の**判例**（規範と分けて、常時ロードしない）\n-- [`harness/records/`](harness/records/) — マージのたびに残す 1 回分の振り返り。規約を見直すときの材料になる\n-- [`harness/githooks/`](harness/githooks/) — push 前の検査（型チェック・oxlint・Biome・doc コメント・import 規約・テスト規約）\n-- [`.claude/skills/`](.claude/skills/) — 実装フロー・振り返りの記録・ハーネスの見直しの手順\n+- [`harness/records/`](harness/records/) — マージのたびに残す 1 回分の振り返り。規約を見直すときの材料になる（人の指摘の横断調査は [`harness/owner-review-findings.md`](harness/owner-review-findings.md)）\n+- [`harness/evals/`](harness/evals/) — 常時ロード規約の短縮を検証する A/B 評価ハーネス\n+- [`harness/githooks/`](harness/githooks/) — push 前の検査（型チェック・oxlint・Biome・doc コメント・import 規約・テスト規約・判定表）\n+- [`.claude/skills/`](.claude/skills/) — 実装フロー・UI 検証・経緯調査・振り返りの記録・ハーネスの見直しの手順\n \n ## ライセンス\n ",
+          "patchLines": 26,
+          "truncated": false
+        },
+        {
+          "path": "harness/records/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -33,3 +33,5 @@ bash harness/records/count-cases.sh         # 上の数え方・--list・--ratch\n - 指摘 1 件 = 1 ブロック（まとめない）\n - 指摘 0 件の回も記録を残す（「順調だった」もデータ）\n - **過去の記録は書き換えない。** 判断が変わったら新しい記録に書く。旧語彙の分類は `count.sh` が集計時に現行の分類へ統合する\n+\n+過去の記録から人のレビュー指摘を横断分析して計画レビュー観点を補った調査結果は [`harness/owner-review-findings.md`](../owner-review-findings.md) に残している。",
+          "patchLines": 6,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "df3b03dcb3753e70ce8158338734dcebb3a6b170",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T14:07:49Z",
+      "subject": "📝 [Doc]: #1535 常時ロードと判例・claim-verification の参照ズレを修正",
+      "body": "- AGENTS.md 89 行目の括弧位置を直し、CI / git hooks へ上げない理由\n  （process.md）が着手コメントの URL 記載に掛かるよう整理し、\n  assign 禁止側へ block-issue-assign.sh を明記（行数増減 0）\n- rules/ui-verification.md 30 行目の verify-storybook に並べて\n  visual-parity スキルへの導線を追記（行数増減 0）\n- claim-verification/SKILL.md の comment-reviewer.md 参照へ節見出しを補完\n- harness/case-law/{architecture,coding,process}.md の旧見出し・\n  CLAUDE.md 参照を現行 rules/ 見出しと AGENTS.md へ統一（判断本文は不変）\n\n背景:\nPR #1511 の圧縮時に AGENTS.md の括弧位置がずれて assign 禁止がフック化不能と\n読める状態になり、visual-parity も常時ロードの UI 検証規約から孤立していた。\nまた判例ファイルと claim-verification に旧節名参照が残っていた。\n\n採用理由:\n常時ロード規約のラチェット上限（618 行）と harness/evals の前提を崩さないよう\n行数増減 0 で修正し、判例は harness/case-law/README.md の「参照のみ直す」\n原則に従って節名とリンクだけを合わせた。\n\n代替案:\n常時ロード規約をさらに圧縮して visual-parity の専用箇条を足す案もあったが、\n常時ロードの短縮には hillclimb の A/B 検証が要るため行数不変の修正に留めた。\n\n影響とトレードオフ:\n常時ロード行数は 618 / 618 行のまま維持され、規範の内容・判例の判断は不変。\n\n参考:\nIssue #1535",
+      "files": [
+        {
+          "path": ".claude/skills/claim-verification/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -21,11 +21,11 @@ description: \"コメント・doc・Issue/PR 本文に「◯◯だからこうし\n 5. 同じ事実を説明する記述が差分の複数箇所にあるなら、**すべての箇所を同時に開いて確かめる**（1 箇所だけ直すと `comment-referent-drift` 等の食い違いが残る）\n 6. **構造変更に伴う既存 Why / Why not の前提崩れを確認する**（`分類: comment`。判例 `comment-premise-drift`）。手順 1〜5 とは逆向きに、「今回の変更が既存の文の前提を崩していないか」を見る\n    - 変更前の条件・呼び出し順・置き場所を指す語で差分全体を `grep` する\n-   - ヒットした Why / Why not を `.claude/agents/comment-reviewer.md`「記述の組」表の `comment-premise-drift` の確かめ方で照合する\n+   - ヒットした Why / Why not を `.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「記述の組」表にある `comment-premise-drift` の確かめ方で照合する\n    - 前提が崩れていたら、消すだけで済ませず新しい構造に合わせて書き直す\n 7. **差分内の項目増減に伴う列挙・件数のずれを確認する**（`分類: comment`。判例 `comment-enumeration-drift`）。「この◯つ」「◯個」等の記述を書いた後、同じ差分内で対象（消費側・分岐・受け口等）を増減させていないかを見る\n    - 列挙を書いた行の周辺で増減しうる語を差分全体から `grep` する\n-   - ヒットしたら `.claude/agents/comment-reviewer.md`「記述の組」表の `comment-enumeration-drift` の確かめ方で突き合わせる\n+   - ヒットしたら `.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「記述の組」表にある `comment-enumeration-drift` の確かめ方で突き合わせる\n    - 崩れていたら実体に合わせて列挙・件数を直す\n 8. **フェーズ 3 でドメインオブジェクトへの帰属理由を書いたら、その型に固有の性質を指しているか反証する**（`分類: ownership`）。「書いた理由が他の型には成り立たないか」を確かめる\n    - 「第 1 引数の型が◯◯だから」で終わっている理由は、同じ値を受け取りうる別の候補の型にも当てはめてみる。同様に成り立つなら理由になっていないため、対象の型だけが持つ生成規則・不変条件・値の意味を挙げ直す（実例は `harness/case-law/architecture.md`「`ownership-reasoning`」）",
+          "patchLines": 14,
+          "truncated": false
+        },
+        {
+          "path": "AGENTS.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -86,7 +86,7 @@\n \n ## Issue に紐づいて起動したら、セッションの URL を Issue に残す\n \n-Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1。フック化できない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。\n+Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える（着手コメントの URL 記載を CI / git hooks へ上げない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1・`.claude/hooks/block-issue-assign.sh`）。\n \n ## Common Commands\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/architecture.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -93,7 +93,7 @@ services に置かれたロジックの多くは、`rules/architecture.md` の 1\n \n 2 つの実装が同じ関数の形になっていても、**衝突してはいけない相手**と**仕様の出どころ\n (`docs/` のどの節か)** が別なら、共通のドメインへまとめる根拠にならない。「コードが同じ\n-だから」は `rules/coding.md`「同じ処理が2箇所に現れたら共通化する」の対象外(重複している\n+だから」は `rules/coding.md`「実装の基本ルール」（同じ処理が 2 箇所に現れたら共通化する）の対象外(重複している\n のは処理の形であって、規則の出どころではない)。\n \n | 起きたこと |",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -251,7 +251,7 @@ function compile(props: ResolvedProps<\"Box\">): Style { /* ... */ }\n \n ## `comment-temporary-premise` — 理由の根拠に一時的な事実を置いた\n \n-規範は `rules/coding.md`「理由の根拠に、いま直されつつある一時的な事実を置かない」。記録上の分類は\n+規範は `rules/coding.md`「Why と Why not は別物として書く」（理由の根拠に、いま直されつつある一時的な事実を置かない）。記録上の分類は\n `comment`(pr-718)。\n \n | NG | OK |",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/process.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -1,6 +1,6 @@\n # 判例: ハーネスの運用\n \n-規範は [`CLAUDE.md`](../../CLAUDE.md) と `.claude/skills/` 各スキル。ここはその実例。\n+規範は [`AGENTS.md`](../../AGENTS.md) と `.claude/skills/` 各スキル。ここはその実例。\n \n この 3 つの語彙は、`なし` として溜まっていた 14 件を `harness-growth` の「逃し弁」で\n グルーピングして昇格させたもの（pr-233 時点）。\n@@ -242,7 +242,7 @@\n \n ## `test-assert-unfalsifiable` — その assert は落ちうるかの判定タグが無かった\n \n-`rules/testing.md`「その assert は落ちうるか」は既にあり、`plan-reviewer` の指摘で実際に\n+`rules/testing.md`「assert は「落ちうるか」と「1つの仕様か」で見る」は既にあり、`plan-reviewer` の指摘で実際に\n 差し替えている。**規約はあるがタグが無かった形。**\n \n | 起きたこと |\n@@ -317,7 +317,7 @@ pr-508（2026-09-13）から `#620`（同 09-19）までに `rules/` を触っ\n \n つまり**装置は効いている**。「削る側は発火しない」は装置を入れる前の観測であって、\n 入れたあとの現状ではない。AGENTS.md 側にこの文を置いたままにすると、直った瞬間に理由が\n-嘘になる(`rules/coding.md`「理由の根拠に、いま直されつつある一時的な事実を置かない」)ので、\n+嘘になる(`rules/coding.md`「Why と Why not は別物として書く」)ので、\n 理由ごとこちらへ移した。\n \n ## `なし` から切り出した形 — PR 本文・コミット本文の数字を、実物に当てずに書いた",
+          "patchLines": 26,
+          "truncated": false
+        },
+        {
+          "path": "rules/ui-verification.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -27,7 +27,7 @@ print(json.loads(body))\n UI を実装・変更したら、**必ず実ブラウザで表示を確認**してから完了とする。\n \n 1. 直接開ける画面は開発サーバー（`pnpm dev` / ポート 14000）を Playwright 等で開き、スクリーンショットを取得する\n-   - **編集画面の確認は [verify-storybook](../.claude/skills/verify-storybook/SKILL.md) を使う**（開く導線が Tauri に依存するため）\n+   - **編集画面の確認は [verify-storybook](../.claude/skills/verify-storybook/SKILL.md) を使い、UI 案との見た目比較は [visual-parity](../.claude/skills/visual-parity/SKILL.md) を使う**（開く導線が Tauri に依存するため）\n 2. スクリーンショットを目視確認し（レイアウト崩れ・重なり・はみ出し・操作後の状態変化）、取得コマンドと確認結果を作業ログに残す\n \n ## Storybook の視覚差分（VRT）",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": "README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/issue-comment-format.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-change-map.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "harness/records/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/experiment.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/presets.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    }
+  ]
+}
