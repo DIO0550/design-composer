@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "pr": 1532,
+  "headBranch": "claude/affectionate-hypatia-w02ead",
+  "baseBranch": "main",
+  "mergeBase": "e09ee85b143c4e6c83438e161cd406ef6a620748",
+  "head": "5c538acd824eab94590a005a56d82f11b03197fc",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/over-guard-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/pr-1512.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "eee3d14d5da112b98b2431b70be9a462163ac6bd",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-02T00:03:20Z",
+      "subject": "📝 [Doc]: #1531 over-guard-reviewer に実物が受け付ける入力を止める検出器を見る観点を足す",
+      "body": "- 「過剰なブロックの観点」へ、外部ツールの代わりに入力を読む検出器・フックが、実物（gh・GitHub のレンダリング）が受け付ける・正しく表示する入力まで止めていないかを見る 1 行を追加\n\nover-guard の再発 3 件（pr-1501 指摘 3・5 / pr-1512 指摘 17、すべて bot）は、いずれも検出器が実物と異なる読み方で正当な入力を止めた形。前回の層（case-law）は除外。実物 gh で止めすぎの向きを見る判定表（hook）は、対話入力と GFM のレンダリングを再生できず 3 件中 2 件を捕まえられないため採らなかった。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PVA5C4NfLiHMrPBHr",
+      "files": [
+        {
+          "path": ".claude/agents/over-guard-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -33,6 +33,7 @@ model: opus\n - **フラグによる防御。** `useRef` で二重実行・連打を止めていないか。render に出る状態は `useState`、ボタンは `disabled` を使う\n - **`src-tauri/` の Rust のネストの深さ。** `max-depth` は `.oxlintrc.json` の TS にしか掛からず、clippy の設定にネストの深さの閾値がない（`src-tauri/clippy.toml`）ので、Rust を触ったときだけ 3 段を超えていないか見る\n - **範囲を固定の窓（N 行・N 文字）で近似していないか**（`harness/case-law/coding.md`「`over-guard` — 範囲を固定の窓で近似した」）\n+- **外部ツールの代わりに入力を読む検出器・フックが、実物（`gh`・GitHub のレンダリング等）が受け付ける・正しく表示する入力まで止めていないか。** 空の指定・対話入力・段落をまたぐ記法など、止める判定ごとに実物を動かした結果と照らす（`rules/coding.md`「外部の挙動は動かして確かめる」）\n \n ## 過剰ではない場合（指摘しない）\n ",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "5c538acd824eab94590a005a56d82f11b03197fc",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-02T00:03:41Z",
+      "subject": "📝 [Doc]: #1531 over-guard の窓を pr-1532 の観点で閉じる",
+      "body": "- over-guard が最後に出た記録 pr-1512.md の「規約への反映」へ対策済行を追加\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PVA5C4NfLiHMrPBHr",
+      "files": [
+        {
+          "path": "harness/records/pr-1512.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -193,3 +193,5 @@ GitHub のレビュー本文・インライン・PR 会話と作業セッショ\n ## 規約への反映\n \n 無し。PR #1512 本体での書式・フックの実装とは別に、この記録を理由とする規約やフックへの追加介入は行っていない。\n+\n+- 対策済: `over-guard` 層=観点 at pr-1532",
+          "patchLines": 6,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
