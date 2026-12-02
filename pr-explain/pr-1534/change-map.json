@@ -4,7 +4,7 @@
   "headBranch": "harness/1493-flow-perf",
   "baseBranch": "main",
   "mergeBase": "222c4d8cc7c69f3b7494bd125f03af5416f27f49",
-  "head": "e2c43e551e43caab5b8cdc803a49552e160a93bd",
+  "head": "d18c464a8fb9dc76a49aa7274e6290f4f64d5f51",
   "groups": [
     {
       "label": "ハーネス",
@@ -34,7 +34,7 @@
           "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
           "status": "M",
           "oldPath": null,
-          "additions": 3,
+          "additions": 4,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -90,7 +90,7 @@
           "path": ".claude/skills/implementation-flow/perf.md",
           "status": "A",
           "oldPath": null,
-          "additions": 29,
+          "additions": 30,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -265,6 +265,42 @@
           "deletions": 1,
           "patch": "@@ -14,7 +14,7 @@ body:\n     id: completion\n     attributes:\n       label: 完了の確かめ方\n-      description: 何をどう比較して改善を確かめるか。基準値と狙う値は計画で確定する\n+      description: 何をどう比較して改善を確かめるか。計画で暫定の基準値と狙う値を書き、修正に入る前の計測で比較用の基準値を固定する\n     validations:\n       required: true\n   - type: textarea",
           "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d18c464a8fb9dc76a49aa7274e6290f4f64d5f51",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-02T23:05:57+09:00",
+      "subject": "🐛 [Bug Fix]: #1493 計測試料の公開条件と CLI 起票の判定を補う",
+      "body": "- 公開できると確認した試料だけを計測の固定コミットに含める\n- 実物 gh と同じコマンドを起票フックの正常系で確かめる\n\n背景:\nレビューで、非公開文書が比較用試料として残る余地と、CLI 経路の\n誤拒否を実物の送信検査では検出できないことが分かった。\n\n採用理由:\n非公開文書は持ち込まず、負荷に効く条件を保った共有可能な試料を使う。\nCLI の正常系は送信前の判定と、送信そのものの両方を検査する。\n\n影響とトレードオフ:\n共有できる試料が用意できない場合は計画に戻る。既存の起票判定は変えない。",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -137,6 +137,7 @@ pass|-|bash|2 --label flow:feature で通す|gh issue create -t x --label flow:f\n pass|-|bash|3 -l bug,flow:bugfix で通す|gh issue create -t x -l bug,flow:bugfix --body-file @W/sections.md\n pass|-|bash|4 --label=flow:refactor で通す|gh issue create -t x --label=flow:refactor --body-file @W/sections.md\n pass|-|bash|5 -lflow:feature で通す|gh issue create -t x -lflow:feature --body-file @W/sections.md\n+pass|-|bash|5 -l flow:perf と -b の共通節で通す|gh issue create -t x -l flow:perf -b '@S'\n deny|missing|bash|6 flow: で始まらないラベルだけなら止める|gh issue create -t x --label bug --label noflow:x\n deny|missing|bash|7 空の flow: だけなら止める|gh issue create -t x --label flow:\n deny|multiple|bash|8 異なる flow:* が 2 つなら止める|gh issue create -t x --label flow:feature --label flow:bugfix",
+          "patchLines": 8,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/skills/implementation-flow/perf.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -20,6 +20,7 @@\n 2 工程に分ける仕組みは [共通手順](SKILL.md#フェーズ-5-実装)を参照する。\n \n 1. **第 1 工程（`工程: 計測の固定`）:** 操作手順、同じ入力を作れる試料または生成方法、必要な計測コード、測る対象のコミットを固定する。まだ性能修正は行わず、最終の手順で測った基準値と生値をその条件とともに記録する。親は計画の指標と条件で遅さが再現し、狙う差を実測のばらつきと区別できることを確かめてコミットする。確かめられなければ第 2 工程に進まず、計画に戻る。暫定値ではなくここで得た基準値を比較に使う。手動計測でも、手順と観測値を残すため第 1 工程は省かない。\n+   - コミットする試料は公開できると確認したものに限る。非公開の実データを持ち込まず、負荷に効く規模・構造を保つ合成または匿名化済みの試料を用意する。公開できる試料を用意できなければ、無断で追加せず計画を見直す。\n 2. **第 2 工程（`工程: 修正`）:** 遅さの原因を修正し、第 1 工程の計測手順と入力を変えずに再計測する。親は計測用ファイルと試料が第 1 工程のコミットから変わっていないことと、返った値が同じ条件で取れていることを確かめる。測り方を直す必要が分かったら計画に戻り、変更した方法で修正前後の両方を測り直す。\n \n ## フェーズ 7: 前後の数値と妥当性を PR に書く",
+          "patchLines": 8,
           "truncated": false
         }
       ]
