@@ -1,6 +1,6 @@
 ---
 name: visual-parity
-description: "Design Composer の UI 案と対応する Storybook の画面を同じビューポートで撮影し、3枚の PNG と差の画素数を残す。実装を UI 案に揃えるとき、差の場所を調べるときに使う。"
+description: "Design Composer の UI 案と対応する Storybook の画面を同じビューポートで撮影し、3枚の PNG と差の画素数を残す。実装を UI 案に揃えるとき、差の場所を調べるときに使う。main を基準にした Storybook VRT の確認や、操作途中の見え方の検証（verify-storybook）には使わない。"
 ---
 
 # UI 案と Storybook を比べる
@@ -30,3 +30,5 @@ node .github/scripts/visual-parity.mjs \
 4. PR 本文に再現コマンド、元画像 2 枚と差分画像、差の画素数と確認結果を残す。UI 案と違う形を残す場合は実装前に承認を得て、**対象画面・差の内容・残す理由**を PR 本文と対応 Issue の両方に書く。差がある結果だけを根拠に承認済みとは扱わない。
 
 これは UI 案との比較。main を基準にした Storybook の VRT は別に確認する。
+
+比較 CLI 自体を変えたときは `node .github/scripts/visual-parity-cases.mjs` と `node --test .github/scripts/visual-parity-browser-cases.mjs` で判定表と実ブラウザの挙動を再確認する。
