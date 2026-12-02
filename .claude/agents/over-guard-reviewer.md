@@ -33,6 +33,7 @@ model: opus
 - **フラグによる防御。** `useRef` で二重実行・連打を止めていないか。render に出る状態は `useState`、ボタンは `disabled` を使う
 - **`src-tauri/` の Rust のネストの深さ。** `max-depth` は `.oxlintrc.json` の TS にしか掛からず、clippy の設定にネストの深さの閾値がない（`src-tauri/clippy.toml`）ので、Rust を触ったときだけ 3 段を超えていないか見る
 - **範囲を固定の窓（N 行・N 文字）で近似していないか**（`harness/case-law/coding.md`「`over-guard` — 範囲を固定の窓で近似した」）
+- **外部ツールの代わりに入力を読む検出器・フックが、実物（`gh`・GitHub のレンダリング等）が受け付ける・正しく表示する入力まで止めていないか。** 空の指定・対話入力・段落をまたぐ記法など、止める判定ごとに実物を動かした結果と照らす（`rules/coding.md`「外部の挙動は動かして確かめる」）
 
 ## 過剰ではない場合（指摘しない）
 
