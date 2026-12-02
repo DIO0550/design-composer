@@ -14,7 +14,7 @@ body:
     id: completion
     attributes:
       label: 完了の確かめ方
-      description: 何をどう比較して改善を確かめるか。基準値と狙う値は計画で確定する
+      description: 何をどう比較して改善を確かめるか。計画で暫定の基準値と狙う値を書き、修正に入る前の計測で比較用の基準値を固定する
     validations:
       required: true
   - type: textarea
