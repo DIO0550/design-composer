@@ -14,7 +14,7 @@ model: inherit
 - **ゴール**
 - **計画と却下案** — `plan-reviewer` を通した計画。却下済みの案を新しい根拠なしに採らない
 - **Issue 番号**
-- **種類** — Issue の `flow:*` ラベル。`flow:feature` / `flow:bugfix` / `flow:refactor` では**工程**も渡される（値は `.claude/skills/implementation-flow/SKILL.md` フェーズ 5 の渡すもの）
+- **種類** — Issue の `flow:*` ラベル。2 工程に分ける種類では**工程**も渡される（対象と値は `.claude/skills/implementation-flow/SKILL.md` フェーズ 5 の渡すもの）
 - （直しのときだけ）**直す指摘** — 呼び出し側が採用したものだけ。採らなかった指摘には手を出さない
 
 ## 先に読むもの

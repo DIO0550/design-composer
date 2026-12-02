@@ -1,6 +1,6 @@
 ---
 name: implementation-flow
-description: "design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 観点別のサブエージェント（*-reviewer）による実装検証 → PR → マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。"
+description: "design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 観点別のサブエージェント（*-reviewer）による実装検証 → PR → マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・性能改善・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。"
 ---
 
 # 実装フロー
@@ -30,6 +30,7 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co
 | --- | --- | --- |
 | `flow:feature` | [`feature.md`](feature.md) | 3 / 5 / 6 / 7 に追加 |
 | `flow:bugfix` | [`bugfix.md`](bugfix.md) | 1 / 3 / 5 / 6 / 7 に追加 |
+| `flow:perf` | [`perf.md`](perf.md) | 1 / 3 / 5 / 7 に追加 |
 | `flow:refactor` | [`refactor.md`](refactor.md) | 3 / 5 / 6 / 7 に追加 |
 | `flow:investigation` | [`investigation.md`](investigation.md) | 1 に追加、3 / 4 / 8 を置換、5〜7 はなし |
 
@@ -106,12 +107,14 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co
 - 対応する Issue がなければ**先に作る**。Issue なしで実装を始めない（判断の置き場所がなくなるため）
   - 自分で進める Issue は、作成の呼び出しでも後からでも assignee を付けない（理由は `AGENTS.md`「Issue に紐づいて起動したら、セッションの URL を Issue に残す」）。フェーズ 2 で分けた Issue のうち、このセッションで続けて進めるものも同じ
 - 仕様の拠り所は `docs/`、UI の拠り所は `docs/Design Composer.html`（`rules/ui-verification.md`）
-- 5 つのフォームの共通必須欄は **ゴール・完了の確かめ方・拠り所・決めてよい範囲**。AI が Issue を作るときも同じ欄を埋める。各欄の書き方は[機能追加フォーム](../../../.github/ISSUE_TEMPLATE/feature.yml)の欄の説明を参照する
+- フォームの共通必須欄は **ゴール・完了の確かめ方・拠り所・決めてよい範囲**。AI が Issue を作るときも同じ欄を埋める。各欄の書き方は[機能追加フォーム](../../../.github/ISSUE_TEMPLATE/feature.yml)の欄の説明を参照する
 - フォームが生成する見出しは `### <欄名>`、AI が API で作る本文の共通 4 節は `## <欄名>`。既存の本文を読むときは欄名で参照し、フォームの本文を AI の新規作成に再利用するときは共通 4 節の見出しを `##` で書く
 
 ### 種類の確定
 
-ゴールと同時に作業の種類（「作業の種類」）を確定する。**種類を決めるのは人。** GitHub の Issue フォームでは、人が `feature.yml` / `bugfix.yml` / `refactor.yml` / `investigation.yml` を選ぶと、対応する `flow:*` ラベルが付く。`epic.yml` は `epic` のみ。既存の `bug` / `enhancement` / `feature` / `refactor` ラベルは分類用であり、作業の種類は決めない。
+ゴールと同時に作業の種類（「作業の種類」）を確定する。**種類を決めるのは人。** GitHub の Issue フォームでは、人が `feature.yml` / `bugfix.yml` / `perf.yml` / `refactor.yml` / `investigation.yml` を選ぶと、対応する `flow:*` ラベルが付く。`epic.yml` は `epic` のみ。既存の `bug` / `enhancement` / `feature` / `refactor` ラベルは分類用であり、作業の種類は決めない。
+
+- 既存の振る舞いの誤りを直すことがゴールなら `flow:bugfix`、遅さを同じ条件の実測で改善することがゴールなら `flow:perf` を提案する。
 
 1. Issue の `flow:*` ラベルを読む
 
@@ -195,12 +198,12 @@ Issue: #<番号>
 ゴール: <ゴール>
 Issue: #<番号>
 種類: <`flow:*` のラベル>
-工程: <`flow:feature` は 仕様の固定 / 仕様の実現、`flow:bugfix` は 再現テスト / 修正、`flow:refactor` は 現状の固定 / リファクタ。この 3 つのときだけ>
+工程: <`flow:feature` は 仕様の固定 / 仕様の実現、`flow:bugfix` は 再現テスト / 修正、`flow:perf` は 計測の固定 / 修正、`flow:refactor` は 現状の固定 / リファクタ。この 4 つのときだけ>
 計画: <plan-reviewer を通した計画と却下案>
 ```
 
 - 実装の手順は `.claude/agents/implementer.md` を参照
-- **`flow:feature` / `flow:bugfix` / `flow:refactor` では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う
+- **`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う
   - **第 1 工程では、種類別手順ファイルのフェーズ 5 が第 1 工程に書かせるとしたものだけを書かせる。** 返ってきたら「サブエージェントの使い方」の `git status --porcelain` の突き合わせ対象を、計画のファイル表で第 1 工程に挙げたファイルだけに絞る。種類別手順ファイルの確認に合格したら commit し、これを**第 1 工程のコミット**として第 2 工程以降の比較基準にする
   - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）
   - **第 2 工程で実装を変えさせる。** フェーズ 6・7 の修正でも第 2 工程の値を渡す
@@ -342,6 +345,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ�
 | [`reviewer-instructions.md`](reviewer-instructions.md) | 実装の検証の観点別エージェントへの共通指示（エージェントが読む） | フェーズ 6 |
 | [`feature.md`](feature.md) | `flow:feature` の追加手順 | `flow:feature` で「作業の種類」の表にあるフェーズ |
 | [`bugfix.md`](bugfix.md) | `flow:bugfix` の追加手順 | `flow:bugfix` で「作業の種類」の表にあるフェーズ |
+| [`perf.md`](perf.md) | `flow:perf` の追加手順 | `flow:perf` で「作業の種類」の表にあるフェーズ |
 | [`refactor.md`](refactor.md) | `flow:refactor` の追加手順 | `flow:refactor` で「作業の種類」の表にあるフェーズ |
 | [`investigation.md`](investigation.md) | `flow:investigation` の追加・置換手順 | `flow:investigation` で「作業の種類」の表にあるフェーズ |
 | `.claude/agents/investigator.md` | 調査するエージェントの入力・出力（調査結果の項目）・信頼の境界（許可コマンドの形） | `flow:investigation` の調査 |

@@ -222,6 +222,9 @@ miss|-|bash|71 graphql の createIssue は読まない|gh api graphql -f query='
 miss|-|bash|72 curl は読まない|curl -X POST https://api.github.com/repos/acme/widgets/issues -d '{"title":"x"}'
 deny|missing|mcp|73 MCP でラベルも行もなければ止める|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"本文"}
 pass|-|mcp|74 MCP の flow:* ラベルで通す|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"@SJ","labels":["flow:feature"]}
+pass|-|mcp|74 MCP で flow:perf 単独と共通節が揃えば通す|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"@SJ","labels":["flow:perf"]}
+deny|multiple|mcp|75 MCP で flow:perf と flow:bugfix があれば止める|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"@SJ","labels":["flow:perf","flow:bugfix"]}
+deny|sections|mcp|74 MCP で flow:perf でも共通節を欠けば止める|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"本文","labels":["flow:perf"]}
 deny|multiple|mcp|75 MCP で異なる flow:* が 2 つなら止める|{"method":"create","owner":"acme","repo":"widgets","title":"x","labels":["flow:feature","flow:bugfix"]}
 pass|-|mcp|76 MCP で同じ flow:* が 2 つなら通す|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"@SJ","labels":["flow:feature","flow:feature"]}
 pass|-|mcp|77 MCP の body の提案の行で通す|{"method":"create","owner":"acme","repo":"widgets","title":"x","body":"前置き\n種類の提案: flow:feature（根拠）\n\n@SJ"}
