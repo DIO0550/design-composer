@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1533,
+      "title": "📝 [Doc]: PR #1530 のハーネス記録を追加"
+    },
+    {
       "pr": 1532,
       "title": "📝 [Doc]: #1531 over-guard-reviewer に実物が受け付ける入力を止める検出器を見る観点を足す"
     },
