@@ -59,5 +59,5 @@ git diff -U0 <第 1 工程のコミット> HEAD -- src-tauri .github/workflows v
 ## フェーズ 7: VRT の差分を承認しない
 
 - **`Storybook Visual Regression` の差分は `visual-approved` で通さない。** 振る舞いを変えない変更で見た目が変わったなら直す対象（`rules/ui-verification.md`「Storybook の視覚差分（VRT）」）
-- **改名表にない story の `title` や export 名を変えない。** 変えると story の id が変わり、VRT は差分ではなく new と deleted の組として扱う。new は落ちないため見た目がずれても緑のまま通ってしまう（`harness/case-law/process.md`「`vrt-blind-spot`」）。**ストーリーファイルを動かす、または `title` / export 名を変える場合は、** 計画で id 変更を予告し（フェーズ 3）、第 1 工程のコミットと HEAD をそれぞれ playwright-cli で撮影して目視で比べる（`rules/ui-verification.md`「表示確認」）
+- **改名表にない story の `title` や export 名を変えない。** 変えると story の id が変わり、VRT は差分ではなく new と deleted の組として扱う。new は落ちないため見た目がずれても緑のまま通ってしまう（`harness/case-law/process.md`「`vrt-blind-spot`」）。**ストーリーファイルを動かす、または `title` / export 名を変える場合は、** 計画で id 変更を予告し（フェーズ 3）、第 1 工程のコミットと HEAD をそれぞれ [verify-storybook](../verify-storybook/SKILL.md) で撮影して目視で比べる（`rules/ui-verification.md`「表示確認」）
 - **story の `args` を変えない。** 描画される中身が変わると、差分が出ても出なくても比較したことにならない

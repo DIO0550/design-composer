@@ -339,6 +339,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ�
 | `.claude/agents/` の `plan-reviewer.md`・`investigation-reviewer.md` 以外の `*-reviewer.md` | 実装の検証観点（エージェントが読む） | フェーズ 6 |
 | [`verification-loop.md`](verification-loop.md) | 計画・実装の再検証、周回の記録、終了条件 | フェーズ 4 / 6 |
 | [`premise-recheck.md`](premise-recheck.md) | 前提を確かめ直す合図、記録、戻り先 | フェーズ 4 / 6 の第 1 段 / 7 の失敗時 |
+| [`pr-babysit.md`](pr-babysit.md) | PR 公開後のレビュー・CI・競合・VRT 確認と引き渡し | フェーズ 7 の PR 公開後 |
 | [`reviewer-instructions.md`](reviewer-instructions.md) | 実装の検証の観点別エージェントへの共通指示（エージェントが読む） | フェーズ 6 |
 | [`feature.md`](feature.md) | `flow:feature` の追加手順 | `flow:feature` で「作業の種類」の表にあるフェーズ |
 | [`bugfix.md`](bugfix.md) | `flow:bugfix` の追加手順 | `flow:bugfix` で「作業の種類」の表にあるフェーズ |
@@ -346,7 +347,13 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ�
 | [`investigation.md`](investigation.md) | `flow:investigation` の追加・置換手順 | `flow:investigation` で「作業の種類」の表にあるフェーズ |
 | `.claude/agents/investigator.md` | 調査するエージェントの入力・出力（調査結果の項目）・信頼の境界（許可コマンドの形） | `flow:investigation` の調査 |
 | `.claude/agents/investigation-reviewer.md` | 調査結果の検証観点（エージェントが読む） | `flow:investigation` の調査の検証 |
-| `.claude/skills/claim-verification/SKILL.md` | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |
-| `.claude/skills/pr-explain/SKILL.md` | PR の解説ページの書き方と公開手順 | フェーズ 7 |
+| [`.claude/skills/grill/SKILL.md`](../grill/SKILL.md) | 新規 Issue・Epic の起票前に仕様と判断を詰める手順 | フェーズ 1 / 2 / 8 で対話起票するとき |
+| [`.claude/skills/claim-verification/SKILL.md`](../claim-verification/SKILL.md) | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |
+| [`.claude/skills/verify-storybook/SKILL.md`](../verify-storybook/SKILL.md) | Storybook の実ブラウザ操作・途中撮影による表示確認 | 止める前の試作比較 / フェーズ 5・6 の UI 確認 |
+| [`.claude/skills/visual-parity/SKILL.md`](../visual-parity/SKILL.md) | UI 案と Storybook を同寸で撮影・比較する手順 | UI 案に見た目を揃えるとき |
+| [`.claude/skills/commit/SKILL.md`](../commit/SKILL.md) | コミットの件名・本文の書式と禁止コマンド | フェーズ 5 / 6 / 7 の commit 時 |
+| [`.claude/skills/pull-request/SKILL.md`](../pull-request/SKILL.md) | PR タイトル・本文テンプレートと意思決定の書き方 | フェーズ 7 の PR 作成時 |
+| [`.claude/skills/pr-explain/SKILL.md`](../pr-explain/SKILL.md) | PR の解説ページの書き方と公開手順 | フェーズ 7 |
+| [`.claude/skills/harness-record/SKILL.md`](../harness-record/SKILL.md) | マージ済み PR の振り返り記録の作成手順 | フェーズ 8 |
 | [`harness/case-law/planning.md`](../../../harness/case-law/planning.md) | 計画で過去に踏んだ実例 | フェーズ 3 |
 | [`harness/case-law/process.md`](../../../harness/case-law/process.md) | サブエージェント・フック環境の実例 | フェーズ 4 / 6 / 7 |
