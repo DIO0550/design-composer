@@ -86,7 +86,7 @@
 
 ## Issue に紐づいて起動したら、セッションの URL を Issue に残す
 
-Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1。フック化できない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。
+Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える（着手コメントの URL 記載を CI / git hooks へ上げない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1・`.claude/hooks/block-issue-assign.sh`）。
 
 ## Common Commands
 

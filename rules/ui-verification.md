@@ -27,7 +27,7 @@ print(json.loads(body))
 UI を実装・変更したら、**必ず実ブラウザで表示を確認**してから完了とする。
 
 1. 直接開ける画面は開発サーバー（`pnpm dev` / ポート 14000）を Playwright 等で開き、スクリーンショットを取得する
-   - **編集画面の確認は [verify-storybook](../.claude/skills/verify-storybook/SKILL.md) を使う**（開く導線が Tauri に依存するため）
+   - **編集画面の確認は [verify-storybook](../.claude/skills/verify-storybook/SKILL.md) を使い、UI 案との見た目比較は [visual-parity](../.claude/skills/visual-parity/SKILL.md) を使う**（開く導線が Tauri に依存するため）
 2. スクリーンショットを目視確認し（レイアウト崩れ・重なり・はみ出し・操作後の状態変化）、取得コマンドと確認結果を作業ログに残す
 
 ## Storybook の視覚差分（VRT）

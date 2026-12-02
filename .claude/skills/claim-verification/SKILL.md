@@ -21,11 +21,11 @@ description: "コメント・doc・Issue/PR 本文に「◯◯だからこうし
 5. 同じ事実を説明する記述が差分の複数箇所にあるなら、**すべての箇所を同時に開いて確かめる**（1 箇所だけ直すと `comment-referent-drift` 等の食い違いが残る）
 6. **構造変更に伴う既存 Why / Why not の前提崩れを確認する**（`分類: comment`。判例 `comment-premise-drift`）。手順 1〜5 とは逆向きに、「今回の変更が既存の文の前提を崩していないか」を見る
    - 変更前の条件・呼び出し順・置き場所を指す語で差分全体を `grep` する
-   - ヒットした Why / Why not を `.claude/agents/comment-reviewer.md`「記述の組」表の `comment-premise-drift` の確かめ方で照合する
+   - ヒットした Why / Why not を `.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「記述の組」表にある `comment-premise-drift` の確かめ方で照合する
    - 前提が崩れていたら、消すだけで済ませず新しい構造に合わせて書き直す
 7. **差分内の項目増減に伴う列挙・件数のずれを確認する**（`分類: comment`。判例 `comment-enumeration-drift`）。「この◯つ」「◯個」等の記述を書いた後、同じ差分内で対象（消費側・分岐・受け口等）を増減させていないかを見る
    - 列挙を書いた行の周辺で増減しうる語を差分全体から `grep` する
-   - ヒットしたら `.claude/agents/comment-reviewer.md`「記述の組」表の `comment-enumeration-drift` の確かめ方で突き合わせる
+   - ヒットしたら `.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「記述の組」表にある `comment-enumeration-drift` の確かめ方で突き合わせる
    - 崩れていたら実体に合わせて列挙・件数を直す
 8. **フェーズ 3 でドメインオブジェクトへの帰属理由を書いたら、その型に固有の性質を指しているか反証する**（`分類: ownership`）。「書いた理由が他の型には成り立たないか」を確かめる
    - 「第 1 引数の型が◯◯だから」で終わっている理由は、同じ値を受け取りうる別の候補の型にも当てはめてみる。同様に成り立つなら理由になっていないため、対象の型だけが持つ生成規則・不変条件・値の意味を挙げ直す（実例は `harness/case-law/architecture.md`「`ownership-reasoning`」）
