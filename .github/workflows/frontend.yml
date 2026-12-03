@@ -112,6 +112,13 @@ jobs:
       - name: 追加された分の検査の判定表
         run: bash .github/scripts/check-added-cases.sh
 
+      # 固定コミットを読むので、全履歴を取得するこのジョブで実行する。
+      # git clone --local がハードリンクできるよう、チェックアウト外の同じファイルシステムに一時 clone を置く。
+      - name: ハーネス評価の回帰テスト
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: python3 -m unittest discover -s harness/evals -v
+
   rules-check:
     # ジョブ名は検査が増えても据え置く(理由は lint-suppress ジョブのコメント)。
     name: doc コメント / テスト規約 / import 規約のチェック

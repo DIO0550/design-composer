@@ -60,6 +60,9 @@ python3 "$cli" report "$runs/replay"
 python3 -m unittest discover -s harness/evals -v
 ```
 
+最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。モデルや認証は不要。
+手元でも浅い clone では下記の固定コミットを取得してから実行する。一時ディレクトリが別のファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同じファイルシステム上のディレクトリを指定する。
+
 ## 新規候補の追加と再現条件
 
 - **プリセット追加**: [P-001-short の定義](presets/P-001-short.json) を参考に `presets/<新しいID>.json` を追加する（`id` はファイル名と一致、`remove` に元文、`replace` に置換後文、`hypothesis` に仮説）。対象節で元文が消えている・規約全体で複数一致する場合は準備が止まる
