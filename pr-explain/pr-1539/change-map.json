@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1539,
+  "headBranch": "harness/record-pr-1534",
+  "baseBranch": "main",
+  "mergeBase": "aa6e1b6bc9357de27dbaef23580bf8fb55ca088a",
+  "head": "baf040c8dafb17fd65f5d4cdcf57090efe081948",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1534.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 40,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "baf040c8dafb17fd65f5d4cdcf57090efe081948",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-03T22:25:14+09:00",
+      "subject": "📝 [Doc]: PR #1534 のハーネス記録を追加",
+      "body": "記録対象: PR #1534 のレビュー指摘とマージ前の検証結果\n変更範囲: harness/records/pr-1534.md の新規追加のみ",
+      "files": [
+        {
+          "path": "harness/records/pr-1534.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 40,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,40 @@\n+# PR #1534 基準と比べて遅さを直す flow:perf を追加\n+\n+- マージ日: 2026-12-03\n+- 関連 Issue: #1493\n+- 差分規模: 7 ファイル / +126 -15\n+\n+## ゴールと結果\n+\n+性能改善を独立した `flow:perf` にし、再現条件と正式な基準値を修正前に固定し、修正後に同条件で測る 2 工程を追加した。作業種別表・Issue フォーム・起票経路を新ラベルに揃えた。個別の性能改善や CI での時間しきい値判定は対象外とした。[PR #1534](https://github.com/DIO0550/design-composer/pull/1534) はマージ済みで、[Issue #1493](https://github.com/DIO0550/design-composer/issues/1493) はクローズ済み。\n+\n+マージ前の head `d18c464` で [6 ワークフロー](https://github.com/DIO0550/design-composer/pull/1534/checks) が通過した。[VRT](https://github.com/DIO0550/design-composer/actions/runs/46898744571) は比較 212 件、差分・追加・削除は 0 件。確認した PR のワークフロー実行に失敗はなかった。GitHub のレビュー本文・インラインスレッド・PR 会話で確認できた修正指摘は bot の 2 件。オーナーによるラベルと計測方針の事前確認は指摘に含めない。内部レビュアーの個別の返答は引き継ぎ時に確認できなかった。\n+\n+## 指摘\n+\n+### 1. 非公開の計測試料もコミットできる手順になっていた\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 内容: 第 1 工程で、実案件の非公開 `.dcmp` をそのまま試料にして公開 Git 履歴へ残せる記述だった。コミットは共有可能と確認した試料に限り、公開可能で同じ負荷を再現できる試料がなければ計画へ戻るよう明記した。[指摘](https://github.com/DIO0550/design-composer/pull/1534#discussion_r4770684172)\n+- 既存ルール: なし\n+\n+### 2. CLI で正しい起票をフックが拒否しても既存テストが通った\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 内容: 実物 `gh` の送信試験はフックを通らず、判定表の追加ケースは MCP 経路だけだった。同じ正常な `gh issue create` を Bash 経路の判定表に追加し、その起票だけを誤拒否させると新ケースが失敗することを隔離コピーで確かめた。[指摘](https://github.com/DIO0550/design-composer/pull/1534#discussion_r4770684183)\n+- 既存ルール: rules/testing.md「assert は『落ちうるか』と『1つの仕様か』で見る」\n+\n+## 手戻り\n+\n+- `e2c43e5` で計画時の暫定値と比較用の正式な基準値を区別し、正式な基準で遅さが再現しない場合は第 2 工程へ進まず計画へ戻すことを明記した。\n+- `d18c464` で bot の指摘 2 件に対応し、返信後に両スレッドを解決した。承認済みの作業種別や計測方針は変更していない。その他の手戻りや実作業でフックが止めた操作は不明。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。指摘は元の PR の差分内で修正した。マージ後は記録のみとし、再発の集計起点や規約・フックは変更しない。",
+          "patchLines": 41,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
