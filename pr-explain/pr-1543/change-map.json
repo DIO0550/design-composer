@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1543,
+  "headBranch": "harness/record-pr-1542",
+  "baseBranch": "main",
+  "mergeBase": "a5daba6245b6cc2d1e0cf218d2bb4dce3f9e3650",
+  "head": "3fe3c5f741f96b27e06e52a3dd7b40628fd44d11",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1542.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "3fe3c5f741f96b27e06e52a3dd7b40628fd44d11",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-03T23:57:49+09:00",
+      "subject": "📝 [Doc]: #1540 PR #1542 のハーネス記録を追加",
+      "body": "- 評価ツールの CI 接続と、意図的な反証の結果を記録する\n- 元の実装で確認できなかった箇所は不明・計測対象外とする\n\n背景:\nハーネスの回帰検出を PR 上で確認できるようになった。\n採点器を一時的に壊した反証と PR の CI 失敗は区別する必要がある。\n\n採用理由:\n実装 PR 単位の記録にして、根拠と観測できなかった点を残す。\n\n代替案:\nPR 本文だけに残す案は、ハーネスの記録と横断して読めないため見送る。\n\n影響とトレードオフ:\n記録を 1 ファイル追加する。コード、規約、フック、集計は変えない。\n\n参考:\nhttps://github.com/DIO0550/design-composer/pull/1542",
+      "files": [
+        {
+          "path": "harness/records/pr-1542.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,31 @@\n+# PR #1542 ハーネス評価の回帰テストを PR CI に追加\n+\n+- マージ日: 2026-12-03\n+- 関連 Issue: #1540\n+- 差分規模: 2 ファイル / +10 -0\n+\n+## ゴールと結果\n+\n+既存のハーネス評価ツールの入力生成・採点・記録の退行を、モデル認証なしで PR の CI で検出できるようにした。固定コミットを参照するテストのため、全履歴を取得する既存の `lint-suppress` ジョブを使った。一時クローンの置き場所と手元での再実行前提は [evals の README](../evals/README.md) に残した。[PR #1542](https://github.com/DIO0550/design-composer/pull/1542) はマージ済みで、[Issue #1540](https://github.com/DIO0550/design-composer/issues/1540) はクローズ済み。\n+\n+- head `a8a4cc6` の [frontend CI](https://github.com/DIO0550/design-composer/actions/runs/47128506840/job/144331415796) で、追加ステップの `python3 -m unittest discover -s harness/evals -v` は 27 件すべて成功した。[マージ前の CI](https://github.com/DIO0550/design-composer/pull/1542/checks) に失敗はなく、[VRT](https://github.com/DIO0550/design-composer/actions/runs/47128506587) は 212 件一致、変更・追加・削除はいずれも 0 件だった。\n+- 別の全履歴クローンで採点器のファイル名判定だけを緩めると、`test_index_filename_only_fails_the_domain_name_check` が失敗し、同じコマンドが終了コード 1 を返した。この失敗は検出できることを示すための意図的な反証であり、PR の CI 失敗には数えない。\n+- 今回確かめたのは評価ツールの回帰検出であり、モデルを使った実作業の品質やスキル・フックの実際の発火ではない。実作業での評価は [Issue #1541](https://github.com/DIO0550/design-composer/issues/1541) の範囲。\n+\n+## 指摘\n+\n+確認できた要対応指摘は 0 件。GitHub のレビュー本文・インラインスレッド・PR 会話に人の指摘はなく、Codex のコードレビューにも指摘はなかった。元セッションの計画レビュー・内部レビューの個別の結果は不明。\n+\n+## 手戻り\n+\n+Issue の実装計画とマージ差分で、ジョブの選択・検証範囲に変更はなかった。元セッションでの個別の手戻りや、フックが止めた操作の有無は不明。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+元セッションの発火ログは確認できなかった。PR 本文にある厳格モードの pre-push 43 検査の通過は、検査を直接実行した結果であり、Claude Code のフックの発火を示すものではない。\n+\n+## 規約への反映\n+\n+無し。マージ後は記録のみとし、規約・フック・集計の起点は変更しない。",
+          "patchLines": 32,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
