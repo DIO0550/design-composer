@@ -117,7 +117,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-issue-assign.sh` | AI が自リポジトリの Issue へ assignee を付けていないか確認 |
 | `block-issue-comment-format.sh` | AI による自リポジトリの Issue コメントの追加・編集前に、先頭 2 行を書式と照合 |
 | `block-git-add-all.sh` | `git show --stat <コミット>` で意図しないファイル混入がないか確認 |
-| `block-commit-md-heading.sh` | `git log origin/main..HEAD --format=%B | grep -n '^#'` が空であることを確認 |
+| `block-commit-md-heading.sh` | `git log origin/main..HEAD --format=%B \| grep -n '^#'` が空であることを確認 |
 | `block-protected-branch-edit.sh` | `git branch --show-current` が保護ブランチでなく `git log origin/main..main` が空であることを確認 |
 
 #### 判定表をどの層へ置くか
