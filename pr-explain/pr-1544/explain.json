@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "pr": 1544,
+  "sha": "d42ee9465f4aa54e7b2aff2e5150625177782282",
+  "issue": 1426,
+  "overview": {
+    "title": "失敗の判定と二工程の記録をそろえる",
+    "lead": "バグ修正と機能追加で、何を意図した失敗として認め、何を証拠に残すかを一か所で確認できます。",
+    "before": [
+      {
+        "text": "機能追加には受理表があり、バグ修正は短い例示を使っていた。"
+      },
+      {
+        "text": "工程を省いたときの確かめ方や PR に残す証拠が別々に書かれていた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "先に予告した失敗を共通の表に照らす。値の取り出しで落ちる場合は、計画した箇所との一致も必要。"
+      },
+      {
+        "text": "最初の工程を省いた場合は同じ観測点で前後を確かめ、両方の結果を Issue に残す。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "同じ失敗文でも箇所を区別",
+        "text": "対象を確かめた失敗だけを証拠にする。準備中の失敗を混ぜない。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/SKILL.md"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "red",
+      "label": "意図した失敗の判定",
+      "role": "失敗の出力と、必要に応じて起点の位置を確認する。",
+      "review": [
+        "同じエラー文でも、準備で落ちた場合は受理しない。"
+      ]
+    },
+    {
+      "id": "evidence",
+      "label": "二工程の記録",
+      "role": "コミットまたは代わりの確認結果から変更前後を辿れるようにする。",
+      "review": [
+        "第1工程を省いた場合は、存在するテストだけを確認対象にする。"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".claude/skills/implementation-flow/SKILL.md",
+      "name": "共通の判断基準",
+      "role": "失敗を受理する基準と工程の証拠を定義する。",
+      "change": "判定と記録の共通部分を集約。",
+      "feature": "red"
+    },
+    {
+      "path": ".claude/skills/implementation-flow/bugfix.md",
+      "name": "バグの再現手順",
+      "role": "既存の操作で、計画した症状を修正前に再現する。",
+      "change": "結果が出た箇所と内容を計画と照合する。",
+      "feature": "red"
+    },
+    {
+      "path": ".claude/skills/implementation-flow/feature.md",
+      "name": "仕様を固定する手順",
+      "role": "骨組みと失敗するテストを先に用意し、小さく通していく。",
+      "change": "共通の基準に必要な出力を残す。",
+      "feature": "evidence"
+    }
+  ],
+  "calls": {
+    "boxes": [],
+    "edges": [],
+    "gist": "文書の手順だけを変更し、アプリや検査プログラムの呼び出しは変えていない。"
+  },
+  "commitStories": [
+    {
+      "sha": "7ba63e751d2ac957e219c372d88eb87761c9065d",
+      "phase": "core",
+      "role": "共有する判断を共通フローへ移す。",
+      "why": "片方だけ直せる状態をなくすため。",
+      "featureRanges": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 227,
+          "end": 239,
+          "feature": "red",
+          "text": "共通の失敗判定を定義"
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 241,
+          "end": 243,
+          "feature": "evidence",
+          "text": "同じ観測点で前後を確かめる"
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 303,
+          "end": 305,
+          "feature": "evidence",
+          "text": "PR に残す工程の証拠をまとめる"
+        }
+      ]
+    },
+    {
+      "sha": "50907a721c6b1c18fa4663ef30494f4b477a28e2",
+      "phase": "revise",
+      "role": "既存の再現の条件を保ちながら Rust の失敗形を補う。",
+      "why": "同文面の別箇所や独自メッセージだけで誤判定しないため。",
+      "featureRanges": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 234,
+          "end": 234,
+          "feature": "red",
+          "text": "既存の Rust の assert を取りこぼさない"
+        },
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "start": 25,
+          "end": 36,
+          "feature": "red",
+          "text": "再現テストの対象箇所を記録して照合"
+        }
+      ]
+    },
+    {
+      "sha": "d42ee9465f4aa54e7b2aff2e5150625177782282",
+      "phase": "fin",
+      "role": "再現時に計画の箇所と内容を両方照合すると明記する。",
+      "why": "同じ箇所が違う理由で落ちる場合を区別するため。",
+      "featureRanges": [
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "start": 36,
+          "end": 36,
+          "feature": "red",
+          "text": "箇所に加え、計画どおりに落ちたと確認する"
+        }
+      ]
+    }
+  ],
+  "impact": {
+    "title": "失敗の判定を同じ基準で行う",
+    "lead": "バグ修正と機能追加のどちらでも、失敗した理由が狙った振る舞いにつながるかを先に確認します。",
+    "changed": {
+      "before": [
+        {
+          "text": "対象の値を取り出すところで失敗した場合の扱いが、バグ修正の手順から読み取りにくかった。"
+        }
+      ],
+      "after": [
+        {
+          "text": "予告した対象箇所で落ちた場合だけ失敗として数える。準備中の同じ失敗は数えない。"
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1425,
+          "text": "機能追加にも、失敗を確認してから実装する工程を導入した。"
+        }
+      ],
+      "primers": [
+        "proof-of-red"
+      ]
+    },
+    "kept": [
+      {
+        "text": "バグ修正では修正前に症状を再現し、修正後に同じテストが通るかを確かめる。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "proof-of-red",
+      "kind": "codebase",
+      "category": "ハーネス",
+      "label": "意図した失敗の見分け方",
+      "gist": "失敗したという事実だけでは、狙った振る舞いを確認できた証拠にならない。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "実行前に予想する失敗を記録する。同じ文面で別の箇所からも失敗できる場合は、スタックやパニックの位置を見て、対象の確認であることを確かめる。"
+        },
+        {
+          "kind": "caution",
+          "text": "準備やコンパイルで止まった場合、検証対象の振る舞いまでは届いていない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "lineRange": {
+            "start": 227,
+            "end": 239
+          },
+          "text": "テストや判定表の出力を見分ける基準と、位置の照合。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "same-error",
+      "kind": "choice",
+      "title": "同じエラー文面",
+      "prompt": "対象と準備で同じ失敗の1行目が出る場合、どの結果を RED として認める？",
+      "options": [
+        "1行目が一致した失敗をすべて認める",
+        "予告した対象箇所の失敗と確認できた場合だけ認める",
+        "準備から落ちた場合を優先する",
+        "失敗メッセージが無くても終了コードが非0なら認める"
+      ],
+      "answer": 2,
+      "why": "同じ文面でも準備が落ちた場合は、対象の振る舞いを確かめていないため。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".claude/skills/implementation-flow/SKILL.md"
+        }
+      ]
+    }
+  ]
+}
