@@ -231,7 +231,7 @@ Issue: #<番号>
 | 対象 | 認める形 |
 | --- | --- |
 | vitest | `AssertionError: …` / `TestingLibraryElementError: …` / 予告した `Error: cannot unwrap an Err result: …` / 予告した `Error: cannot unwrap a None option` |
-| `cargo test` | ``assertion `left == right` failed`` / `assertion failed: …` / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |
+| `cargo test` | ``assertion `left == right` failed`` / ``assertion `left != right` failed`` / `assertion failed: …` / 予告した assert の独自メッセージ（panic の位置が計画した対象の assert に一致し、その assert の失敗と確認できる場合のみ） / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |
 | 判定表 | `NG   expected=<期待> got=<実際>  <ラベル>`（`got=broken` は除く） / 予告した `NG   検出器の種別が docstring の一覧と食い違う（実装: … / docstring: …）` / 予告した `NG   <種別> を期待するケースが表に無い`（後の 2 つは `.claude/hooks/lib/cases-report.sh` の種別照合の出力） |
 
 **unwrap は、失敗の 1 行目を予告し、対象の振る舞いを確かめる呼び出し箇所で失敗したと確認できた場合だけ認める。** 計画に呼び出し箇所も書き、vitest のスタックや `cargo test` の panic の位置と照合する。同じ失敗メッセージでも、予告した箇所と異なる場合や、セットアップ中の失敗は認めない。
