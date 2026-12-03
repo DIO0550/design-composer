@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "pr": 1538,
+  "headBranch": "claude/affectionate-hypatia-3rgmh4",
+  "baseBranch": "main",
+  "mergeBase": "222c4d8cc7c69f3b7494bd125f03af5416f27f49",
+  "head": "d076688bd6fa8e2e8e3c7574a3ab179869b640ac",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/test-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/pr-1512.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "d076688bd6fa8e2e8e3c7574a3ab179869b640ac",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-03T00:03:03Z",
+      "subject": "📝 [Doc]: #1537 test に判例 test-partial-observation を足して窓を閉じる",
+      "body": "- harness/case-law/testing.md に、判定と一緒に出る観測（照会ログ・別の規則の行・画面）を比べず誤実装を素通りさせる形の判例を追加\n- test-reviewer の観点に、その観測も誤実装が出しうる値で壊して確かめる入口を 1 行追加\n- pr-1512.md の「規約への反映」に対策済行を追加\n\n背景:\ncount.sh で test の再発が 3（pr-1418 指摘 47 / pr-1465 指摘 1 / pr-1512 指摘 21、すべて bot）。\n前回の介入は pr-1360（層=skill）。\n\n採用理由:\n3 件とも、判定は確かめているが観測の一部（空ログ・余分な行・画面）を見ていない同じ形。\n観測の種類が判定表ごとに違い機械判定できないため判例に置く。\n\n代替案:\nhook（空ログを許す分岐の検出器）は pr-1465・pr-1418 を捕まえられず採らなかった。\nskill は前回の介入層のため除外。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QeqWCie2GbXPc8SEg",
+      "files": [
+        {
+          "path": ".claude/agents/test-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -50,6 +50,7 @@ model: opus\n   | 検証したい経路に届く前提（選択・履歴・クリップボード等）を用意せずにアサートしている | ガードを外した状態で、その入力が実際に狙った経路へ到達するかを目で追う |\n   | 依存配列・再レンダーの引き金が、狙った値ではなく別の値（オブジェクトの同一性）で起きている | 依存配列の値を 1 つずつ固定し、どの値が再実行を引き起こしているかを切り分ける |\n \n+- **判定と一緒に出る観測（照会のログ・別の規則の行・画面）も、誤実装が出しうる値（空・余分な行・コールバックだけ呼ばれて画面は変わらない）で壊して確かめる**（`分類: test`。判例 `test-partial-observation`）\n - **PR 本文やコミットメッセージが理由を繰り返し書いている判断を優先して選ぶ。** 守られていると思い込みやすく抜けやすい\n - **ミューテーションを入れる前に、その判断を確かめている入力が既定値と一致していないか確認する**（`分類: test`。判例 `test-default-input`）\n - UI の差分では、**次の 6 つを 1 つずつ消して落ちるか確かめる。** 出し分けは「出ない側」も必ず見る",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 0,
+          "patch": "@@ -88,6 +88,42 @@ expect(collect(document, Gray900).map(toText)).toEqual([\"title.color\"]);\n 「0 件なら枠を出さない」を守りたいなら、行の数ではなく**枠そのもの**を見る\n （`queryAllByRole(\"listitem\")` が空 → `queryByRole(\"list\")` が `null`）。\n \n+## `test-partial-observation` — 観測の一部だけを比べて、残りを素通りさせる\n+\n+判定（ok / deny・画面に出たか）そのものは確かめているのに、**判定と一緒に出る観測**（照会のログ・\n+別の規則の診断行・画面の状態）を比べていないため、誤実装がそちらへ出ても通る。3 件とも\n+フェーズ 6 を通過した後に bot（Devin）が見つけた。\n+\n+| 起きたこと | 素通りした観測 |\n+|---|---|\n+| 判定表が、対象規則の警告と別の規則の error が同じファイルに出るケースを deny と読んだ。`no-hooks` を warn に下げても 169 行すべて ok（pr-1465。フェーズ 6 では前提をコメントに書くに留めていた） | 対象規則以外の行。`[Error/` の有無をファイル単位で見ていた |\n+| PR と確認して通すケースが、照会を 1 件もしなくても通った（pr-1512） | 照会のログ。通過時の空ログを常に許していた |\n+| 3 桁の色の確定を、コンポーネントのコールバックに渡った引数だけで確かめていた（pr-1418） | 画面。一覧と欄が 6 桁に広がるか・undo で戻るかを誰も見ていなかった |\n+\n+```bash\n+# NG: 判定が合えば終わり。照会しない誤実装でも ok になる\n+[ \"$decision\" = \"$expected\" ] && report ok\n+\n+# OK: 判定が合ったら、ケースごとに期待する照会のログと厳密に比べる（照会なしのケースは空と比べる）\n+if [ \"$decision\" = \"$expected\" ] && [ \"$(cat \"$lookup_log\")\" != \"$(lookup_lines \"$paths\")\" ]; then\n+  decision=\"照会先不一致\"\n+fi\n+```\n+\n+```bash\n+# NG: ファイル内のどこかに [Error/ があれば対象規則の error とみなす\n+grep -qE '\\[Error/' <<<\"$lines\" && has_error=1\n+\n+# OK: 対象規則の見出しに当たらない行が混ざれば broken。重大度は対象規則の行だけで見る\n+[ -n \"$(grep -vE \"$heading\" <<<\"$lines\")\" ] && echo broken\n+grep -qE \"\\[Error/.*${heading}\" <<<\"$lines\" && has_error=1\n+```\n+\n+判定の分かれ目: assert が**無視している出力**（空のログ・余分な行・画面）を列挙し、誤実装がそこへ\n+結果を出しても通るなら穴。「空なら許す」「どれか 1 行に含まれれば十分」はこの形の入口になる。\n+コールバックの引数は部品の境界の観測にすぎないので、利用者に見える結果（画面・undo 後の状態）を\n+通しで 1 件見る。\n+\n ## `duplication-test` — テストヘルパーの重複\n \n `check-test-helper-duplication.sh` が機械判定する。ただし対象は**編集したファイルが絡む・",
+          "patchLines": 43,
+          "truncated": false
+        },
+        {
+          "path": "harness/records/pr-1512.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -195,3 +195,4 @@ GitHub のレビュー本文・インライン・PR 会話と作業セッショ\n 無し。PR #1512 本体での書式・フックの実装とは別に、この記録を理由とする規約やフックへの追加介入は行っていない。\n \n - 対策済: `over-guard` 層=観点 at pr-1532\n+- 対策済: `test` 層=case-law at pr-1538",
+          "patchLines": 5,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
