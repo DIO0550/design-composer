@@ -29,7 +29,7 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co
 | ラベル | 種類別手順ファイル | 変わるフェーズ |
 | --- | --- | --- |
 | `flow:feature` | [`feature.md`](feature.md) | 3 / 5 / 6 / 7 に追加 |
-| `flow:bugfix` | [`bugfix.md`](bugfix.md) | 1 / 3 / 5 / 6 / 7 に追加 |
+| `flow:bugfix` | [`bugfix.md`](bugfix.md) | 1 / 3 / 5 / 6 に追加 |
 | `flow:perf` | [`perf.md`](perf.md) | 1 / 3 / 5 / 7 に追加 |
 | `flow:refactor` | [`refactor.md`](refactor.md) | 3 / 5 / 6 / 7 に追加 |
 | `flow:investigation` | [`investigation.md`](investigation.md) | 1 に追加、3 / 4 / 8 を置換、5〜7 はなし |
@@ -213,9 +213,9 @@ Issue: #<番号>
 - 実装の手順は `.claude/agents/implementer.md` を参照
 - **上の `工程` に示した種類では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う
   - **第 1 工程では、種類別手順ファイルのフェーズ 5 が第 1 工程に書かせるとしたものだけを書かせる。** 返ってきたら「サブエージェントの使い方」の `git status --porcelain` の突き合わせ対象を、計画のファイル表で第 1 工程に挙げたファイルだけに絞る。種類別手順ファイルの確認に合格したら commit し、これを**第 1 工程のコミット**として第 2 工程以降の比較基準にする
-  - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）
+  - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）。`flow:bugfix` / `flow:feature` は [第 1 工程を省いたときの確認](#第-1-工程を省いたときの確認)も行う
   - **第 2 工程で実装を変えさせる。** フェーズ 6・7 の修正でも第 2 工程の値を渡す
-  - **第 2 工程から返ったら（`flow:bugfix` / `flow:feature`）、親が次のコマンドを走らせ、終了コード 0 を確かめる。** この確認はフェーズ 5 の第 2 工程に限り、フェーズ 6・7 の直しのたびに何を確かめるかは各種類別手順ファイルのフェーズ 6 に従う
+  - **`flow:bugfix` / `flow:feature` で第 1 工程にテストがある場合は、第 2 工程から返ったら親が次のコマンドを走らせ、終了コード 0 を確かめる。** フェーズ 6・7 の直しのたびに何を確かめるかは、各種類別手順ファイルのフェーズ 6 に従う
 
     ```bash
     git diff --exit-code <第 1 工程のコミット> -- <第 1 工程のテストのファイル>
@@ -223,6 +223,24 @@ Issue: #<番号>
 
 - 工程のコミットは Issue の `## 報告（フェーズ 5）` に残す。`implementer` が計画から外れて止めて返ってきたら、親が外れた理由を Issue に追記したうえで続行を判断して起動し直す（後回しにすると理由を思い出しにくくなるため）
 - **Issue・PR 本文に事実の主張を書いたら、書き終えるたびに親が `claim-verification` スキルで確かめる**（フェーズ 6 まで持ち越さない → `.claude/skills/claim-verification/`）
+
+### RED の判定
+
+`flow:bugfix` / `flow:feature` で予想する失敗の 1 行目は下表から選ぶ。実行結果が計画に書いたテストやケースでこの形に入ることを確かめる。`cargo test` では panic の位置を示す行に続くメッセージを判定する。
+
+| 対象 | 認める形 |
+| --- | --- |
+| vitest | `AssertionError: …` / `TestingLibraryElementError: …` / 予告した `Error: cannot unwrap an Err result: …` / 予告した `Error: cannot unwrap a None option` |
+| `cargo test` | ``assertion `left == right` failed`` / `assertion failed: …` / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |
+| 判定表 | `NG   expected=<期待> got=<実際>  <ラベル>`（`got=broken` は除く） / 予告した `NG   検出器の種別が docstring の一覧と食い違う（実装: … / docstring: …）` / 予告した `NG   <種別> を期待するケースが表に無い`（後の 2 つは `.claude/hooks/lib/cases-report.sh` の種別照合の出力） |
+
+**unwrap は、失敗の 1 行目を予告し、対象の振る舞いを確かめる呼び出し箇所で失敗したと確認できた場合だけ認める。** 計画に呼び出し箇所も書き、vitest のスタックや `cargo test` の panic の位置と照合する。同じ失敗メッセージでも、予告した箇所と異なる場合や、セットアップ中の失敗は認めない。
+
+認めない形: `TypeError:`、`Cannot find module`（ファイル単位の失敗）、`error[E0425]` などのコンパイルエラー、`not yet implemented`（`todo!()`）、`got=broken`
+
+### 第 1 工程を省いたときの確認
+
+`flow:bugfix` / `flow:feature` で第 1 工程を省くなら、計画に理由と代わりの確かめ方を書く。第 2 工程の前後で同じ条件・観測点で確かめ、親が両方の結果を Issue に書く。
 
 ## フェーズ 6: 実装の検証（観点別のレビューエージェント）
 
@@ -281,6 +299,10 @@ diff_text | grep -ciE 'UI 案|Design Composer\.html'   # ui-reviewer の語
 - **本文に `Closes #<Issue 番号>` を書く**（`AGENTS.md`「着手した Issue は、その回で閉じる」。閉じる Issue がない PR は `.github/workflows/pr-closing-issue.yml` が落とす）
 - push 前検査が落ちたら、修正や再実行の前に [前提を確かめ直す合図](premise-recheck.md#前提を確かめ直す合図) を判定し、当たれば [前提の再確認](premise-recheck.md#前提を確かめ直す手順) へ移る。それ以外の修正は種類（と工程）と一緒に `implementer` へ渡す（判断を伴わない自動修正コマンドだけは親が走らせてよい →「役割の分担」）
 - **PR を出したら `pr-explain` スキルで解説（`explain.json`）を書く。** 振る舞いが変わる push をしたら書き直す（`.claude/skills/pr-explain/`）
+
+### 2 工程のコミットと省略時の記録
+
+`flow:bugfix` / `flow:feature` の PR 本文には、**第 1 工程のコミット**と**第 2 工程以降のコミット**を並べて書く。第 1 工程だけをチェックアウトして RED を追えるようにするため。第 1 工程を省いた場合は、その理由と代わりの確認結果を書く。
 
 ### push 前の確認
 
