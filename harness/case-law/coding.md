@@ -251,7 +251,7 @@ function compile(props: ResolvedProps<"Box">): Style { /* ... */ }
 
 ## `comment-temporary-premise` — 理由の根拠に一時的な事実を置いた
 
-規範は `rules/coding.md`「理由の根拠に、いま直されつつある一時的な事実を置かない」。記録上の分類は
+規範は `rules/coding.md`「Why と Why not は別物として書く」（理由の根拠に、いま直されつつある一時的な事実を置かない）。記録上の分類は
 `comment`(pr-718)。
 
 | NG | OK |

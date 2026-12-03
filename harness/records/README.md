@@ -33,3 +33,5 @@ bash harness/records/count-cases.sh         # 上の数え方・--list・--ratch
 - 指摘 1 件 = 1 ブロック（まとめない）
 - 指摘 0 件の回も記録を残す（「順調だった」もデータ）
 - **過去の記録は書き換えない。** 判断が変わったら新しい記録に書く。旧語彙の分類は `count.sh` が集計時に現行の分類へ統合する
+
+過去の記録から人のレビュー指摘を横断分析して計画レビュー観点を補った調査結果は [`harness/owner-review-findings.md`](../owner-review-findings.md) に残している。
