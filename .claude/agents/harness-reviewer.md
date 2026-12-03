@@ -32,7 +32,10 @@ model: opus
 
 ## ハーネス自身の手順との整合の観点
 
-`分類: harness`。差分が `.github/scripts/` や `.claude/hooks/` の検査内容を新設・変更していたら、対応する `rules/` の規範や `harness/githooks/pre-push`（`implementation-flow` の push 前手順で実行）への配線が**同じ差分に含まれているか**確認する。含まれていないと、次にその検査へ触れる人が CI で落ちて初めて存在を知ることになる（判例 `tooling-rule-scope-gap` は「対象範囲の宣言」自体の欠落を指し、こちらは宣言済みの範囲内で新設した検査が手順書へ反映されていない形）。
+`分類: harness`。`.github/scripts/` や `.claude/hooks/` の検査内容を新設・変更した差分が対象。
+
+- **対応する `rules/` の規範や `harness/githooks/pre-push`（`implementation-flow` の push 前手順で実行）への配線が同じ差分に含まれているか**確認する（漏れると、次に触れる人が CI で落ちて初めて存在を知る）
+- 判例 `tooling-rule-scope-gap` は「対象範囲の宣言」自体の欠落を指し、本観点は宣言済みの範囲内で新設した検査が手順書・配線へ反映されていない形を見る
 
 ## ハーネス自身のコードの観点
 

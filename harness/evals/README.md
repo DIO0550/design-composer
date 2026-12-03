@@ -27,7 +27,21 @@ python3 "$cli" prepare --candidate P-001-short --base origin/main --repeat 2 --o
    }
    ```
 
-   計測できた場合はトップレベルに `"metrics": {"input_tokens": 120, "output_tokens": 80, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "wall_time_ms": 3100, "cost_usd": 0, "rework_count": 0}` を追加できる（省略と `null` は未取得、`0` は実測値）。
+   計測できた場合はトップレベルへ `metrics` を追加できる（省略と `null` は未取得、`0` は実測値）。
+
+   ```json
+   {
+     "metrics": {
+       "input_tokens": 120,
+       "output_tokens": 80,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 0,
+       "wall_time_ms": 3100,
+       "cost_usd": 0,
+       "rework_count": 0
+     }
+   }
+   ```
 
 3. 回答を採点して集計する（未着分を追加して再実行可能）
 
@@ -50,7 +64,9 @@ python3 -m unittest discover -s harness/evals -v
 
 - **プリセット追加**: [P-001-short の定義](presets/P-001-short.json) を参考に `presets/<新しいID>.json` を追加する（`id` はファイル名と一致、`remove` に元文、`replace` に置換後文、`hypothesis` に仮説）。対象節で元文が消えている・規約全体で複数一致する場合は準備が止まる
 - **規約の読込規則**: A/B は基準コミットの `AGENTS.md` と、そこから箇条書きで参照する `@rules/.../*.md` を記載順に読み込む（1 項目 1 ファイル）
-- **再現性の固定**: `validate` の `source_commit` を `--base` へ渡すと同一コミットを再現できる。`condition_fingerprint` が同じ候補は同条件とみなす。採点器は `evaluator_source_commit` のスキャンと awk に固定し、追加候補の manifest（v3）はプリセット定義とハッシュを保持する（旧 v1/v2 記録の再集計も互換維持）
+- **再現性の固定**
+  - `validate` の `source_commit` を `--base` へ渡すと同一コミットを再現でき、`condition_fingerprint` が同じ候補は同条件とみなす
+  - 採点器は `evaluator_source_commit` のスキャンと awk に固定する。追加候補の manifest（v3）はプリセット定義とハッシュを保持し、旧 v1/v2 記録の再集計も互換維持する
 
 ## 現行スイート（`rules/testing.md`「配置と命名」）
 

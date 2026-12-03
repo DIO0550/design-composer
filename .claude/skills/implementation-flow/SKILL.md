@@ -336,9 +336,14 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ�
 - **implementation-flow の中でのコミットの区切りはこの手順（工程と `implementer` から返るたび）が決め、`commit` スキルの分割ルールより優先する。** 件名と本文の書き方は `commit` スキルに従う
 - **それ以外のエージェントから返ったら、指摘を読む前に作業ツリーが基準のまま（`git status --porcelain` が空）か確認する。** 定義に「変更しない」と書いてあっても書き換える場合があるため、戻さずに指摘対応へ進むと `implementer` の変更と混ざってコミットに載る
 - **修正は `SendMessage` で続けず、新しい Agent 呼び出しで `implementer` に渡す。** 実行中マーカーを作るフックの matcher は `Task|Agent` であり、`SendMessage` には反応しないため（`.claude/settings.json`）
-- **作業ツリーを書き換えるサブエージェントは、他のツール呼び出しを同じメッセージに並べず単独・フォアグラウンドで起動し、完了を受け取るまで `git add` / `commit` / `push` を挟まない。** ミューテーション実測や実装の途中にコミットすると、その瞬間の書き換えが紛れ込む。`block-git-during-verification-agent.sh` がマーカーのある間の git 操作を止める（対象は `.claude/hooks/README.md`）が、マーカーが残るのはフォアグラウンドにある間だけ。`run_in_background: true` を明示した起動は `track-verification-agent-activity.sh` が拒否するものの、フォアグラウンド起動でも 120 秒を超えると約 120 秒でバックグラウンドへ移され、移された後はマーカーが消える（フック冒頭参照）。単独起動にするのは、バックグラウンド移行後に並列呼び出しが実行中に走りうるのを防ぐため（実測記録は `harness/case-law/process.md`）
+- **作業ツリーを書き換えるサブエージェントは単独・フォアグラウンドで起動し、完了まで git 操作を挟まない。**
+  - 他のツール呼び出しを同じメッセージに並べず、完了を受け取るまで `git add` / `commit` / `push` を実行しない（ミューテーション実測や実装途中の書き換えがコミットへ紛れ込むのを防ぐ）
+  - `block-git-during-verification-agent.sh` は実行中マーカーがある間の git 操作を止め（対象は `.claude/hooks/README.md`）、`track-verification-agent-activity.sh` は `run_in_background: true` の明示起動を拒否する
+  - ただしフォアグラウンド起動でも約 120 秒を超えるとバックグラウンドへ移されてマーカーが消える（フック冒頭参照）。単独起動にして並列呼び出しの混入を防ぐ（実測記録は `harness/case-law/process.md`）
 - **バックグラウンドへ移った場合は完了を取り逃さず、結果を受け取るまで次のフェーズへ進まない**（フォアグラウンド起動から約 120 秒で移された場合を含む）
-- **セッション途中で `.claude/agents/` に追加した定義は、同じセッションから呼べないことがある**（リモート実行環境で `Agent type not found` を実測）。その場合は `general-purpose` に定義ファイルを読ませて代行させる。代行では frontmatter が効かないため、定義の `model` を Agent の `model` に渡し（`inherit` なら渡さない）、定義の `tools` にないツールを使わないよう prompt に明記する。代行中はマーカーも作られないため、作業ツリーを書き換えるエージェントは同様に単独・フォアグラウンドで起動し、完了まで git 操作を挟まない
+- **セッション途中で `.claude/agents/` に追加した定義が呼べない場合は `general-purpose` で代行する**（リモート実行環境で `Agent type not found` を実測）
+  - 定義ファイルを読ませたうえで、frontmatter が効かないため定義の `model` を Agent の `model` に渡し（`inherit` なら渡さない）、定義の `tools` 外を使わないよう prompt に明記する
+  - 代行中はマーカーが作られないため、作業ツリーを書き換えるエージェントは同様に単独・フォアグラウンドで起動し、完了まで git 操作を挟まない
 
 ## 参照ファイル
 
