@@ -1,0 +1,169 @@
+{
+  "version": 2,
+  "pr": 1544,
+  "headBranch": "codex/1426-shared-red-criteria",
+  "baseBranch": "main",
+  "mergeBase": "a5daba6245b6cc2d1e0cf218d2bb4dce3f9e3650",
+  "head": "d42ee9465f4aa54e7b2aff2e5150625177782282",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 16,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 26,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "7ba63e751d2ac957e219c372d88eb87761c9065d",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-04T00:31:11+09:00",
+      "subject": "📝 [Doc]: #1426 RED の判定と2工程の記録を共通化",
+      "body": "- RED の受理表と unwrap の出力・箇所の照合を共通フローに集める\n- 第 1 工程を省いた場合の前後確認と PR の工程記録を共通化する\n- 種類別手順には再現、骨組み、RED 出力などの固有部分を残す\n\n背景:\nIssue #1425 で機能追加も 2 工程になり、バグ修正との判定・証拠の記述が\n別々になっていた。再現テストが unwrap で落ちた場合の扱いも曖昧だった。\n\n採用理由:\n両方が読む工程の説明に一元化する。予告した失敗位置を確認してから\nunwrap を RED と認めれば、同じメッセージの準備中の失敗を除外できる。\n\n代替案:\n片方の種類別手順を読み替えて参照する案は、工程名と種類固有の条件が\n混ざるため見送った。文言だけで unwrap を受理する案も別箇所を区別できない。\n\n影響とトレードオフ:\n位置の照合が必要になる。再現テストがない場合はそのファイルを前提とする\n検査を外し、機能追加の既存テストと配線の検査は維持する。\n\n参考:\nhttps://github.com/DIO0550/design-composer/issues/1426",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 3,
+          "patch": "@@ -29,7 +29,7 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co\n | ラベル | 種類別手順ファイル | 変わるフェーズ |\n | --- | --- | --- |\n | `flow:feature` | [`feature.md`](feature.md) | 3 / 5 / 6 / 7 に追加 |\n-| `flow:bugfix` | [`bugfix.md`](bugfix.md) | 1 / 3 / 5 / 6 / 7 に追加 |\n+| `flow:bugfix` | [`bugfix.md`](bugfix.md) | 1 / 3 / 5 / 6 に追加 |\n | `flow:perf` | [`perf.md`](perf.md) | 1 / 3 / 5 / 7 に追加 |\n | `flow:refactor` | [`refactor.md`](refactor.md) | 3 / 5 / 6 / 7 に追加 |\n | `flow:investigation` | [`investigation.md`](investigation.md) | 1 に追加、3 / 4 / 8 を置換、5〜7 はなし |\n@@ -213,9 +213,9 @@ Issue: #<番号>\n - 実装の手順は `.claude/agents/implementer.md` を参照\n - **上の `工程` に示した種類では `implementer` を 2 工程に分けて起動する。** `implementer` は commit しないため、1 回で書かせると第 1 工程の分だけが先に入ったコミットが作れない。各工程で書かせる範囲と確認方法は種類別手順ファイルのフェーズ 5 に従う\n   - **第 1 工程では、種類別手順ファイルのフェーズ 5 が第 1 工程に書かせるとしたものだけを書かせる。** 返ってきたら「サブエージェントの使い方」の `git status --porcelain` の突き合わせ対象を、計画のファイル表で第 1 工程に挙げたファイルだけに絞る。種類別手順ファイルの確認に合格したら commit し、これを**第 1 工程のコミット**として第 2 工程以降の比較基準にする\n-  - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）\n+  - **第 1 工程に書くものがなければ省く。** 第 2 工程を起動する前の HEAD を第 1 工程のコミットの代わりとして Issue に記載する（省く条件は種類別手順ファイルを参照）。`flow:bugfix` / `flow:feature` は [第 1 工程を省いたときの確認](#第-1-工程を省いたときの確認)も行う\n   - **第 2 工程で実装を変えさせる。** フェーズ 6・7 の修正でも第 2 工程の値を渡す\n-  - **第 2 工程から返ったら（`flow:bugfix` / `flow:feature`）、親が次のコマンドを走らせ、終了コード 0 を確かめる。** この確認はフェーズ 5 の第 2 工程に限り、フェーズ 6・7 の直しのたびに何を確かめるかは各種類別手順ファイルのフェーズ 6 に従う\n+  - **`flow:bugfix` / `flow:feature` で第 1 工程にテストがある場合は、第 2 工程から返ったら親が次のコマンドを走らせ、終了コード 0 を確かめる。** フェーズ 6・7 の直しのたびに何を確かめるかは、各種類別手順ファイルのフェーズ 6 に従う\n \n     ```bash\n     git diff --exit-code <第 1 工程のコミット> -- <第 1 工程のテストのファイル>\n@@ -224,6 +224,24 @@ Issue: #<番号>\n - 工程のコミットは Issue の `## 報告（フェーズ 5）` に残す。`implementer` が計画から外れて止めて返ってきたら、親が外れた理由を Issue に追記したうえで続行を判断して起動し直す（後回しにすると理由を思い出しにくくなるため）\n - **Issue・PR 本文に事実の主張を書いたら、書き終えるたびに親が `claim-verification` スキルで確かめる**（フェーズ 6 まで持ち越さない → `.claude/skills/claim-verification/`）\n \n+### RED の判定\n+\n+`flow:bugfix` / `flow:feature` で予想する失敗の 1 行目は下表から選ぶ。実行結果が計画に書いたテストやケースでこの形に入ることを確かめる。`cargo test` では panic の位置を示す行に続くメッセージを判定する。\n+\n+| 対象 | 認める形 |\n+| --- | --- |\n+| vitest | `AssertionError: …` / `TestingLibraryElementError: …` / 予告した `Error: cannot unwrap an Err result: …` / 予告した `Error: cannot unwrap a None option` |\n+| `cargo test` | ``assertion `left == right` failed`` / `assertion failed: …` / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |\n+| 判定表 | `NG   expected=<期待> got=<実際>  <ラベル>`（`got=broken` は除く） / 予告した `NG   検出器の種別が docstring の一覧と食い違う（実装: … / docstring: …）` / 予告した `NG   <種別> を期待するケースが表に無い`（後の 2 つは `.claude/hooks/lib/cases-report.sh` の種別照合の出力） |\n+\n+**unwrap は、失敗の 1 行目を予告し、対象の振る舞いを確かめる呼び出し箇所で失敗したと確認できた場合だけ認める。** 計画に呼び出し箇所も書き、vitest のスタックや `cargo test` の panic の位置と照合する。同じ失敗メッセージでも、予告した箇所と異なる場合や、セットアップ中の失敗は認めない。\n+\n+認めない形: `TypeError:`、`Cannot find module`（ファイル単位の失敗）、`error[E0425]` などのコンパイルエラー、`not yet implemented`（`todo!()`）、`got=broken`\n+\n+### 第 1 工程を省いたときの確認\n+\n+`flow:bugfix` / `flow:feature` で第 1 工程を省くなら、計画に理由と代わりの確かめ方を書く。第 2 工程の前後で同じ条件・観測点で確かめ、親が両方の結果を Issue に書く。\n+\n ## フェーズ 6: 実装の検証（観点別のレビューエージェント）\n \n 実装が一通り終わったら、差分に応じて観点別のエージェントを選び、**2 段で**起動する。渡す情報（ゴール・計画と却下案・差分）と指摘の書式は共通の指示 [`reviewer-instructions.md`](reviewer-instructions.md) に従う。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。\n@@ -282,6 +300,10 @@ diff_text | grep -ciE 'UI 案|Design Composer\\.html'   # ui-reviewer の語\n - push 前検査が落ちたら、修正や再実行の前に [前提を確かめ直す合図](premise-recheck.md#前提を確かめ直す合図) を判定し、当たれば [前提の再確認](premise-recheck.md#前提を確かめ直す手順) へ移る。それ以外の修正は種類（と工程）と一緒に `implementer` へ渡す（判断を伴わない自動修正コマンドだけは親が走らせてよい →「役割の分担」）\n - **PR を出したら `pr-explain` スキルで解説（`explain.json`）を書く。** 振る舞いが変わる push をしたら書き直す（`.claude/skills/pr-explain/`）\n \n+### 2 工程のコミットと省略時の記録\n+\n+`flow:bugfix` / `flow:feature` の PR 本文には、**第 1 工程のコミット**と**第 2 工程以降のコミット**を並べて書く。第 1 工程だけをチェックアウトして RED を追えるようにするため。第 1 工程を省いた場合は、その理由と代わりの確認結果を書く。\n+\n ### push 前の確認\n \n **push の前に、まずフックが発火する環境かをカナリアで確認し、続けて `pre-push` と vitest を実行して終了コードで判定する。**",
+          "patchLines": 57,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 16,
+          "patch": "@@ -22,10 +22,10 @@\n \n - 置くファイルとテスト名（仕様の文 → `rules/testing.md`）\n - 再現テストを走らせる検査コマンド（対象別の対応は `.claude/agents/test-reviewer.md` 冒頭を参照）\n-- 修正前のコードで、**どの assert がどの値で落ちるか**（期待値と実際の値。判定表なら該当ケースの期待と実際）\n-- **今ある公開 API だけで書く。** 修正で追加する API を呼ぶと、修正前コードでは実行時の `TypeError` や import 失敗で落ちて assert まで届かない（vitest は型を検査しない）\n+- 修正前のコードでの期待値と実際の値（判定表なら該当ケースの期待と実際）、[RED の判定](SKILL.md#red-の判定)に従って予想する失敗の 1 行目（unwrap なら呼び出し箇所も）\n+- **今ある公開 API だけで書く。** 修正で追加する API を修正前に呼んでも、対象の振る舞いは確かめられない（vitest は型を検査しない）\n - **第 2 工程（修正）で書き換える既存テストと同じファイルに置かない。** 同じファイルだと `SKILL.md` フェーズ 5 の `git diff --exit-code` が再現テストの書き換えと既存テストの書き換えを見分けられない\n-- **自動テストで再現できない場合は、その理由と代替の確認方法**（[verify-storybook](../verify-storybook/SKILL.md) や Playwright 等で撮影する等）を書く。このときは再現テストを置かず第 1 工程を省く\n+- **自動テストで再現できない場合は、第 1 工程を省く。** 計画に書く項目は [省いたときの確認](SKILL.md#第-1-工程を省いたときの確認)に従う（代わりの確認は [verify-storybook](../verify-storybook/SKILL.md) や Playwright 等で撮影する等）\n - 期待する結果の拠り所が `docs/` にも既存テストにもないと分かったら、それは仕様変更であり `flow:bugfix` に合わない作業なので、計画せずに止めて `SKILL.md` フェーズ 1「種類の確定」の 6 に従う\n \n ## フェーズ 5: 工程ごとに書かせるものと確かめること\n@@ -33,18 +33,11 @@\n 2 工程に分ける仕組み（工程の渡し方・第 1 工程のコミット・第 1 工程を省く場合）は `SKILL.md` フェーズ 5 を参照。\n \n 1. **第 1 工程（`工程: 再現テスト`）: 再現テストだけを書かせる。** 修正はさせない\n-   - 返ってきた検査出力で、**再現テストだけが計画どおりの assert で失敗している**ことと、それ以外の検査（`pre-push` および `pnpm run test:run` の残り）が通っていることを親が確かめる。再現テストが通った、assert 以外（`TypeError` や import 失敗等）で落ちた、他のテストも落ちた、のいずれかなら再現になっていないため計画へ戻す\n-2. **第 2 工程（`工程: 修正`）: 修正させる。** 再現テストは書き換えさせない\n-   - 返ってきたら、親が `SKILL.md` フェーズ 5 の `git diff --exit-code` を走らせる（第 1 工程のテストのファイル＝再現テストのファイル）\n+   - 親が返ってきた出力を読み、**再現テストだけが計画どおりに失敗し、[RED の判定](SKILL.md#red-の判定)を満たす**ことと、それ以外の検査（`pre-push` および `pnpm run test:run` の残り）が通っていることを確かめる。外れたら計画へ戻す\n+2. **第 2 工程（`工程: 修正`）: 修正させる。**\n+   - 第 1 工程で置いた再現テストは書き換えさせない。置いた場合は親が `SKILL.md` フェーズ 5 の `git diff --exit-code` を走らせ、返ってきた検査結果で同じ再現テストが通っていることを確かめる\n+   - 第 1 工程を省いた場合は、[省いたときの確認](SKILL.md#第-1-工程を省いたときの確認)で、修正前は症状が出て修正後は出ないことを確かめる\n \n-   - 同じ再現テストが通っていることを、返ってきた検査結果で確かめる\n+## フェーズ 6: 直しでも再現テストを変えない\n \n-**第 1 工程を省いた場合**（フェーズ 3 で自動テストによる再現不可と判断した場合）は、計画に書いた代替の確認方法を第 2 工程の前後で行い、修正前は症状が出て修正後は出ないことを Issue に書く。\n-\n-## フェーズ 6: 直しのたびに同じコマンド\n-\n-採用した指摘を `implementer` に直させたら、そのたびに `SKILL.md` フェーズ 5 の `git diff --exit-code` を再実行する。修正対応でも再現テストは書き換えさせない。\n-\n-## フェーズ 7: PR 本文に 2 つの工程のコミット\n-\n-PR 本文に、**第 1 工程のコミット**（再現テスト）と第 2 工程以降の**修正のコミット**を並べて書く。読み手が前者だけをチェックアウトしてテストが落ちることを確かめられるようにするため。第 1 工程を省いた場合は、その理由と代替の確認方法の結果を書く。\n+第 1 工程で再現テストを置いた場合は、採用した指摘を `implementer` に直させるたびに `SKILL.md` フェーズ 5 の `git diff --exit-code` を再実行する。修正対応でも再現テストは書き換えさせない。",
+          "patchLines": 39,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 26,
+          "patch": "@@ -2,7 +2,7 @@\n \n `flow:feature` の Issue で、`SKILL.md` の各フェーズに**追加する**手順。記載のないフェーズは `SKILL.md` のままとする。\n \n-**実装より先に、assert で落ちるテストと骨組みを書いてコミットする。** 実装と同時に書いたテストは、実装に合わせて書かれていないかを確かめられない。`test-reviewer` が示すのは判断ごとに落ちるかであり、テストが仕様から先に書かれたかではない。\n+**実装より先に、[RED になるテスト](SKILL.md#red-の判定)と骨組みを書いてコミットする。** 実装と同時に書いたテストは、実装に合わせて書かれていないかを確かめられない。`test-reviewer` が示すのは判断ごとに落ちるかであり、テストが仕様から先に書かれたかではない。\n \n ## フェーズ 3: 計画に足すもの\n \n@@ -11,36 +11,27 @@\n   - 骨組み: 第 1 工程で足す公開 API のシグネチャと仮の戻り値。新しい関数・コンポーネント、直和に足す枝（reducer の case は state をそのまま返す）、型に足すフィールドを含む\n   - 型を通すために要る呼び出し側の機械的な書き換え: 本番コード・既存テスト・既存の `*.stories.tsx` の呼び出し側（`SKILL.md` フェーズ 3 の手順 1 で数えたもの）\n   - 判定表を新設するなら、その配線（`harness/githooks/pre-push` の `run_check` 等）\n-- 既存テストの期待値を変えるときは、第 1 工程で書き換えて RED（失敗の 1 行目が下の「認める形」に入る落ち方）に数える\n+- 既存テストの期待値を変えるときは、第 1 工程で書き換えて RED に数える\n - 第 2 工程に置くのは実装と新しいストーリー\n-- **RED 表。** 別の表ではなく、計画の「テストケースの一覧」に列を足したものを指す。各行に、テスト名 / 骨組みの仮の戻り値 / 期待値 / 第 1 工程での結果（RED か、骨組みで通るか）/ 予想する失敗の 1 行目 を書く。行は第 2 工程で通す順（単純なものから）に並べる。三角測量（同じ公開 API に別の入力で足すテスト）もここに載せる\n-- **予想する失敗の 1 行目として書ける形**（これ以外は assert に届いていない）\n-\n-  | 対象 | 認める形 |\n-  | --- | --- |\n-  | vitest | `AssertionError: …` / `TestingLibraryElementError: …` / 予告した `Error: cannot unwrap an Err result: …` / 予告した `Error: cannot unwrap a None option` |\n-  | `cargo test` | ``assertion `left == right` failed`` / `assertion failed: …` / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |\n-  | 判定表 | `NG   expected=<期待> got=<実際>  <ラベル>`（`got=broken` は除く） / 予告した `NG   検出器の種別が docstring の一覧と食い違う（実装: … / docstring: …）` / 予告した `NG   <種別> を期待するケースが表に無い`（後の 2 つは `.claude/hooks/lib/cases-report.sh` の種別照合で、骨組みの検出器と docstring・表の種別が揃っていないと出る） |\n-\n-  認めない形: `TypeError:`、`Cannot find module`（ファイル単位の失敗）、`error[E0425]` などのコンパイルエラー、`not yet implemented`（`todo!()`）、`got=broken`\n+- **RED 表。** 別の表ではなく、計画の「テストケースの一覧」に列を足したものを指す。各行に、テスト名 / 骨組みの仮の戻り値 / 期待値 / 第 1 工程での結果（RED か、骨組みで通るか）/ [RED の判定](SKILL.md#red-の判定)に従って予想する失敗の 1 行目（unwrap なら呼び出し箇所も）を書く。行は第 2 工程で通す順（単純なものから）に並べる。三角測量（同じ公開 API に別の入力で足すテスト）もここに載せる\n - **仮の戻り値の作り方**\n   - 期待値と違う値を選ぶ（`rules/testing.md`、判例 `test-default-input`）\n   - `Ok` / `Some` で期待値と違う値を作れるならそちらにする（assert まで届くため）\n   - ドメインの値は既存の `create`（Smart Constructor）やフィクスチャで作る。`as` では作らない（`rules/coding.md`）\n-  - 作れないときだけ `Result.err` / `Option.none` を返し、RED 表に unwrap の失敗を予告して、どの呼び出しの unwrap かを書く。ドメインのエラーはオブジェクトなので 1 行目が `Error: cannot unwrap an Err result: [object Object]` で終わり、セットアップの unwrap の失敗と見分けられないため\n+  - 作れないときだけ `Result.err` / `Option.none` を返す\n   - `throw` / `todo!()` は使わない\n   - 使わない引数は頭に `_` を付ける（TS は `noUnusedParameters`、Rust は clippy の `-D warnings`）。doc を付ける（pre-push の doc コメント検査が骨組みにも掛かる）\n - 骨組みのままで通るテストは理由を付けて RED 表に載せる。同じ公開 API に RED のテストが 1 件以上あるときだけ認める\n - 型テスト（`expectTypeOf`）は RED の対象外とする（シグネチャ自体が骨組みであり、第 1 工程の typecheck で通る）\n - 判定表を持つスクリプトの骨組みは「何も出さず exit 0」にする（`NG expected=deny got=pass` で落ちる。スクリプトがないと `got=broken`）\n-- **第 1 工程を省く条件:** 自動テストで落とせるものがない場合（doc・設定だけ、判定表を持たないスクリプト、位置・大きさ・class だけの見た目）。省くときは理由と代わりの確かめ方を書く。一部だけ当たるなら、その部分を第 1 工程に置かず理由を書く\n+- **第 1 工程を省く条件:** 自動テストで落とせるものがない場合（doc・設定だけ、判定表を持たないスクリプト、位置・大きさ・class だけの見た目）。計画に書く項目は [省いたときの確認](SKILL.md#第-1-工程を省いたときの確認)に従う。一部だけ当たるなら、その部分を第 1 工程に置かず理由を書く\n - 既存の振る舞いの誤りを直す作業（拠り所が既存の `docs/` やテストにある）は `flow:bugfix`、振る舞いを保ったまま構造だけを変える作業は `flow:refactor`、遅さを実測で改善する作業は `flow:perf` であり、`flow:feature` に合わない作業なので、計画せずに止めて `SKILL.md` フェーズ 1「種類の確定」の 6 に従う\n \n ## フェーズ 5: 工程ごとに書かせるものと確かめること\n \n 2 工程に分ける仕組み（工程の渡し方・第 1 工程のコミット・第 1 工程を省く場合）は `SKILL.md` フェーズ 5 を参照。\n \n-1. **第 1 工程（`工程: 仕様の固定`）: ファイル表で第 1 工程にしたものだけを書かせる。** 返ってきたら、親が commit の前に自分で次のコマンドを走らせ、出力を RED 表と目で突き合わせる。jq は vitest の status で絞って 1 行目を並べるだけで、assert かどうかの分類は持たない（判定表のない検査コードをこの文書に埋めない理由は `refactor.md` フェーズ 5 の末尾と同じ）\n+1. **第 1 工程（`工程: 仕様の固定`）: ファイル表で第 1 工程にしたものだけを書かせる。** 返ってきたら、親が commit の前に自分で次のコマンドを走らせ、[RED の判定](SKILL.md#red-の判定)に従って出力を RED 表と目で突き合わせる。jq は vitest の status で絞って 1 行目を並べるだけで、assert かどうかの分類は持たない（判定表のない検査コードをこの文書に埋めない理由は `refactor.md` フェーズ 5 の末尾と同じ）\n    - vitest\n \n      ```bash\n@@ -50,19 +41,18 @@\n      ```\n \n      - 字下げした行の集合が、RED 表で RED としたテストの集合と一致すること\n-     - 各行の 1 行目が「認める形」に入ること\n      - ファイル行のタブの後にメッセージが出たら、import の失敗にあたる\n-     - unwrap を予告した行は `jq -r --arg t \"<テスト名>\" '.testResults[].assertionResults[] | select(.title == $t) | .failureMessages[0]' \"$out\" | head -3` で引く。3 行目が RED 表に書いた呼び出しの行であること（3 行目は unwrap を呼んだ関数の行なので、`setup()` などのヘルパーの中で呼んだ場合はそのヘルパーの行になる）\n+     - unwrap を予告した行は `jq -r --arg t \"<テスト名>\" '.testResults[].assertionResults[] | select(.title == $t) | .failureMessages[0]' \"$out\" | head -3` で呼び出し箇所を引く（3 行目は unwrap を呼んだ箇所の行なので、`setup()` などのヘルパーの中で呼んだ場合はそのヘルパーの行になる）\n    - `src-tauri/`（`TAURI_SETUP.md`「Rust 側の検査」）: `cd src-tauri` してから\n      - `cargo clippy --all-targets --locked -- -D warnings`: exit 0\n      - `cargo test --locked 2>&1 | grep -E -A1 'panicked at|^error\\[E|^error: could not compile'`: 並ぶ panic が RED 表の RED だけで、コンパイルエラーの行（`error[E…]` / `error: could not compile`）がないこと。RED があると必ず出る `error: test failed, to rerun pass …` は拾わない\n-   - 判定表: `bash <表> | grep '^NG'` が予告した行だけを出し、`got=broken` がないこと\n+   - 判定表: `bash <表> | grep '^NG'` が予告した行だけを出すこと\n    - pre-push: `PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push`\n      - pre-push の `run_check` が走らせる判定表のケースを RED にしていない回は exit 0\n      - RED にした回（新設した表を配線した、既存の表へケースを足した）は exit が 0 以外で、`pre-push: 失敗した検査:` 行に並ぶのがその表の検査名だけ、`pre-push: 飛ばした検査:` 行がないこと\n    - 外れたら計画へ戻す。合格したら commit し、これを第 1 工程のコミットにする\n 2. **第 2 工程（`工程: 仕様の実現`）: RED 表の順に 1 件ずつ通させる。** `implementer` は各テストで次を回す\n-   1. そのテストだけを走らせて落ちることを確かめ、失敗の 1 行目を控える。走ったのがちょうど 1 件であることも確かめる（名前が当たらないと 0 件のまま exit 0 になり、「先に通った」と取り違えるため）\n+   1. そのテストだけを走らせて落ちることを確かめ、失敗の 1 行目を控える。unwrap なら失敗箇所が分かる出力も控える。走ったのがちょうど 1 件であることも確かめる（名前が当たらないと 0 件のまま exit 0 になり、「先に通った」と取り違えるため）\n       - vitest: `-t` は正規表現として照合されるので、記号をエスケープして `^` と `$` で挟む。テスト名はシングルクォートで囲む（名前に `'` があれば `'\\''` にする）。出力の `Tests` 行で skipped 以外が 1 件であること\n \n         ```bash\n@@ -75,28 +65,28 @@\n    2. 通る最小の実装を書き、同じコマンドで通ることを確かめて次へ進む\n    3. サイクルの前に既に通っていたら「先に通った」と控える\n \n-   - 返させるもの: サイクルごとのテスト名・コマンド・実装前の失敗の 1 行目（または「先に通った」）・触ったファイル・通ったこと。最後に `SKILL.md` フェーズ 7 の 2 つの検査の終了コード\n+   - 返させるもの: サイクルごとのテスト名・コマンド・実装前の失敗の 1 行目（unwrap なら失敗箇所が分かる出力も。既に通ったら「先に通った」）・触ったファイル・通ったこと。最後に `SKILL.md` フェーズ 7 の 2 つの検査の終了コード\n    - 第 1 工程のテストと骨組みのシグネチャは変えさせない。変える必要が出たら止めて返させる。テストを足すのも計画外とする。`_` を外す引数名の変更は、シグネチャの変更として止める対象に含めない\n    - 返ってきたら、親が次を確かめる\n      - (a) `SKILL.md` フェーズ 5 の `git diff --exit-code`\n      - (b) commit した後に `refactor.md`「書き換えない範囲」の 2 つのコマンド。1 つ目の出力に出てよいのは、ファイル表で第 2 工程に挙げたストーリーだけ。2 つ目は空。`refactor.md` の「してよいこと」（移動・改名）は `flow:feature` には当てはめない\n      - (c) テスト名の集合が一致すること: 「サイクルで RED→GREEN（GREEN は通ること）にしたもの」∪「先に通ったと申告したもの」＝ RED 表の RED 集合で、過不足も重複もない\n-     - (d) 各サイクルの実装前の 1 行目が「認める形」に入ること。値は見ない（前のサイクルで変わるため）\n+     - (d) 各サイクルの実装前の失敗を [RED の判定](SKILL.md#red-の判定)に当て、unwrap なら箇所まで照合する。期待値と実際の値は照合しない（前のサイクルで変わるため）\n      - (e) 返ってきた pre-push と `test:run` が exit 0\n      - (f) `git diff <第 1 工程のコミット> -- <骨組みのファイル>` を読み、骨組みのシグネチャが変わっていないこと（`_` を外す改名は除く）\n    - (c)(d) は `implementer` の申告を見るだけで、RED→GREEN を実際に回したかまでは確かめられない。機械的な拠り所は、親が自分で出力を取った第 1 工程のコミットである\n    - 外れたら、その行を指摘として `implementer` に戻す。先に通ったテストがあれば Issue に書く\n \n-**第 1 工程を省いた場合**（フェーズ 3 で自動テストで落とせるものがないと判断した場合）は、`implementer` に `工程: 仕様の実現` を渡し、サイクルの記録は求めない。代わりに、計画に書いた代わりの確かめ方を行わせてその結果を返させ、親が Issue に書く。\n+**[第 1 工程を省いた場合](SKILL.md#第-1-工程を省いたときの確認)**は、`implementer` に `工程: 仕様の実現` を渡し、サイクルの記録は求めない。\n \n ## フェーズ 6: 直しでは第 1 工程のテストを変えない\n \n - 指摘に応えてテストを足すのはよい（同じファイルでもよい）。第 1 工程のテストを書き換える・消す・skip するのはしない\n - 直させるたびに、親が次を確かめる\n-  - commit した後に `git diff --numstat <第 1 工程のコミット> HEAD -- <第 1 工程のテストのファイル>` の削除列がすべて 0（commit 前に走らせると HEAD との比較なので直しが入らない）\n-  - `refactor.md`「書き換えない範囲」の 2 つのコマンド。1 つ目は、テストへの追加行がまるごと新しいテスト（とその import）であり、既存テストの本文の中への追加ではないことを目で確かめる。2 つ目は空\n+  - 第 1 工程にテストがある場合は、commit した後に `git diff --numstat <第 1 工程のコミット> HEAD -- <第 1 工程のテストのファイル>` の削除列がすべて 0（commit 前に走らせると HEAD との比較なので直しが入らない）\n+  - `refactor.md`「書き換えない範囲」の 2 つのコマンド。第 1 工程を省いた場合も、Issue に記載した実装前の HEAD を比較基準にして走らせる。1 つ目は、テストへの追加行がまるごと新しいテスト（とその import）であり、既存テストの本文の中への追加ではないことを目で確かめる。2 つ目は空\n - **`test-reviewer` はそのまま呼ぶ。**\n \n-## フェーズ 7: PR 本文に 2 つの工程のコミットと RED の出力\n+## フェーズ 7: PR 本文に RED の出力\n \n-PR 本文に、**第 1 工程のコミット**と第 2 工程以降のコミットを並べて書く。あわせて、第 1 工程で親が取った出力（jq、`src-tauri/` があれば cargo、判定表があれば `grep '^NG'`）を添え、マージ後も RED を辿れるようにする。第 1 工程を省いた場合は、その理由と代わりの確かめ方の結果を書く。\n+第 1 工程を行った場合は、PR 本文の [共通の工程記録](SKILL.md#2-工程のコミットと省略時の記録)に、第 1 工程で親が取った RED の出力（jq、`src-tauri/` があれば cargo、判定表があれば `grep '^NG'`）を添える。",
+          "patchLines": 110,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "50907a721c6b1c18fa4663ef30494f4b477a28e2",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-04T00:31:17+09:00",
+      "subject": "📝 [Doc]: #1426 再現テストの失敗位置と Rust の RED を明確化",
+      "body": "- 種類別手順に残っていた unwrap の照合条件を共通節への参照にする\n- 再現テストが計画した assert またはケースで落ちたことを確かめる\n- cargo の比較 assert と独自メッセージ付き assert を共通表に含める\n\n背景:\n同じエラー文でも別箇所が失敗することがあり、Rust の assert は\n独自メッセージを出すと既定の文言だけでは区別できない。\n\n採用理由:\n既存の再現テストが見ていた確認箇所を残し、出力の一般的な形式は\n共通表で管理する。独自メッセージも対象 assert の位置が拠り所になる。\n\n代替案:\n文面だけで判別する案は、同じメッセージを出す別の panic を区別できない。\n\n影響とトレードオフ:\n独自メッセージのときは位置を確認する手間が掛かる。テストや実行コードは不変。\n\n参考:\nhttps://github.com/DIO0550/design-composer/issues/1426",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -231,7 +231,7 @@ Issue: #<番号>\n | 対象 | 認める形 |\n | --- | --- |\n | vitest | `AssertionError: …` / `TestingLibraryElementError: …` / 予告した `Error: cannot unwrap an Err result: …` / 予告した `Error: cannot unwrap a None option` |\n-| `cargo test` | ``assertion `left == right` failed`` / `assertion failed: …` / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |\n+| `cargo test` | ``assertion `left == right` failed`` / ``assertion `left != right` failed`` / `assertion failed: …` / 予告した assert の独自メッセージ（panic の位置が計画した対象の assert に一致し、その assert の失敗と確認できる場合のみ） / 予告した ``called `Result::unwrap()` on an `Err` value: …`` / 予告した ``called `Option::unwrap()` on a `None` value`` |\n | 判定表 | `NG   expected=<期待> got=<実際>  <ラベル>`（`got=broken` は除く） / 予告した `NG   検出器の種別が docstring の一覧と食い違う（実装: … / docstring: …）` / 予告した `NG   <種別> を期待するケースが表に無い`（後の 2 つは `.claude/hooks/lib/cases-report.sh` の種別照合の出力） |\n \n **unwrap は、失敗の 1 行目を予告し、対象の振る舞いを確かめる呼び出し箇所で失敗したと確認できた場合だけ認める。** 計画に呼び出し箇所も書き、vitest のスタックや `cargo test` の panic の位置と照合する。同じ失敗メッセージでも、予告した箇所と異なる場合や、セットアップ中の失敗は認めない。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -22,7 +22,7 @@\n \n - 置くファイルとテスト名（仕様の文 → `rules/testing.md`）\n - 再現テストを走らせる検査コマンド（対象別の対応は `.claude/agents/test-reviewer.md` 冒頭を参照）\n-- 修正前のコードでの期待値と実際の値（判定表なら該当ケースの期待と実際）、[RED の判定](SKILL.md#red-の判定)に従って予想する失敗の 1 行目（unwrap なら呼び出し箇所も）\n+- 修正前のコードで失敗する確認箇所（どの assert・判定表のどのケースかなど）と期待値・実際の値、[RED の判定](SKILL.md#red-の判定)に従って予想する失敗の 1 行目\n - **今ある公開 API だけで書く。** 修正で追加する API を修正前に呼んでも、対象の振る舞いは確かめられない（vitest は型を検査しない）\n - **第 2 工程（修正）で書き換える既存テストと同じファイルに置かない。** 同じファイルだと `SKILL.md` フェーズ 5 の `git diff --exit-code` が再現テストの書き換えと既存テストの書き換えを見分けられない\n - **自動テストで再現できない場合は、第 1 工程を省く。** 計画に書く項目は [省いたときの確認](SKILL.md#第-1-工程を省いたときの確認)に従う（代わりの確認は [verify-storybook](../verify-storybook/SKILL.md) や Playwright 等で撮影する等）\n@@ -33,7 +33,7 @@\n 2 工程に分ける仕組み（工程の渡し方・第 1 工程のコミット・第 1 工程を省く場合）は `SKILL.md` フェーズ 5 を参照。\n \n 1. **第 1 工程（`工程: 再現テスト`）: 再現テストだけを書かせる。** 修正はさせない\n-   - 親が返ってきた出力を読み、**再現テストだけが計画どおりに失敗し、[RED の判定](SKILL.md#red-の判定)を満たす**ことと、それ以外の検査（`pre-push` および `pnpm run test:run` の残り）が通っていることを確かめる。外れたら計画へ戻す\n+   - 親が返ってきた出力を読み、**再現テストだけが計画した確認箇所で失敗し、[RED の判定](SKILL.md#red-の判定)を満たす**ことと、それ以外の検査（`pre-push` および `pnpm run test:run` の残り）が通っていることを確かめる。外れたら計画へ戻す\n 2. **第 2 工程（`工程: 修正`）: 修正させる。**\n    - 第 1 工程で置いた再現テストは書き換えさせない。置いた場合は親が `SKILL.md` フェーズ 5 の `git diff --exit-code` を走らせ、返ってきた検査結果で同じ再現テストが通っていることを確かめる\n    - 第 1 工程を省いた場合は、[省いたときの確認](SKILL.md#第-1-工程を省いたときの確認)で、修正前は症状が出て修正後は出ないことを確かめる",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -13,7 +13,7 @@\n   - 判定表を新設するなら、その配線（`harness/githooks/pre-push` の `run_check` 等）\n - 既存テストの期待値を変えるときは、第 1 工程で書き換えて RED に数える\n - 第 2 工程に置くのは実装と新しいストーリー\n-- **RED 表。** 別の表ではなく、計画の「テストケースの一覧」に列を足したものを指す。各行に、テスト名 / 骨組みの仮の戻り値 / 期待値 / 第 1 工程での結果（RED か、骨組みで通るか）/ [RED の判定](SKILL.md#red-の判定)に従って予想する失敗の 1 行目（unwrap なら呼び出し箇所も）を書く。行は第 2 工程で通す順（単純なものから）に並べる。三角測量（同じ公開 API に別の入力で足すテスト）もここに載せる\n+- **RED 表。** 別の表ではなく、計画の「テストケースの一覧」に列を足したものを指す。各行に、テスト名 / 骨組みの仮の戻り値 / 期待値 / 第 1 工程での結果（RED か、骨組みで通るか）/ [RED の判定](SKILL.md#red-の判定)に従って予想する失敗の 1 行目を書く。行は第 2 工程で通す順（単純なものから）に並べる。三角測量（同じ公開 API に別の入力で足すテスト）もここに載せる\n - **仮の戻り値の作り方**\n   - 期待値と違う値を選ぶ（`rules/testing.md`、判例 `test-default-input`）\n   - `Ok` / `Some` で期待値と違う値を作れるならそちらにする（assert まで届くため）\n@@ -52,7 +52,7 @@\n      - RED にした回（新設した表を配線した、既存の表へケースを足した）は exit が 0 以外で、`pre-push: 失敗した検査:` 行に並ぶのがその表の検査名だけ、`pre-push: 飛ばした検査:` 行がないこと\n    - 外れたら計画へ戻す。合格したら commit し、これを第 1 工程のコミットにする\n 2. **第 2 工程（`工程: 仕様の実現`）: RED 表の順に 1 件ずつ通させる。** `implementer` は各テストで次を回す\n-   1. そのテストだけを走らせて落ちることを確かめ、失敗の 1 行目を控える。unwrap なら失敗箇所が分かる出力も控える。走ったのがちょうど 1 件であることも確かめる（名前が当たらないと 0 件のまま exit 0 になり、「先に通った」と取り違えるため）\n+   1. そのテストだけを走らせて落ちることを確かめ、失敗の 1 行目を控える。共通の判定で箇所の照合が必要なら、位置が分かる出力も控える。走ったのがちょうど 1 件であることも確かめる（名前が当たらないと 0 件のまま exit 0 になり、「先に通った」と取り違えるため）\n       - vitest: `-t` は正規表現として照合されるので、記号をエスケープして `^` と `$` で挟む。テスト名はシングルクォートで囲む（名前に `'` があれば `'\\''` にする）。出力の `Tests` 行で skipped 以外が 1 件であること\n \n         ```bash\n@@ -65,13 +65,13 @@\n    2. 通る最小の実装を書き、同じコマンドで通ることを確かめて次へ進む\n    3. サイクルの前に既に通っていたら「先に通った」と控える\n \n-   - 返させるもの: サイクルごとのテスト名・コマンド・実装前の失敗の 1 行目（unwrap なら失敗箇所が分かる出力も。既に通ったら「先に通った」）・触ったファイル・通ったこと。最後に `SKILL.md` フェーズ 7 の 2 つの検査の終了コード\n+   - 返させるもの: サイクルごとのテスト名・コマンド・実装前に控えた失敗の出力（既に通ったら「先に通った」）・触ったファイル・通ったこと。最後に `SKILL.md` フェーズ 7 の 2 つの検査の終了コード\n    - 第 1 工程のテストと骨組みのシグネチャは変えさせない。変える必要が出たら止めて返させる。テストを足すのも計画外とする。`_` を外す引数名の変更は、シグネチャの変更として止める対象に含めない\n    - 返ってきたら、親が次を確かめる\n      - (a) `SKILL.md` フェーズ 5 の `git diff --exit-code`\n      - (b) commit した後に `refactor.md`「書き換えない範囲」の 2 つのコマンド。1 つ目の出力に出てよいのは、ファイル表で第 2 工程に挙げたストーリーだけ。2 つ目は空。`refactor.md` の「してよいこと」（移動・改名）は `flow:feature` には当てはめない\n      - (c) テスト名の集合が一致すること: 「サイクルで RED→GREEN（GREEN は通ること）にしたもの」∪「先に通ったと申告したもの」＝ RED 表の RED 集合で、過不足も重複もない\n-     - (d) 各サイクルの実装前の失敗を [RED の判定](SKILL.md#red-の判定)に当て、unwrap なら箇所まで照合する。期待値と実際の値は照合しない（前のサイクルで変わるため）\n+     - (d) 各サイクルの実装前の失敗を [RED の判定](SKILL.md#red-の判定)に当てる。期待値と実際の値は照合しない（前のサイクルで変わるため）\n      - (e) 返ってきた pre-push と `test:run` が exit 0\n      - (f) `git diff <第 1 工程のコミット> -- <骨組みのファイル>` を読み、骨組みのシグネチャが変わっていないこと（`_` を外す改名は除く）\n    - (c)(d) は `implementer` の申告を見るだけで、RED→GREEN を実際に回したかまでは確かめられない。機械的な拠り所は、親が自分で出力を取った第 1 工程のコミットである",
+          "patchLines": 34,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d42ee9465f4aa54e7b2aff2e5150625177782282",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-04T00:31:23+09:00",
+      "subject": "📝 [Doc]: #1426 再現テストで計画どおりの出力を確認",
+      "body": "- 失敗箇所だけでなく失敗した内容も計画と一致することを明記する\n\n背景:\n同じ assert が落ちても、計画とは異なる出力なら違う症状を見ている可能性がある。\n\n採用理由:\n再現テストの計画に期待値・実際値・失敗文があるため、実測でも照合を明示する。\n\n代替案:\n箇所だけの照合では同じ場所で異なる値が出た場合を見分けられない。\n\n影響とトレードオフ:\n共通の RED 判定や機能追加手順には変更なし。\n\n参考:\nhttps://github.com/DIO0550/design-composer/issues/1426",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/bugfix.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -33,7 +33,7 @@\n 2 工程に分ける仕組み（工程の渡し方・第 1 工程のコミット・第 1 工程を省く場合）は `SKILL.md` フェーズ 5 を参照。\n \n 1. **第 1 工程（`工程: 再現テスト`）: 再現テストだけを書かせる。** 修正はさせない\n-   - 親が返ってきた出力を読み、**再現テストだけが計画した確認箇所で失敗し、[RED の判定](SKILL.md#red-の判定)を満たす**ことと、それ以外の検査（`pre-push` および `pnpm run test:run` の残り）が通っていることを確かめる。外れたら計画へ戻す\n+   - 親が返ってきた出力を読み、**再現テストだけが計画した確認箇所で計画どおりに失敗し、[RED の判定](SKILL.md#red-の判定)を満たす**ことと、それ以外の検査（`pre-push` および `pnpm run test:run` の残り）が通っていることを確かめる。外れたら計画へ戻す\n 2. **第 2 工程（`工程: 修正`）: 修正させる。**\n    - 第 1 工程で置いた再現テストは書き換えさせない。置いた場合は親が `SKILL.md` フェーズ 5 の `git diff --exit-code` を走らせ、返ってきた検査結果で同じ再現テストが通っていることを確かめる\n    - 第 1 工程を省いた場合は、[省いたときの確認](SKILL.md#第-1-工程を省いたときの確認)で、修正前は症状が出て修正後は出ないことを確かめる",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    }
+  ]
+}
