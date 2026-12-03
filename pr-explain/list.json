@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1538,
+      "title": "📝 [Doc]: #1537 test に判例 test-partial-observation を足して窓を閉じる"
+    },
+    {
       "pr": 1536,
       "title": "📝 [Doc]: #1535 ハーネス新規追加文書・スキル・README・エージェント定義の整合性整理"
     },
