@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1546,
+      "title": "🔧 [Config]: #1545 ObjectEx.isObject の書き写しを止める Biome プラグインで ownership の窓を閉じる"
+    },
+    {
       "pr": 1544,
       "title": "📝 [Doc]: #1426 RED の判定と2工程の記録を共通化"
     },
