@@ -74,6 +74,21 @@ test("色の変わり目の色は読み込んだ時点で小文字の hex に正
   ]);
 });
 
+test("グラデーションのデコードエラーはフィールドの読み取り順に並ぶ", () => {
+  const result = GradientToken.fromJson(
+    Json.create(
+      { shape: "radial", angle: "bad", stops: false },
+      "gradients.brand",
+    ),
+  );
+
+  expect(Json.errorsOf(result).map((error) => error.path)).toEqual([
+    "gradients.brand.shape",
+    "gradients.brand.angle",
+    "gradients.brand.stops",
+  ]);
+});
+
 test("形・角度・色の変わり目の並びが JSON になる", () => {
   const written = GradientToken.toJson({
     shape: "linear",
