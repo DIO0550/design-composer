@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1547,
+      "title": "📝 [Doc]: PR #1544 のハーネス記録を追加"
+    },
+    {
       "pr": 1546,
       "title": "🔧 [Config]: #1545 ObjectEx.isObject の書き写しを止める Biome プラグインで ownership の窓を閉じる"
     },
