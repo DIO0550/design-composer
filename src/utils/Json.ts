@@ -420,7 +420,7 @@ export const Json = {
    * 複数のデコード結果をまとめる。
    * 最初のエラーで打ち切らず、すべてのエラーを集めてから失敗させる。
    *
-   * 3 つ以上をまとめるメソッドでは、固定長タプルで入力と組み立て関数の要素の型・順序を揃える。
+   * `combine3`〜`combine6` では、固定長タプルで入力と組み立て関数の要素の型・順序を揃える。
    *
    * @param a `build` の 1 つ目の引数になる結果
    * @param b `build` の 2 つ目の引数になる結果
@@ -441,7 +441,7 @@ export const Json = {
   },
 
   /**
-   * 3 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
+   * 3 つのデコード結果をまとめる。
    *
    * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
@@ -452,17 +452,15 @@ export const Json = {
     build: (values: readonly [A, B, C]) => R,
   ): JsonDecoded<R> {
     const [a, b, c] = results;
-    const prefix = Json.combine2(a, b, (first, second): readonly [A, B] => [
-      first,
-      second,
-    ]);
-    return Json.combine2(prefix, c, (values, value) =>
-      build([...values, value]),
-    );
+    const allDecoded = Result.isOk(a) && Result.isOk(b) && Result.isOk(c);
+    if (allDecoded) {
+      return Result.ok(build([a.value, b.value, c.value]));
+    }
+    return Result.err(results.flatMap(Json.errorsOf));
   },
 
   /**
-   * 4 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
+   * 4 つのデコード結果をまとめる。
    *
    * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
@@ -478,14 +476,16 @@ export const Json = {
     build: (values: readonly [A, B, C, D]) => R,
   ): JsonDecoded<R> {
     const [a, b, c, d] = results;
-    const prefix = Json.combine3([a, b, c], (values) => values);
-    return Json.combine2(prefix, d, (values, value) =>
-      build([...values, value]),
-    );
+    const allDecoded =
+      Result.isOk(a) && Result.isOk(b) && Result.isOk(c) && Result.isOk(d);
+    if (allDecoded) {
+      return Result.ok(build([a.value, b.value, c.value, d.value]));
+    }
+    return Result.err(results.flatMap(Json.errorsOf));
   },
 
   /**
-   * 5 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
+   * 5 つのデコード結果をまとめる。
    *
    * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
@@ -502,14 +502,20 @@ export const Json = {
     build: (values: readonly [A, B, C, D, E]) => R,
   ): JsonDecoded<R> {
     const [a, b, c, d, e] = results;
-    const prefix = Json.combine4([a, b, c, d], (values) => values);
-    return Json.combine2(prefix, e, (values, value) =>
-      build([...values, value]),
-    );
+    const allDecoded =
+      Result.isOk(a) &&
+      Result.isOk(b) &&
+      Result.isOk(c) &&
+      Result.isOk(d) &&
+      Result.isOk(e);
+    if (allDecoded) {
+      return Result.ok(build([a.value, b.value, c.value, d.value, e.value]));
+    }
+    return Result.err(results.flatMap(Json.errorsOf));
   },
 
   /**
-   * 6 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
+   * 6 つのデコード結果をまとめる。
    *
    * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
@@ -527,10 +533,19 @@ export const Json = {
     build: (values: readonly [A, B, C, D, E, F]) => R,
   ): JsonDecoded<R> {
     const [a, b, c, d, e, f] = results;
-    const prefix = Json.combine5([a, b, c, d, e], (values) => values);
-    return Json.combine2(prefix, f, (values, value) =>
-      build([...values, value]),
-    );
+    const allDecoded =
+      Result.isOk(a) &&
+      Result.isOk(b) &&
+      Result.isOk(c) &&
+      Result.isOk(d) &&
+      Result.isOk(e) &&
+      Result.isOk(f);
+    if (allDecoded) {
+      return Result.ok(
+        build([a.value, b.value, c.value, d.value, e.value, f.value]),
+      );
+    }
+    return Result.err(results.flatMap(Json.errorsOf));
   },
 
   /**

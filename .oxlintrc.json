@@ -13,7 +13,6 @@
     {
       "files": ["src/**/*.{ts,tsx,mts,cts}"],
       "rules": {
-        "max-params": ["error", { "max": 3 }],
         "no-restricted-imports": ["error", { "paths": [
           { "name": "react", "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"], "message": "effect は src/hooks の用途別フックを通して使う（rules/hooks.md「useEffect: 最終手段として扱う」）" },
           { "name": "react", "importNames": ["default"], "message": "React は名前付きで import する（default の React.useEffect が effect の禁止をすり抜けるため）" }
