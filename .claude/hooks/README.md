@@ -124,7 +124,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 
 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。
 
-- **層 1・層 2 の両方に置く（計 31 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` のみ `lint-suppress`、`oxlint-config-cases.sh` と `visual-parity-cases.mjs` のみ `check`）
+- **層 1・層 2 の両方に置く（計 32 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` のみ `lint-suppress`、`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` のみ `check`）
 - **層 1（CI）のみに置く（計 3 本）**:
   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する
   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する
@@ -199,13 +199,17 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 - **テスト規約（#1445、jest プラグインの `no-restricted-jest-methods` / `no-hooks`）**: `src/` 全体と `domains/`・`services/` 向けの 2 段の override で構成。4 つの約束（両 override に `"plugins": ["jest"]`、オプションは `{メソッド: メッセージ}` 直渡し、2 つ目にも `mock` / `doMock` を併記、2 つ目を後ろに置く）と `*.{ts,tsx,mts,cts}` glob を守る。`no-restricted-imports` か jest 2 規則の override を変更したら `.github/scripts/oxlint-config-cases.sh` にケースを足す
 - **引数再代入・`prefer-const`（トップレベル `rules`）**: `no-param-reassign`（`props: true`）と `prefer-const` を `error` で置く。`post-edit-lint.sh` の `--fix` パスのみ `typeof` の型狭小化を防ぐため `-A prefer-const` で除外し、直後の診断パス・push 前・CI で検出する
 
+### `biome-plugins/` の GritQL プラグイン
+
+- **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
+
 ## 動作確認
 
 **終了コードまで見る。** 層 1（CI）と層 2（`pre-push`）は終了コードだけが配線のため、確認コマンドには `; echo "exit=$?"` を付ける。例外として PreToolUse の deny（カナリア含む）は JSON 出力 + `exit 0` で判定する。カナリアのケースはコマンド直書きだと自身が deny されるためファイル（`lib/canary-cases.sh`）に置く。
 
 ### 判定表・全体検査（推奨）
 
-まず `pre-push` で層 2 対象の全 43 本（判定表 31 本を含む）を一括確認する。
+まず `pre-push` で層 2 対象の全 44 本（判定表 32 本を含む）を一括確認する。
 
 ```bash
 PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo "exit=$?"
