@@ -4,7 +4,7 @@
   "headBranch": "harness/1548-max-params",
   "baseBranch": "main",
   "mergeBase": "e45a041f464fe5544844954655fffc85831a65d8",
-  "head": "8b01aa4fce56b06fcce3046c249d9dad45ffd3e6",
+  "head": "52d9a8142ebf98ea6576b9b958d33f13cc295c75",
   "groups": [
     {
       "label": "domains / unit",
@@ -1605,7 +1605,7 @@
           "path": ".github/scripts/check-max-params-cases.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 142,
+          "additions": 184,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -1650,6 +1650,15 @@
         {
           "path": ".github/scripts/pr-explain-pages-cases.sh",
           "changed": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 30,
+          "deletions": 0,
+          "changed": true,
+          "target": null
         },
         {
           "path": ".github/scripts/storybook-visual-regression.mjs",
@@ -1736,6 +1745,10 @@
     {
       "label": "その他",
       "files": [
+        {
+          "path": ".oxlintrc.json",
+          "changed": false
+        },
         {
           "path": "biome.json",
           "changed": false
@@ -2073,6 +2086,46 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "52d9a8142ebf98ea6576b9b958d33f13cc295c75",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-04T23:07:18+09:00",
+      "subject": "🐛 [Bug Fix]: #1548 lint の引数を oxlint に渡す",
+      "body": "- 追加オプションを oxlint に渡し、成功後に仮引数の検査を実行する。\n- JSON 標準出力、対象ファイル指定と両検査の終了コードをテストする。\n\n背景:\npnpm が追加引数をスクリプトの末尾に付けるため、変更前の形では\n受け取れていた出力形式や対象ファイルを oxlint が読めなかった。\n\n採用理由:\nローカルの oxlint の bin を Node で起動し、引数を配列で渡すと\n空白を含むパスと各オプションをそのまま扱える。\n\n代替案:\nシェルの起動文字列へ引数を再構成する案は、環境別の引用規則が要るため採らない。\n\n影響とトレードオフ:\n出力形式と既存の対象指定を維持し、仮引数検査の診断は標準エラーに出す。\n\n参考:\nPR #1551 Devin レビュー",
+      "files": [
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 44,
+          "deletions": 2,
+          "patch": "@@ -7,11 +7,14 @@ import { test } from \"node:test\";\n import { fileURLToPath } from \"node:url\";\n \n const Checker = fileURLToPath(new URL(\"./check-max-params.mjs\", import.meta.url));\n+const LintRunner = fileURLToPath(new URL(\"./run-lint.mjs\", import.meta.url));\n+const CurlyLintConfig = JSON.stringify({ rules: { curly: [\"error\", \"all\"] } });\n+const MissingBraces = \"export function run(value) { if (value) return true; return false; }\";\n const ThreeParams = \"a: number, b: number, c: number\";\n const FourParams = `${ThreeParams}, d: number`;\n const ExcessMessage = \"仮引数は最大 3 つまでです。\";\n \n-function checkFixture(files) {\n+function checkFixture(files, args = [Checker]) {\n   const root = mkdtempSync(join(tmpdir(), \"max-params-cases-\"));\n   try {\n     for (const [path, source] of Object.entries(files)) {\n@@ -19,7 +22,7 @@ function checkFixture(files) {\n       mkdirSync(dirname(destination), { recursive: true });\n       writeFileSync(destination, source);\n     }\n-    const result = spawnSync(process.execPath, [Checker], { cwd: root, encoding: \"utf8\" });\n+    const result = spawnSync(process.execPath, args, { cwd: root, encoding: \"utf8\" });\n     assert.ifError(result.error);\n     assert.equal(result.signal, null);\n     return result;\n@@ -140,3 +143,42 @@ test(\"TypeScript の構文が壊れていれば検査エラーになる\", () =>\n   assert.equal(result.status, 2, result.stderr);\n   assert.match(result.stderr, /^src\\/broken\\.ts:1:\\d+: 構文エラー TS\\d+:/);\n });\n+\n+test(\"lint は oxlint に JSON 形式と対象ファイルを渡し、仮引数は src 全体で検査する\", () => {\n+  const selectedPath = \"src/selected file.ts\";\n+  const files = {\n+    \".oxlintrc.json\": CurlyLintConfig,\n+    \"src/excess.ts\": `export function run(${FourParams}): number { return a + b + c + d; }`,\n+    \"src/unselected.js\": MissingBraces,\n+    [selectedPath]: `export function run(${ThreeParams}): number { return a + b + c; }`,\n+  };\n+  const result = checkFixture(files, [LintRunner, \"--format\", \"json\", selectedPath]);\n+  assert.equal(result.status, 1, result.stderr);\n+  const report = JSON.parse(result.stdout);\n+  assert.equal(report.number_of_files, 1);\n+  assert.deepEqual(report.diagnostics, []);\n+  assert.equal(result.stderr.trim(), `src/excess.ts:1:${files[\"src/excess.ts\"].indexOf(\"d: number\") + 1}: ${ExcessMessage}`);\n+});\n+\n+test(\"lint は oxlint の失敗を返し、仮引数の検査は実行しない\", () => {\n+  const files = {\n+    \".oxlintrc.json\": CurlyLintConfig,\n+    \"outside.js\": MissingBraces,\n+  };\n+  const result = checkFixture(files, [LintRunner, \"--format\", \"json\", \"outside.js\"]);\n+  assert.equal(result.status, 1, result.stderr);\n+  const { diagnostics } = JSON.parse(result.stdout);\n+  assert.equal(diagnostics.length, 1);\n+  assert.match(diagnostics[0].code, /curly/);\n+  assert.equal(result.stderr, \"\");\n+});\n+\n+test(\"lint は oxlint の JSON 出力を保ち、仮引数の検査エラーを返す\", () => {\n+  const result = checkFixture(\n+    { \"outside.js\": \"export const outside = 1;\" },\n+    [LintRunner, \"--format\", \"json\", \"outside.js\"],\n+  );\n+  assert.equal(result.status, 2, result.stderr);\n+  assert.deepEqual(JSON.parse(result.stdout).diagnostics, []);\n+  assert.match(result.stderr, /仮引数の検査に失敗しました: .*ENOENT/);\n+});",
+          "patchLines": 68,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 30,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,30 @@\n+import { spawnSync } from \"node:child_process\";\n+import { readFileSync } from \"node:fs\";\n+import { findPackageJSON } from \"node:module\";\n+import { dirname, resolve } from \"node:path\";\n+\n+function oxlintEntry() {\n+  const manifest = findPackageJSON(\"oxlint\", import.meta.url);\n+  if (manifest === undefined) {\n+    throw new Error(\"oxlint の package.json が見つかりません。\");\n+  }\n+  const { bin } = JSON.parse(readFileSync(manifest, \"utf8\"));\n+  return resolve(dirname(manifest), bin.oxlint);\n+}\n+\n+async function main(args) {\n+  const result = spawnSync(process.execPath, [oxlintEntry(), ...args], { stdio: \"inherit\" });\n+  if (result.error !== undefined) {\n+    throw result.error;\n+  }\n+  if (result.status !== 0) {\n+    process.exitCode = result.status ?? 1;\n+    return;\n+  }\n+  await import(\"./check-max-params.mjs\");\n+}\n+\n+await main(process.argv.slice(2)).catch((error) => {\n+  console.error(`lint の起動に失敗しました: ${error.message}`);\n+  process.exitCode = 1;\n+});",
+          "patchLines": 31,
+          "truncated": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -18,7 +18,7 @@\n     \"build-storybook\": \"storybook build\",\n     \"visual:capture\": \"node .github/scripts/storybook-visual-regression.mjs capture\",\n     \"visual:compare\": \"node .github/scripts/storybook-visual-regression.mjs compare\",\n-    \"lint\": \"oxlint && node .github/scripts/check-max-params.mjs\",\n+    \"lint\": \"node .github/scripts/run-lint.mjs\",\n     \"lint:fix\": \"oxlint --fix\"\n   },\n   \"dependencies\": {",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -2122,6 +2175,11 @@
       "status": "kept"
     },
     {
+      "from": ".github/scripts/check-max-params-cases.mjs",
+      "to": ".oxlintrc.json",
+      "status": "added"
+    },
+    {
       "from": ".github/scripts/check-tauri-version-match.mjs",
       "to": "package.json",
       "status": "kept"
@@ -2130,6 +2188,11 @@
       "from": ".github/scripts/pr-explain-pages-cases.sh",
       "to": "package.json",
       "status": "kept"
+    },
+    {
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "package.json",
+      "status": "added"
     },
     {
       "from": ".github/workflows/frontend.yml",
@@ -2593,7 +2656,7 @@
     },
     {
       "from": "package.json",
-      "to": ".github/scripts/check-max-params.mjs",
+      "to": ".github/scripts/run-lint.mjs",
       "status": "added"
     },
     {
