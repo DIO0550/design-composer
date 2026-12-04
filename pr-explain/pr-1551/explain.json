@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "pr": 1551,
+  "issue": 1548,
+  "sha": "8b01aa4fce56b06fcce3046c249d9dad45ffd3e6",
+  "overview": {
+    "title": "仮引数の上限を構文検査で守る",
+    "lead": "4つ目の仮引数を検査で見つけられます。JSON の読み込みは、結果とエラー順を維持したまま開発側の引数をまとめます。",
+    "before": [
+      {
+        "text": "仮引数の上限は文章で伝え、違反があっても通常の lint は止めなかった。"
+      },
+      {
+        "text": "JSON の値を組み立てる関数に、結果の個数に応じた位置引数を渡していた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "3つまでは通過し、4つ目の位置を指して止まる。型のシグネチャや rest 引数も対象にする。",
+        "message": "arity"
+      },
+      {
+        "text": "固定長タプルで値の型と位置をそろえる。複数のエラーは以前と同じ入力順に並ぶ。",
+        "message": "decode"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "見逃しがあった構文",
+        "text": "関数本体だけでなく、型のシグネチャも同じ条件で数える。",
+        "go": {
+          "kind": "callBox",
+          "id": "inspect"
+        }
+      },
+      {
+        "title": "エラーの順序",
+        "text": "値を直接組み立て、失敗時はエラーを元の入力順に集める。",
+        "go": {
+          "kind": "callBox",
+          "id": "combine"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "argument-limit",
+      "label": "仮引数の上限",
+      "role": "関数とその型の宣言で上限を検査する。",
+      "review": [
+        "型注釈だけの受け手は数えず、rest 引数を1つと数える。"
+      ]
+    },
+    {
+      "id": "decode",
+      "label": "ドキュメントの読み込み",
+      "role": "型を保ちながら複数フィールドの読み込み結果をまとめる。",
+      "review": [
+        "タプルの位置とフィールドの対応、失敗時の順序が変わらないことを見る。"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "path": "package.json",
+      "name": "開発時の検査",
+      "role": "通常の lint を起動する入口。",
+      "feature": "argument-limit"
+    },
+    {
+      "path": ".github/scripts/check-max-params.mjs",
+      "name": "構文の検査",
+      "role": "TypeScript の構文から、実際に渡せる仮引数を数える。",
+      "change": "専用の規則を追加。",
+      "feature": "argument-limit"
+    },
+    {
+      "path": "src/domains/dcmp/token/gradient/index.ts",
+      "name": "グラデーションの読み込み",
+      "role": "形・角度・色の並びをファイルから読み取る。",
+      "feature": "decode"
+    },
+    {
+      "path": "src/utils/Json.ts",
+      "name": "読み込み結果の集約",
+      "role": "全部が成功すれば値を組み立て、失敗なら入力順にエラーを返す。",
+      "change": "個別の引数を固定長タプルにまとめる。",
+      "feature": "decode"
+    }
+  ],
+  "actors": [
+    {
+      "id": "developer",
+      "label": "開発者",
+      "role": "変更の公開前に lint を実行する。"
+    }
+  ],
+  "messages": [
+    {
+      "id": "lint",
+      "from": "developer",
+      "to": "package.json",
+      "kind": "cmd",
+      "name": "検査を起動",
+      "code": "pnpm run lint",
+      "via": "exec"
+    },
+    {
+      "id": "arity",
+      "from": "package.json",
+      "to": ".github/scripts/check-max-params.mjs",
+      "kind": "cmd",
+      "name": "仮引数を検査",
+      "code": "node .github/scripts/check-max-params.mjs",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "decode",
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/Json.ts",
+      "kind": "qry",
+      "name": "3つの読み込み結果を集める",
+      "code": "Json.combine3([Json.required(record, \"shape\", shapeFromJson), …], ([shape, angle, stops]) => ({ shape, angle, stops }))",
+      "via": "call",
+      "status": "changed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "lint-flow",
+      "label": "公開前の検査",
+      "beforeSteps": [
+        "lint"
+      ],
+      "steps": [
+        "lint",
+        "arity"
+      ],
+      "gist": "既存の lint に続けて、仮引数の上限を構文から確かめる。",
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "change": "4つ目の位置が分かる診断を返す。"
+        }
+      ]
+    },
+    {
+      "id": "decode-flow",
+      "label": "グラデーションの読み込み",
+      "beforeSteps": [
+        "decode"
+      ],
+      "steps": [
+        "decode"
+      ],
+      "gist": "読み込み結果と組み立て関数の受け渡しをタプルにする。",
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "change": "値の型と入力順は固定長タプルに保持する。"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "boxes": [
+      {
+        "id": "lintcmd",
+        "name": "pnpm run lint",
+        "module": "package.json",
+        "role": "lint の共通入口。",
+        "status": "changed",
+        "was": "oxlint",
+        "now": "oxlint && node .github/scripts/check-max-params.mjs"
+      },
+      {
+        "id": "inspect",
+        "name": "parameterViolations",
+        "module": ".github/scripts/check-max-params.mjs",
+        "role": "定義から4つ目の位置を報告する。",
+        "status": "added",
+        "now": "TypeScript の構文を走査し、仮引数を数える"
+      },
+      {
+        "id": "grad",
+        "name": "GradientToken.fromJson",
+        "module": "src/domains/dcmp/token/gradient/index.ts",
+        "role": "形・角度・色の並びを読み取る。",
+        "status": "changed",
+        "was": "読み込み結果を一つずつ渡す",
+        "now": "順に並べた読み込み結果をタプルで渡す"
+      },
+      {
+        "id": "combine",
+        "name": "Json.combine3",
+        "module": "src/utils/Json.ts",
+        "role": "エラーを漏らさず、入力順を保ってまとめる。",
+        "status": "changed",
+        "was": "3つの結果と組み立て関数を個別引数に取る",
+        "now": "結果タプルと組み立て関数の2引数にする"
+      }
+    ],
+    "edges": [
+      {
+        "id": "lint-edge",
+        "from": "lintcmd",
+        "to": "inspect",
+        "code": "node .github/scripts/check-max-params.mjs",
+        "status": "added",
+        "now": "追加検査を起動する"
+      },
+      {
+        "id": "decode-edge",
+        "from": "grad",
+        "to": "combine",
+        "code": "Json.combine3(…)",
+        "status": "changed",
+        "was": "値を別々の引数で受け渡す",
+        "now": "タプルの位置で受け渡す"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "2885e5d6161cc9b3033356917460a8d5d38493f0",
+      "phase": "prep",
+      "role": "読み込みエラーの順序を固定する",
+      "why": "実装を変える前に、読み込み画面へ返るエラー順を現状の契約としてテストに残す。"
+    },
+    {
+      "sha": "b8e71cc97e24774d54b4e065ab4341bb91a9be54",
+      "phase": "core",
+      "role": "集約関数の引数を整理する",
+      "why": "位置ごとの型を崩さず9箇所を移行する。"
+    },
+    {
+      "sha": "b2062ddcebaf5926bfa497cdc0826e9d569d9c92",
+      "phase": "revise",
+      "role": "検査の穴と集約の余分な処理を除く",
+      "why": "既成の規則が見逃す型の宣言も数え、値とエラーの中間結果を作らない。",
+      "notes": [
+        {
+          "path": ".github/scripts/check-max-params.mjs",
+          "start": 29,
+          "end": 46,
+          "text": "先頭が型注釈の `this` なら読み飛ばし、実際の4つ目の開始位置を報告する。"
+        }
+      ]
+    },
+    {
+      "sha": "8b01aa4fce56b06fcce3046c249d9dad45ffd3e6",
+      "phase": "fin",
+      "role": "グラデーションのエラー順を補う",
+      "why": "実装をわざと逆順にした検証で分かった、既存テストの穴を閉じる。"
+    }
+  ],
+  "suites": [
+    {
+      "id": "artboard-suite",
+      "label": "アートボードの読み込み",
+      "file": "src/domains/dcmp/artboard/__tests__/artboard.json.test.ts"
+    },
+    {
+      "id": "gradient-suite",
+      "label": "グラデーションの読み込み",
+      "file": "src/domains/dcmp/token/gradient/__tests__/gradient.json.test.ts"
+    }
+  ],
+  "tests": [
+    {
+      "id": "artboard-order",
+      "suite": "artboard-suite",
+      "name": "artboard のデコードエラーはフィールドの読み取り順に並び、未知フィールドのエラーが最後に付く",
+      "techniques": [
+        "regression",
+        "error"
+      ],
+      "given": "名前・高さ・子要素が不正で、未知フィールドもある。",
+      "when": "アートボードを読み込む。",
+      "then": "必要フィールドのエラーが入力順に並び、未知フィールドが最後に付く。",
+      "why": "エラーの個数だけでは、並べ替えが検出できない。",
+      "commit": "2885e5d6161cc9b3033356917460a8d5d38493f0",
+      "excerpt": {
+        "path": "src/domains/dcmp/artboard/__tests__/artboard.json.test.ts",
+        "start": 32,
+        "end": 64,
+        "text": "test(\"artboard のデコードエラーはフィールドの読み取り順に並び、未知フィールドのエラーが最後に付く\", () => {\n  const result = Artboard.fromJson(\n    Json.create(\n      {\n        name: false,\n        width: 375,\n        height: \"bad\",\n        children: false,\n        unknown: true,\n      },\n      \"artboards[0]\",\n    ),\n  );\n\n  expect(Result.isOk(result) ? [] : result.error).toEqual([\n    expect.objectContaining({\n      kind: \"invalid-type\",\n      path: \"artboards[0].name\",\n    }),\n    expect.objectContaining({\n      kind: \"invalid-type\",\n      path: \"artboards[0].height\",\n    }),\n    expect.objectContaining({\n      kind: \"invalid-type\",\n      path: \"artboards[0].children\",\n    }),\n    expect.objectContaining({\n      kind: \"unknown-field\",\n      path: \"artboards[0].unknown\",\n    }),\n  ]);\n});"
+      },
+      "targets": [
+        "src/utils/Json.ts"
+      ]
+    },
+    {
+      "id": "gradient-order",
+      "suite": "gradient-suite",
+      "name": "グラデーションのデコードエラーはフィールドの読み取り順に並ぶ",
+      "techniques": [
+        "regression",
+        "error"
+      ],
+      "given": "形、角度、色の並びが不正。",
+      "when": "グラデーションを読み込む。",
+      "then": "形、角度、色の並びの順にエラーが返る。",
+      "why": "3入力の組み立てで失敗の順序が逆にならないことを確かめる。",
+      "commit": "8b01aa4fce56b06fcce3046c249d9dad45ffd3e6",
+      "excerpt": {
+        "path": "src/domains/dcmp/token/gradient/__tests__/gradient.json.test.ts",
+        "start": 77,
+        "end": 90,
+        "text": "test(\"グラデーションのデコードエラーはフィールドの読み取り順に並ぶ\", () => {\n  const result = GradientToken.fromJson(\n    Json.create(\n      { shape: \"radial\", angle: \"bad\", stops: false },\n      \"gradients.brand\",\n    ),\n  );\n\n  expect(Json.errorsOf(result).map((error) => error.path)).toEqual([\n    \"gradients.brand.shape\",\n    \"gradients.brand.angle\",\n    \"gradients.brand.stops\",\n  ]);\n});"
+      },
+      "targets": [
+        "src/domains/dcmp/token/gradient/index.ts",
+        "src/utils/Json.ts"
+      ],
+      "covers": [
+        "decode"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "利用時に変わること",
+    "lead": "変更があるのは開発時の検査です。ファイルの読み込み方は変わりません。",
+    "changed": {
+      "before": [
+        {
+          "text": "決められた引数の個数を超えても、人の確認まで見つからない場合があった。"
+        }
+      ],
+      "after": [
+        {
+          "text": "検査を実行すると、上限を超えた引数の位置が分かる。"
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1452,
+          "text": "規約を検査に移す作業の分割元。"
+        }
+      ]
+    },
+    "kept": [
+      {
+        "text": "文書内に複数の不正なフィールドがあれば、従来と同じ順でエラーが返る。",
+        "tests": [
+          "artboard-order",
+          "gradient-order"
+        ]
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "id": "rest-count",
+      "kind": "yesno",
+      "title": "可変長引数も数える",
+      "prompt": "3つの通常引数の後ろに rest 引数が1つある宣言は、上限の検査を通る。",
+      "holds": false,
+      "why": "rest も仮引数の宣言1つなので、通常の3つと合わせて4つになる。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "inspect"
+        }
+      ]
+    }
+  ]
+}
