@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1547,
+  "headBranch": "harness/record-pr-1544",
+  "baseBranch": "main",
+  "mergeBase": "cab9c2df1de1395cbb6194bd93ddf9be95f02a0f",
+  "head": "3480ec09b861f837176831dcf03763c39572d5da",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1544.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 87,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "3480ec09b861f837176831dcf03763c39572d5da",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-04T20:42:59+09:00",
+      "subject": "📝 [Doc]: PR #1544 のハーネス記録を追加",
+      "body": "- RED 判定の共通化で出たレビュー指摘と検証時の手戻りを記録\n- 手元の検査失敗と GitHub CI の結果を分けて残す\n\n背景:\nバグ修正と機能追加の RED 判定・工程記録を共通化した PR #1544 がマージされた。\n\n採用理由:\nIssue の採否記録と PR の検証結果から確認できた指摘だけを分類付きで保存する。\n\n代替案:\n元 PR のコメントだけに置く案は、分類別に比較できないため採らない。\n\n影響とトレードオフ:\n記録だけを追加する。発火回数のように計測できなかった情報は推測で補わない。\n\n参考:\nhttps://github.com/DIO0550/design-composer/pull/1544\nhttps://github.com/DIO0550/design-composer/issues/1426",
+      "files": [
+        {
+          "path": "harness/records/pr-1544.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 87,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,87 @@\n+# PR #1544 RED の判定と 2 工程の記録を共通化\n+\n+- マージ日: 2026-12-04\n+- 関連 Issue: #1426\n+- 差分規模: 3 ファイル / +50 -45\n+\n+## ゴールと結果\n+\n+バグ修正と機能追加で、予定した失敗を RED と認める基準と、第 1 工程を省く場合の前後確認、PR に残す工程の記録を共通化した。`unwrap` は予告した対象箇所の出力と一致するときだけ受理し、セットアップの失敗や `got=broken` は除外する。アプリや検査コードは変更せず、RED の機械分類は既存の #1406 に委ねた。[元 PR](https://github.com/DIO0550/design-composer/pull/1544) と [計画・レビューの記録](https://github.com/DIO0550/design-composer/issues/1426)\n+\n+マージ前の `d42ee946` で [CI](https://github.com/DIO0550/design-composer/pull/1544/checks) は全件成功。[VRT](https://github.com/DIO0550/design-composer/actions/runs/47139734723) は比較元のある 212 件で差分・追加・削除が 0 件。GitHub のレビュー本文・インライン・PR 会話を照合し、人・bot の修正指摘は確認されなかった。CI 失敗と、手元で一時的に落ちた検査は区別した。以下の内部指摘は Issue の採否記録から復元した。\n+\n+## 指摘\n+\n+### 1. 第 1 工程の省略後も、保護対象のない差分検査が残る\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 形の名前: `plan-file-omission`\n+- 内容: 共通手順だけを直す計画では、種類別手順の第 2 工程とレビュー修正時に第 1 工程のテストを前提にした検査が残る。その検査は対象テストがある場合に絞り、feature の既存テスト・配線の確認は実装前の HEAD を基準に残した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「フェーズ 3: 計画」\n+\n+### 2. 汎用検査だけでは文書が一元化されたか判断できない\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 形の名前: `plan-goal-verification`\n+- 内容: 当初の確認では判定表・前後確認・PR 記録が 1 か所か、移した失敗の形が残るかを判定できなかった。変更の前後で定義と旧記述の件数を比べ、種別照合の NG 2 形とリンク先の見出しを個別に照合した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「フェーズ 3: 計画」\n+\n+### 3. `unwrap` を受理する条件が種類別手順にも残った\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 形の名前: 同じ判断根拠\n+- 内容: 予告と失敗位置の照合を共通節と種類別手順の両方に書いていた。判定条件は共通節の参照にそろえ、feature 固有の出力の取り方と返し方だけを種類別手順に残した。\n+- 既存ルール: rules/coding.md「規約の適用範囲」\n+\n+### 4. バグ修正の計画から通常の assert の位置が消えた\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 形の名前: `comment-premise-drift`\n+- 内容: 同じ再現テストに同じ期待値を使う assert が複数あると、失敗の形と値だけでは対象を取り違える。受理表は共通のまま、bugfix では計画した確認箇所と実行結果を照合するよう修正した。\n+- 既存ルール: rules/coding.md「コメントは doc と Why / Why not に絞る」\n+\n+### 5. 共通表が Rust の通常の assert を一部除外した\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 形の名前: `rules-consistency`\n+- 内容: 元の bugfix で認めていた Rust の `assert_ne!` と独自メッセージ付きの assert が初回の表に漏れていた。`assert_ne!` の形式を追加し、独自メッセージは予告と対象 assert の位置が一致するときに限って受理するようにした。\n+- 既存ルール: AGENTS.md「規約の更新」\n+\n+### 6. 同じ箇所で違う値が出た失敗も再現と読めた\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 内容: 2 周目で、位置と共通表の形式だけでは計画どおりの症状か確かめられないと指摘された。再現では計画した箇所と失敗内容の両方を照合するよう明記し、再検証した。\n+- 既存ルール: rules/coding.md「コメントは doc と Why / Why not に絞る」\n+\n+### 7. 手元の厳格 pre-push が一時ディレクトリ名の影響で落ちた\n+\n+- 分類: `harness`\n+- 出どころ: `自己修正`\n+- 内容: 初回の判定表 1 件が、一時ディレクトリ名に含まれる `issue` を既存フックの事前絞り込みが拾ったために失敗した。一時ディレクトリ名だけを変えて再実行し、リポジトリの判定は変えなかった。\n+- 既存ルール: なし\n+\n+### 8. 実装セッションのフックが発火しなかった\n+\n+- 分類: `harness`\n+- 出どころ: `自己修正`\n+- 内容: 元 PR の記録ではカナリアが通過し、実行中マーカーと SessionStart のログがなかった。作業中の禁止操作の有無を見直し、git hooks と同じ厳格 pre-push および Vitest は別途実行して通過した。\n+- 既存ルール: `.claude/skills/implementation-flow/SKILL.md`「push 前の確認」\n+\n+## 手戻り\n+\n+- 計画 v2 で省略経路と前後比較を補った。初回実装 `7ba63e75` の後、`50907a72` で重複・確認箇所・Rust の判定を直し、`d42ee946` で失敗内容の照合を追加した。承認済みの作業区分や対象範囲は変えていない。\n+- 一時ディレクトリ名に起因する失敗を切り分けた後、最終版の厳格 pre-push は 43 項目、Vitest は 6,136 件が通過。ハーネス評価は 27 件が通過した。その他の手戻りや、実装中にフックが止めた操作は不明。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。レビューへの対応は元 PR の差分内で済ませた。マージ後は記録のみとし、規約・フックや集計の起点は変更しない。",
+          "patchLines": 88,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
