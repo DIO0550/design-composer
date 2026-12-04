@@ -18,7 +18,7 @@
     "build-storybook": "storybook build",
     "visual:capture": "node .github/scripts/storybook-visual-regression.mjs capture",
     "visual:compare": "node .github/scripts/storybook-visual-regression.mjs compare",
-    "lint": "oxlint && node .github/scripts/check-max-params.mjs",
+    "lint": "node .github/scripts/run-lint.mjs",
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {

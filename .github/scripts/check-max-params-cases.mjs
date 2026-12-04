@@ -7,11 +7,14 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const Checker = fileURLToPath(new URL("./check-max-params.mjs", import.meta.url));
+const LintRunner = fileURLToPath(new URL("./run-lint.mjs", import.meta.url));
+const CurlyLintConfig = JSON.stringify({ rules: { curly: ["error", "all"] } });
+const MissingBraces = "export function run(value) { if (value) return true; return false; }";
 const ThreeParams = "a: number, b: number, c: number";
 const FourParams = `${ThreeParams}, d: number`;
 const ExcessMessage = "仮引数は最大 3 つまでです。";
 
-function checkFixture(files) {
+function checkFixture(files, args = [Checker]) {
   const root = mkdtempSync(join(tmpdir(), "max-params-cases-"));
   try {
     for (const [path, source] of Object.entries(files)) {
@@ -19,7 +22,7 @@ function checkFixture(files) {
       mkdirSync(dirname(destination), { recursive: true });
       writeFileSync(destination, source);
     }
-    const result = spawnSync(process.execPath, [Checker], { cwd: root, encoding: "utf8" });
+    const result = spawnSync(process.execPath, args, { cwd: root, encoding: "utf8" });
     assert.ifError(result.error);
     assert.equal(result.signal, null);
     return result;
@@ -139,4 +142,43 @@ test("TypeScript の構文が壊れていれば検査エラーになる", () => 
   const result = checkFixture({ "src/broken.ts": "export function broken(" });
   assert.equal(result.status, 2, result.stderr);
   assert.match(result.stderr, /^src\/broken\.ts:1:\d+: 構文エラー TS\d+:/);
+});
+
+test("lint は oxlint に JSON 形式と対象ファイルを渡し、仮引数は src 全体で検査する", () => {
+  const selectedPath = "src/selected file.ts";
+  const files = {
+    ".oxlintrc.json": CurlyLintConfig,
+    "src/excess.ts": `export function run(${FourParams}): number { return a + b + c + d; }`,
+    "src/unselected.js": MissingBraces,
+    [selectedPath]: `export function run(${ThreeParams}): number { return a + b + c; }`,
+  };
+  const result = checkFixture(files, [LintRunner, "--format", "json", selectedPath]);
+  assert.equal(result.status, 1, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.number_of_files, 1);
+  assert.deepEqual(report.diagnostics, []);
+  assert.equal(result.stderr.trim(), `src/excess.ts:1:${files["src/excess.ts"].indexOf("d: number") + 1}: ${ExcessMessage}`);
+});
+
+test("lint は oxlint の失敗を返し、仮引数の検査は実行しない", () => {
+  const files = {
+    ".oxlintrc.json": CurlyLintConfig,
+    "outside.js": MissingBraces,
+  };
+  const result = checkFixture(files, [LintRunner, "--format", "json", "outside.js"]);
+  assert.equal(result.status, 1, result.stderr);
+  const { diagnostics } = JSON.parse(result.stdout);
+  assert.equal(diagnostics.length, 1);
+  assert.match(diagnostics[0].code, /curly/);
+  assert.equal(result.stderr, "");
+});
+
+test("lint は oxlint の JSON 出力を保ち、仮引数の検査エラーを返す", () => {
+  const result = checkFixture(
+    { "outside.js": "export const outside = 1;" },
+    [LintRunner, "--format", "json", "outside.js"],
+  );
+  assert.equal(result.status, 2, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout).diagnostics, []);
+  assert.match(result.stderr, /仮引数の検査に失敗しました: .*ENOENT/);
 });
