@@ -342,13 +342,15 @@ export const Component = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine4(
-          Json.optional(record, "publicProps", (publicProps) =>
-            Json.mapOf(publicProps, PublicPropBinding.fromJson),
-          ),
-          Json.required(record, "type", Json.string),
-          Json.optional(record, "props", Props.fromJson),
-          Json.optional(record, "children", Node.fromJsonArray),
-          (publicProps, type, props, children) => ({
+          [
+            Json.optional(record, "publicProps", (publicProps) =>
+              Json.mapOf(publicProps, PublicPropBinding.fromJson),
+            ),
+            Json.required(record, "type", Json.string),
+            Json.optional(record, "props", Props.fromJson),
+            Json.optional(record, "children", Node.fromJsonArray),
+          ],
+          ([publicProps, type, props, children]) => ({
             type,
             ...(Option.isSome(props) ? { props: props.value } : {}),
             ...(Option.isSome(children) ? { children: children.value } : {}),

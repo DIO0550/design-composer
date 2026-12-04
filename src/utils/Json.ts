@@ -420,10 +420,7 @@ export const Json = {
    * 複数のデコード結果をまとめる。
    * 最初のエラーで打ち切らず、すべてのエラーを集めてから失敗させる。
    *
-   * 引数の数は「まとめる結果の数」そのものなので、
-   * 引数を3つまでに抑える規約(`rules/coding.md`)の例外として個数ごとに用意する。
-   * 各引数は型が異なるため1つの型にまとめられず、可変長にすると
-   * タプル型を通すために `as` が必要になる(こちらも規約違反になる)。
+   * 3 つ以上をまとめるメソッドでは、固定長タプルで入力と組み立て関数の要素の型・順序を揃える。
    *
    * @param a `build` の 1 つ目の引数になる結果
    * @param b `build` の 2 つ目の引数になる結果
@@ -444,143 +441,96 @@ export const Json = {
   },
 
   /**
-   * 3 つのデコード結果をまとめる（打ち切らない理由と個数ごとに用意する理由は `combine2`）。
+   * 3 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
    *
-   * @param a `build` の 1 つ目の引数になる結果
-   * @param b `build` の 2 つ目の引数になる結果
-   * @param c `build` の 3 つ目の引数になる結果
+   * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
-   * @returns すべて成功なら `build` の戻り値の `ok`。1 つでも失敗なら、失敗した結果のエラーを
-   *   引数の順に連ねた `err`
+   * @returns すべて成功なら `build` の戻り値の `ok`。失敗時は `combine2` と同じく入力順のエラーを返す
    */
   combine3<A, B, C, R>(
-    a: JsonDecoded<A>,
-    b: JsonDecoded<B>,
-    c: JsonDecoded<C>,
-    build: (a: A, b: B, c: C) => R,
+    results: readonly [JsonDecoded<A>, JsonDecoded<B>, JsonDecoded<C>],
+    build: (values: readonly [A, B, C]) => R,
   ): JsonDecoded<R> {
-    const allDecoded = Result.isOk(a) && Result.isOk(b) && Result.isOk(c);
-    if (allDecoded) {
-      return Result.ok(build(a.value, b.value, c.value));
-    }
-    return Result.err([
-      ...Json.errorsOf(a),
-      ...Json.errorsOf(b),
-      ...Json.errorsOf(c),
+    const [a, b, c] = results;
+    const prefix = Json.combine2(a, b, (first, second): readonly [A, B] => [
+      first,
+      second,
     ]);
+    return Json.combine2(prefix, c, (values, value) =>
+      build([...values, value]),
+    );
   },
 
   /**
-   * 4 つのデコード結果をまとめる（打ち切らない理由と個数ごとに用意する理由は `combine2`）。
+   * 4 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
    *
-   * @param a `build` の 1 つ目の引数になる結果
-   * @param b `build` の 2 つ目の引数になる結果
-   * @param c `build` の 3 つ目の引数になる結果
-   * @param d `build` の 4 つ目の引数になる結果
+   * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
-   * @returns すべて成功なら `build` の戻り値の `ok`。1 つでも失敗なら、失敗した結果のエラーを
-   *   引数の順に連ねた `err`
+   * @returns すべて成功なら `build` の戻り値の `ok`。失敗時は `combine2` と同じく入力順のエラーを返す
    */
   combine4<A, B, C, D, R>(
-    a: JsonDecoded<A>,
-    b: JsonDecoded<B>,
-    c: JsonDecoded<C>,
-    d: JsonDecoded<D>,
-    build: (a: A, b: B, c: C, d: D) => R,
+    results: readonly [
+      JsonDecoded<A>,
+      JsonDecoded<B>,
+      JsonDecoded<C>,
+      JsonDecoded<D>,
+    ],
+    build: (values: readonly [A, B, C, D]) => R,
   ): JsonDecoded<R> {
-    const allDecoded =
-      Result.isOk(a) && Result.isOk(b) && Result.isOk(c) && Result.isOk(d);
-    if (allDecoded) {
-      return Result.ok(build(a.value, b.value, c.value, d.value));
-    }
-    return Result.err([
-      ...Json.errorsOf(a),
-      ...Json.errorsOf(b),
-      ...Json.errorsOf(c),
-      ...Json.errorsOf(d),
-    ]);
+    const [a, b, c, d] = results;
+    const prefix = Json.combine3([a, b, c], (values) => values);
+    return Json.combine2(prefix, d, (values, value) =>
+      build([...values, value]),
+    );
   },
 
   /**
-   * 5 つのデコード結果をまとめる（打ち切らない理由と個数ごとに用意する理由は `combine2`）。
+   * 5 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
    *
-   * @param a `build` の 1 つ目の引数になる結果
-   * @param b `build` の 2 つ目の引数になる結果
-   * @param c `build` の 3 つ目の引数になる結果
-   * @param d `build` の 4 つ目の引数になる結果
-   * @param e `build` の 5 つ目の引数になる結果
+   * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
-   * @returns すべて成功なら `build` の戻り値の `ok`。1 つでも失敗なら、失敗した結果のエラーを
-   *   引数の順に連ねた `err`
+   * @returns すべて成功なら `build` の戻り値の `ok`。失敗時は `combine2` と同じく入力順のエラーを返す
    */
   combine5<A, B, C, D, E, R>(
-    a: JsonDecoded<A>,
-    b: JsonDecoded<B>,
-    c: JsonDecoded<C>,
-    d: JsonDecoded<D>,
-    e: JsonDecoded<E>,
-    build: (a: A, b: B, c: C, d: D, e: E) => R,
+    results: readonly [
+      JsonDecoded<A>,
+      JsonDecoded<B>,
+      JsonDecoded<C>,
+      JsonDecoded<D>,
+      JsonDecoded<E>,
+    ],
+    build: (values: readonly [A, B, C, D, E]) => R,
   ): JsonDecoded<R> {
-    const allDecoded =
-      Result.isOk(a) &&
-      Result.isOk(b) &&
-      Result.isOk(c) &&
-      Result.isOk(d) &&
-      Result.isOk(e);
-    if (allDecoded) {
-      return Result.ok(build(a.value, b.value, c.value, d.value, e.value));
-    }
-    return Result.err([
-      ...Json.errorsOf(a),
-      ...Json.errorsOf(b),
-      ...Json.errorsOf(c),
-      ...Json.errorsOf(d),
-      ...Json.errorsOf(e),
-    ]);
+    const [a, b, c, d, e] = results;
+    const prefix = Json.combine4([a, b, c, d], (values) => values);
+    return Json.combine2(prefix, e, (values, value) =>
+      build([...values, value]),
+    );
   },
 
   /**
-   * 6 つのデコード結果をまとめる（打ち切らない理由と個数ごとに用意する理由は `combine2`）。
+   * 6 つのデコード結果をまとめる。組み立て関数には成功値をタプルで渡す。
    *
-   * @param a `build` の 1 つ目の引数になる結果
-   * @param b `build` の 2 つ目の引数になる結果
-   * @param c `build` の 3 つ目の引数になる結果
-   * @param d `build` の 4 つ目の引数になる結果
-   * @param e `build` の 5 つ目の引数になる結果
-   * @param f `build` の 6 つ目の引数になる結果
+   * @param results まとめる結果
    * @param build すべて成功したときに値を組み立てる
-   * @returns すべて成功なら `build` の戻り値の `ok`。1 つでも失敗なら、失敗した結果のエラーを
-   *   引数の順に連ねた `err`
+   * @returns すべて成功なら `build` の戻り値の `ok`。失敗時は `combine2` と同じく入力順のエラーを返す
    */
   combine6<A, B, C, D, E, F, R>(
-    a: JsonDecoded<A>,
-    b: JsonDecoded<B>,
-    c: JsonDecoded<C>,
-    d: JsonDecoded<D>,
-    e: JsonDecoded<E>,
-    f: JsonDecoded<F>,
-    build: (a: A, b: B, c: C, d: D, e: E, f: F) => R,
+    results: readonly [
+      JsonDecoded<A>,
+      JsonDecoded<B>,
+      JsonDecoded<C>,
+      JsonDecoded<D>,
+      JsonDecoded<E>,
+      JsonDecoded<F>,
+    ],
+    build: (values: readonly [A, B, C, D, E, F]) => R,
   ): JsonDecoded<R> {
-    const allDecoded =
-      Result.isOk(a) &&
-      Result.isOk(b) &&
-      Result.isOk(c) &&
-      Result.isOk(d) &&
-      Result.isOk(e) &&
-      Result.isOk(f);
-    if (allDecoded) {
-      return Result.ok(
-        build(a.value, b.value, c.value, d.value, e.value, f.value),
-      );
-    }
-    return Result.err([
-      ...Json.errorsOf(a),
-      ...Json.errorsOf(b),
-      ...Json.errorsOf(c),
-      ...Json.errorsOf(d),
-      ...Json.errorsOf(e),
-      ...Json.errorsOf(f),
-    ]);
+    const [a, b, c, d, e, f] = results;
+    const prefix = Json.combine5([a, b, c, d, e], (values) => values);
+    return Json.combine2(prefix, f, (values, value) =>
+      build([...values, value]),
+    );
   },
 
   /**

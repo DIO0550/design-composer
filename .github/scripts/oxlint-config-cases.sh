@@ -24,7 +24,7 @@
 # 終了コードと出力を 1 回だけ標準エラーへ出し、全ケースを broken にする。設定が壊れたとき(診断の行を
 # 出さずに exit 1 で終わる)と oxlint が無いとき(exit 127)は、その一例。
 #
-# 表が見る規則は `no-param-reassign` と `prefer-const` と `no-restricted-imports` と jest の `no-restricted-jest-methods` / `no-hooks` と、
+# 表が見る規則は `max-params`、`no-param-reassign`、`prefer-const`、`no-restricted-imports`、jest の `no-restricted-jest-methods` / `no-hooks` と、
 # `require-to-throw-message` の `off` だけ。`curly` / `max-depth` / `max-lines` / `react/forbid-elements` は
 # 見ない。
 #
@@ -123,6 +123,11 @@ else
 fi
 
 cases="$(cat <<'CASES'
+pass|max-params|関数の仮引数が 3 つなら通る|src/features/probe/index.{ext}|export function probe(a: number, b: number, c: number): number {\n  return a + b + c;\n}
+deny|max-params|関数の仮引数が 4 つなら止まる|src/features/probe/index.{ext}|export function probe(a: number, b: number, c: number, d: number): number {\n  return a + b + c + d;\n}
+deny|max-params|コールバックの仮引数が 4 つなら止まる|src/features/probe/index.{ext}|declare function verify<T>(callback: T): T;\nexport const probe = verify((a: number, b: number, c: number, d: number) => a + b + c + d);
+deny|max-params|コールバック型の仮引数が 4 つなら止まる|src/features/probe/index.{ext}|export type Probe = (a: number, b: number, c: number, d: number) => number;
+pass|max-params|タプルの分割代入は仮引数 1 つとして通る|src/features/probe/index.{ext}|export const probe = ([a, b, c, d]: readonly [number, number, number, number]) => a + b + c + d;
 deny|no-restricted-imports|feature で useEffect を import すると止まる|src/features/probe/index.{ext}|import { useEffect } from "react";\nexport const probe = useEffect;
 deny|no-restricted-imports|feature で useLayoutEffect を import すると止まる|src/features/probe/index.ts|import { useLayoutEffect } from "react";\nexport const probe = useLayoutEffect;
 deny|no-restricted-imports|feature で useInsertionEffect を import すると止まる|src/features/probe/index.ts|import { useInsertionEffect } from "react";\nexport const probe = useInsertionEffect;
