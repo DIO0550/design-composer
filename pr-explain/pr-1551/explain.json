@@ -2,7 +2,7 @@
   "version": 1,
   "pr": 1551,
   "issue": 1548,
-  "sha": "8b01aa4fce56b06fcce3046c249d9dad45ffd3e6",
+  "sha": "52d9a8142ebf98ea6576b9b958d33f13cc295c75",
   "overview": {
     "title": "仮引数の上限を構文検査で守る",
     "lead": "4つ目の仮引数を検査で見つけられます。JSON の読み込みは、結果とエラー順を維持したまま開発側の引数をまとめます。",
@@ -22,6 +22,10 @@
       {
         "text": "固定長タプルで値の型と位置をそろえる。複数のエラーは以前と同じ入力順に並ぶ。",
         "message": "decode"
+      },
+      {
+        "text": "出力形式や対象ファイルを指定しても、以前と同じように lint の実行先へ引数を渡せる。",
+        "message": "launch"
       }
     ],
     "highlights": [
@@ -87,6 +91,12 @@
       "role": "全部が成功すれば値を組み立て、失敗なら入力順にエラーを返す。",
       "change": "個別の引数を固定長タプルにまとめる。",
       "feature": "decode"
+    },
+    {
+      "path": ".github/scripts/run-lint.mjs",
+      "name": "検査の起動処理",
+      "role": "指定された形式とファイルを従来の検査へ渡し、成功後に仮引数を検査する。",
+      "feature": "argument-limit"
     }
   ],
   "actors": [
@@ -108,12 +118,12 @@
     },
     {
       "id": "arity",
-      "from": "package.json",
+      "from": ".github/scripts/run-lint.mjs",
       "to": ".github/scripts/check-max-params.mjs",
       "kind": "cmd",
       "name": "仮引数を検査",
-      "code": "node .github/scripts/check-max-params.mjs",
-      "via": "exec",
+      "code": "import(\"./check-max-params.mjs\")",
+      "via": "call",
       "status": "added"
     },
     {
@@ -125,6 +135,16 @@
       "code": "Json.combine3([Json.required(record, \"shape\", shapeFromJson), …], ([shape, angle, stops]) => ({ shape, angle, stops }))",
       "via": "call",
       "status": "changed"
+    },
+    {
+      "id": "launch",
+      "from": "package.json",
+      "to": ".github/scripts/run-lint.mjs",
+      "kind": "cmd",
+      "name": "指定を引き継いで実行",
+      "code": "node .github/scripts/run-lint.mjs",
+      "via": "exec",
+      "status": "added"
     }
   ],
   "flows": [
@@ -136,6 +156,7 @@
       ],
       "steps": [
         "lint",
+        "launch",
         "arity"
       ],
       "gist": "既存の lint に続けて、仮引数の上限を構文から確かめる。",
@@ -147,6 +168,11 @@
         {
           "status": "added",
           "afterStep": 2,
+          "change": "呼び出し時のオプションとファイルをそのまま渡す。"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
           "change": "4つ目の位置が分かる診断を返す。"
         }
       ]
@@ -180,7 +206,15 @@
         "role": "lint の共通入口。",
         "status": "changed",
         "was": "oxlint",
-        "now": "oxlint && node .github/scripts/check-max-params.mjs"
+        "now": "node .github/scripts/run-lint.mjs"
+      },
+      {
+        "id": "run-lint",
+        "name": "run-lint.mjs",
+        "module": ".github/scripts/run-lint.mjs",
+        "role": "オプションを別々の引数として受け渡す。",
+        "status": "added",
+        "now": "oxlint が成功したときだけ仮引数を検査する"
       },
       {
         "id": "inspect",
@@ -211,10 +245,18 @@
     ],
     "edges": [
       {
-        "id": "lint-edge",
+        "id": "launch-edge",
         "from": "lintcmd",
+        "to": "run-lint",
+        "code": "node .github/scripts/run-lint.mjs",
+        "status": "added",
+        "now": "共通の入口でコマンドを受ける"
+      },
+      {
+        "id": "lint-edge",
+        "from": "run-lint",
         "to": "inspect",
-        "code": "node .github/scripts/check-max-params.mjs",
+        "code": "import(\"./check-max-params.mjs\")",
         "status": "added",
         "now": "追加検査を起動する"
       },
@@ -261,6 +303,20 @@
       "phase": "fin",
       "role": "グラデーションのエラー順を補う",
       "why": "実装をわざと逆順にした検証で分かった、既存テストの穴を閉じる。"
+    },
+    {
+      "sha": "52d9a8142ebf98ea6576b9b958d33f13cc295c75",
+      "phase": "revise",
+      "role": "lint のコマンド互換性を維持する",
+      "why": "追加オプションが別の検査に渡る回帰を修正する。形式・パス・終了コードを確認する。",
+      "notes": [
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "start": 15,
+          "end": 25,
+          "text": "追加引数を配列のまま渡す。通常の検査が失敗したら追加検査に進まない。"
+        }
+      ]
     }
   ],
   "suites": [
@@ -355,6 +411,9 @@
           "artboard-order",
           "gradient-order"
         ]
+      },
+      {
+        "text": "出力形式や対象ファイルを選んで検査する既存の使い方は変わらない。"
       }
     ]
   },
