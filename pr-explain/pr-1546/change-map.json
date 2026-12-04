@@ -1,0 +1,947 @@
+{
+  "version": 2,
+  "pr": 1546,
+  "headBranch": "claude/affectionate-hypatia-7zp3wp",
+  "baseBranch": "main",
+  "mergeBase": "a5daba6245b6cc2d1e0cf218d2bb4dce3f9e3650",
+  "head": "f7b933d7a7e352d47ee2e5264655ebb4c30e8298",
+  "groups": [
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/ObjectEx.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 70,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".gitignore",
+          "changed": false
+        },
+        {
+          "path": "biome-plugins/object-null-guard.grit",
+          "status": "A",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "package.json",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "efe0c3331048ea5c8c9fe63677de119693672bd2",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-04T00:07:08Z",
+      "subject": "🔧 [Config]: #1545 ObjectEx.isObject の書き写しを止める Biome プラグインを足す",
+      "body": "- biome-plugins/object-null-guard.grit を足し、biome.json の plugins から読む。`typeof v === \"object\" && v !== null` とその否定を src/utils/ObjectEx.ts の外で書いた箇所を報告する\n- 判定表 .github/scripts/biome-plugin-cases.sh を足し、pre-push と CI の check ジョブに配線する\n- .claude/hooks/README.md と harness/githooks/README.md の一覧・本数を合わせる\n\n分類 ownership の再発 2 件のうち、pr-1256 指摘 1（同じ判定が IPC の 4 か所に独立にあった）は文字列で白黒が付くので hook にした。前回の介入層は case-law のため候補から外した。\n自前の検出器ではなく linter 設定にしたのは、AST のパターンだけで判定でき、既存の biome check の配線（編集後・push 前・CI）にそのまま乗るため。\n配列まで外す判定（`&& !Array.isArray(v)`）は別の述語なので見ない。main では src/utils/Json.ts と src/libs/document-migration がこの形で、報告すると偽陽性になる。\n再生: pr-1256 のマージ前の head（1705b3d733）で 4 か所すべてを報告し、main では 0 件。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RDcEnYfyZ52mKaNHW",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 2,
+          "patch": "@@ -124,7 +124,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 31 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` のみ `lint-suppress`、`oxlint-config-cases.sh` と `visual-parity-cases.mjs` のみ `check`）\n+- **層 1・層 2 の両方に置く（計 32 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` のみ `lint-suppress`、`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` のみ `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -199,13 +199,17 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n - **テスト規約（#1445、jest プラグインの `no-restricted-jest-methods` / `no-hooks`）**: `src/` 全体と `domains/`・`services/` 向けの 2 段の override で構成。4 つの約束（両 override に `\"plugins\": [\"jest\"]`、オプションは `{メソッド: メッセージ}` 直渡し、2 つ目にも `mock` / `doMock` を併記、2 つ目を後ろに置く）と `*.{ts,tsx,mts,cts}` glob を守る。`no-restricted-imports` か jest 2 規則の override を変更したら `.github/scripts/oxlint-config-cases.sh` にケースを足す\n - **引数再代入・`prefer-const`（トップレベル `rules`）**: `no-param-reassign`（`props: true`）と `prefer-const` を `error` で置く。`post-edit-lint.sh` の `--fix` パスのみ `typeof` の型狭小化を防ぐため `-A prefer-const` で除外し、直後の診断パス・push 前・CI で検出する\n \n+### `biome-plugins/` の GritQL プラグイン\n+\n+- **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n+\n ## 動作確認\n \n **終了コードまで見る。** 層 1（CI）と層 2（`pre-push`）は終了コードだけが配線のため、確認コマンドには `; echo \"exit=$?\"` を付ける。例外として PreToolUse の deny（カナリア含む）は JSON 出力 + `exit 0` で判定する。カナリアのケースはコマンド直書きだと自身が deny されるためファイル（`lib/canary-cases.sh`）に置く。\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 43 本（判定表 31 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 44 本（判定表 32 本を含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 28,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 70,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,70 @@\n+#!/usr/bin/env bash\n+#\n+# Biome の GritQL プラグイン（`biome-plugins/`）の判定表。ケースごとに 1 ファイルを置いて実物の Biome で\n+# lint し、deny / pass / miss が期待どおりかを 1 コマンドで確かめる。\n+#\n+# 使い方: bash .github/scripts/biome-plugin-cases.sh\n+# 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら判定が変わっている。\n+#\n+# **表を置くのは、プラグインの誤りが「黙って何も止めない」形で現れるから。** パターンの綴りの誤りでも\n+# Biome はエラーを出さず、`src` に違反が無い限り `pnpm exec biome check` は緑のまま残る。\n+#\n+# ケースごとに `$work` へ実物の `biome.json` と `biome-plugins/` を写し、`src/` の下にファイルを 1 つ置いて\n+# `biome lint` を走らせる。判定は終了コードと見出し `plugin` の突き合わせ（`cases-report.sh` の `decide`）。\n+# 置くファイルの中身は `printf '%b'` で書く（`\\n` が改行になる）。\n+#\n+# 表は `期待|ケース名|置くパス|中身` の 1 行 1 ケース。\n+#\n+# | 期待 | 意味 |\n+# | --- | --- |\n+# | `deny` | プラグインの診断として報告してほしい |\n+# | `pass` | 報告してはいけない（誤検知したら信用を失う側） |\n+# | `miss` | **意図した取りこぼし。** プラグインが見ない書き方 |\n+set -uo pipefail\n+\n+scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+repo_root=\"$(cd \"$scripts_dir/../..\" && pwd)\"\n+biome_bin=\"$repo_root/node_modules/.bin/biome\"\n+work=\"$(mktemp -d)\" || exit 1\n+trap 'rm -rf \"$work\"' EXIT\n+\n+source \"$repo_root/.claude/hooks/lib/cases-report.sh\"\n+\n+# 1 ケース分のファイルを置いて Biome を走らせ、`decide` で pass / deny / broken を決める。\n+#\n+# $1 置くパス（`$work` からの相対）\n+# $2 中身（`printf '%b'` で書く）\n+verdict() {\n+  local path=\"$1\" body=\"$2\" output status\n+  rm -rf \"${work:?}/src\"\n+  mkdir -p \"$work/$(dirname \"$path\")\"\n+  printf '%b' \"$body\" >\"$work/$path\"\n+  output=\"$(cd \"$work\" && \"$biome_bin\" lint --max-diagnostics=none \"$path\" 2>&1)\" && status=0 || status=$?\n+  decide \"$output\" \"$status\" \"^${path}:[0-9]+:[0-9]+ plugin \"\n+}\n+\n+cp \"$repo_root/biome.json\" \"$work/biome.json\"\n+cp -r \"$repo_root/biome-plugins\" \"$work/biome-plugins\"\n+# `vcs.useIgnoreFile` が git の作業ツリーと `.gitignore` を探すので、一時フォルダにも両方を置く。\n+git -C \"$work\" init -q\n+: >\"$work/.gitignore\"\n+\n+cases_before=$cases_reported\n+while IFS='|' read -r expected label path body; do\n+  [ -n \"$path\" ] || continue\n+  report \"$expected\" \"$(normalize_miss \"$expected\" \"$(verdict \"$path\" \"$body\")\")\" \"$label\"\n+done <<'CASES'\n+deny|`typeof v === \"object\" && v !== null` を書き写した(#1256 の再発形)|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === \"object\" && v !== null;\\n\n+deny|否定の形(`!==` と `=== null` を論理和でつなぐ)を書き写した|src/libs/ipc/index.ts|export const f = (v: unknown) => {\\n  if (typeof v !== \"object\" || v === null) {\\n    return 0;\\n  }\\n  return 1;\\n};\\n\n+deny|.tsx の中で書き写した|src/features/x/components/y/index.tsx|export const f = (v: unknown) => typeof v === \"object\" && v !== null;\\n\n+deny|配列を外す判定が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === \"object\" && v !== null && !Array.isArray(w);\\n\n+pass|`ObjectEx.isObject` の定義そのもの|src/utils/ObjectEx.ts|export const isObject = (v: unknown) => typeof v === \"object\" && v !== null;\\n\n+pass|`ObjectEx.isObject` を通している|src/libs/ipc/index.ts|import { ObjectEx } from \"@/utils/ObjectEx\";\\nexport const f = (v: unknown) => ObjectEx.isObject(v);\\n\n+pass|配列まで外す判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === \"object\" && v !== null && !Array.isArray(v);\\n\n+pass|配列まで外す否定の判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== \"object\" || v === null || Array.isArray(v);\\n\n+pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === \"object\" && w !== null;\\n\n+miss|順序を入れ替えた `v !== null && typeof v === \"object\"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === \"object\";\\n\n+CASES\n+report_cases_ran CASES \"$cases_before\"\n+\n+exit \"$cases_failed\"",
+          "patchLines": 71,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -55,6 +55,10 @@ jobs:\n       - name: oxlint の設定の判定表\n         run: bash .github/scripts/oxlint-config-cases.sh\n \n+      # 実物の Biome を node_modules から呼ぶので、oxlint の設定の判定表と同じくここに置く。\n+      - name: Biome のプラグインの判定表\n+        run: bash .github/scripts/biome-plugin-cases.sh\n+\n       - name: UI 案と Storybook の画像比較の判定表\n         run: node .github/scripts/visual-parity-cases.mjs\n ",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": "biome-plugins/object-null-guard.grit",
+          "status": "A",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,18 @@\n+// `null` でないオブジェクトかの判定を、`ObjectEx.isObject` を通さずに書き写した箇所を報告する。\n+// 配列まで外す判定（`&& !Array.isArray(...)`）は別の述語なので見ない。\n+language js\n+\n+or {\n+  `typeof $value === \"object\" && $value !== null`,\n+  `typeof $value !== \"object\" || $value === null`\n+} as $guard where {\n+  not $filename <: r\".*src/utils/ObjectEx\\.ts\",\n+  not $guard <: within or {\n+    `$guard && !Array.isArray($value)`,\n+    `$guard || Array.isArray($value)`\n+  },\n+  register_diagnostic(\n+    span=$guard,\n+    message=\"`null` でないオブジェクトかの判定は `ObjectEx.isObject`（src/utils/ObjectEx.ts）を通してください（判例 utils-form）。\"\n+  )\n+}",
+          "patchLines": 19,
+          "truncated": false
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -15,6 +15,7 @@\n       \".devcontainer/**/*.json\"\n     ]\n   },\n+  \"plugins\": [\"./biome-plugins/object-null-guard.grit\"],\n   \"formatter\": {\n     \"enabled\": true,\n     \"indentStyle\": \"space\",",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -17,13 +17,13 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 43 本）\n+### `pre-push` が呼ぶ検査一覧（計 44 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n | 型・lint・規約検査（9 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n | 差分ベース検査と判定表（3 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.github/scripts/check-added-cases.sh` |\n-| 検出器・フックの判定表（18 本） | oxlint の設定 / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/oxlint-config-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n+| 検出器・フックの判定表（19 本） | oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n@@ -42,7 +42,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 31 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 32 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n ",
+          "patchLines": 25,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -24,8 +24,9 @@ pnpm_usable || skip_following_checks \"pnpm / node_modules が無い\"\n run_check \"typecheck\" pnpm run typecheck\n run_check \"oxlint\" pnpm run lint\n run_check \"biome\" pnpm exec biome check\n-# .oxlintrc.json の判定表。node_modules の oxlint を呼ぶので、ここに置く。\n+# .oxlintrc.json と biome-plugins/ の判定表。node_modules の oxlint / Biome を呼ぶので、ここに置く。\n run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-cases.sh\n+run_check \"Biome のプラグインの判定表\" bash .github/scripts/biome-plugin-cases.sh\n resume_checks\n \n run_check \"テスト規約\" bash .claude/hooks/lib/test-rules-scan.sh src",
+          "patchLines": 11,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "f7b933d7a7e352d47ee2e5264655ebb4c30e8298",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-04T00:15:23Z",
+      "subject": "🔧 [Config]: #1545 PR 解説の色付け表で .grit を色を付けない側に入れる",
+      "body": "- check-pr-explain-template.py の NotHighlighted に grit を足す\n\nbiome-plugins/ の .grit を追跡したことで、追跡拡張子の網羅検査（--tracked）が落ちた。\nGritQL は解説ページの言語表に対応する色付けが無いので、色を付けない側に置く。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RDcEnYfyZ52mKaNHW",
+      "files": [
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -81,7 +81,7 @@ Policy = {\n \n # 色を付けない拡張子。ここにも `LanguageByExtension` にも無い拡張子が追跡ファイルに現れたら違反にする\n # (`.rs` が表に無いまま Rust の差分が無彩色で出ていた)。\n-NotHighlighted = frozenset({\"md\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\"})\n+NotHighlighted = frozenset({\"md\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n \n LanguageTable = re.compile(r\"const LanguageByExtension = \\{([^}]*)\\}\")\n TableKey = re.compile(r\"(\\w+)\\s*:\")",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".gitignore",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "biome.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/utils/ObjectEx.ts",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-pr-explain-template-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/object-null-guard.grit",
+      "to": "src/utils/ObjectEx.ts",
+      "status": "added"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "vite.config.ts",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
