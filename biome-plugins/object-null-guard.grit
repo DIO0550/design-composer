@@ -1,0 +1,18 @@
+// `null` でないオブジェクトかの判定を、`ObjectEx.isObject` を通さずに書き写した箇所を報告する。
+// 配列まで外す判定（`&& !Array.isArray(...)`）は別の述語なので見ない。
+language js
+
+or {
+  `typeof $value === "object" && $value !== null`,
+  `typeof $value !== "object" || $value === null`
+} as $guard where {
+  not $filename <: r".*src/utils/ObjectEx\.ts",
+  not $guard <: within or {
+    `$guard && !Array.isArray($value)`,
+    `$guard || Array.isArray($value)`
+  },
+  register_diagnostic(
+    span=$guard,
+    message="`null` でないオブジェクトかの判定は `ObjectEx.isObject`（src/utils/ObjectEx.ts）を通してください（判例 utils-form）。"
+  )
+}

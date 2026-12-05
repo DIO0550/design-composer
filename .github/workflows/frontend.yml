@@ -58,6 +58,10 @@ jobs:
       - name: oxlint の設定の判定表
         run: bash .github/scripts/oxlint-config-cases.sh
 
+      # 実物の Biome を node_modules から呼ぶので、oxlint の設定の判定表と同じくここに置く。
+      - name: Biome のプラグインの判定表
+        run: bash .github/scripts/biome-plugin-cases.sh
+
       - name: UI 案と Storybook の画像比較の判定表
         run: node .github/scripts/visual-parity-cases.mjs
 
