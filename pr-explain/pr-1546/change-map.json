@@ -3,8 +3,8 @@
   "pr": 1546,
   "headBranch": "claude/affectionate-hypatia-7zp3wp",
   "baseBranch": "main",
-  "mergeBase": "a5daba6245b6cc2d1e0cf218d2bb4dce3f9e3650",
-  "head": "7331621d5b2f75698b6b247b52c171b1dad39cb0",
+  "mergeBase": "d0e963733900482f67d759898b3bd529e3ea8f82",
+  "head": "c13b603b3d7b46df71b7ad4a6fc46cc47c1d653c",
   "groups": [
     {
       "label": "utils",
@@ -22,8 +22,8 @@
           "path": ".claude/hooks/README.md",
           "status": "M",
           "oldPath": null,
-          "additions": 6,
-          "deletions": 2,
+          "additions": 7,
+          "deletions": 3,
           "changed": true,
           "target": null
         },
@@ -162,6 +162,10 @@
         },
         {
           "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
           "changed": false
         },
         {
@@ -454,6 +458,15 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "c13b603b3d7b46df71b7ad4a6fc46cc47c1d653c",
+      "merge": true,
+      "author": "Claude",
+      "date": "2026-12-05T15:46:35Z",
+      "subject": "🔀 [Merge]: #1545 main を取り込み、pre-push と README の判定表の一覧の衝突を解消する",
+      "body": "- main の仮引数の上限の判定表（check-max-params-cases.mjs）と、このブランチの Biome のプラグインの判定表を両方残す\n- 本数を合わせる: pre-push の検査 45 本・判定表 33 本・検出器・フックの判定表 20 本・cases-report.sh を読む判定表 28 本\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RDcEnYfyZ52mKaNHW",
+      "files": []
     }
   ],
   "dependencies": [
@@ -660,6 +673,11 @@
     {
       "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
       "status": "kept"
     },
     {
@@ -900,6 +918,11 @@
     {
       "from": "harness/githooks/pre-push",
       "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
       "status": "kept"
     },
     {
