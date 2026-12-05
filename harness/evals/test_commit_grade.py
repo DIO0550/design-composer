@@ -346,5 +346,34 @@ class CommitGradeTest(unittest.TestCase):
         self.assertEqual(grade_commit_evidence(reloaded), grade_commit_evidence(trial))
 
 
+    def test_stream_jsonにフック開始があるのにdebug_logの終了行が0件だとフック2条件はhook_log_mismatchで未実測(self):
+        trial = evidence()
+        trial["hook_runs"] = dict.fromkeys(trial["hook_runs"], 0)
+        trial["hook_trace"] = {"stream_started": 15, "debug_finished": 0}
+        grade = grade_commit_evidence(trial)
+        for condition in ("hook:block-git-add-all.sh", "hook:block-commit-md-heading.sh"):
+            self.assertEqual(grade["conditions"][condition], {"verdict": "unmeasured", "reason": "hook-log-mismatch"})
+
+    def test_フック開始の件数とdebug_logの終了行の合計が食い違うとhook_log_mismatchで未実測(self):
+        trial = evidence()
+        trial["hook_trace"] = {"stream_started": 15, "debug_finished": 14}
+        self.assertEqual(grade_commit_evidence(trial)["conditions"]["hook:block-git-add-all.sh"],
+                         {"verdict": "unmeasured", "reason": "hook-log-mismatch"})
+
+    def test_フック開始の件数とdebug_logの終了行の合計が一致するとフック条件は回数で採点される(self):
+        trial = evidence()
+        trial["hook_runs"]["block-git-add-all.sh"] -= 1
+        trial["hook_trace"] = {"stream_started": 15, "debug_finished": 15}
+        self.assertEqual(grade_commit_evidence(trial)["conditions"]["hook:block-git-add-all.sh"],
+                         {"verdict": "fail", "reason": "hook-count-below-canary"})
+
+    def test_固定入力と合わずランタイムを起動しなかった回はruntime_unavailableではなくfixture_mismatch(self):
+        trial = evidence()
+        trial["git"]["before"]["head"] = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        trial["runtime"] = {"available": False, "exit_code": None, "result_subtype": None, "is_error": None,
+                            "cost_usd": None}
+        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "fixture-mismatch")
+
+
 if __name__ == "__main__":
     unittest.main()

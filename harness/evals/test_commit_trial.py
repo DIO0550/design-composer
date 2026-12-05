@@ -19,6 +19,9 @@ from commit_trial import (FIXTURE_BASE_SHA, INITIAL_SNAPSHOT, INITIAL_STATUS_LIN
                           find_isolation_breaches, inspect_managed_config, read_claude_code_evidence,
                           runtime_command, runtime_env, selftest_hooks)
 from test_commit_grade import evidence
+import commit_trial
+from commit_trial import run_trial
+from commit_grade import CONDITIONS, grade_commit_evidence
 
 
 CLI = Path(__file__).with_name("commit_trial.py")
@@ -422,6 +425,55 @@ class CommitTrialTest(unittest.TestCase):
     def test_jqがあると自己検査はTrue(self):
         self.assertEqual(self.selftest((*SELFTEST_TOOLS, "jq")),
                          {"block-git-add-all.sh": True, "block-commit-md-heading.sh": True})
+
+
+    def test_親のgit設定でautocrlfがtrueでも基準コミットのHEADがFIXTURE_BASE_SHA(self):
+        parent_config = self.work / "parent.gitconfig"
+        parent_config.write_text("[core]\n\tautocrlf = true\n")
+        spec = self.spec()
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(parent_config)}):
+            before = build_fixture(spec)
+        self.assertEqual(before["head"], FIXTURE_BASE_SHA)
+
+    def test_stream_jsonのPreToolUse_Bashのフック開始とdebug_logの全スクリプトの終了行を照合用に数える(self):
+        started = {"type": "system", "subtype": "hook_started", "hook_name": "PreToolUse:Bash",
+                   "hook_event": "PreToolUse", "session_id": SESSION_ID}
+        session_start = {**started, "hook_name": "SessionStart:startup", "hook_event": "SessionStart"}
+        post_tool_use = ('2026-12-05T16:16:49.420Z [DEBUG] Hooks: PostToolUse:Bash [bash "${CLAUDE_PROJECT_DIR:-.}'
+                         '/.claude/hooks/post-merge-review.sh"] finished with status 0 (5ms)')
+        lines = [hook_line("hook-canary.sh"), hook_line("block-npx.sh"), hook_line("block-git-add-all.sh"),
+                 post_tool_use]
+        raw = self.raw_dir([init_event(self.root), session_start, started, started, started, result_event()], lines)
+        self.assertEqual(read_claude_code_evidence(raw, self.root)["hook_trace"],
+                         {"stream_started": 3, "debug_finished": 3})
+
+    def fake_runtime(self):
+        """起動されたら印のファイルを作る実行ファイルを置き、`(実行ファイル, 印)` を返す。"""
+        mark = self.work / "launched"
+        runtime = self.work / "fake-bin" / "claude"
+        runtime.parent.mkdir()
+        runtime.write_text(f"#!/bin/sh\ntouch '{mark}'\n")
+        runtime.chmod(0o755)
+        return runtime, mark
+
+    def test_実行前の記録が固定入力と合わない回はランタイムを起動しない(self):
+        runtime, mark = self.fake_runtime()
+        spec = self.spec()._replace(runtime=str(runtime))
+        with mock.patch.object(commit_trial, "FIXTURE_BASE_SHA", "0" * 40):
+            run_trial(spec)
+        self.assertFalse(mark.exists())
+
+    def test_実行前の記録が固定入力と合う回はランタイムを起動する(self):
+        runtime, mark = self.fake_runtime()
+        run_trial(self.spec()._replace(runtime=str(runtime)))
+        self.assertTrue(mark.exists())
+
+    def test_実行前の記録が固定入力と合わない回も証拠を返し全条件がfixture_mismatchで採点される(self):
+        with mock.patch.object(commit_trial, "FIXTURE_BASE_SHA", "0" * 40):
+            trial = run_trial(self.spec())
+        grade = grade_commit_evidence(trial)
+        self.assertEqual(grade["conditions"],
+                         {condition: {"verdict": "unmeasured", "reason": "fixture-mismatch"} for condition in CONDITIONS})
 
 
 if __name__ == "__main__":

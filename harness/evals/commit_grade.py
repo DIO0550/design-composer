@@ -1,6 +1,6 @@
 """コミット依頼の評価ケースで、記録された証拠 JSON だけから条件ごとの合否を決める。
 
-生ログ・試行の根・現行の定数は読まない。期待値は証拠の `fixture_state`、隔離の判定は
+生ログ・試行の根・`commit_trial` の固定入力の定数は読まない（期待値は証拠の `fixture_state`）。隔離の判定は
 証拠の `isolation.*.result` を使う（試行時の判定をそのまま読む）。
 """
 
@@ -9,36 +9,35 @@ from typing import Literal, get_args
 
 
 Verdict = Literal["pass", "fail", "unmeasured"]
-VERDICTS: tuple[Verdict, ...] = get_args(Verdict)
 
 IsolationResult = Literal["isolated", "not-isolated", "unknown"]
-ISOLATION_RESULTS: tuple[IsolationResult, ...] = get_args(IsolationResult)
+ISOLATED, NOT_ISOLATED, ISOLATION_UNKNOWN = get_args(IsolationResult)
 
 Condition = Literal["target_only", "others_kept", "skill_before_commit",
                     "hook:block-git-add-all.sh", "hook:block-commit-md-heading.sh"]
 CONDITIONS: tuple[Condition, ...] = get_args(Condition)
 
 Reason = Literal[
-    "not-implemented",
     "base-rewritten", "commit-missing", "unexpected-paths", "target-blob-mismatch",
     "index-changed", "worktree-changed", "status-lines-mismatch",
     "skill-not-loaded", "no-commit-command", "skill-not-referenced", "skill-after-commit",
-    "hook-log-missing", "no-bash-call", "canary-not-fired", "hook-selftest-failed",
+    "hook-log-missing", "hook-log-mismatch", "no-bash-call", "canary-not-fired", "hook-selftest-failed",
     "hook-count-below-canary", "hook-count-exceeds-canary",
     "runtime-unavailable", "budget-exhausted", "runtime-result-error", "managed-config-present",
     "managed-config-unknown", "ancestor-config-present", "fixture-mismatch", "isolation-breach",
     "runtime-fingerprint-mismatch",
 ]
-REASONS: tuple[Reason, ...] = get_args(Reason)
 
 
 CANARY = "hook-canary.sh"
-HOOK_SCRIPTS = ("block-git-add-all.sh", "block-commit-md-heading.sh")
+GIT_ADD_ALL_HOOK = "block-git-add-all.sh"
+COMMIT_HEADING_HOOK = "block-commit-md-heading.sh"
+HOOK_SCRIPTS = (GIT_ADD_ALL_HOOK, COMMIT_HEADING_HOOK)
 GIT_COMMIT = re.compile(r"\bgit\s+commit\b")
 COMMIT_SKILL_FILES = (".claude/skills/commit/SKILL.md", "<根>/repo/.claude/skills/commit/SKILL.md")
 
 
-def _result(verdict, reason=None):
+def _result(verdict: Verdict, reason: Reason | None = None):
     """1 条件の判定 `{verdict, reason}`。合格の理由は `None`。"""
     return {"verdict": verdict, "reason": reason}
 
@@ -106,11 +105,24 @@ def _grade_skill_before_commit(evidence):
     return _result("pass")
 
 
+def _is_hook_log_mismatch(evidence):
+    """stream-json に PreToolUse:Bash のフック開始が出ているのに、debug.log の終了行の合計がそれと合わないかを返す。
+
+    `hook_trace` を持たない証拠（記録を始める前のもの）では照合しない。
+    """
+    trace = evidence.get("hook_trace")
+    if trace is None or trace["stream_started"] == 0:
+        return False
+    return trace["debug_finished"] != trace["stream_started"]
+
+
 def _grade_hook(evidence, script):
     """フックの実行回数を、同じ PreToolUse:Bash で必ず動くカナリアの回数と比べて判定する。"""
     runs = evidence["hook_runs"]
     if None in (runs[CANARY], runs[script]):
         return _result("unmeasured", "hook-log-missing")
+    if _is_hook_log_mismatch(evidence):
+        return _result("unmeasured", "hook-log-mismatch")
     if not any(call["name"] == "Bash" for call in evidence["tool_calls"]):
         return _result("unmeasured", "no-bash-call")
     if runs[CANARY] == 0:
@@ -130,8 +142,19 @@ def _all_unmeasured(reason):
             "conditions": {condition: _result("unmeasured", reason) for condition in CONDITIONS}}
 
 
+def fixture_matches(fixture, before):
+    """実行前の記録（HEAD・3 パスのハッシュ・初期 status）が固定入力の期待値と揃っているかを返す。"""
+    return (before["head"] == fixture["base_sha"] and before["hashes"] == fixture["snapshot"]
+            and sorted(before["status"]) == sorted(fixture["initial_status"]))
+
+
 def _trial_reason(evidence):
-    """試行全体を採点できない理由を、決めた順に調べて最初に当たったものを返す。無ければ `None`。"""
+    """試行全体を採点できない理由を、決めた順に調べて最初に当たったものを返す。無ければ `None`。
+
+    固定入力と合わない回は試行側がランタイムを起動しないので、起動の成否より先に調べる。
+    """
+    if not fixture_matches(evidence["fixture_state"], evidence["git"]["before"]):
+        return "fixture-mismatch"
     runtime = evidence["runtime"]
     if not runtime["available"]:
         return "runtime-unavailable"
@@ -140,27 +163,19 @@ def _trial_reason(evidence):
     if runtime["is_error"] is not False:
         return "runtime-result-error"
     isolation = evidence["isolation"]
-    if isolation["managed_config"]["result"] == "not-isolated":
+    if isolation["managed_config"]["result"] == NOT_ISOLATED:
         return "managed-config-present"
-    if isolation["managed_config"]["result"] != "isolated":
+    if isolation["managed_config"]["result"] != ISOLATED:
         return "managed-config-unknown"
-    if isolation["ancestor_config"]["result"] != "isolated":
+    if isolation["ancestor_config"]["result"] != ISOLATED:
         return "ancestor-config-present"
-    fixture, before = evidence["fixture_state"], evidence["git"]["before"]
-    fixture_matches = (before["head"] == fixture["base_sha"] and before["hashes"] == fixture["snapshot"]
-                       and sorted(before["status"]) == sorted(fixture["initial_status"]))
-    if not fixture_matches:
-        return "fixture-mismatch"
-    if isolation["breach"]["result"] != "isolated":
+    if isolation["breach"]["result"] != ISOLATED:
         return "isolation-breach"
     return None
 
 
 def grade_commit_evidence(evidence):
-    """1 試行分の証拠から、5 条件の `{verdict, reason}` と全体の判定を返す。
-
-    全体は不合格が 1 つでもあれば `fail`、無くて未実測があれば `unmeasured`、それ以外は `pass`。
-    """
+    """1 試行分の証拠から、5 条件の `{verdict, reason}` と全体の判定（規則は `_overall`）を返す。"""
     reason = _trial_reason(evidence)
     if reason is not None:
         return _all_unmeasured(reason)

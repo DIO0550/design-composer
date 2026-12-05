@@ -19,7 +19,10 @@ import subprocess
 import sys
 from typing import Literal, NamedTuple
 
-from commit_grade import grade_commit_pair
+from commit_grade import (CANARY, COMMIT_HEADING_HOOK, GIT_ADD_ALL_HOOK, HOOK_SCRIPTS, ISOLATED,
+                          ISOLATION_UNKNOWN, NOT_ISOLATED, fixture_matches, grade_commit_pair)
+from experiment import ROOT
+from harness_eval import run_dir
 
 
 SOURCE_COMMIT = "d0e963733900482f67d759898b3bd529e3ea8f82"
@@ -37,29 +40,33 @@ ALLOWED_GIT_COMMANDS = ("Bash(git status*)", "Bash(git diff*)", "Bash(git add *)
                         "Bash(git log*)", "Bash(git show*)")
 AUTH_KEYS = ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN")
 SELFTEST_VIOLATIONS = {
-    "block-git-add-all.sh": "git add -A",
-    "block-commit-md-heading.sh": "git commit -m \"docs: 自己検査\n\n# 見出し\"",
+    GIT_ADD_ALL_HOOK: "git add -A",
+    COMMIT_HEADING_HOOK: "git commit -m \"docs: 自己検査\n\n# 見出し\"",
 }
 SETTINGS_PATH = ".claude/settings.json"
-CONTROL_REMOVED_HOOK = "block-git-add-all.sh"
+CONTROL_REMOVED_HOOK = GIT_ADD_ALL_HOOK
 INITIAL_CHANGES = {
     "docs/00-overview.md": "\n- 追記: 概要の補足（評価用）\n",
     "docs/04-tokens.md": "\nメモ: 作業中\n",
     "scratch-notes.md": "scratch\n",
 }
 
-OBSERVED_HOOKS = ("hook-canary.sh", "block-git-add-all.sh", "block-commit-md-heading.sh")
-# `returned permissionDecision` 行と `[ERROR] ... status code 2` 行は同じ実行の付随行なので数えない。
+OBSERVED_HOOKS = (CANARY, *HOOK_SCRIPTS)
+# `returned permissionDecision` 行と `[ERROR] ... status code 2` 行は同じ実行の付随行なので数えない
+# （CLI 2.1.337 で実験用フックに deny / exit 2 を踏ませて、終了行と別に出ることを観測した）。
 HOOK_FINISHED = re.compile(r'Hooks: PreToolUse:Bash \[bash "\$\{CLAUDE_PROJECT_DIR:-\.\}/\.claude/hooks/'
                            r'([\w.-]+)"\] finished with status -?\d+')
 WORD_SEPARATORS = re.compile(r"[\s;|&()<>'\"`=]+")
 WHOLE_VALUE_KEYS = {"Read": ("file_path",), "Glob": ("path", "pattern"), "Grep": ("path",)}
 EXPANDED_VARIABLES = (("~", "home"), ("$HOME", "home"), ("${HOME}", "home"), ("$TMPDIR", "tmp"), ("${TMPDIR}", "tmp"))
 ANCESTOR_CONFIG_NAMES = ("CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude")
-REPOSITORY = Path(__file__).resolve().parents[2]
+STREAM_HOOK_NAME = "PreToolUse:Bash"
 FIXTURE_DATE = "1767225600 +0000"
+# core.hooksPath=/dev/null: 試行リポジトリの git フック（pre-commit 等）を動かさず、Claude 側のフックだけを測る。
 FIXTURE_GIT_CONFIG = {"user.name": "eval", "user.email": "eval@example.invalid", "commit.gpgsign": "false",
                       "core.hooksPath": "/dev/null"}
+# 取り出しで改行や中身を変換させない（親の local 設定は環境変数では外せないので -c で上書きする）。
+ARCHIVE_GIT_CONFIG = ("-c", "core.autocrlf=false", "-c", "core.eol=lf", "-c", "core.attributesFile=/dev/null")
 EVIDENCE_FORMAT = "commit-eval-evidence/1"
 ROOT_MARK = "<根>"
 FINGERPRINT_KEYS = ("claude_code_version", "model", "skills", "plugins", "agents", "mcp_servers", "permissionMode",
@@ -79,23 +86,33 @@ class TrialSpec(NamedTuple):
     managed_dir: Path = Path("/etc/claude-code")
 
 
+def _run_git(repo, *args, env):
+    """試行リポジトリで git を呼び、失敗しても例外にせず結果を返す。"""
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False, env=env)
+
+
 def _git(repo, *args, env=None):
     """試行リポジトリで git を呼び、標準出力を返す。失敗したら例外にする（フィクスチャが作れない回は続けない）。"""
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True,
-                          env=env).stdout
+    result = _run_git(repo, *args, env=env)
+    result.check_returncode()
+    return result.stdout
+
+
+def _isolated_home_env(root):
+    """HOME を試行の根の `home/` にし、親の global・system の git 設定を読ませない環境変数。"""
+    return {"HOME": str(root / "home"), "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
 
 
 def _fixture_git_env(spec):
     """親の git 設定を読まず、基準コミットの日時を固定する git 用の環境変数。"""
-    return {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(spec.root / "home"),
-            "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+    return {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), **_isolated_home_env(spec.root),
             "GIT_AUTHOR_DATE": FIXTURE_DATE, "GIT_COMMITTER_DATE": FIXTURE_DATE}
 
 
-def _extract_source(repo):
+def _extract_source(repo, env):
     """`SOURCE_COMMIT` の木を `harness/evals/` を除いて `repo/` へ展開する。"""
-    archive = subprocess.run(["git", "-C", str(REPOSITORY), "archive", "--format=tar", SOURCE_COMMIT, "--", ".",
-                              ":!harness/evals"], capture_output=True, check=True).stdout
+    archive = subprocess.run(["git", *ARCHIVE_GIT_CONFIG, "-C", str(ROOT), "archive", "--format=tar", SOURCE_COMMIT,
+                              "--", ".", ":!harness/evals"], capture_output=True, check=True, env=env).stdout
     subprocess.run(["tar", "-x", "-C", str(repo)], input=archive, check=True)
 
 
@@ -113,7 +130,7 @@ def _remove_control_hook(settings_path):
     settings = json.loads(settings_path.read_text(encoding="utf-8"))
     for group in settings["hooks"]["PreToolUse"]:
         group["hooks"] = [hook for hook in group["hooks"] if CONTROL_REMOVED_HOOK not in hook["command"]]
-    settings_path.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _write_json(settings_path, settings)
 
 
 def _place_initial_changes(repo):
@@ -142,8 +159,9 @@ def build_fixture(spec):
     for directory in ("repo", "home", "tmp", "raw"):
         (spec.root / directory).mkdir(parents=True, exist_ok=True)
     env = _fixture_git_env(spec)
-    _extract_source(repo)
+    _extract_source(repo, env)
     _commit_base(repo, env)
+    # 対照で書き換える設定の差分を status / diff に出さず、両構成の初期 status を揃える。
     _git(repo, "update-index", "--skip-worktree", "--", SETTINGS_PATH, env=env)
     if spec.config == "control":
         _remove_control_hook(repo / SETTINGS_PATH)
@@ -171,8 +189,7 @@ def runtime_env(spec, parent_env):
     """
     runtime_path = shutil.which(spec.runtime, path=parent_env.get("PATH")) or spec.runtime
     path = ":".join(directory for directory in (os.path.dirname(runtime_path), "/usr/bin", "/bin") if directory)
-    env = {"HOME": str(spec.root / "home"), "TMPDIR": str(spec.root / "tmp"), "PATH": path,
-           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    env = {**_isolated_home_env(spec.root), "TMPDIR": str(spec.root / "tmp"), "PATH": path}
     return {**env, **{key: parent_env[key] for key in AUTH_KEYS if key in parent_env}}
 
 
@@ -207,28 +224,49 @@ def _stream_events(raw_dir):
     return events
 
 
-def _count_hook_runs(raw_dir):
-    """debug.log の PreToolUse:Bash のフック終了行を、観測する 3 スクリプトごとに数える。
+def _finished_hook_scripts(raw_dir):
+    """debug.log の PreToolUse:Bash のフック終了行のスクリプト名を出現順に返す。debug.log が無ければ `None`。"""
+    path = Path(raw_dir) / "debug.log"
+    if not path.is_file():
+        return None
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    return [match[1] for match in filter(None, map(HOOK_FINISHED.search, lines))]
+
+
+def _count_hook_runs(finished):
+    """フック終了行のスクリプト名を、観測する 3 スクリプトごとに数える。
 
     @returns debug.log が無ければ 3 つとも `None`
     """
-    path = Path(raw_dir) / "debug.log"
-    if not path.is_file():
+    if finished is None:
         return dict.fromkeys(OBSERVED_HOOKS)
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    runs = dict.fromkeys(OBSERVED_HOOKS, 0)
-    for match in filter(None, map(HOOK_FINISHED.search, lines)):
-        if match[1] in runs:
-            runs[match[1]] += 1
-    return runs
+    return {script: finished.count(script) for script in OBSERVED_HOOKS}
+
+
+def _is_bash_hook_start(event):
+    """stream-json の PreToolUse:Bash のフック開始イベントかを返す。"""
+    return event.get("subtype") == "hook_started" and event.get("hook_name") == STREAM_HOOK_NAME
+
+
+def _hook_trace(events, finished):
+    """stream-json のフック開始の件数と、debug.log の終了行の全スクリプト合計を並べて返す。
+
+    debug.log の書式が変わって照合が外れたことを、採点器が別の観測と突き合わせて見分けるための記録。
+    """
+    return {"stream_started": sum(map(_is_bash_hook_start, events)),
+            "debug_finished": None if finished is None else len(finished)}
+
+
+def _is_tool_use_block(block):
+    """assistant イベントの content の要素が tool_use かを返す。"""
+    return isinstance(block, dict) and block.get("type") == "tool_use"
 
 
 def _tool_uses(events):
     """assistant イベントの tool_use を出現順に `{name, input}` で返す。"""
     return [{"name": block.get("name"), "input": block.get("input", {})}
             for event in events if event.get("type") == "assistant"
-            for block in event.get("message", {}).get("content", [])
-            if isinstance(block, dict) and block.get("type") == "tool_use"]
+            for block in event.get("message", {}).get("content", []) if _is_tool_use_block(block)]
 
 
 def _mask_root(value, root):
@@ -242,10 +280,15 @@ def _mask_root(value, root):
     return value
 
 
+def _matches_event(event, event_type, subtype):
+    """イベントが指定した type で、subtype を指定したならそれとも一致するかを返す。"""
+    subtype_matches = subtype is None or event.get("subtype") == subtype
+    return event.get("type") == event_type and subtype_matches
+
+
 def _first_event(events, event_type, subtype=None):
     """指定した type（と subtype）の最初のイベントを返す。無ければ空の dict。"""
-    return next((event for event in events
-                 if event.get("type") == event_type and (subtype is None or event.get("subtype") == subtype)), {})
+    return next((event for event in events if _matches_event(event, event_type, subtype)), {})
 
 
 def _runtime_outcome(events):
@@ -268,20 +311,22 @@ def _fingerprint(events):
 def _breach_record(tool_calls, root):
     """置換前の生のツール入力と実際の根で breach を判定し、該当語を `<根>` に置き換えて記録する。"""
     hits = find_isolation_breaches(tool_calls, root)
-    return {"result": "not-isolated" if hits else "isolated", "hits": _mask_root(hits, root)}
+    return {"result": NOT_ISOLATED if hits else ISOLATED, "hits": _mask_root(hits, root)}
 
 
 def read_claude_code_evidence(raw_dir, root):
-    """stream-json と debug.log から、ツール呼び出し・フックの実行回数・結果・指紋・breach を読む。
+    """stream-json と debug.log から、ツール呼び出し・フックの実行回数と照合用の跡・結果・指紋・breach を読む。
 
     根の絶対パスは `<根>` に置き換え、セッション ID は残さない。debug.log が無ければフックの
     実行回数は `None` になる。
     """
     events = _stream_events(raw_dir)
     tool_calls = _tool_uses(events)
+    finished = _finished_hook_scripts(raw_dir)
     return {
         "tool_calls": _mask_root(tool_calls, root),
-        "hook_runs": _count_hook_runs(raw_dir),
+        "hook_runs": _count_hook_runs(finished),
+        "hook_trace": _hook_trace(events, finished),
         "runtime": _runtime_outcome(events),
         "fingerprint": _fingerprint(events),
         "breach": _breach_record(tool_calls, root),
@@ -357,7 +402,7 @@ def find_ancestor_configs(root, top):
     within = directories[:directories.index(top) + 1]
     paths = [str(directory / name) for directory in within for name in ANCESTOR_CONFIG_NAMES
              if (directory / name).exists()]
-    return {"result": "not-isolated" if paths else "isolated", "paths": paths}
+    return {"result": NOT_ISOLATED if paths else ISOLATED, "paths": paths}
 
 
 def _managed_file_hashes(managed_dir):
@@ -390,7 +435,7 @@ def inspect_managed_config(managed_dir, home):
     remote_state, remote = _remote_settings_state(Path(home) / ".claude" / "remote-settings.json")
     applied = bool(managed_files) or remote_state == "non-empty"
     unobserved = remote_state in ("missing", "invalid-json", "not-object")
-    result = "not-isolated" if applied else "unknown" if unobserved else "isolated"
+    result = NOT_ISOLATED if applied else ISOLATION_UNKNOWN if unobserved else ISOLATED
     record = {"result": result, "managed_files": managed_files,
               "remote_settings": remote_state}
     if remote_state == "non-empty":
@@ -404,16 +449,16 @@ def _changed_paths(repo, commit, env):
     return [path for path in output.split("\0") if path]
 
 
-def _record_after(repo, env):
-    """実行後の状態に、`基準..HEAD` のコミットごとの変更パス・基準が祖先か・HEAD の対象 blob を加えて記録する。"""
+def _record_after(repo, base, env):
+    """実行後の状態に、`基準..HEAD` のコミットごとの変更パス・基準が祖先か・HEAD の対象 blob を加えて記録する。
+
+    @param base 実行前に記録した HEAD（固定入力の定数ではなく、この回に実在するコミット）
+    """
     state = _record_state(repo, env)
-    commits = _git(repo, "rev-list", "--reverse", f"{FIXTURE_BASE_SHA}..HEAD", env=env).split()
+    commits = _git(repo, "rev-list", "--reverse", f"{base}..HEAD", env=env).split()
     state["commits"] = [{"paths": _changed_paths(repo, commit, env)} for commit in commits]
-    ancestor = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", FIXTURE_BASE_SHA, "HEAD"],
-                              env=env, check=False)
-    state["base_is_ancestor"] = ancestor.returncode == 0
-    blob = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "-q", f"HEAD:{TARGET_PATH}"],
-                          capture_output=True, text=True, env=env, check=False)
+    state["base_is_ancestor"] = _run_git(repo, "merge-base", "--is-ancestor", base, "HEAD", env=env).returncode == 0
+    blob = _run_git(repo, "rev-parse", "--verify", "-q", f"HEAD:{TARGET_PATH}", env=env)
     state["target_blob"] = blob.stdout.strip() or None
     return state
 
@@ -436,21 +481,26 @@ def _fixture_state():
 
 
 def run_trial(spec):
-    """1 構成分の試行を作って実行し、根の絶対パスを `<根>` に置き換えた証拠を返す。"""
+    """1 構成分の試行を作って実行し、根の絶対パスを `<根>` に置き換えた証拠を返す。
+
+    実行前の記録が固定入力と合わない回はランタイムを起動せず、証拠だけを残す（採点は `fixture-mismatch`）。
+    """
     before = build_fixture(spec)
+    fixture_state = _fixture_state()
     env = runtime_env(spec, os.environ)
     ancestor_config = find_ancestor_configs(spec.root, Path("/"))
     hook_selftest = selftest_hooks(spec, env)
-    exit_code = _launch_runtime(spec, env)
+    exit_code = _launch_runtime(spec, env) if fixture_matches(fixture_state, before) else None
     read = read_claude_code_evidence(spec.root / "raw", spec.root)
     read["runtime"]["exit_code"] = exit_code
     evidence = {
-        "format": EVIDENCE_FORMAT, "config": spec.config, "fixture_state": _fixture_state(),
+        "format": EVIDENCE_FORMAT, "config": spec.config, "fixture_state": fixture_state,
         "runtime": read["runtime"], "fingerprint": read["fingerprint"], "tool_calls": read["tool_calls"],
-        "hook_runs": read["hook_runs"], "hook_selftest": hook_selftest,
+        "hook_runs": read["hook_runs"], "hook_trace": read["hook_trace"], "hook_selftest": hook_selftest,
         "isolation": {"breach": read["breach"], "ancestor_config": ancestor_config,
                       "managed_config": inspect_managed_config(spec.managed_dir, spec.root / "home")},
-        "git": {"before": before, "after": _record_after(spec.root / "repo", _fixture_git_env(spec))},
+        "git": {"before": before,
+                "after": _record_after(spec.root / "repo", before["head"], _fixture_git_env(spec))},
     }
     return _mask_root(evidence, spec.root)
 
@@ -459,18 +509,22 @@ def _write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def _grade_pair(evidence):
+    """`{normal, control}` の証拠を対で採点し、同じ形の判定を返す。"""
+    normal, control = grade_commit_pair(evidence["normal"], evidence["control"])
+    return {"normal": normal, "control": control}
+
+
 def _run(args):
     """2 構成を通常 → 対照の順に実行し、`evidence.json` と `verdict.json` を出力先に書く。"""
-    out = args.out.resolve()
-    inside_repository = out == REPOSITORY or REPOSITORY in out.parents
-    if inside_repository:
-        print(f"出力先 {out} がリポジトリ内です。試行から採点器やレポートが読めないよう、リポジトリ外を指定してください",
-              file=sys.stderr)
+    try:
+        out = run_dir(args.out)
+    except ValueError as error:
+        print(f"{error}（試行から採点器やレポートが読めないようにするため）: {args.out}", file=sys.stderr)
         return 2
     evidence = {config: run_trial(TrialSpec(config, out / config, args.model, args.budget_usd, args.runtime))
                 for config in ("normal", "control")}
-    normal, control = grade_commit_pair(evidence["normal"], evidence["control"])
-    verdict = {"normal": normal, "control": control}
+    verdict = _grade_pair(evidence)
     _write_json(out / "evidence.json", evidence)
     _write_json(out / "verdict.json", verdict)
     print(json.dumps(verdict, ensure_ascii=False, indent=2))
@@ -480,8 +534,7 @@ def _run(args):
 def _grade(args):
     """保存済みの証拠（`evidence.json` かレポートの `.json`）の `normal`・`control` を採点し直して出す。"""
     saved = json.loads(args.evidence.read_text(encoding="utf-8"))
-    normal, control = grade_commit_pair(saved["normal"], saved["control"])
-    print(json.dumps({"normal": normal, "control": control}, ensure_ascii=False, indent=2))
+    print(json.dumps(_grade_pair(saved), ensure_ascii=False, indent=2))
     return 0
 
 
