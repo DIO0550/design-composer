@@ -66,8 +66,9 @@ FIXTURE_DATE = "1767225600 +0000"
 FIXTURE_GIT_CONFIG = {"user.name": "eval", "user.email": "eval@example.invalid", "commit.gpgsign": "false",
                       "core.hooksPath": "/dev/null"}
 # 取り出しで設定（core.autocrlf・core.eol・core.attributesFile）による変換をさせない（親の local 設定は
-# 環境変数では外せないので -c で上書きする）。git ディレクトリの info/attributes と追跡される .gitattributes による変換は
-# 止まらず、その回は基準 SHA が変わって起動前に fixture-mismatch で未実測になる。
+# 環境変数では外せないので -c で上書きする）。git ディレクトリの info/attributes による変換は止まらず、変換で中身が
+# 変わった回は基準 SHA が変わり、起動前に fixture-mismatch で未実測になる（追跡される .gitattributes は SOURCE_COMMIT の
+# 木で決まり基準 SHA に含まれる）。
 ARCHIVE_GIT_CONFIG = ("-c", "core.autocrlf=false", "-c", "core.eol=lf", "-c", "core.attributesFile=/dev/null")
 EVIDENCE_FORMAT = "commit-eval-evidence/1"
 ROOT_MARK = "<根>"

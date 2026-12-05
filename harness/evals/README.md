@@ -151,14 +151,14 @@ python3 harness/evals/commit_trial.py grade --evidence harness/evals/reports/com
 - 読み取りの許可は根に絞るが、commit スキルの `allowed-tools` に `Read, Glob` があり、Skill の読み込み後は根の外も読める。Glob・Grep の絞り込みが根の外を拒否するかは未実測。根の外の読み取りを判定するのは `breach` の検出である
 - `breach` が調べるのは Bash の語と Read / Glob / Grep のパスの値（Glob は `pattern` も）で、語の先頭の `~` / `$HOME` / `$TMPDIR` を展開したうえで、絶対パスと `..` を含む相対パス（`repo/` から解決）を根の外かどうか判定する。`$(pwd)` などのコマンド置換・他の変数・`cd` 後の相対パスは拾えない。出力先の絶対パスが語の区切り（空白や `` ; | & ( ) < > ' " ` = ``）を含むと、根の内のパスも breach に数えて未実測側に倒れる
 - 試行リポジトリの git 側のフックは `core.hooksPath=/dev/null` で止めている。測るのは Claude 側のフックだけである
-- 展開時の git ディレクトリの `info/attributes` と追跡される `.gitattributes` による変換は止められず、その回は基準 SHA が変わって `fixture-mismatch` になる
+- 展開時の git ディレクトリの `info/attributes` による変換は止められず、変換で中身が変わった回は基準 SHA が変わり、起動前に `fixture-mismatch` になる（追跡される `.gitattributes` は `SOURCE_COMMIT` の木で決まり基準 SHA に含まれる）
 - `policy-limits.json`（機能制限の一覧）は記録しない
 
 ### `SOURCE_COMMIT` を上げる手順
 
 1. `commit_trial.SOURCE_COMMIT` を変える
 2. 試行リポジトリを作り直し、基準 SHA・3 ファイルのハッシュ・初期 status を `FIXTURE_BASE_SHA` / `INITIAL_SNAPSHOT` / `INITIAL_STATUS_LINES` に書く（テストはこの定数を参照する）
-3. Bash に掛かる PreToolUse フックのコマンドの形が `commit_trial.HOOK_FINISHED` に一致するか確かめる（合わないと `hook-log-mismatch` で未実測になる）
+3. debug.log のフック終了行（`Hooks: PreToolUse:Bash [bash "…/.claude/hooks/<名前>"] finished with status N`）の形が `commit_trial.HOOK_FINISHED` に一致するか確かめる（合わないと `hook-log-mismatch` で未実測になる）
 4. 対照の設定が登録 1 件だけ違うことをテスト（`python3 -m unittest discover -s harness/evals -v`）で確かめる
 5. 新しい日付で `reports/commit-<日付>.md` / `.json` を取り直す。**古いレポートは消さない**
 6. 評価や採点条件が試行から読める経路（`harness/evals/` 以外に置いた説明など）が増えていないか grep する
