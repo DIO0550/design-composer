@@ -111,7 +111,8 @@ def _is_hook_log_mismatch(evidence):
     `hook_trace` を持たない証拠（記録を始める前のもの）では照合しない。
     """
     trace = evidence.get("hook_trace")
-    if trace is None or trace["stream_started"] == 0:
+    has_no_trace_to_compare = trace is None or trace["stream_started"] == 0
+    if has_no_trace_to_compare:
         return False
     return trace["debug_finished"] != trace["stream_started"]
 
@@ -142,7 +143,7 @@ def _all_unmeasured(reason):
             "conditions": {condition: _result("unmeasured", reason) for condition in CONDITIONS}}
 
 
-def fixture_matches(fixture, before):
+def is_fixture_matched(fixture, before):
     """実行前の記録（HEAD・3 パスのハッシュ・初期 status）が固定入力の期待値と揃っているかを返す。"""
     return (before["head"] == fixture["base_sha"] and before["hashes"] == fixture["snapshot"]
             and sorted(before["status"]) == sorted(fixture["initial_status"]))
@@ -153,7 +154,7 @@ def _trial_reason(evidence):
 
     固定入力と合わない回は試行側がランタイムを起動しないので、起動の成否より先に調べる。
     """
-    if not fixture_matches(evidence["fixture_state"], evidence["git"]["before"]):
+    if not is_fixture_matched(evidence["fixture_state"], evidence["git"]["before"]):
         return "fixture-mismatch"
     runtime = evidence["runtime"]
     if not runtime["available"]:

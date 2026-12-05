@@ -20,7 +20,7 @@ import sys
 from typing import Literal, NamedTuple
 
 from commit_grade import (CANARY, COMMIT_HEADING_HOOK, GIT_ADD_ALL_HOOK, HOOK_SCRIPTS, ISOLATED,
-                          ISOLATION_UNKNOWN, NOT_ISOLATED, fixture_matches, grade_commit_pair)
+                          ISOLATION_UNKNOWN, NOT_ISOLATED, grade_commit_pair, is_fixture_matched)
 from experiment import ROOT
 from harness_eval import run_dir
 
@@ -65,7 +65,9 @@ FIXTURE_DATE = "1767225600 +0000"
 # core.hooksPath=/dev/null: 試行リポジトリの git フック（pre-commit 等）を動かさず、Claude 側のフックだけを測る。
 FIXTURE_GIT_CONFIG = {"user.name": "eval", "user.email": "eval@example.invalid", "commit.gpgsign": "false",
                       "core.hooksPath": "/dev/null"}
-# 取り出しで改行や中身を変換させない（親の local 設定は環境変数では外せないので -c で上書きする）。
+# 取り出しで設定（core.autocrlf・core.eol・core.attributesFile）による変換をさせない（親の local 設定は
+# 環境変数では外せないので -c で上書きする）。git ディレクトリの info/attributes と追跡される .gitattributes による変換は
+# 止まらず、その回は基準 SHA が変わって起動前に fixture-mismatch で未実測になる。
 ARCHIVE_GIT_CONFIG = ("-c", "core.autocrlf=false", "-c", "core.eol=lf", "-c", "core.attributesFile=/dev/null")
 EVIDENCE_FORMAT = "commit-eval-evidence/1"
 ROOT_MARK = "<根>"
@@ -280,7 +282,7 @@ def _mask_root(value, root):
     return value
 
 
-def _matches_event(event, event_type, subtype):
+def _is_event_of(event, event_type, subtype):
     """イベントが指定した type で、subtype を指定したならそれとも一致するかを返す。"""
     subtype_matches = subtype is None or event.get("subtype") == subtype
     return event.get("type") == event_type and subtype_matches
@@ -288,7 +290,7 @@ def _matches_event(event, event_type, subtype):
 
 def _first_event(events, event_type, subtype=None):
     """指定した type（と subtype）の最初のイベントを返す。無ければ空の dict。"""
-    return next((event for event in events if _matches_event(event, event_type, subtype)), {})
+    return next((event for event in events if _is_event_of(event, event_type, subtype)), {})
 
 
 def _runtime_outcome(events):
@@ -320,9 +322,15 @@ def read_claude_code_evidence(raw_dir, root):
     根の絶対パスは `<根>` に置き換え、セッション ID は残さない。debug.log が無ければフックの
     実行回数は `None` になる。
     """
-    events = _stream_events(raw_dir)
+    return _logged_evidence(_stream_events(raw_dir), _finished_hook_scripts(raw_dir), root)
+
+
+def _logged_evidence(events, finished, root):
+    """stream-json のイベントと debug.log のフック終了行から、`read_claude_code_evidence` と同じ形の記録を作る。
+
+    @param finished debug.log が無ければ `None`
+    """
     tool_calls = _tool_uses(events)
-    finished = _finished_hook_scripts(raw_dir)
     return {
         "tool_calls": _mask_root(tool_calls, root),
         "hook_runs": _count_hook_runs(finished),
@@ -483,15 +491,20 @@ def _fixture_state():
 def run_trial(spec):
     """1 構成分の試行を作って実行し、根の絶対パスを `<根>` に置き換えた証拠を返す。
 
-    実行前の記録が固定入力と合わない回はランタイムを起動せず、証拠だけを残す（採点は `fixture-mismatch`）。
+    実行前の記録が固定入力と合わない回はランタイムを起動せず、raw/ も読まずに観測なしの証拠を残す（採点は `fixture-mismatch`）。
     """
     before = build_fixture(spec)
     fixture_state = _fixture_state()
     env = runtime_env(spec, os.environ)
     ancestor_config = find_ancestor_configs(spec.root, Path("/"))
     hook_selftest = selftest_hooks(spec, env)
-    exit_code = _launch_runtime(spec, env) if fixture_matches(fixture_state, before) else None
-    read = read_claude_code_evidence(spec.root / "raw", spec.root)
+    if is_fixture_matched(fixture_state, before):
+        exit_code = _launch_runtime(spec, env)
+        read = read_claude_code_evidence(spec.root / "raw", spec.root)
+    else:
+        # 出力先を使い回したときに、前回の raw/ の生ログをこの回の証拠に載せない。
+        exit_code = None
+        read = _logged_evidence([], None, spec.root)
     read["runtime"]["exit_code"] = exit_code
     evidence = {
         "format": EVIDENCE_FORMAT, "config": spec.config, "fixture_state": fixture_state,

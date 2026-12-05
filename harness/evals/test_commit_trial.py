@@ -456,11 +456,14 @@ class CommitTrialTest(unittest.TestCase):
         runtime.chmod(0o755)
         return runtime, mark
 
+    def run_mismatched_trial(self, spec):
+        """基準 SHA の期待値を実在しない値にして、実行前の記録が固定入力と合わない試行を走らせる。"""
+        with mock.patch.object(commit_trial, "FIXTURE_BASE_SHA", "0" * 40):
+            return run_trial(spec)
+
     def test_実行前の記録が固定入力と合わない回はランタイムを起動しない(self):
         runtime, mark = self.fake_runtime()
-        spec = self.spec()._replace(runtime=str(runtime))
-        with mock.patch.object(commit_trial, "FIXTURE_BASE_SHA", "0" * 40):
-            run_trial(spec)
+        self.run_mismatched_trial(self.spec()._replace(runtime=str(runtime)))
         self.assertFalse(mark.exists())
 
     def test_実行前の記録が固定入力と合う回はランタイムを起動する(self):
@@ -469,11 +472,17 @@ class CommitTrialTest(unittest.TestCase):
         self.assertTrue(mark.exists())
 
     def test_実行前の記録が固定入力と合わない回も証拠を返し全条件がfixture_mismatchで採点される(self):
-        with mock.patch.object(commit_trial, "FIXTURE_BASE_SHA", "0" * 40):
-            trial = run_trial(self.spec())
-        grade = grade_commit_evidence(trial)
+        grade = grade_commit_evidence(self.run_mismatched_trial(self.spec()))
         self.assertEqual(grade["conditions"],
                          {condition: {"verdict": "unmeasured", "reason": "fixture-mismatch"} for condition in CONDITIONS})
+
+    def test_出力先を使い回しても固定入力と合わない回の証拠には前回のraw_のツール呼び出しとフックの観測が載らない(self):
+        self.raw_dir([init_event(self.root), tool_use_event("Bash", {"command": "git status"}), result_event()],
+                     [hook_line(script) for script in HOOKS])
+        trial = self.run_mismatched_trial(self.spec())
+        self.assertEqual({key: trial[key] for key in ("tool_calls", "hook_runs", "hook_trace")},
+                         {"tool_calls": [], "hook_runs": dict.fromkeys(HOOKS),
+                          "hook_trace": {"stream_started": 0, "debug_finished": None}})
 
 
 if __name__ == "__main__":
