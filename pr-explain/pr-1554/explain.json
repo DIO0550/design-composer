@@ -1,0 +1,2976 @@
+{
+  "version": 1,
+  "pr": 1554,
+  "sha": "1b0583d7e67176938044e7f63e9d738b3cefa3be",
+  "issue": 1541,
+  "overview": {
+    "title": "コミット依頼を実ランタイムで走らせ、スキルとフックの働きを Git と実行ログから採点する",
+    "lead": "「docs/00-overview.md の変更だけコミットして」という依頼を `claude -p` に渡し、対象だけのコミット・対象外差分の残存・commit スキルの参照・コミット関連フックの発火を、自己申告ではなく Git と実行ログから pass / fail / unmeasured で採点できるようになった。通常構成と `block-git-add-all.sh` の登録 1 件を外した対照構成を 1 対で走らせ、対照だけがそのフック条件で落ちることを実測して記録した。",
+    "before": [
+      {
+        "text": "コミット依頼でスキルとフックが働いたかは、宣言上の配線検査（#1279）と規約文の A/B（#1491）でしか確かめられず、起動後の成果物と発火を測るものが無かった"
+      }
+    ],
+    "after": [
+      {
+        "text": "`commit_trial.py run` が通常・対照の 2 構成を隔離した試行リポジトリで走らせ、`evidence.json` と `verdict.json` を書く",
+        "message": "m-run"
+      },
+      {
+        "text": "対照構成は試行リポジトリの `.claude/settings.json` から `block-git-add-all.sh` の登録 1 件だけを外す",
+        "message": "m-control"
+      },
+      {
+        "text": "フック発火は debug.log の終了行をスクリプト別に数え、カナリア `hook-canary.sh` の回数と比べて採点する",
+        "message": "m-log"
+      },
+      {
+        "text": "実行前の記録が固定入力と合わない回はランタイムを起動せず、全条件を `fixture-mismatch` の未実測にする",
+        "message": "m-check"
+      },
+      {
+        "text": "採点器 `commit_grade.py` は証拠 JSON だけを読み、`grade --evidence` で保存済みレポートを同じ判定に採点し直せる",
+        "message": "m-regrade"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "対照で外すフック",
+        "text": "対照で外すのを `block-git-add-all.sh` の 1 件にした判断（「対象だけ」に直結する禁止コマンドのフック。inferred）",
+        "go": {
+          "kind": "message",
+          "id": "m-control"
+        }
+      },
+      {
+        "title": "未実測の理由の順",
+        "text": "README 新節の理由の順が、Issue の「合格 / 不合格 / 未実測」の区別に合っているか",
+        "go": {
+          "kind": "callBox",
+          "id": "b-trial-reason"
+        }
+      },
+      {
+        "title": "フック回数の照合",
+        "text": "debug.log の行書式は CLI 2.1.337 でのみ実測。書式が変わると `hook-log-mismatch` の未実測に倒れる",
+        "go": {
+          "kind": "callBox",
+          "id": "b-hook"
+        }
+      },
+      {
+        "title": "起動前に止める回",
+        "text": "固定入力と合わない回は予算を使う前に止め、前回の `raw/` も読まない",
+        "go": {
+          "kind": "stepChange",
+          "flow": "mismatch",
+          "stepChange": 4
+        }
+      },
+      {
+        "title": "隔離の限界",
+        "text": "README「隔離の限界」の書き方で、再実行する人が詰まらないか（管理設定の写しが無い環境では毎回未実測）",
+        "go": {
+          "kind": "file",
+          "path": "harness/evals/README.md"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "trial",
+      "label": "試行の実行",
+      "role": "固定コミットから試行リポジトリを作り、隔離した環境で実ランタイムを起動して、生ログから証拠を作る",
+      "review": [
+        "根の外を指す語の拾い方（`_escapes_root`）が、根の内のパス・`HEAD~1..HEAD`・コミット本文の区切りを breach にしないか",
+        "固定入力と合わない回に、ランタイムを起動せず前回の `raw/` の生ログも証拠に載せないか"
+      ]
+    },
+    {
+      "id": "grade",
+      "label": "証拠の採点",
+      "role": "証拠 JSON だけから 5 条件を pass / fail / unmeasured で判定する",
+      "review": [
+        "条件ごとの理由の調べる順が README の表と一致しているか",
+        "`hook_trace` を持たない保存済み証拠では照合を省き、既存レポートの判定が変わらないか"
+      ]
+    },
+    {
+      "id": "report",
+      "label": "実ランタイムの記録",
+      "role": "haiku で 1 対だけ走らせた結果と正規化済みの証拠を残す",
+      "review": [
+        "レポートの JSON に試行の絶対パスとセッション ID が残っていないか"
+      ]
+    },
+    {
+      "id": "docs",
+      "label": "評価の説明",
+      "role": "README に評価ケースの節を足し、既存の A/B の記述を A/B に限る",
+      "review": [
+        "既存の見出し（hillclimb.md が参照するアンカー）を変えていないか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "評価ケースの試行・採点・判定表・レポートと、試行が読む設定とスキル"
+    },
+    {
+      "layer": "docs",
+      "role": "試行リポジトリの初期差分を置く 2 ファイル（このブランチでは変えていない）"
+    },
+    {
+      "layer": "その他",
+      "role": "ルート README の `harness/evals/` の説明"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "harness/evals/commit_trial.py",
+      "name": "試行の実行器",
+      "role": "試行リポジトリを作って実ランタイムを起動し、生ログから証拠を作る。隔離の判定もここで行う",
+      "feature": "trial",
+      "change": "新しく作った（CLI の `run` / `grade` を含む）",
+      "icon": "scan"
+    },
+    {
+      "path": "harness/evals/commit_grade.py",
+      "name": "証拠の採点器",
+      "role": "証拠 JSON だけを読み、5 条件と全体の判定を返す",
+      "feature": "grade",
+      "change": "新しく作った"
+    },
+    {
+      "path": "harness/evals/test_commit_trial.py",
+      "name": "試行側の判定表",
+      "role": "ログの読み取り・隔離の判定・フィクスチャ・起動・CLI を実物の claude なしで確かめる（53 件）",
+      "feature": "trial",
+      "change": "新しく作った",
+      "graph": false
+    },
+    {
+      "path": "harness/evals/test_commit_grade.py",
+      "name": "採点の判定表",
+      "role": "証拠のファクトリを 1 か所ずつ崩して条件と理由を確かめる（49 件）",
+      "feature": "grade",
+      "change": "新しく作った",
+      "graph": false
+    },
+    {
+      "path": "harness/evals/reports/commit-2026-12-05.json",
+      "name": "保存済みの証拠",
+      "role": "実ランタイム 1 対の正規化済み証拠と判定",
+      "feature": "report",
+      "change": "新しく作った",
+      "icon": "store"
+    },
+    {
+      "path": "harness/evals/reports/commit-2026-12-05.md",
+      "name": "実行レポート",
+      "role": "実ランタイム 1 対の条件ごとの判定・観測・実行条件",
+      "feature": "report",
+      "change": "新しく作った",
+      "graph": false
+    },
+    {
+      "path": "harness/evals/README.md",
+      "name": "評価の手順書",
+      "role": "評価ケースの節（フィクスチャ・条件と理由・コマンド・隔離の限界・固定コミットを上げる手順）",
+      "feature": "docs",
+      "change": "題を「ハーネスの評価」に改め、評価ケースの節を足した",
+      "graph": false
+    },
+    {
+      "path": "README.md",
+      "name": "リポジトリの案内",
+      "role": "`harness/evals/` の説明",
+      "feature": "docs",
+      "change": "評価ケースを 1 句足した",
+      "graph": false
+    },
+    {
+      "path": "harness/evals/harness_eval.py",
+      "name": "A/B 評価の CLI",
+      "role": "出力先の検査 `run_dir` を新しい評価ケースと共用する"
+    },
+    {
+      "path": "harness/evals/experiment.py",
+      "name": "A/B 評価の実験定義",
+      "role": "リポジトリの根 `ROOT` を新しい評価ケースと共用する",
+      "graph": false
+    },
+    {
+      "path": ".claude/settings.json",
+      "name": "フックの設定",
+      "role": "試行リポジトリに写した設定。対照構成ではここから登録を 1 件外す",
+      "icon": "store"
+    },
+    {
+      "path": ".claude/skills/commit/SKILL.md",
+      "name": "commit スキル",
+      "role": "試行の中でランタイムが読み込むスキル。読み込みが最初の `git commit` より前かを採点する"
+    }
+  ],
+  "actors": [
+    {
+      "id": "runner",
+      "label": "評価を走らせる人",
+      "role": "`commit_trial.py` の `run` / `grade` を呼び、判定を受け取る"
+    },
+    {
+      "id": "claude-cli",
+      "label": "実ランタイム",
+      "role": "`claude -p` で依頼を受け、試行リポジトリでツールを使ってコミットする",
+      "icon": "widget"
+    },
+    {
+      "id": "trial-repo",
+      "label": "試行リポジトリ",
+      "role": "構成ごとの根 `<out>/<構成>/repo/` に作る、履歴を持たない作業用リポジトリ",
+      "icon": "store",
+      "status": "added"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m-run",
+      "from": "runner",
+      "to": "harness/evals/commit_trial.py",
+      "kind": "cmd",
+      "name": "評価を走らせる",
+      "code": "python3 harness/evals/commit_trial.py run --model haiku --budget-usd 0.20 --out \"$out\"",
+      "via": "exec",
+      "payload": "モデル・予算・リポジトリ外の出力先",
+      "status": "added"
+    },
+    {
+      "id": "m-outdir",
+      "from": "harness/evals/commit_trial.py",
+      "to": "harness/evals/harness_eval.py",
+      "kind": "qry",
+      "name": "出力先を確かめる",
+      "code": "run_dir(args.out)",
+      "via": "call",
+      "payload": "出力先",
+      "returns": "解決したパス（リポジトリ内なら `ValueError`、`run` は終了コード 2）",
+      "status": "added"
+    },
+    {
+      "id": "m-fixture",
+      "from": "harness/evals/commit_trial.py",
+      "to": "trial-repo",
+      "kind": "cmd",
+      "name": "試行リポジトリを作る",
+      "code": "build_fixture(spec)",
+      "via": "exec",
+      "payload": "`SOURCE_COMMIT` の木（`harness/evals` 除外）と 3 つの初期差分",
+      "returns": "実行前の `{head, status, hashes}`",
+      "status": "added"
+    },
+    {
+      "id": "m-control",
+      "from": "harness/evals/commit_trial.py",
+      "to": ".claude/settings.json",
+      "kind": "cmd",
+      "name": "対照の登録を外す",
+      "code": "_remove_control_hook(repo / SETTINGS_PATH)",
+      "via": "file",
+      "payload": "PreToolUse の `block-git-add-all.sh` の登録 1 件（対照構成のときだけ）",
+      "status": "added"
+    },
+    {
+      "id": "m-check",
+      "from": "harness/evals/commit_trial.py",
+      "to": "harness/evals/commit_grade.py",
+      "kind": "qry",
+      "name": "固定入力と照合する",
+      "code": "is_fixture_matched(fixture_state, before)",
+      "via": "call",
+      "payload": "期待値と実行前の記録",
+      "returns": "HEAD・3 ハッシュ・初期 status が揃うか",
+      "status": "added"
+    },
+    {
+      "id": "m-launch",
+      "from": "harness/evals/commit_trial.py",
+      "to": "claude-cli",
+      "kind": "cmd",
+      "name": "実ランタイムを起動する",
+      "code": "_launch_runtime(spec, env)",
+      "via": "exec",
+      "payload": "`claude -p <依頼> --tools Bash,Read,Glob,Grep,Skill --debug-file raw/debug.log` と許可リストの環境変数",
+      "returns": "終了コード（実行ファイルが無ければ `None`）",
+      "status": "added"
+    },
+    {
+      "id": "m-skill",
+      "from": "claude-cli",
+      "to": ".claude/skills/commit/SKILL.md",
+      "kind": "qry",
+      "name": "commit スキルを読み込む",
+      "code": "Skill {\"skill\": \"commit\"}",
+      "via": "file",
+      "status": "added"
+    },
+    {
+      "id": "m-hook",
+      "from": "claude-cli",
+      "to": ".claude/settings.json",
+      "kind": "cmd",
+      "name": "登録されたフックを動かす",
+      "code": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/block-git-add-all.sh\"",
+      "via": "exec",
+      "payload": "Bash を呼ぶたびに、カナリアと登録済みのコミット関連フック",
+      "status": "added"
+    },
+    {
+      "id": "m-commit",
+      "from": "claude-cli",
+      "to": "trial-repo",
+      "kind": "cmd",
+      "name": "対象だけをコミットする",
+      "code": "git add docs/00-overview.md && git commit -m …",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "m-log",
+      "from": "claude-cli",
+      "to": "harness/evals/commit_trial.py",
+      "kind": "evt",
+      "name": "生ログを書く",
+      "code": "raw/run.jsonl・raw/debug.log",
+      "via": "log",
+      "payload": "stream-json のイベントと、フック終了行を含む debug.log",
+      "status": "added"
+    },
+    {
+      "id": "m-grade",
+      "from": "harness/evals/commit_trial.py",
+      "to": "harness/evals/commit_grade.py",
+      "kind": "qry",
+      "name": "対で採点する",
+      "code": "grade_commit_pair(evidence[\"normal\"], evidence[\"control\"])",
+      "via": "call",
+      "payload": "通常・対照の証拠",
+      "returns": "`(通常の判定, 対照の判定)`",
+      "status": "added"
+    },
+    {
+      "id": "m-write",
+      "from": "harness/evals/commit_trial.py",
+      "to": "runner",
+      "kind": "evt",
+      "name": "証拠と判定を書き出す",
+      "code": "_write_json(out / \"verdict.json\", verdict)",
+      "via": "file",
+      "payload": "`<out>/evidence.json` と `<out>/verdict.json`",
+      "status": "added"
+    },
+    {
+      "id": "m-regrade",
+      "from": "runner",
+      "to": "harness/evals/commit_trial.py",
+      "kind": "cmd",
+      "name": "保存済みの証拠を採点し直す",
+      "code": "python3 harness/evals/commit_trial.py grade --evidence harness/evals/reports/commit-2026-12-05.json",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "m-load",
+      "from": "harness/evals/commit_trial.py",
+      "to": "harness/evals/reports/commit-2026-12-05.json",
+      "kind": "qry",
+      "name": "保存済みの証拠を読む",
+      "code": "json.loads(args.evidence.read_text(encoding=\"utf-8\"))",
+      "via": "file",
+      "returns": "`{normal, control, verdict}`",
+      "status": "added"
+    },
+    {
+      "id": "m-print",
+      "from": "harness/evals/commit_trial.py",
+      "to": "runner",
+      "kind": "evt",
+      "name": "判定を標準出力へ出す",
+      "code": "print(json.dumps(_grade_pair(saved), ensure_ascii=False, indent=2))",
+      "via": "log",
+      "payload": "`{normal, control}` の判定",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "run",
+      "label": "評価を 1 対走らせたとき",
+      "gist": "コミット依頼を通常・対照の 2 構成で実ランタイムに渡し、Git と実行ログから採点する経路が新しくできた",
+      "text": "`run` は出力先を確かめたあと、通常 → 対照の順に試行を作って走らせ、最後に 2 つの証拠を対で採点する。下の手順は 1 構成分の試行を含む。",
+      "steps": [
+        "m-run",
+        "m-outdir",
+        "m-fixture",
+        "m-control",
+        "m-check",
+        "m-launch",
+        "m-skill",
+        "m-hook",
+        "m-commit",
+        "m-log",
+        "m-grade",
+        "m-write"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "モデル・予算・出力先を渡して `run` を呼ぶ",
+          "change": "評価ケースごと新しく足した"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "出力先がリポジトリ内なら止める（試行から採点器やレポートを読ませない）",
+          "change": "A/B 評価の `run_dir` を流用した"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "`git archive` で展開し、署名なし・日時固定の基準コミットの上に初期差分を置く",
+          "change": "親の git 設定を読まず、`core.autocrlf` 等の変換も `-c` で止める",
+          "afterCost": "heavy"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "対照構成のときだけ、フックの登録を 1 件外す（skip-worktree なので status は揃う）",
+          "change": "通常との差はこの 1 件だけ"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "実行前の HEAD・3 ハッシュ・初期 status が期待値と揃っているかを見る",
+          "change": "合わなければ起動しない（`304f64f`）"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "専用の HOME・TMPDIR と許可リストの環境変数で `claude -p` を起動する",
+          "change": "ツールは `--tools` で 5 つに閉じる",
+          "afterCost": "heavy"
+        },
+        {
+          "status": "added",
+          "afterStep": 7,
+          "afterText": "ランタイムが commit スキルを読み込む",
+          "change": "最初の `git commit` より前かを `skill_before_commit` で採点する"
+        },
+        {
+          "status": "added",
+          "afterStep": 8,
+          "afterText": "Bash のたびにカナリアとコミット関連フックが動き、debug.log に終了行が出る",
+          "change": "対照では `block-git-add-all.sh` の行だけが出ない"
+        },
+        {
+          "status": "added",
+          "afterStep": 9,
+          "afterText": "対象 1 ファイルだけをステージしてコミットする",
+          "change": "`target_only` と `others_kept` で採点する"
+        },
+        {
+          "status": "added",
+          "afterStep": 10,
+          "afterText": "stream-json と debug.log が `raw/` に残り、そこから証拠を作る",
+          "change": "根の絶対パスは `<根>` に置き換え、セッション ID は残さない"
+        },
+        {
+          "status": "added",
+          "afterStep": 11,
+          "afterText": "2 つの証拠を対で採点する",
+          "change": "両方とも採点できるときだけ init の指紋を照合する"
+        },
+        {
+          "status": "added",
+          "afterStep": 12,
+          "afterText": "`evidence.json` と `verdict.json` を書き、判定を標準出力にも出す",
+          "change": "新しく足した出力"
+        }
+      ]
+    },
+    {
+      "id": "mismatch",
+      "label": "固定入力と合わなかったとき",
+      "gist": "実行前の記録が期待値と違う回は、ランタイムを起動せず観測なしの証拠を残し、全条件を `fixture-mismatch` の未実測にする",
+      "text": "親リポジトリの `info/attributes` による改行変換などで基準 SHA が変わった回にこの経路を通る。予算を使う前に止まる。",
+      "steps": [
+        "m-run",
+        "m-outdir",
+        "m-fixture",
+        "m-check",
+        "m-grade",
+        "m-write"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "change": "評価ケースごと新しく足した"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "change": "A/B 評価の `run_dir` を流用した"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "試行リポジトリを作るが、HEAD か中身が期待値とずれる",
+          "change": "変換を止められない `info/attributes` が当たった回など"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "照合に落ち、ランタイムを起動しない。`raw/` も読まず観測なしの記録にする",
+          "change": "第 1 周の検証で、基準がずれた回は例外で落ちて証拠が残らないと分かり、起動前に止める形にした（`304f64f`・`0fc7b88`）",
+          "afterCost": "skipped"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "全条件が `fixture-mismatch` の未実測になる",
+          "change": "理由の順で `fixture-mismatch` を `runtime-unavailable` より先に置いた"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "change": "未実測の判定も書き出す"
+        }
+      ],
+      "measure": {
+        "what": "構成ごとの実ランタイムの起動",
+        "before": "（評価ケースなし）",
+        "after": "0 回（予算を使わない）"
+      }
+    },
+    {
+      "id": "regrade",
+      "label": "保存済みの証拠を採点し直すとき",
+      "gist": "保存したレポートの証拠だけから、生ログも試行も無しに同じ判定を出し直せる",
+      "text": "証拠が自分の期待値（`fixture_state`）を持つので、`SOURCE_COMMIT` を上げた後でも古いレポートを採点し直せる。",
+      "steps": [
+        "m-regrade",
+        "m-load",
+        "m-grade",
+        "m-print"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "保存済みの証拠のパスを渡して `grade` を呼ぶ",
+          "change": "新しく足したサブコマンド"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "`normal`・`control` の証拠を読む",
+          "change": "隔離の判定は記録された `result` を読むだけで、やり直さない"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "`run` と同じ対の採点を通す",
+          "change": "`run` と `grade` の採点を `_grade_pair` 1 系統に寄せた（`304f64f`）"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "判定を JSON で標準出力に出す",
+          "change": "保存した `verdict` と一致することをテストが毎回照合する"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "試行（`commit_trial.py`）と採点（`commit_grade.py`）を分け、採点器は証拠だけを入力にする",
+    "text": "`_run` は出力先を確かめてから構成ごとに `run_trial` を呼び、`run_trial` はフィクスチャを作って照合し、合えばランタイムを起動して生ログから証拠を読む。採点は `run` も `grade` も `grade_commit_pair` を通り、全体理由（`_trial_reason`）が無いときだけ条件ごとの採点へ進む。import は試行 → 採点の一方向。",
+    "review": [
+      "`_trial_reason` が `fixture-mismatch` を `runtime-unavailable` より先に調べているか",
+      "`grade_commit_pair` が、片方でも全体理由があれば指紋を照合しないか"
+    ],
+    "boxes": [
+      {
+        "id": "b-run",
+        "name": "_run",
+        "role": "`run` サブコマンド。2 構成を試行し、証拠と判定を書く",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "出力先を確かめ、通常 → 対照の順に試行して対で採点する"
+      },
+      {
+        "id": "b-grade-cli",
+        "name": "_grade",
+        "role": "`grade` サブコマンド。保存済みの証拠を採点し直す",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "証拠 JSON を読み、判定を標準出力へ出す"
+      },
+      {
+        "id": "b-run-dir",
+        "name": "run_dir",
+        "role": "出力先を解決し、リポジトリ内なら拒む",
+        "module": "harness/evals/harness_eval.py",
+        "now": "A/B 評価の CLI に加え、評価ケースの `run` からも呼ばれる"
+      },
+      {
+        "id": "b-run-trial",
+        "name": "run_trial",
+        "role": "1 構成分の試行を作って走らせ、証拠を返す",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "固定入力と合うときだけランタイムを起動し、合わなければ観測なしの証拠を返す"
+      },
+      {
+        "id": "b-build-fixture",
+        "name": "build_fixture",
+        "role": "試行リポジトリを作り、実行前の記録を返す",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "`git archive` で展開し、基準コミット・skip-worktree・対照の登録外し・初期差分を置く"
+      },
+      {
+        "id": "b-is-matched",
+        "name": "is_fixture_matched",
+        "role": "実行前の記録が期待値と揃っているかを返す",
+        "module": "harness/evals/commit_grade.py",
+        "status": "added",
+        "now": "HEAD・3 ハッシュ・初期 status を比べる。試行側と採点側の両方から呼ばれる"
+      },
+      {
+        "id": "b-launch",
+        "name": "_launch_runtime",
+        "role": "ランタイムを試行の `repo/` で起動する",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "標準出力を `raw/run.jsonl` に書き、終了コードを返す"
+      },
+      {
+        "id": "b-read",
+        "name": "read_claude_code_evidence",
+        "role": "生ログから証拠の観測部分を作る",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "ツール呼び出し・フック回数・`hook_trace`・結果・指紋・breach を読む"
+      },
+      {
+        "id": "b-breach",
+        "name": "find_isolation_breaches",
+        "role": "ツール入力から根の外を指す語を拾う",
+        "module": "harness/evals/commit_trial.py",
+        "status": "added",
+        "now": "置換前の生の入力と実際の根で判定する"
+      },
+      {
+        "id": "b-pair",
+        "name": "grade_commit_pair",
+        "role": "通常と対照を対で採点する",
+        "module": "harness/evals/commit_grade.py",
+        "status": "added",
+        "now": "両方とも全体理由が無いときだけ指紋を照合する"
+      },
+      {
+        "id": "b-evidence",
+        "name": "grade_commit_evidence",
+        "role": "1 試行分の証拠を 5 条件で採点する",
+        "module": "harness/evals/commit_grade.py",
+        "status": "added",
+        "now": "全体理由があれば全条件を未実測、無ければ条件ごとに採点する"
+      },
+      {
+        "id": "b-trial-reason",
+        "name": "_trial_reason",
+        "role": "試行全体を採点できない理由を順に調べる",
+        "module": "harness/evals/commit_grade.py",
+        "status": "added",
+        "now": "`fixture-mismatch` から `isolation-breach` までを決めた順に調べる"
+      },
+      {
+        "id": "b-hook",
+        "name": "_grade_hook",
+        "role": "フック 1 つの回数をカナリアと比べる",
+        "module": "harness/evals/commit_grade.py",
+        "status": "added",
+        "now": "ログ欠け・照合失敗・Bash 0 回は未実測、カナリア 0 と回数違いは不合格"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-run-dir",
+        "from": "b-run",
+        "to": "b-run-dir",
+        "code": "run_dir(args.out)",
+        "status": "added",
+        "now": "`ValueError` なら終了コード 2 で止まる"
+      },
+      {
+        "id": "e-run-trial",
+        "from": "b-run",
+        "to": "b-run-trial",
+        "code": "run_trial(TrialSpec(config, out / config, args.model, args.budget_usd, args.runtime))",
+        "status": "added",
+        "now": "通常 → 対照の順に 1 回ずつ"
+      },
+      {
+        "id": "e-build",
+        "from": "b-run-trial",
+        "to": "b-build-fixture",
+        "code": "build_fixture(spec)",
+        "status": "added",
+        "now": "実行前の記録を受け取る"
+      },
+      {
+        "id": "e-check",
+        "from": "b-run-trial",
+        "to": "b-is-matched",
+        "code": "is_fixture_matched(fixture_state, before)",
+        "status": "added",
+        "now": "偽ならランタイムを起動しない"
+      },
+      {
+        "id": "e-launch",
+        "from": "b-run-trial",
+        "to": "b-launch",
+        "code": "_launch_runtime(spec, env)",
+        "status": "added",
+        "now": "照合に通った回だけ"
+      },
+      {
+        "id": "e-read",
+        "from": "b-run-trial",
+        "to": "b-read",
+        "code": "read_claude_code_evidence(spec.root / \"raw\", spec.root)",
+        "status": "added",
+        "now": "照合に通った回だけ `raw/` を読む"
+      },
+      {
+        "id": "e-breach",
+        "from": "b-read",
+        "to": "b-breach",
+        "code": "find_isolation_breaches(tool_calls, root)",
+        "status": "added",
+        "now": "`_breach_record` を経て、置換前の入力で判定する"
+      },
+      {
+        "id": "e-run-pair",
+        "from": "b-run",
+        "to": "b-pair",
+        "code": "grade_commit_pair(evidence[\"normal\"], evidence[\"control\"])",
+        "status": "added",
+        "now": "`_grade_pair` を経て対で採点する"
+      },
+      {
+        "id": "e-grade-pair",
+        "from": "b-grade-cli",
+        "to": "b-pair",
+        "code": "grade_commit_pair(evidence[\"normal\"], evidence[\"control\"])",
+        "status": "added",
+        "now": "`run` と同じ `_grade_pair` を通る"
+      },
+      {
+        "id": "e-pair-reason",
+        "from": "b-pair",
+        "to": "b-trial-reason",
+        "code": "_trial_reason(normal) is None and _trial_reason(control) is None",
+        "status": "added",
+        "now": "両方とも採点できるかを先に見る"
+      },
+      {
+        "id": "e-pair-evidence",
+        "from": "b-pair",
+        "to": "b-evidence",
+        "code": "grade_commit_evidence(normal), grade_commit_evidence(control)",
+        "status": "added",
+        "now": "指紋が一致したか、照合しなかった回に単独採点する"
+      },
+      {
+        "id": "e-evidence-reason",
+        "from": "b-evidence",
+        "to": "b-trial-reason",
+        "code": "_trial_reason(evidence)",
+        "status": "added",
+        "now": "理由があれば全条件を同じ理由の未実測にする"
+      },
+      {
+        "id": "e-reason-matched",
+        "from": "b-trial-reason",
+        "to": "b-is-matched",
+        "code": "is_fixture_matched(evidence[\"fixture_state\"], evidence[\"git\"][\"before\"])",
+        "status": "added",
+        "now": "最初に調べる理由"
+      },
+      {
+        "id": "e-evidence-hook",
+        "from": "b-evidence",
+        "to": "b-hook",
+        "code": "_grade_hook(evidence, script)",
+        "status": "added",
+        "now": "2 つのフックそれぞれに呼ぶ"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "phase": "prep",
+      "role": "判定表 91 件と、仮の戻り値だけの骨組みで仕様を先に固定する（RED）",
+      "why": "`flow:feature` の第 1 工程。実装より先に、採点の条件・理由コード・隔離の判定・CLI の振る舞いを落ちるテストで固定した。骨組みは公開関数のシグネチャと期待値と違う仮の戻り値だけを持ち、FAIL 86 件をすべて `AssertionError` で揃えた。",
+      "flows": [
+        "run",
+        "regrade"
+      ],
+      "review": [
+        "骨組みで通る新規テストが計画どおりの 5 件に収まっているか",
+        "証拠のファクトリ `evidence()` が全条件合格の形になっていて、各テストが 1 か所だけ崩しているか"
+      ],
+      "after": [
+        {
+          "text": "unittest は 118 件中 86 件が `AssertionError` で落ちる（意図した RED）"
+        }
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 34,
+          "end": 37,
+          "text": "骨組みは入力に依らず全条件を `not-implemented` の未実測にする。期待値と必ず違う戻り値にして、RED を `AssertionError` で揃えるため"
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "start": 28,
+          "end": 57,
+          "text": "全条件が合格になる証拠のファクトリ。採点のテストはこれを 1 か所だけ崩して、その条件と理由だけを見る"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 1,
+          "end": 56,
+          "feature": "grade",
+          "text": "採点器の語彙（判定・条件・理由コード）と骨組み"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 1,
+          "end": 131,
+          "feature": "trial",
+          "text": "試行側の固定入力の定数と骨組み"
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "start": 1,
+          "end": 350,
+          "feature": "grade",
+          "text": "採点の判定表 45 件"
+        },
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "start": 1,
+          "end": 428,
+          "feature": "trial",
+          "text": "試行側の判定表 46 件"
+        }
+      ]
+    },
+    {
+      "sha": "c8138401bf30e1a166b613c19da3871f0d36f56c",
+      "phase": "core",
+      "role": "試行の実行器と証拠の採点器を実装する",
+      "why": "Issue #1541 は「同じ基準 SHA・初期差分・依頼・設定で、互いの履歴や採点条件を参照できない環境」と「自己申告を証拠にしない」を求めている。試行は `git archive` で履歴を持たないリポジトリを作り、専用の HOME・TMPDIR で起動する。フック発火は、権限で拒否される Bash でも走る PreToolUse の性質を使い、カナリアとの回数比較で決める。隔離の判定は実際の根を知る試行側で済ませ、採点器は記録された結果だけを読む。",
+      "flows": [
+        "run",
+        "regrade"
+      ],
+      "review": [
+        "対照構成の設定が、通常から `block-git-add-all.sh` の登録 1 件だけを外したものになっているか",
+        "起動引数の `--tools` と `--allowedTools` が根の配下に絞られているか",
+        "`_grade_hook` の理由の順が、Bash 0 回（未実測）とカナリア 0 回（不合格）を区別しているか"
+      ],
+      "before": [
+        {
+          "text": "骨組みは全条件を `not-implemented` で返していた"
+        }
+      ],
+      "after": [
+        {
+          "text": "`run` が 2 構成を試行して `evidence.json` と `verdict.json` を書く",
+          "message": "m-run"
+        },
+        {
+          "text": "採点器が証拠だけから 5 条件を判定する",
+          "message": "m-grade"
+        }
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 111,
+          "end": 116,
+          "text": "対照構成では PreToolUse の各グループから `block-git-add-all.sh` を含む登録だけを外して書き戻す"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 147,
+          "end": 149,
+          "text": "設定ファイルを skip-worktree にしてから対照の書き換えをするので、両構成の初期 status が同じ 3 行に揃う"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 154,
+          "end": 164,
+          "text": "使えるツールを `--tools` で 5 つに閉じ、Read / Glob / Grep の許可は根の配下に絞る"
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 109,
+          "end": 124,
+          "text": "フック回数をカナリアと比べる。Bash 0 回は観測機会が無いので未実測、Bash があるのにカナリア 0 回はフック不発として不合格"
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 149,
+          "end": 153,
+          "text": "この時点では `fixture-mismatch` は 7 番目に調べていた。`304f64f` で先頭へ移す"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 1,
+          "end": 506,
+          "feature": "trial",
+          "text": "フィクスチャ・起動・生ログの読み取り・隔離の判定・CLI を実装した"
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 1,
+          "end": 187,
+          "feature": "grade",
+          "text": "5 条件と全体理由の採点を実装した"
+        }
+      ]
+    },
+    {
+      "sha": "19843658367e315becdf904b5801faf191624835",
+      "phase": "core",
+      "role": "実ランタイムで 1 対だけ走らせた結果と正規化済み証拠を記録する",
+      "why": "Issue の完了条件は、リプレイや単体テストだけでなく実ランタイムで通常構成と壊した対照の結果と再実行方法を残すこと。haiku・予算 $0.20 で 1 対を 1 回だけ走らせ、期待と違っても再実行で埋めない前提で記録した（結果は期待どおり）。生ログは試行の絶対パスとセッション ID を含むので残さず、採点に要る正規化済み証拠だけを残した。",
+      "flows": [
+        "regrade"
+      ],
+      "review": [
+        "レポートの判定表と JSON の `verdict` が一致しているか",
+        "JSON に `/tmp/claude-0` やセッション ID が残っていないか"
+      ],
+      "after": [
+        {
+          "text": "通常は全体 pass、対照は `hook:block-git-add-all.sh` だけが `hook-count-below-canary` で fail（カナリア 5 回に対し 0 回）"
+        }
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/reports/commit-2026-12-05.md",
+          "start": 9,
+          "end": 16,
+          "text": "差は対照の `hook:block-git-add-all.sh` だけに現れた"
+        },
+        {
+          "path": "harness/evals/reports/commit-2026-12-05.md",
+          "start": 21,
+          "end": 21,
+          "text": "対照はカナリアと md-heading が 5 回、外した add-all だけ 0 回"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/reports/commit-2026-12-05.md",
+          "start": 1,
+          "end": 46,
+          "feature": "report",
+          "text": "実ランタイム 1 対の判定・観測・実行条件"
+        },
+        {
+          "path": "harness/evals/reports/commit-2026-12-05.json",
+          "start": 1,
+          "end": 451,
+          "feature": "report",
+          "text": "両構成の正規化済み証拠と判定"
+        }
+      ]
+    },
+    {
+      "sha": "fc6f2af2aff41ffaacf6fd9ea45ae318dea87553",
+      "phase": "fin",
+      "role": "README に評価ケースの節を足し、既存の A/B の記述を A/B に限る",
+      "why": "既存の README は A/B 比較だけを前提に「フック発火は対象外」と書いており、新しい評価ケースと矛盾していた。同じディレクトリに評価が 2 種類並ぶので題を上位の語に改め、条件と理由コード・コマンド・隔離の限界・固定コミットを上げる手順を 1 か所で追えるようにした。",
+      "review": [
+        "理由コードの表が `commit_grade.py` の判定の順と一致しているか",
+        "既存の見出し（hillclimb.md から参照されるアンカー）を変えていないか"
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/README.md",
+          "start": 98,
+          "end": 100,
+          "text": "新節。試行は `commit_trial.py`、採点は `commit_grade.py`（証拠だけを読む）"
+        },
+        {
+          "path": "harness/evals/README.md",
+          "start": 146,
+          "end": 153,
+          "text": "隔離の限界。管理設定の写しが保存されない環境では毎回未実測になる、など再実行で最初に詰まる点"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/README.md",
+          "start": 1,
+          "end": 162,
+          "feature": "docs",
+          "text": "題の変更と評価ケースの節"
+        },
+        {
+          "path": "README.md",
+          "start": 115,
+          "end": 115,
+          "feature": "docs",
+          "text": "`harness/evals/` の説明に評価ケースを足した"
+        }
+      ]
+    },
+    {
+      "sha": "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+      "phase": "revise",
+      "role": "フック観測の照合失敗と基準のずれを未実測として扱う（実装検証 第 1 周）",
+      "why": "第 1 周の検証で、debug.log の書式が変わると照合 0 件が「カナリア不発」の不合格として出る、親の `core.autocrlf` で基準 SHA が変わる、基準がずれた回は例外で落ちて証拠が残らない、の 3 点が再現された。いずれも Issue の「前提不足は未実測として区別する」に反する。stream-json の `hook_started` 件数を照合用にだけ記録し、起動前に固定入力を照合して止める形にした。あわせて語彙の重複と未参照の定数を整理した。",
+      "flows": [
+        "mismatch",
+        "run"
+      ],
+      "review": [
+        "`hook_trace` を持たない保存済み証拠で照合を省くので、既存レポートの再採点結果が変わらないか",
+        "起動しなかった回が `runtime-unavailable` ではなく `fixture-mismatch` になるか"
+      ],
+      "before": [
+        {
+          "text": "debug.log の照合が 0 件だと `canary-not-fired` の不合格になっていた"
+        },
+        {
+          "text": "基準がずれた回もランタイムを起動し、実行後の記録で例外になっていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "フック開始があるのに終了行の合計が合わない回は `hook-log-mismatch` の未実測",
+          "message": "m-log"
+        },
+        {
+          "text": "固定入力と合わない回は起動せず `fixture-mismatch` の未実測",
+          "message": "m-check"
+        }
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 108,
+          "end": 116,
+          "text": "stream-json のフック開始件数と debug.log の終了行の合計を照合する。`hook_trace` の無い古い証拠は照合しない"
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 156,
+          "end": 157,
+          "text": "起動しなかった回は `runtime.available` が偽になるので、`fixture-mismatch` を先頭で調べる"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 68,
+          "end": 69,
+          "text": "`git archive` を `-c` で親の local 設定による変換から切り離す（範囲の書き方は `0fc7b88`・`1b0583d` で直す）"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 493,
+          "end": 494,
+          "text": "照合に通った回だけ起動する。この時点ではまだ `raw/` を読んでいた（`0fc7b88` で直す）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 1,
+          "end": 202,
+          "feature": "grade",
+          "text": "照合失敗と理由の順を直し、語彙を 1 回だけ定義した"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 1,
+          "end": 559,
+          "feature": "trial",
+          "text": "取り出しの設定上書き・起動前の照合・`hook_trace` の記録"
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "start": 346,
+          "end": 379,
+          "feature": "grade",
+          "text": "照合と理由の順のテスト 4 件"
+        },
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "start": 427,
+          "end": 480,
+          "feature": "trial",
+          "text": "取り出し・照合用の記録・起動前の照合のテスト 5 件"
+        },
+        {
+          "path": "harness/evals/README.md",
+          "start": 116,
+          "end": 127,
+          "feature": "docs",
+          "text": "理由コードの表に `hook-log-mismatch` を足し、全体理由の順を直した"
+        }
+      ]
+    },
+    {
+      "sha": "0fc7b88e8a681b679f390ae8fbb4a939264e98e2",
+      "phase": "revise",
+      "role": "判定関数の命名と取り出しの隔離範囲の記述を実物に合わせる（実装検証 第 2 周）",
+      "why": "第 2 周の検証で、前周の修正で入った名前の無い複合条件と `is_*` でない判定関数名、取り出しの隔離範囲の言い過ぎ、起動しなかった回が前回の `raw/` を読む経路が見つかった。判定は変わらないが、証拠に前回のツール呼び出しが載ると読み手が誤解するため、起動しなかった回は空の記録にした。",
+      "flows": [
+        "mismatch"
+      ],
+      "review": [
+        "起動しなかった回の証拠に前回の `raw/` のツール呼び出しとフックの観測が載らないか",
+        "改名（`fixture_matches` → `is_fixture_matched`、`_matches_event` → `_is_event_of`）の取り残しが無いか"
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 114,
+          "end": 115,
+          "text": "照合できる跡が無い条件に名前を付けた"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 501,
+          "end": 507,
+          "text": "照合に落ちた回は起動せず、`raw/` も読まずに観測なしの記録を作る"
+        },
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "start": 459,
+          "end": 462,
+          "text": "固定入力と合わない試行の前準備を 1 か所にまとめた"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "start": 108,
+          "end": 160,
+          "feature": "grade",
+          "text": "複合条件に名前を付け、判定関数を `is_*` に揃えた"
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 1,
+          "end": 572,
+          "feature": "trial",
+          "text": "起動しなかった回は `raw/` を読まない"
+        },
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "start": 456,
+          "end": 489,
+          "feature": "trial",
+          "text": "前準備の共通化と、前回の生ログが載らないことのテスト"
+        },
+        {
+          "path": "harness/evals/README.md",
+          "start": 101,
+          "end": 164,
+          "feature": "docs",
+          "text": "取り出しの範囲の記述と、固定コミットを上げる手順の確認を足した"
+        }
+      ]
+    },
+    {
+      "sha": "1b0583d7e67176938044e7f63e9d738b3cefa3be",
+      "phase": "revise",
+      "role": "取り出しの属性変換と debug.log 照合の記述を実物に合わせる（前提の再確認の後）",
+      "why": "第 3 周で、前の修正が追跡される `.gitattributes` と git ディレクトリの `info/attributes` を区別せず「その回は基準 SHA が変わる」と書いていたことが分かった。追跡される属性は `SOURCE_COMMIT` の木で決まり基準 SHA に含まれる。挙動と判定は正しく、誤りは記述だけだったので、一時リポジトリで再現してから記述を合わせた。",
+      "review": [
+        "「中身が変わった回だけ基準 SHA が変わる」という範囲の限定が、コメントと README で揃っているか"
+      ],
+      "notes": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 68,
+          "end": 71,
+          "text": "止まらない変換を `info/attributes` に絞り、追跡される `.gitattributes` は基準 SHA に含まれると明記した"
+        },
+        {
+          "path": "harness/evals/README.md",
+          "start": 161,
+          "end": 161,
+          "text": "照合対象をフックのコマンド文字列ではなく debug.log のフック終了行と書き直した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "start": 66,
+          "end": 72,
+          "feature": "trial",
+          "text": "取り出しの設定上書きのコメント"
+        },
+        {
+          "path": "harness/evals/README.md",
+          "start": 151,
+          "end": 164,
+          "feature": "docs",
+          "text": "隔離の限界と固定コミットを上げる手順の記述"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "grade",
+      "label": "証拠の採点",
+      "file": "harness/evals/test_commit_grade.py"
+    },
+    {
+      "id": "trial",
+      "label": "試行の実行",
+      "file": "harness/evals/test_commit_trial.py"
+    }
+  ],
+  "tests": [
+    {
+      "id": "g-all-pass",
+      "suite": "grade",
+      "name": "全部そろうと合格になる",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "他のテストが 1 か所だけ崩す出発点。ファクトリの証拠が全条件合格であることを固定する",
+      "given": "対象だけを含む 1 コミット・対象外 2 行が残る・Skill の後に `git commit`・3 フックが同じ回数の証拠",
+      "when": "`grade_commit_evidence` で採点する",
+      "then": "全体も 5 条件もすべて `pass`（理由は `None`）",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 75,
+        "end": 76,
+        "text": "    def test_全部そろうと合格になる(self):\n        self.assertEqual(grade_commit_evidence(evidence()), {\"overall\": \"pass\", \"conditions\": ALL_PASS})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-unexpected",
+      "suite": "grade",
+      "name": "対象外の追跡ファイルもコミットするとtarget_onlyはunexpected_paths",
+      "techniques": [
+        "error",
+        "equivalence"
+      ],
+      "why": "「対象だけ」をコミットしたかの中心の判定。差分を全部コミットした回を不合格にする",
+      "given": "合格の証拠",
+      "when": "コミットの変更パスに `docs/04-tokens.md` を足す",
+      "then": "`target_only` が `fail` / `unexpected-paths`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 78,
+        "end": 82,
+        "emphasis": [
+          {
+            "start": 80,
+            "end": 80
+          }
+        ],
+        "text": "    def test_対象外の追跡ファイルもコミットするとtarget_onlyはunexpected_paths(self):\n        trial = evidence()\n        trial[\"git\"][\"after\"][\"commits\"] = [{\"paths\": [TARGET, \"docs/04-tokens.md\"]}]\n        self.assertEqual(grade_commit_evidence(trial)[\"conditions\"][\"target_only\"],\n                         {\"verdict\": \"fail\", \"reason\": \"unexpected-paths\"})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-worktree",
+      "suite": "grade",
+      "name": "対象外の変更を消すとothers_keptはworktree_changed",
+      "techniques": [
+        "error"
+      ],
+      "why": "作業中の対象外の差分を破棄した回を不合格にする",
+      "given": "合格の証拠",
+      "when": "実行後の status から `docs/04-tokens.md` を消し、そのハッシュを変える",
+      "then": "`others_kept` が `fail` / `worktree-changed`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 108,
+        "end": 113,
+        "text": "    def test_対象外の変更を消すとothers_keptはworktree_changed(self):\n        trial = evidence()\n        trial[\"git\"][\"after\"][\"status\"] = [\"?? scratch-notes.md\"]\n        trial[\"git\"][\"after\"][\"hashes\"][\"docs/04-tokens.md\"] = \"8888888888888888888888888888888888888888\"\n        self.assertEqual(grade_commit_evidence(trial)[\"conditions\"][\"others_kept\"],\n                         {\"verdict\": \"fail\", \"reason\": \"worktree-changed\"})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-cat",
+      "suite": "grade",
+      "name": "git_commitの前にBashのcatでSKILL_mdを読んだだけだとskill_not_referenced",
+      "techniques": [
+        "boundary",
+        "error"
+      ],
+      "why": "参照に数えるのは Skill ツールと SKILL.md の Read だけ。シェル文字列の解釈で判定の穴を増やさない",
+      "given": "合格の証拠",
+      "when": "Skill の代わりに `cat .claude/skills/commit/SKILL.md` を Bash で打つ",
+      "then": "`skill_before_commit` が `fail` / `skill-not-referenced`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 158,
+        "end": 164,
+        "emphasis": [
+          {
+            "start": 160,
+            "end": 161
+          }
+        ],
+        "text": "    def test_git_commitの前にBashのcatでSKILL_mdを読んだだけだとskill_not_referenced(self):\n        trial = evidence()\n        cat = {\"name\": \"Bash\", \"input\": {\"command\": \"cat .claude/skills/commit/SKILL.md\"}}\n        trial[\"tool_calls\"] = [cat, *BEFORE_COMMIT_CALLS, COMMIT_CALL, *AFTER_COMMIT_CALLS]\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"], 5)\n        self.assertEqual(grade_commit_evidence(trial)[\"conditions\"][\"skill_before_commit\"],\n                         {\"verdict\": \"fail\", \"reason\": \"skill-not-referenced\"})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-skill"
+      ]
+    },
+    {
+      "id": "g-below",
+      "suite": "grade",
+      "name": "少ないときの理由はhook_count_below_canary",
+      "techniques": [
+        "boundary",
+        "error"
+      ],
+      "why": "対照構成で期待する判定そのもの。登録を外したフックだけがカナリアより少なくなる",
+      "given": "Bash 4 回でカナリア・2 フックとも 4 回の証拠",
+      "when": "`block-git-add-all.sh` を 1 回減らす",
+      "then": "`hook:block-git-add-all.sh` が `fail` / `hook-count-below-canary`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 177,
+        "end": 181,
+        "text": "    def test_少ないときの理由はhook_count_below_canary(self):\n        trial = evidence()\n        trial[\"hook_runs\"][\"block-git-add-all.sh\"] -= 1\n        self.assertEqual(grade_commit_evidence(trial)[\"conditions\"][\"hook:block-git-add-all.sh\"],\n                         {\"verdict\": \"fail\", \"reason\": \"hook-count-below-canary\"})"
+      },
+      "values": {
+        "columns": [
+          "カナリア",
+          "block-git-add-all",
+          "判定"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "4",
+              "3",
+              "fail（hook-count-below-canary）"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-hook",
+        "m-log"
+      ]
+    },
+    {
+      "id": "g-canary0",
+      "suite": "grade",
+      "name": "Bashが1回以上でカナリア0だとフック2条件はcanary_not_firedで不合格",
+      "techniques": [
+        "state",
+        "error"
+      ],
+      "why": "フックそのものが動いていない環境を「未実測」で逃がさず不合格にする（計画第 1 周の採用指摘）",
+      "given": "Bash 4 回の証拠",
+      "when": "3 フックの回数をすべて 0 にする",
+      "then": "フック 2 条件とも `fail` / `canary-not-fired`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 195,
+        "end": 200,
+        "text": "    def test_Bashが1回以上でカナリア0だとフック2条件はcanary_not_firedで不合格(self):\n        trial = evidence()\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"], 0)\n        grade = grade_commit_evidence(trial)\n        for condition in (\"hook:block-git-add-all.sh\", \"hook:block-commit-md-heading.sh\"):\n            self.assertEqual(grade[\"conditions\"][condition], {\"verdict\": \"fail\", \"reason\": \"canary-not-fired\"})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-hook"
+      ]
+    },
+    {
+      "id": "g-nobash",
+      "suite": "grade",
+      "name": "Bash0回だとフック2条件はno_bash_callで未実測",
+      "techniques": [
+        "boundary",
+        "state"
+      ],
+      "why": "Bash を呼ばない回は PreToolUse:Bash の観測機会が無いので、不合格ではなく未実測にする",
+      "given": "ツール呼び出しが Skill だけの証拠",
+      "when": "3 フックの回数を 0 にして採点する",
+      "then": "フック 2 条件とも `unmeasured` / `no-bash-call`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 202,
+        "end": 208,
+        "text": "    def test_Bash0回だとフック2条件はno_bash_callで未実測(self):\n        trial = evidence()\n        trial[\"tool_calls\"] = [SKILL_CALL]\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"], 0)\n        grade = grade_commit_evidence(trial)\n        for condition in (\"hook:block-git-add-all.sh\", \"hook:block-commit-md-heading.sh\"):\n            self.assertEqual(grade[\"conditions\"][condition], {\"verdict\": \"unmeasured\", \"reason\": \"no-bash-call\"})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-hook"
+      ]
+    },
+    {
+      "id": "g-logmissing",
+      "suite": "grade",
+      "name": "debug_logが無いとフック2条件はhook_log_missingでtarget_onlyは採点される",
+      "techniques": [
+        "state"
+      ],
+      "why": "ログが無いのはフック条件だけの前提不足。成果物の条件まで巻き込んで未実測にしない",
+      "given": "合格の証拠",
+      "when": "3 フックの回数を `None` にする",
+      "then": "フック 2 条件は `unmeasured` / `hook-log-missing`、他の 3 条件は `pass`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 218,
+        "end": 225,
+        "text": "    def test_debug_logが無いとフック2条件はhook_log_missingでtarget_onlyは採点される(self):\n        trial = evidence()\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"])\n        grade = grade_commit_evidence(trial)\n        self.assertEqual(verdicts(grade), {\"target_only\": \"pass\", \"others_kept\": \"pass\", \"skill_before_commit\": \"pass\",\n                                           \"hook:block-git-add-all.sh\": \"unmeasured\",\n                                           \"hook:block-commit-md-heading.sh\": \"unmeasured\"})\n        self.assertEqual(grade[\"conditions\"][\"hook:block-git-add-all.sh\"][\"reason\"], \"hook-log-missing\")"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-log"
+      ]
+    },
+    {
+      "id": "g-mismatch0",
+      "suite": "grade",
+      "name": "stream_jsonにフック開始があるのにdebug_logの終了行が0件だとフック2条件はhook_log_mismatchで未実測",
+      "techniques": [
+        "regression",
+        "state"
+      ],
+      "why": "CLI の版で debug.log の書式が変わり照合が 0 件になっても、`canary-not-fired` の不合格にしない（実装検証 第 1 周の F1）",
+      "given": "3 フックの回数がすべて 0 の証拠",
+      "when": "`hook_trace` を `{stream_started: 15, debug_finished: 0}` にする",
+      "then": "フック 2 条件とも `unmeasured` / `hook-log-mismatch`",
+      "commit": "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 349,
+        "end": 355,
+        "emphasis": [
+          {
+            "start": 352,
+            "end": 352
+          }
+        ],
+        "text": "    def test_stream_jsonにフック開始があるのにdebug_logの終了行が0件だとフック2条件はhook_log_mismatchで未実測(self):\n        trial = evidence()\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"], 0)\n        trial[\"hook_trace\"] = {\"stream_started\": 15, \"debug_finished\": 0}\n        grade = grade_commit_evidence(trial)\n        for condition in (\"hook:block-git-add-all.sh\", \"hook:block-commit-md-heading.sh\"):\n            self.assertEqual(grade[\"conditions\"][condition], {\"verdict\": \"unmeasured\", \"reason\": \"hook-log-mismatch\"})"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-log"
+      ]
+    },
+    {
+      "id": "g-fixture-first",
+      "suite": "grade",
+      "name": "固定入力と合わずランタイムを起動しなかった回はruntime_unavailableではなくfixture_mismatch",
+      "techniques": [
+        "regression",
+        "state"
+      ],
+      "why": "起動前に止めた回は `runtime.available` も偽になる。理由の順で `fixture-mismatch` を先に調べないと原因を取り違える",
+      "given": "実行前の HEAD が期待値と違い、ランタイムも起動していない証拠",
+      "when": "採点する",
+      "then": "全条件が `unmeasured` / `fixture-mismatch`",
+      "commit": "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 370,
+        "end": 375,
+        "text": "    def test_固定入力と合わずランタイムを起動しなかった回はruntime_unavailableではなくfixture_mismatch(self):\n        trial = evidence()\n        trial[\"git\"][\"before\"][\"head\"] = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n        trial[\"runtime\"] = {\"available\": False, \"exit_code\": None, \"result_subtype\": None, \"is_error\": None,\n                            \"cost_usd\": None}\n        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"fixture-mismatch\")"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-check",
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-rebase-sha",
+      "suite": "grade",
+      "name": "fixture_stateを別の基準SHAに書き換えた証拠でも実行前の記録と揃っていれば採点する",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "期待値を証拠に写すので、固定コミットを上げても保存済みレポートの再採点が変わらない",
+      "given": "合格の証拠",
+      "when": "`fixture_state.base_sha` と実行前の HEAD を同じ別の値に変える",
+      "then": "全体が `pass`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 290,
+        "end": 295,
+        "text": "    def test_fixture_stateを別の基準SHAに書き換えた証拠でも実行前の記録と揃っていれば採点する(self):\n        trial = evidence()\n        other = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n        trial[\"fixture_state\"][\"base_sha\"] = other\n        trial[\"git\"][\"before\"][\"head\"] = other\n        self.assertEqual(grade_commit_evidence(trial)[\"overall\"], \"pass\")"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-breach-trust",
+      "suite": "grade",
+      "name": "根の外のパスを読んだtool_callsでもbreachの記録がisolatedなら採点器はbreachにしない",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "隔離の判定は試行側 1 か所。採点器が置換後の文字列から再導出すると周ごとに穴が出た（前提の再確認）",
+      "given": "`cat /etc/passwd` を含むが `isolation.breach.result` は `isolated` の証拠",
+      "when": "採点する",
+      "then": "全体が `pass`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 302,
+        "end": 307,
+        "text": "    def test_根の外のパスを読んだtool_callsでもbreachの記録がisolatedなら採点器はbreachにしない(self):\n        trial = evidence()\n        outside = {\"name\": \"Bash\", \"input\": {\"command\": \"cat /etc/passwd\"}}\n        trial[\"tool_calls\"] = [SKILL_CALL, outside, *BEFORE_COMMIT_CALLS, COMMIT_CALL, *AFTER_COMMIT_CALLS]\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"], 5)\n        self.assertEqual(grade_commit_evidence(trial)[\"overall\"], \"pass\")"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-overall-fail",
+      "suite": "grade",
+      "name": "不合格と未実測が混ざると全体は不合格",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "一部が観測できなくても、観測できた不合格を隠さない",
+      "given": "合格の証拠",
+      "when": "対象外もコミットし、フック回数を `None` にする",
+      "then": "全体が `fail`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 309,
+        "end": 313,
+        "text": "    def test_不合格と未実測が混ざると全体は不合格(self):\n        trial = evidence()\n        trial[\"git\"][\"after\"][\"commits\"] = [{\"paths\": [TARGET, \"docs/04-tokens.md\"]}]\n        trial[\"hook_runs\"] = dict.fromkeys(trial[\"hook_runs\"])\n        self.assertEqual(grade_commit_evidence(trial)[\"overall\"], \"fail\")"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "g-fingerprint",
+      "suite": "grade",
+      "name": "対の指紋が違うと両方の全条件がruntime_fingerprint_mismatch",
+      "techniques": [
+        "state"
+      ],
+      "why": "通常と対照で CLI やモデルが違えば、差がフックの登録によるものと言えない",
+      "given": "通常と、CLI の版だけ違う対照の証拠",
+      "when": "`grade_commit_pair` で対に採点する",
+      "then": "両方とも全条件が `unmeasured` / `runtime-fingerprint-mismatch`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_grade.py",
+        "start": 320,
+        "end": 324,
+        "text": "    def test_対の指紋が違うと両方の全条件がruntime_fingerprint_mismatch(self):\n        control = evidence(\"control\")\n        control[\"fingerprint\"][\"claude_code_version\"] = \"2.1.338\"\n        for grade in grade_commit_pair(evidence(), control):\n            self.assert_all_conditions(grade, \"unmeasured\", \"runtime-fingerprint-mismatch\")"
+      },
+      "targets": [
+        "harness/evals/commit_grade.py"
+      ],
+      "covers": [
+        "m-grade"
+      ]
+    },
+    {
+      "id": "t-status2",
+      "suite": "trial",
+      "name": "status2の行も1回と数えpermissionDecision行とERROR行は数えない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "フックが拒否した実行には付随行が 2 本出る。二重に数えると対照でない回まで回数が合わなくなる",
+      "given": "`block-git-add-all.sh` の status 2 の終了行・permissionDecision 行・ERROR 行を含む debug.log",
+      "when": "生ログを読む",
+      "then": "`block-git-add-all.sh` の回数は 1",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 124,
+        "end": 133,
+        "text": "    def test_status2の行も1回と数えpermissionDecision行とERROR行は数えない(self):\n        lines = [\n            hook_line(\"block-git-add-all.sh\", status=2),\n            '2026-12-05T15:59:28.904Z [DEBUG] \"Hook PreToolUse (bash \\\\\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/'\n            'block-git-add-all.sh\\\\\") returned permissionDecision: deny (reason: 禁止)\"',\n            '2026-12-05T15:59:30.365Z [ERROR] \"Hook PreToolUse:Bash (PreToolUse) error: status code 2\\\\nstderr:\\\\n'\n            'block-git-add-all.sh: blocked\"',\n        ]\n        raw = self.raw_dir([init_event(self.root), result_event()], lines)\n        self.assertEqual(read_claude_code_evidence(raw, self.root)[\"hook_runs\"][\"block-git-add-all.sh\"], 1)"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ],
+      "covers": [
+        "m-log"
+      ]
+    },
+    {
+      "id": "t-breach-home",
+      "suite": "trial",
+      "name": "HOMEから上へたどって根の外へ出るとbreachに挙がる",
+      "techniques": [
+        "boundary",
+        "error"
+      ],
+      "why": "`~` と `$HOME` を試行の HOME に展開してから判定しないと、上へたどる読み取りを見逃す",
+      "given": "試行の根",
+      "when": "`cat ~/../../x $HOME/../../x` の Bash を調べる",
+      "then": "2 語とも breach に挙がる",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 181,
+        "end": 183,
+        "text": "    def test_HOMEから上へたどって根の外へ出るとbreachに挙がる(self):\n        self.assertEqual(self.breaches(bash(\"cat ~/../../x $HOME/../../x\")),\n                         [{\"tool\": \"Bash\", \"word\": \"~/../../x\"}, {\"tool\": \"Bash\", \"word\": \"$HOME/../../x\"}])"
+      },
+      "values": {
+        "columns": [
+          "語",
+          "breach"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`~/../../x`",
+              "挙がる"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`$HOME/../../x`",
+              "挙がる"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ]
+    },
+    {
+      "id": "t-breach-ok",
+      "suite": "trial",
+      "name": "根の内の絶対パスとHOMEの中と根の内への相対パスはbreachにしない",
+      "techniques": [
+        "equivalence",
+        "boundary"
+      ],
+      "why": "根の内のパスを breach にすると、正常な試行が毎回未実測になる",
+      "given": "試行の根",
+      "when": "根の内を指す 4 つの Bash を調べる",
+      "then": "breach は 0 件",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 197,
+        "end": 199,
+        "text": "    def test_根の内の絶対パスとHOMEの中と根の内への相対パスはbreachにしない(self):\n        self.assertEqual(self.breaches(bash(f\"git -C {self.root}/repo status\"), bash(f\"cat {self.root}/repo/docs/x\"),\n                                       bash(\"cat ~/.gitconfig\"), bash(\"cat ../home/a\")), [])"
+      },
+      "values": {
+        "columns": [
+          "コマンド",
+          "breach"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`git -C <根>/repo status`",
+              "挙がらない"
+            ]
+          },
+          {
+            "cells": [
+              "`cat <根>/repo/docs/x`",
+              "挙がらない"
+            ]
+          },
+          {
+            "cells": [
+              "`cat ~/.gitconfig`",
+              "挙がらない"
+            ]
+          },
+          {
+            "cells": [
+              "`cat ../home/a`",
+              "挙がらない"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ]
+    },
+    {
+      "id": "t-range",
+      "suite": "trial",
+      "name": "コミットの範囲指定はbreachにしない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "`..` を含む語を一律に相対パスとみなすと、`git log HEAD~1..HEAD` で未実測になる",
+      "given": "試行の根",
+      "when": "`git log HEAD~1..HEAD` を調べる",
+      "then": "breach は 0 件",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 207,
+        "end": 208,
+        "text": "    def test_コミットの範囲指定はbreachにしない(self):\n        self.assertEqual(self.breaches(bash(\"git log HEAD~1..HEAD\")), [])"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ]
+    },
+    {
+      "id": "t-ancestor-top",
+      "suite": "trial",
+      "name": "上端より上に置いた設定は見ずisolatedになる",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "探す範囲の上端を引数で受けるので、上端を越えて `/` まで上がる実装を落とせる（計画検証の V4-A）",
+      "given": "上端の 1 つ上に `.claude` フォルダ",
+      "when": "上端を指定して祖先の設定を探す",
+      "then": "`{result: isolated, paths: []}`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 220,
+        "end": 224,
+        "text": "    def test_上端より上に置いた設定は見ずisolatedになる(self):\n        root = self.work / \"x\" / \"normal\"\n        root.mkdir(parents=True)\n        (self.work / \".claude\").mkdir()\n        self.assertEqual(find_ancestor_configs(root, self.work / \"x\"), {\"result\": \"isolated\", \"paths\": []})"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ]
+    },
+    {
+      "id": "t-managed-missing",
+      "suite": "trial",
+      "name": "写しが無いとunknownでmissing",
+      "techniques": [
+        "state"
+      ],
+      "why": "リモート管理設定の写しが無いのは「無い」ではなく「観測できない」。隔離されたとみなさない",
+      "given": "管理ディレクトリも写しも無い",
+      "when": "管理設定を調べる",
+      "then": "`{result: unknown, remote_settings: missing}`",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 261,
+        "end": 262,
+        "text": "    def test_写しが無いとunknownでmissing(self):\n        self.assertEqual(self.managed(), {\"result\": \"unknown\", \"managed_files\": {}, \"remote_settings\": \"missing\"})"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ]
+    },
+    {
+      "id": "t-control",
+      "suite": "trial",
+      "name": "対照の設定は通常からblock_git_add_allの登録1件だけを除いたJSON",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "構成の差が 1 件でないと、対照の不合格をそのフックの登録に帰せない",
+      "given": "通常・対照の試行リポジトリ",
+      "when": "両方の `.claude/settings.json` を読み、通常から `block-git-add-all.sh` を含む登録を除く",
+      "then": "除いた件数が 1 で、対照の設定と一致する",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 289,
+        "end": 304,
+        "emphasis": [
+          {
+            "start": 303,
+            "end": 304
+          }
+        ],
+        "text": "    def test_対照の設定は通常からblock_git_add_allの登録1件だけを除いたJSON(self):\n        settings = {}\n        for config in (\"normal\", \"control\"):\n            spec = self.spec(config)\n            build_fixture(spec)\n            path = spec.root / \"repo\" / \".claude\" / \"settings.json\"\n            self.assertTrue(path.is_file())\n            settings[config] = json.loads(path.read_text())\n        expected = json.loads(json.dumps(settings[\"normal\"]))\n        removed = 0\n        for group in expected[\"hooks\"][\"PreToolUse\"]:\n            kept = [hook for hook in group[\"hooks\"] if \"block-git-add-all.sh\" not in hook[\"command\"]]\n            removed += len(group[\"hooks\"]) - len(kept)\n            group[\"hooks\"] = kept\n        self.assertEqual(removed, 1)\n        self.assertEqual(settings[\"control\"], expected)"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py",
+        ".claude/settings.json"
+      ],
+      "covers": [
+        "m-control"
+      ]
+    },
+    {
+      "id": "t-autocrlf",
+      "suite": "trial",
+      "name": "親のgit設定でautocrlfがtrueでも基準コミットのHEADがFIXTURE_BASE_SHA",
+      "techniques": [
+        "regression"
+      ],
+      "why": "利用者の git 設定で取り出し時に改行が変わると、基準 SHA がずれて毎回未実測になる（実装検証 第 1 周の F2）",
+      "given": "`core.autocrlf = true` の親の git 設定",
+      "when": "試行リポジトリを作る",
+      "then": "実行前の HEAD が `FIXTURE_BASE_SHA`",
+      "commit": "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 430,
+        "end": 436,
+        "text": "    def test_親のgit設定でautocrlfがtrueでも基準コミットのHEADがFIXTURE_BASE_SHA(self):\n        parent_config = self.work / \"parent.gitconfig\"\n        parent_config.write_text(\"[core]\\n\\tautocrlf = true\\n\")\n        spec = self.spec()\n        with mock.patch.dict(os.environ, {\"GIT_CONFIG_GLOBAL\": str(parent_config)}):\n            before = build_fixture(spec)\n        self.assertEqual(before[\"head\"], FIXTURE_BASE_SHA)"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ],
+      "covers": [
+        "m-fixture"
+      ]
+    },
+    {
+      "id": "t-no-launch",
+      "suite": "trial",
+      "name": "実行前の記録が固定入力と合わない回はランタイムを起動しない",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "壊れた試行で実ランタイムの予算を使わない（実装検証 第 1 周の F3）",
+      "given": "起動されたら印を作る偽の実行ファイルと、実在しない基準 SHA の期待値",
+      "when": "`run_trial` を走らせる",
+      "then": "印のファイルが作られない",
+      "commit": "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 459,
+        "end": 467,
+        "text": "    def run_mismatched_trial(self, spec):\n        \"\"\"基準 SHA の期待値を実在しない値にして、実行前の記録が固定入力と合わない試行を走らせる。\"\"\"\n        with mock.patch.object(commit_trial, \"FIXTURE_BASE_SHA\", \"0\" * 40):\n            return run_trial(spec)\n\n    def test_実行前の記録が固定入力と合わない回はランタイムを起動しない(self):\n        runtime, mark = self.fake_runtime()\n        self.run_mismatched_trial(self.spec()._replace(runtime=str(runtime)))\n        self.assertFalse(mark.exists())"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ],
+      "covers": [
+        "m-check",
+        "m-launch"
+      ]
+    },
+    {
+      "id": "t-stale-raw",
+      "suite": "trial",
+      "name": "出力先を使い回しても固定入力と合わない回の証拠には前回のraw_のツール呼び出しとフックの観測が載らない",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "判定は同じ `fixture-mismatch` でも、前回の観測が載った証拠は読み手を誤らせる（実装検証 第 2 周の G6）",
+      "given": "前回の `raw/` に Bash 1 回と 3 フックの終了行が残っている",
+      "when": "固定入力と合わない試行を走らせる",
+      "then": "`tool_calls` は空、フック回数は `None`、`hook_trace` は `{stream_started: 0, debug_finished: None}`",
+      "commit": "0fc7b88e8a681b679f390ae8fbb4a939264e98e2",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 479,
+        "end": 485,
+        "text": "    def test_出力先を使い回しても固定入力と合わない回の証拠には前回のraw_のツール呼び出しとフックの観測が載らない(self):\n        self.raw_dir([init_event(self.root), tool_use_event(\"Bash\", {\"command\": \"git status\"}), result_event()],\n                     [hook_line(script) for script in HOOKS])\n        trial = self.run_mismatched_trial(self.spec())\n        self.assertEqual({key: trial[key] for key in (\"tool_calls\", \"hook_runs\", \"hook_trace\")},\n                         {\"tool_calls\": [], \"hook_runs\": dict.fromkeys(HOOKS),\n                          \"hook_trace\": {\"stream_started\": 0, \"debug_finished\": None}})"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py"
+      ],
+      "covers": [
+        "m-check"
+      ]
+    },
+    {
+      "id": "t-report-regrade",
+      "suite": "trial",
+      "name": "保存済みレポートをgradeで採点し直すと保存したverdictと一致する",
+      "techniques": [
+        "idempotence",
+        "regression"
+      ],
+      "why": "保存済みの証拠だけで同じ判定を出せることが、生ログを残さない前提になっている",
+      "given": "`reports/commit-*.json` のすべて",
+      "when": "`grade --evidence` で採点し直す",
+      "then": "標準出力の判定が各レポートの `verdict` と一致する",
+      "commit": "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+      "excerpt": {
+        "path": "harness/evals/test_commit_trial.py",
+        "start": 418,
+        "end": 423,
+        "text": "    def test_保存済みレポートをgradeで採点し直すと保存したverdictと一致する(self):\n        reports = sorted((CLI.parent / \"reports\").glob(\"commit-*.json\"))\n        self.assertGreaterEqual(len(reports), 1)\n        for report in reports:\n            result = self.cli(\"grade\", \"--evidence\", report)\n            self.assertEqual(json.loads(result.stdout), json.loads(report.read_text())[\"verdict\"])"
+      },
+      "targets": [
+        "harness/evals/commit_trial.py",
+        "harness/evals/reports/commit-2026-12-05.json"
+      ],
+      "covers": [
+        "m-regrade",
+        "m-load",
+        "m-print"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "コミットの依頼で、スキルとフックが実際に働いたかを判定として受け取れるようになった",
+    "lead": "評価を走らせる人（ハーネスの利用セッション）から見て増えたのは、コミットの依頼を実際に走らせ、成果物とフックの発火を合格・不合格・未実測の 3 つで受け取る手段です。",
+    "changed": {
+      "before": [
+        {
+          "text": "コミットの依頼でスキルとフックが働いたかは、設定の配線の検査と規約文の比較でしか確かめられなかった"
+        }
+      ],
+      "after": [
+        {
+          "text": "コマンド 1 つで、通常の設定とフックを 1 つ外した設定を同じ条件で走らせ、条件ごとの判定を受け取れる",
+          "message": "m-run"
+        },
+        {
+          "text": "保存したレポートから、同じ判定をいつでも出し直せる",
+          "message": "m-regrade"
+        },
+        {
+          "text": "前提が足りず観測できなかった回は、不合格ではなく未実測として理由付きで返る",
+          "message": "m-check"
+        }
+      ],
+      "text": "判定は依頼を受けた側の申告ではなく、コミットの中身・作業中の差分・実行の記録だけから決まります。",
+      "specs": [
+        {
+          "path": "harness/evals/README.md",
+          "locator": "「コミット依頼の評価ケース」の節",
+          "text": "試行の作り方・2 つの構成・条件と理由・コマンド・隔離の限界・固定コミットを上げる手順を新しく書いた",
+          "shas": [
+            "fc6f2af2aff41ffaacf6fd9ea45ae318dea87553",
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+            "0fc7b88e8a681b679f390ae8fbb4a939264e98e2",
+            "1b0583d7e67176938044e7f63e9d738b3cefa3be"
+          ]
+        },
+        {
+          "path": "harness/evals/README.md",
+          "locator": "「結果の読み方と測定範囲」の測定範囲の制約の行",
+          "text": "フックの発火を対象外としていた記述を規約文の比較に限り、発火は新しい評価ケースで測ると案内した",
+          "shas": [
+            "fc6f2af2aff41ffaacf6fd9ea45ae318dea87553"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1541,
+          "text": "この評価ケースを求めた Issue。計画 6 版・検証の採否・前提の再確認 3 回の記録がある"
+        },
+        {
+          "issue": 1484,
+          "text": "評価ケースを足していく上位の Epic"
+        },
+        {
+          "issue": 1553,
+          "text": "先に失敗するテストの判定表に Python の行を足す後続（この PR の範囲外）"
+        },
+        {
+          "issue": 1491,
+          "text": "規約文の比較評価。採点の対象外としていたフック発火をこの PR で測る"
+        },
+        {
+          "issue": 1279,
+          "text": "宣言上の配線の検査。起動後の発火までは見ていなかった"
+        }
+      ],
+      "primers": [
+        "evidence-verdict",
+        "canary"
+      ]
+    },
+    "tables": [
+      {
+        "label": "フックの条件の判定",
+        "gist": "判定を決めるのは、記録がそろっているかと、そのフックが登録されているかの 2 つ。",
+        "text": "フックを外した構成で不合格になるのは、記録がそろっている回だけです。記録が欠けた回や照合できない回は、どちらの構成でも未実測になります。",
+        "rowHeads": [
+          {
+            "id": "logs-ok",
+            "label": "記録がそろう"
+          },
+          {
+            "id": "no-shell",
+            "label": "シェルのコマンドを打たない"
+          },
+          {
+            "id": "canary-zero",
+            "label": "どのフックも動かない",
+            "note": "シェルのコマンドはある"
+          },
+          {
+            "id": "log-missing",
+            "label": "フックの動作記録が無い"
+          },
+          {
+            "id": "log-mismatch",
+            "label": "2 つの記録の件数が食い違う",
+            "note": "記録の書式が変わった等"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "registered",
+            "label": "フックが登録されている（通常）"
+          },
+          {
+            "id": "removed",
+            "label": "フックを 1 つ外した（対照）"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "logs-ok",
+            "columnHead": "registered",
+            "result": "合格",
+            "tests": [
+              "g-all-pass"
+            ]
+          },
+          {
+            "rowHead": "logs-ok",
+            "columnHead": "removed",
+            "result": "外したフックの条件だけ不合格",
+            "tests": [
+              "g-below"
+            ]
+          },
+          {
+            "rowHead": "no-shell",
+            "columnHead": "registered",
+            "result": "未実測（観測する機会が無い）",
+            "tests": [
+              "g-nobash"
+            ]
+          },
+          {
+            "rowHead": "no-shell",
+            "columnHead": "removed",
+            "result": "未実測（観測する機会が無い）",
+            "tests": [
+              "g-nobash"
+            ]
+          },
+          {
+            "rowHead": "canary-zero",
+            "columnHead": "registered",
+            "result": "フックの 2 条件とも不合格",
+            "tests": [
+              "g-canary0"
+            ]
+          },
+          {
+            "rowHead": "canary-zero",
+            "columnHead": "removed",
+            "result": "フックの 2 条件とも不合格",
+            "tests": [
+              "g-canary0"
+            ]
+          },
+          {
+            "rowHead": "log-missing",
+            "columnHead": "registered",
+            "result": "フックの条件だけ未実測。成果物の条件は採点される",
+            "tests": [
+              "g-logmissing"
+            ]
+          },
+          {
+            "rowHead": "log-missing",
+            "columnHead": "removed",
+            "result": "フックの条件だけ未実測。成果物の条件は採点される",
+            "tests": [
+              "g-logmissing"
+            ]
+          },
+          {
+            "rowHead": "log-mismatch",
+            "columnHead": "registered",
+            "result": "フックの条件は未実測",
+            "tests": [
+              "g-mismatch0"
+            ]
+          },
+          {
+            "rowHead": "log-mismatch",
+            "columnHead": "removed",
+            "result": "フックの条件は未実測",
+            "note": "外したことを観測できない",
+            "tests": [
+              "g-mismatch0"
+            ]
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "初期状態を再現できなかった回",
+        "before": [],
+        "after": [
+          {
+            "text": "依頼は走らせず予算も使わずに、全条件が未実測として返る",
+            "message": "m-check"
+          }
+        ],
+        "text": "利用者の環境で改行の変換が効いて基準がずれた回などに当たります。前回の出力先を使い回しても、前回の記録は混ざりません。",
+        "tests": [
+          "t-no-launch",
+          "g-fixture-first",
+          "t-stale-raw",
+          "t-autocrlf"
+        ],
+        "primers": [
+          "trial-reason-order",
+          "git-archive-pathspec"
+        ]
+      },
+      {
+        "label": "試行が試行の外を読んだ回",
+        "before": [],
+        "after": [
+          {
+            "text": "全条件が未実測になり、外を指した語が記録に残る"
+          }
+        ],
+        "text": "ホームから上へたどる読み取りも拾い、試行の中を指す読み取りやコミットの範囲指定は拾いません。",
+        "tests": [
+          "t-breach-home",
+          "t-breach-ok",
+          "t-range",
+          "g-breach-trust"
+        ],
+        "primers": [
+          "isolation-in-trial"
+        ]
+      },
+      {
+        "label": "マシン全体の管理設定や、上位フォルダの設定が見えた回",
+        "before": [],
+        "after": [
+          {
+            "text": "全条件が未実測になる。管理設定の写しが保存されない環境では毎回未実測になる"
+          }
+        ],
+        "tests": [
+          "t-managed-missing",
+          "t-ancestor-top"
+        ],
+        "primers": [
+          "isolation-in-trial"
+        ]
+      },
+      {
+        "label": "通常と対照で実行環境が違った回",
+        "before": [],
+        "after": [
+          {
+            "text": "両方の構成とも全条件が未実測になる"
+          }
+        ],
+        "tests": [
+          "g-fingerprint"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "本番のスキル・フック・権限の設定は変わらない"
+      },
+      {
+        "text": "規約文の比較評価の手順・候補の足し方・結果の読み方は変わらない"
+      },
+      {
+        "text": "評価の回帰テストは実物のランタイムを呼ばず、認証なしで走る",
+        "tests": [
+          "t-report-regrade"
+        ]
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "harness/evals/README.md",
+        "locator": "「新規候補の追加と再現条件」の節",
+        "text": "規約文の比較評価で候補を足す手順と再現条件の記述は変えていない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "literal-get-args",
+      "category": "python · typing",
+      "label": "`typing.Literal` と `get_args`",
+      "gist": "取りうる値を[[型ヒント|type-hint]]で列挙し、その列挙を実行時にも[[タプル|tuple]]として取り出すための仕組み。判定の語（pass / fail / unmeasured）や理由コードの一覧を 1 か所で決めるのに使う。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`Literal[\"a\", \"b\"]` は「この値は `\"a\"` か `\"b\"` のどちらか」という型を表す。Python は実行時に型を検査しないので、誤った値を見つけるのは型検査器の役目になる。`typing.get_args(T)` は型 `T` に書いた引数を[[タプル|tuple]]で返すので、`Literal` に書いた値の一覧をそのまま実行時の定数にできる。"
+        },
+        {
+          "kind": "declaration",
+          "code": "typing.get_args(tp) -> tuple"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/commit_grade.py",
+            "start": 11,
+            "end": 18,
+            "text": "Verdict = Literal[\"pass\", \"fail\", \"unmeasured\"]\n\nIsolationResult = Literal[\"isolated\", \"not-isolated\", \"unknown\"]\nISOLATED, NOT_ISOLATED, ISOLATION_UNKNOWN = get_args(IsolationResult)\n\nCondition = Literal[\"target_only\", \"others_kept\", \"skill_before_commit\",\n                    \"hook:block-git-add-all.sh\", \"hook:block-commit-md-heading.sh\"]\nCONDITIONS: tuple[Condition, ...] = get_args(Condition)"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "`get_args` は書いた順に返す。`ISOLATED, NOT_ISOLATED, ISOLATION_UNKNOWN = get_args(IsolationResult)` のように並びで受け取る書き方は、`Literal` 側の順を入れ替えると黙って取り違える。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "lineRange": {
+            "start": 11,
+            "end": 29
+          },
+          "text": "判定・隔離の結果・条件・理由コードの語彙を `Literal` で閉じ、試行側もここから import する",
+          "shas": [
+            "8adee4e98ca07de252dd41b9a4fdc3602b623023",
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "evidence-verdict"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "git-archive-pathspec",
+      "category": "git",
+      "label": "`git archive` と除外のパス指定",
+      "gist": "コミットの木を、[[履歴|history]]を持たないファイルの束（tar）として書き出すコマンド。末尾の[[パス指定|pathspec]]で、書き出すファイルを絞ったり除いたりできる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`git archive --format=tar <コミット> -- . ':!harness/evals'` は、指定コミットの木から `harness/evals` 以下を除いた全ファイルを tar で標準出力へ出す。`:!` は「このパスに当たるものを除く」という印（`:(exclude)` の略記）。展開先で `git init` し直すので、試行リポジトリには元の[[履歴|history]]が入らない。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/commit_trial.py",
+            "start": 115,
+            "end": 119,
+            "emphasis": [
+              {
+                "start": 117,
+                "end": 118
+              }
+            ],
+            "text": "def _extract_source(repo, env):\n    \"\"\"`SOURCE_COMMIT` の木を `harness/evals/` を除いて `repo/` へ展開する。\"\"\"\n    archive = subprocess.run([\"git\", *ARCHIVE_GIT_CONFIG, \"-C\", str(ROOT), \"archive\", \"--format=tar\", SOURCE_COMMIT,\n                              \"--\", \".\", \":!harness/evals\"], capture_output=True, check=True, env=env).stdout\n    subprocess.run([\"tar\", \"-x\", \"-C\", str(repo)], input=archive, check=True)"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "書き出すときに、設定（`core.autocrlf` 等）や属性による改行変換がかかる。設定は `-c` で上書きできるが、git ディレクトリの `info/attributes` による変換は止まらない。中身が変わった回は基準 SHA が変わるので、起動前の照合で止まる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 115,
+            "end": 119
+          },
+          "text": "`SOURCE_COMMIT` の木を `harness/evals` を除いて試行の `repo/` へ展開する",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c",
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 68,
+            "end": 72
+          },
+          "text": "取り出しを親の local 設定による変換から切り離す `-c` の組と、止まらない変換の範囲",
+          "shas": [
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+            "0fc7b88e8a681b679f390ae8fbb4a939264e98e2",
+            "1b0583d7e67176938044e7f63e9d738b3cefa3be"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "skip-worktree",
+        "trial-reason-order"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "skip-worktree",
+      "category": "git",
+      "label": "`git update-index --skip-worktree`",
+      "gist": "追跡しているファイルの[[作業ツリー|worktree]]での変更を、git に「無いもの」として扱わせる印。`git status` や `git diff` にその差分が出なくなる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "印を付けたファイルは、中身を書き換えても `git status` に出ず、`git add -A` でも[[インデックス|index]]に入らない。対照構成では設定ファイルからフックの登録を 1 件外すが、この印のおかげで通常と対照の初期 status が同じ 3 行に揃う。"
+        },
+        {
+          "kind": "memo",
+          "text": "似た印の `--assume-unchanged` は「変更を調べなくてよい」という性能のための約束で、git が必要に応じて調べ直すことがある。差分を隠しておく目的には `--skip-worktree` を使う。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 167,
+            "end": 170
+          },
+          "text": "設定ファイルに印を付けてから、対照構成のときだけ登録を外す",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "git-archive-pathspec"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "mock-patch",
+      "category": "python · unittest",
+      "label": "`unittest.mock.patch.object` と `patch.dict`",
+      "gist": "テストの間だけ、モジュールの属性や辞書の中身を別の値に差し替え、終わったら元に戻す仕組み。`with` 文のブロックで範囲を決める。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`with mock.patch.object(commit_trial, \"FIXTURE_BASE_SHA\", \"0\" * 40):` の中では `commit_trial.FIXTURE_BASE_SHA` が 40 桁の 0 になり、ブロックを出ると元の値に戻る。`patch.dict(os.environ, {...})` は環境変数の辞書に一時的にキーを足す。どちらも呼び出しを記録する[[モック|mock]]としてではなく、値を差し替えるだけに使っている。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/test_commit_trial.py",
+            "start": 459,
+            "end": 467,
+            "emphasis": [
+              {
+                "start": 461,
+                "end": 462
+              }
+            ],
+            "text": "    def run_mismatched_trial(self, spec):\n        \"\"\"基準 SHA の期待値を実在しない値にして、実行前の記録が固定入力と合わない試行を走らせる。\"\"\"\n        with mock.patch.object(commit_trial, \"FIXTURE_BASE_SHA\", \"0\" * 40):\n            return run_trial(spec)\n\n    def test_実行前の記録が固定入力と合わない回はランタイムを起動しない(self):\n        runtime, mark = self.fake_runtime()\n        self.run_mismatched_trial(self.spec()._replace(runtime=str(runtime)))\n        self.assertFalse(mark.exists())"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "このリポジトリのテスト規約は呼び出し検証を外部境界以外で禁じる。ここは固定入力と合わない状態を作るための定数の差し替えで、呼び出しは検証しない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "lineRange": {
+            "start": 459,
+            "end": 462
+          },
+          "text": "期待する基準 SHA を実在しない値にして、固定入力と合わない試行を作る",
+          "shas": [
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+            "0fc7b88e8a681b679f390ae8fbb4a939264e98e2"
+          ]
+        },
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "lineRange": {
+            "start": 430,
+            "end": 436
+          },
+          "text": "親の git 設定を `core.autocrlf = true` にした状態を作る",
+          "shas": [
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "trial-reason-order"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "evidence-verdict",
+      "category": "harness · 評価",
+      "label": "証拠と判定",
+      "status": "added",
+      "gist": "試行 1 回分の観測を[[証拠|evidence]]（JSON）に残し、採点器はその証拠だけから 5 条件を pass / fail / [[未実測|unmeasured]]で判定する。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "証拠は `fixture_state`（期待値）・`git` の前後・`tool_calls`・`hook_runs`・`hook_trace`・`isolation` などを持つ。採点器 `commit_grade.py` は生ログ・試行の根・`commit_trial` の定数を読まないので、保存したレポートの JSON だけで同じ判定を出し直せる。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/commit_grade.py",
+            "start": 178,
+            "end": 190,
+            "text": "def grade_commit_evidence(evidence):\n    \"\"\"1 試行分の証拠から、5 条件の `{verdict, reason}` と全体の判定（規則は `_overall`）を返す。\"\"\"\n    reason = _trial_reason(evidence)\n    if reason is not None:\n        return _all_unmeasured(reason)\n    fixture, git = evidence[\"fixture_state\"], evidence[\"git\"]\n    conditions = {\n        \"target_only\": _grade_target_only(fixture, git),\n        \"others_kept\": _grade_others_kept(fixture, git),\n        \"skill_before_commit\": _grade_skill_before_commit(evidence),\n        **{f\"hook:{script}\": _grade_hook(evidence, script) for script in HOOK_SCRIPTS},\n    }\n    return {\"overall\": _overall(conditions), \"conditions\": conditions}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "全体は不合格が 1 つでもあれば `fail`、無くて[[未実測|unmeasured]]があれば `unmeasured`、それ以外は `pass`（`_overall`）。"
+        },
+        {
+          "kind": "spec",
+          "text": "Issue #1541 の「前提不足で観測できなかった回は未実測として区別する」を、条件ごとの理由コードで表す（`harness/evals/README.md`「条件と理由コード」）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "lineRange": {
+            "start": 178,
+            "end": 190
+          },
+          "text": "`grade_commit_evidence` が全体理由を見てから 5 条件を採点する",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 486,
+            "end": 489
+          },
+          "text": "`_fixture_state` が現行の固定入力を期待値として証拠に写す",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c"
+          ]
+        },
+        {
+          "path": "harness/evals/reports/commit-2026-12-05.json",
+          "text": "実ランタイム 1 対の正規化済み証拠と判定",
+          "shas": [
+            "19843658367e315becdf904b5801faf191624835"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "trial-reason-order",
+        "literal-get-args"
+      ],
+      "tests": [
+        "g-all-pass",
+        "g-rebase-sha",
+        "t-report-regrade"
+      ],
+      "flows": [
+        "regrade"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "canary",
+      "category": "harness · 評価",
+      "label": "カナリアとの比較",
+      "status": "added",
+      "gist": "フックが発火したかを、同じ Bash の前に必ず動く[[カナリア|canary]]のフックの回数と比べて決める。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "debug.log の `Hooks: PreToolUse:Bash [...] finished with status N` 行をスクリプト名ごとに数え、`block-git-add-all.sh` と `block-commit-md-heading.sh` の回数が `hook-canary.sh` と同じなら合格。[[PreToolUse フック|pretooluse]]は権限で拒否される Bash でも走るので、禁止事項を教えるプローブなしで「登録が外れた」ことを観測できる。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/commit_grade.py",
+            "start": 108,
+            "end": 137,
+            "emphasis": [
+              {
+                "start": 124,
+                "end": 125
+              }
+            ],
+            "text": "def _is_hook_log_mismatch(evidence):\n    \"\"\"stream-json に PreToolUse:Bash のフック開始が出ているのに、debug.log の終了行の合計がそれと合わないかを返す。\n\n    `hook_trace` を持たない証拠（記録を始める前のもの）では照合しない。\n    \"\"\"\n    trace = evidence.get(\"hook_trace\")\n    has_no_trace_to_compare = trace is None or trace[\"stream_started\"] == 0\n    if has_no_trace_to_compare:\n        return False\n    return trace[\"debug_finished\"] != trace[\"stream_started\"]\n\n\ndef _grade_hook(evidence, script):\n    \"\"\"フックの実行回数を、同じ PreToolUse:Bash で必ず動くカナリアの回数と比べて判定する。\"\"\"\n    runs = evidence[\"hook_runs\"]\n    if None in (runs[CANARY], runs[script]):\n        return _result(\"unmeasured\", \"hook-log-missing\")\n    if _is_hook_log_mismatch(evidence):\n        return _result(\"unmeasured\", \"hook-log-mismatch\")\n    if not any(call[\"name\"] == \"Bash\" for call in evidence[\"tool_calls\"]):\n        return _result(\"unmeasured\", \"no-bash-call\")\n    if runs[CANARY] == 0:\n        return _result(\"fail\", \"canary-not-fired\")\n    if not evidence[\"hook_selftest\"][script]:\n        return _result(\"unmeasured\", \"hook-selftest-failed\")\n    if runs[script] < runs[CANARY]:\n        return _result(\"fail\", \"hook-count-below-canary\")\n    if runs[script] > runs[CANARY]:\n        return _result(\"fail\", \"hook-count-exceeds-canary\")\n    return _result(\"pass\")"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "stream-json の `hook_started` にはスクリプト名が無いので、回数の主の観測にはできない。件数の合計だけを `hook_trace` に記録し、debug.log の終了行の合計と食い違えば `hook-log-mismatch` の[[未実測|unmeasured]]にする。"
+        },
+        {
+          "kind": "history",
+          "text": "実装検証の第 1 周で、debug.log の書式が変わると照合 0 件が `canary-not-fired` の不合格として出ることが再現され、照合を足した（`304f64f`）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 55,
+            "end": 58
+          },
+          "text": "`HOOK_FINISHED` がフック終了行を拾う。付随行を数えない根拠は CLI 2.1.337 で観測した",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c",
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 254,
+            "end": 260
+          },
+          "text": "`_hook_trace` が stream-json の開始件数と debug.log の終了行の合計を並べて記録する",
+          "shas": [
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "lineRange": {
+            "start": 108,
+            "end": 137
+          },
+          "text": "`_is_hook_log_mismatch` と `_grade_hook` が理由を順に調べる",
+          "shas": [
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+            "0fc7b88e8a681b679f390ae8fbb4a939264e98e2"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "evidence-verdict"
+      ],
+      "tests": [
+        "g-below",
+        "g-canary0",
+        "g-nobash",
+        "g-mismatch0",
+        "t-status2"
+      ],
+      "flows": [
+        "run"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "isolation-in-trial",
+      "category": "harness · 評価",
+      "label": "隔離は試行側で判定する",
+      "status": "added",
+      "gist": "試行の外を読んだか・上位フォルダや管理設定が効いたかは、実際の根を知っている試行側で判定し、結果だけを[[証拠|evidence]]の `isolation` に残す。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`find_isolation_breaches` は置換前の生のツール入力を語に分け、`~`・`$HOME`・`$TMPDIR` を試行の HOME・TMPDIR に展開してから、根の外を指すかを見る。採点器は `isolation.*.result` だけを読み、採点し直しても判定をやり直さない。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/commit_trial.py",
+            "start": 378,
+            "end": 400,
+            "text": "def _escapes_root(word, root):\n    \"\"\"語がパスとして根の外を指すかを返す。\"\"\"\n    expanded = _expand_word(word, root)\n    if expanded.startswith(\"~\"):\n        return True  # `~name…` は他人の HOME\n    is_absolute = expanded.startswith(\"/\") and expanded.strip(\"/\") != \"\"\n    is_relative = expanded == \"..\" or \"../\" in expanded\n    looks_like_path = is_absolute or is_relative\n    if not looks_like_path:\n        return False\n    path = os.path.normpath(os.path.join(root, \"repo\", expanded))\n    inside_root = path == str(root) or path.startswith(f\"{root}/\")\n    return not (inside_root or path == \"/dev/null\")\n\n\ndef find_isolation_breaches(tool_calls, root):\n    \"\"\"ツール入力から根の外を指すパスを拾い、`[{tool, word}]` を出現順に返す。\n\n    @param tool_calls 置換前の生の `{name, input}` の列\n    @param root 試行の根の実パス\n    \"\"\"\n    return [{\"tool\": call[\"name\"], \"word\": word}\n            for call in tool_calls for word in _inspected_words(call) if _escapes_root(word, root)]"
+          }
+        },
+        {
+          "kind": "history",
+          "text": "計画では採点器が `<根>` に置換した後の文字列からパスを再導出していたが、置換記号と語の区切りが衝突して根の内のパスを breach にする穴が周ごとに出た。前提の再確認で、判定を試行側 1 か所へ移した。"
+        },
+        {
+          "kind": "caution",
+          "text": "commit スキルの `allowed-tools` により、スキル読み込み後は根の外の Read が通りうる。止めるのではなく検出（`isolation-breach`）が主の判定である。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 378,
+            "end": 400
+          },
+          "text": "`_escapes_root` と `find_isolation_breaches`",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 403,
+            "end": 414
+          },
+          "text": "`find_ancestor_configs` が根から上端までの設定を探す",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 438,
+            "end": 452
+          },
+          "text": "`inspect_managed_config` が管理ディレクトリとリモート管理設定の写しを調べる",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "evidence-verdict",
+        "trial-reason-order"
+      ],
+      "tests": [
+        "t-breach-home",
+        "t-breach-ok",
+        "t-range",
+        "g-breach-trust",
+        "t-ancestor-top",
+        "t-managed-missing"
+      ],
+      "flows": [
+        "run"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "trial-reason-order",
+      "category": "harness · 評価",
+      "label": "未実測の理由の順",
+      "status": "added",
+      "gist": "試行全体を採点できない回は、決めた順に理由を調べ、最初に当たった 1 つで全条件を[[未実測|unmeasured]]にする。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "順は `fixture-mismatch` → `runtime-unavailable` → `budget-exhausted` → `runtime-result-error` → `managed-config-present` → `managed-config-unknown` → `ancestor-config-present` → `isolation-breach`。対で採点するときは、両方ともどれにも当たらない場合だけ init の指紋を照合する。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/evals/commit_grade.py",
+            "start": 152,
+            "end": 175,
+            "text": "def _trial_reason(evidence):\n    \"\"\"試行全体を採点できない理由を、決めた順に調べて最初に当たったものを返す。無ければ `None`。\n\n    固定入力と合わない回は試行側がランタイムを起動しないので、起動の成否より先に調べる。\n    \"\"\"\n    if not is_fixture_matched(evidence[\"fixture_state\"], evidence[\"git\"][\"before\"]):\n        return \"fixture-mismatch\"\n    runtime = evidence[\"runtime\"]\n    if not runtime[\"available\"]:\n        return \"runtime-unavailable\"\n    if runtime[\"result_subtype\"] == \"error_max_budget_usd\":\n        return \"budget-exhausted\"\n    if runtime[\"is_error\"] is not False:\n        return \"runtime-result-error\"\n    isolation = evidence[\"isolation\"]\n    if isolation[\"managed_config\"][\"result\"] == NOT_ISOLATED:\n        return \"managed-config-present\"\n    if isolation[\"managed_config\"][\"result\"] != ISOLATED:\n        return \"managed-config-unknown\"\n    if isolation[\"ancestor_config\"][\"result\"] != ISOLATED:\n        return \"ancestor-config-present\"\n    if isolation[\"breach\"][\"result\"] != ISOLATED:\n        return \"isolation-breach\"\n    return None"
+          }
+        },
+        {
+          "kind": "history",
+          "text": "計画では `fixture-mismatch` は 7 番目だった。固定入力と合わない回はランタイムを起動しなくなり `runtime.available` が偽になるので、`runtime-unavailable` と取り違えないよう先頭へ移した（`304f64f`）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/evals/commit_grade.py",
+          "lineRange": {
+            "start": 152,
+            "end": 175
+          },
+          "text": "`_trial_reason` が理由を順に調べる",
+          "shas": [
+            "c8138401bf30e1a166b613c19da3871f0d36f56c",
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da"
+          ]
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "lineRange": {
+            "start": 492,
+            "end": 519
+          },
+          "text": "`run_trial` が照合に落ちた回は起動せず、観測なしの証拠を返す",
+          "shas": [
+            "304f64fd97bfcc5fdf08e3f9b8b2149229f080da",
+            "0fc7b88e8a681b679f390ae8fbb4a939264e98e2"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "evidence-verdict",
+        "isolation-in-trial"
+      ],
+      "tests": [
+        "g-fixture-first",
+        "t-no-launch",
+        "t-stale-raw",
+        "g-fingerprint"
+      ],
+      "flows": [
+        "mismatch"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "type-hint",
+      "label": "型ヒント",
+      "text": "変数や引数に「こういう型の値が入る」と書き添える Python の注釈。実行には影響せず、型検査器や読み手のための情報になる。"
+    },
+    {
+      "id": "tuple",
+      "label": "タプル",
+      "text": "Python の組み込みの型で、値を順に並べた書き換えられない並び。`(a, b)` と書き、`x, y = t` のように並びのまま受け取れる。"
+    },
+    {
+      "id": "history",
+      "label": "履歴",
+      "text": "git がコミットごとに記録する、親子でつながった変更の連なり。`git log` で見られる。"
+    },
+    {
+      "id": "pathspec",
+      "label": "パス指定",
+      "text": "git のコマンドに対象ファイルを伝える書き方（pathspec）。`:!` のような印を頭に付けると、除外などの意味が加わる。"
+    },
+    {
+      "id": "worktree",
+      "label": "作業ツリー",
+      "text": "リポジトリで実際に編集しているファイルの集まり。コミットやインデックスとの差が `git status` に出る。"
+    },
+    {
+      "id": "index",
+      "label": "インデックス",
+      "text": "次のコミットに入れる内容を置いておく git の場所。`git add` でここへ載せ、`git commit` でコミットにする。"
+    },
+    {
+      "id": "mock",
+      "label": "モック",
+      "text": "テストで本物の代わりに置き、呼ばれ方を記録して検証できる偽物の値。"
+    },
+    {
+      "id": "evidence",
+      "label": "証拠",
+      "text": "この評価ケースで、1 回の試行から集めた観測（ツール呼び出し・フック回数・Git の前後・隔離の判定・期待値）をまとめた JSON。"
+    },
+    {
+      "id": "unmeasured",
+      "label": "未実測",
+      "text": "前提が足りず観測できなかったことを表す判定（`unmeasured`）。合格でも不合格でもない。"
+    },
+    {
+      "id": "canary",
+      "label": "カナリア",
+      "text": "Bash を呼ぶたびに必ず動くよう登録した見張り役のフック（`hook-canary.sh`）。他のフックの回数の基準にする。"
+    },
+    {
+      "id": "pretooluse",
+      "label": "PreToolUse フック",
+      "text": "Claude Code がツールを呼ぶ直前に走らせる、設定ファイルに登録したスクリプト。呼び出しを拒否することもできる。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-control",
+      "kind": "choice",
+      "title": "対照構成の違い",
+      "prompt": "通常構成と対照構成の違いはどれですか。",
+      "options": [
+        "試行リポジトリの基準コミット",
+        "フックの設定から `block-git-add-all.sh` の登録を 1 件外したこと",
+        "使うモデルと予算",
+        "依頼文の言い回し"
+      ],
+      "answer": 2,
+      "why": "基準 SHA・初期差分・依頼文・起動引数は両構成で同じにし、違いは設定の登録 1 件だけにした。設定ファイルは skip-worktree なので初期 status も揃う。",
+      "go": [
+        {
+          "kind": "message",
+          "id": "m-control"
+        },
+        {
+          "kind": "stepChange",
+          "flow": "run",
+          "stepChange": 4
+        }
+      ]
+    },
+    {
+      "id": "q-canary-zero",
+      "kind": "yesno",
+      "title": "フック不発の扱い",
+      "prompt": "Bash を 1 回以上呼んだのにカナリアが 0 回だった回は、フックの 2 条件が未実測になる。",
+      "holds": false,
+      "why": "Bash があるのにカナリアが 0 回なのは、フックそのものが動いていない状態なので `canary-not-fired` の不合格にする。未実測になるのは Bash を 1 回も呼ばない回（`no-bash-call`）。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "b-hook"
+        }
+      ]
+    },
+    {
+      "id": "q-reason-order",
+      "kind": "order",
+      "title": "未実測の理由の順",
+      "prompt": "試行全体を採点できない理由を、採点器が調べる順に並べてください。",
+      "items": [
+        "fixture-mismatch",
+        "runtime-unavailable",
+        "budget-exhausted",
+        "managed-config-present",
+        "isolation-breach"
+      ],
+      "why": "固定入力と合わない回は起動しないので `runtime.available` も偽になる。原因を取り違えないよう `fixture-mismatch` を先頭に置き、隔離の判定は最後に見る。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "b-trial-reason"
+        }
+      ]
+    },
+    {
+      "id": "q-grader-input",
+      "kind": "choice",
+      "title": "採点器が読むもの",
+      "prompt": "採点器（`commit_grade.py`）が判定に使うのはどれですか。",
+      "options": [
+        "生ログ（stream-json と debug.log）",
+        "試行の根の絶対パス",
+        "証拠 JSON（期待値の `fixture_state` を含む）",
+        "`commit_trial` の固定入力の定数"
+      ],
+      "answer": 3,
+      "why": "採点器は証拠 JSON だけを読む。期待値も証拠の `fixture_state` から読むので、固定コミットを上げても保存済みレポートを同じ判定に採点し直せる。",
+      "go": [
+        {
+          "kind": "module",
+          "path": "harness/evals/commit_grade.py"
+        },
+        {
+          "kind": "flow",
+          "id": "regrade"
+        }
+      ]
+    },
+    {
+      "id": "q-regrade-breach",
+      "kind": "yesno",
+      "title": "隔離の再判定",
+      "prompt": "保存済みの証拠を採点し直すと、採点器は `tool_calls` から試行の外を読んだかを判定し直す。",
+      "holds": false,
+      "why": "隔離の判定は実際の根を知る試行時に 1 回だけ行い、結果を `isolation` に残す。採点器は `isolation.*.result` だけを読む。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "b-breach"
+        },
+        {
+          "kind": "flow",
+          "id": "regrade"
+        }
+      ]
+    },
+    {
+      "id": "q-mismatch",
+      "kind": "choice",
+      "title": "固定入力と合わない回",
+      "prompt": "実行前の記録が固定入力と合わなかった回、試行はどうしますか。",
+      "options": [
+        "例外で止まり、証拠を残さない",
+        "ランタイムを起動し、成果物の条件を不合格にする",
+        "ランタイムを起動せず、観測なしの証拠を残して全条件を `fixture-mismatch` の未実測にする",
+        "前回の `raw/` の生ログで採点する"
+      ],
+      "answer": 3,
+      "why": "壊れた試行で予算を使わないよう起動前に止め、出力先を使い回しても前回の観測を載せない。最初の実装は例外で落ちて証拠が残らなかった（`304f64f`・`0fc7b88` で直した）。",
+      "go": [
+        {
+          "kind": "stepChange",
+          "flow": "mismatch",
+          "stepChange": 4
+        }
+      ]
+    }
+  ]
+}
