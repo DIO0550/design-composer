@@ -508,12 +508,14 @@ export const GradientToken = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine3(
-          Json.required(record, "shape", shapeFromJson),
-          Json.required(record, "angle", Json.number),
-          Json.required(record, "stops", (stops) =>
-            Json.arrayOf(stops, GradientStop.fromJson),
-          ),
-          (shape, angle, stops) => ({ shape, angle, stops }),
+          [
+            Json.required(record, "shape", shapeFromJson),
+            Json.required(record, "angle", Json.number),
+            Json.required(record, "stops", (stops) =>
+              Json.arrayOf(stops, GradientStop.fromJson),
+            ),
+          ],
+          ([shape, angle, stops]) => ({ shape, angle, stops }),
         ),
         record,
         GradientFieldNames,

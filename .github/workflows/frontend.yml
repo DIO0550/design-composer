@@ -47,8 +47,11 @@ jobs:
       - name: Biome check
         run: pnpm exec biome check
 
-      - name: oxlint
-        run: pnpm exec oxlint
+      - name: Lint
+        run: pnpm run lint
+
+      - name: 仮引数の上限の判定表
+        run: node .github/scripts/check-max-params-cases.mjs
 
       # 実物の oxlint を node_modules から呼ぶので、依存を入れない rules-check ではなくここに置く
       # (.claude/hooks/README.md「判定表をどの層へ置くか」)。

@@ -418,13 +418,15 @@ export const Artboard = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine6(
-          Json.required(record, "name", Json.string),
-          Json.required(record, "width", Json.number),
-          Json.required(record, "height", Json.number),
-          canvasPositionFromJson(record),
-          Json.optional(record, "props", Props.fromJson),
-          Json.required(record, "children", Node.fromJsonArray),
-          (name, width, height, canvasPosition, props, children) => ({
+          [
+            Json.required(record, "name", Json.string),
+            Json.required(record, "width", Json.number),
+            Json.required(record, "height", Json.number),
+            canvasPositionFromJson(record),
+            Json.optional(record, "props", Props.fromJson),
+            Json.required(record, "children", Node.fromJsonArray),
+          ],
+          ([name, width, height, canvasPosition, props, children]) => ({
             name,
             width,
             height,

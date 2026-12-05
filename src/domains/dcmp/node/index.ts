@@ -747,11 +747,13 @@ export const Node = {
 function primitiveNodeFromJson(record: JsonRecordCursor): JsonDecoded<Node> {
   return Json.knownFields(
     Json.combine4(
-      Json.required(record, "name", Json.string),
-      Json.required(record, "type", Json.string),
-      Json.optional(record, "props", Props.fromJson),
-      Json.optional(record, "children", Node.fromJsonArray),
-      (name, type, props, children) => ({
+      [
+        Json.required(record, "name", Json.string),
+        Json.required(record, "type", Json.string),
+        Json.optional(record, "props", Props.fromJson),
+        Json.optional(record, "children", Node.fromJsonArray),
+      ],
+      ([name, type, props, children]) => ({
         name,
         type,
         ...(Option.isSome(props) ? { props: props.value } : {}),
@@ -796,11 +798,13 @@ function refOwnPropsFromJson(
 function refNodeFromJson(record: JsonRecordCursor): JsonDecoded<Node> {
   return Json.knownFields(
     Json.combine4(
-      Json.required(record, "name", Json.string),
-      Json.required(record, "ref", Json.string),
-      refOwnPropsFromJson(record),
-      Json.optional(record, "overrides", Props.fromJson),
-      (name, ref, refOwnProps, overrides) => ({
+      [
+        Json.required(record, "name", Json.string),
+        Json.required(record, "ref", Json.string),
+        refOwnPropsFromJson(record),
+        Json.optional(record, "overrides", Props.fromJson),
+      ],
+      ([name, ref, refOwnProps, overrides]) => ({
         name,
         ref,
         ...refOwnProps,

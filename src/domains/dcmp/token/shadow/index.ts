@@ -207,18 +207,20 @@ export const ShadowToken = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine5(
-          Json.required(record, "x", Json.number),
-          Json.required(record, "y", Json.number),
-          Json.required(record, "blur", Json.number),
-          Json.optional(record, "spread", Json.number),
-          Json.required(record, "color", ColorToken.fromJson),
+          [
+            Json.required(record, "x", Json.number),
+            Json.required(record, "y", Json.number),
+            Json.required(record, "blur", Json.number),
+            Json.optional(record, "spread", Json.number),
+            Json.required(record, "color", ColorToken.fromJson),
+          ],
           /*
            * 読み込みでは書かれている表現をそのまま保つ（`"spread": 0` を
            * 省略へ倒さない）。倒すと、開いて別のトークンを直しただけで
            * 触っていない影の書き出しが変わる。色は `ColorToken.fromJson` が
            * 読んだ時点で小文字へ倒している。
            */
-          (x, y, blur, spread, color) => ({
+          ([x, y, blur, spread, color]) => ({
             x,
             y,
             blur,
