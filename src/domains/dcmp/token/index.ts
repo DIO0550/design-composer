@@ -967,13 +967,15 @@ export const TokenSet = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine6(
-          Json.optionalMap(record, "colors", ColorToken.fromJson),
-          Json.optionalMap(record, "spacing", Json.number),
-          Json.optionalMap(record, "radius", Json.number),
-          Json.optionalMap(record, "shadows", ShadowToken.fromJson),
-          Json.optionalMap(record, "typography", TypographyToken.fromJson),
-          Json.optionalMap(record, "gradients", GradientToken.fromJson),
-          (colors, spacing, radius, shadows, typography, gradients) => ({
+          [
+            Json.optionalMap(record, "colors", ColorToken.fromJson),
+            Json.optionalMap(record, "spacing", Json.number),
+            Json.optionalMap(record, "radius", Json.number),
+            Json.optionalMap(record, "shadows", ShadowToken.fromJson),
+            Json.optionalMap(record, "typography", TypographyToken.fromJson),
+            Json.optionalMap(record, "gradients", GradientToken.fromJson),
+          ],
+          ([colors, spacing, radius, shadows, typography, gradients]) => ({
             colors,
             spacing,
             radius,

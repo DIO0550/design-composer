@@ -2,8 +2,8 @@
 #
 # push 前の検査（git ネイティブのフック）。Claude Code の配線に依存しない最終網。
 #
-# .claude/hooks/ の pre-push-* と同じ検査を、同じスクリプトを呼んで走らせる。
-# 違いは発火条件だけで、こちらは CLI・IDE・素の git のどれから push しても必ず走る
+# .claude/hooks/ の pre-push-* と共有する検査に、git フック側だけの検査も加えて走らせる。
+# こちらは CLI・IDE・素の git のどれから push しても必ず走る
 # （.claude/hooks/README.md「強制力の序列」）。
 #
 # 配線: git config core.hooksPath harness/githooks
@@ -22,8 +22,9 @@ pnpm_usable() {
 
 pnpm_usable || skip_following_checks "pnpm / node_modules が無い"
 run_check "typecheck" pnpm run typecheck
-run_check "oxlint" pnpm run lint
+run_check "lint" pnpm run lint
 run_check "biome" pnpm exec biome check
+run_check "仮引数の上限の判定表" node .github/scripts/check-max-params-cases.mjs
 # .oxlintrc.json と biome-plugins/ の判定表。node_modules の oxlint / Biome を呼ぶので、ここに置く。
 run_check "oxlint の設定の判定表" bash .github/scripts/oxlint-config-cases.sh
 run_check "Biome のプラグインの判定表" bash .github/scripts/biome-plugin-cases.sh

@@ -58,15 +58,17 @@ export const DesignDocumentV1 = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine4(
-          Json.required(record, "formatVersion", (version) =>
-            FormatVersion.fromJsonOf(version, Major),
-          ),
-          Json.required(record, "tokens", TokenSet.fromJson),
-          Json.required(record, "components", ComponentSet.fromJson),
-          Json.required(record, "artboards", (artboards) =>
-            Json.arrayOf(artboards, Artboard.fromJson),
-          ),
-          (formatVersion, tokens, components, artboards) => ({
+          [
+            Json.required(record, "formatVersion", (version) =>
+              FormatVersion.fromJsonOf(version, Major),
+            ),
+            Json.required(record, "tokens", TokenSet.fromJson),
+            Json.required(record, "components", ComponentSet.fromJson),
+            Json.required(record, "artboards", (artboards) =>
+              Json.arrayOf(artboards, Artboard.fromJson),
+            ),
+          ],
+          ([formatVersion, tokens, components, artboards]) => ({
             formatVersion,
             tokens,
             components,

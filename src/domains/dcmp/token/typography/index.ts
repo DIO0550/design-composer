@@ -285,11 +285,13 @@ export const TypographyToken = {
     return Result.flatMap(Json.record(cursor), (record) =>
       Json.knownFields(
         Json.combine4(
-          Json.required(record, "fontSize", Json.number),
-          Json.required(record, "lineHeight", Json.number),
-          Json.required(record, "fontWeight", Json.number),
-          Json.optional(record, "fontFamily", Json.string),
-          (fontSize, lineHeight, fontWeight, fontFamily) => ({
+          [
+            Json.required(record, "fontSize", Json.number),
+            Json.required(record, "lineHeight", Json.number),
+            Json.required(record, "fontWeight", Json.number),
+            Json.optional(record, "fontFamily", Json.string),
+          ],
+          ([fontSize, lineHeight, fontWeight, fontFamily]) => ({
             fontSize,
             lineHeight,
             fontWeight,
