@@ -112,7 +112,7 @@ harness/            # 判例・git hooks・振り返りの記録・評価
 - [`rules/`](rules/) — アーキテクチャ・整合性・コーディング・命名・テスト・hooks・コンポーネント・UI 表示確認の**規範**
 - [`harness/case-law/`](harness/case-law/) — 過去に指摘された NG / OK の**判例**（規範と分けて、常時ロードしない）
 - [`harness/records/`](harness/records/) — マージのたびに残す 1 回分の振り返り。規約を見直すときの材料になる（人の指摘の横断調査は [`harness/owner-review-findings.md`](harness/owner-review-findings.md)）
-- [`harness/evals/`](harness/evals/) — 常時ロード規約の短縮を検証する A/B 評価ハーネス
+- [`harness/evals/`](harness/evals/) — 常時ロード規約の短縮を検証する A/B 評価ハーネスと、実ランタイムでコミット依頼を採点する評価ケース
 - [`harness/githooks/`](harness/githooks/) — push 前の検査（型チェック・oxlint・Biome・doc コメント・import 規約・テスト規約・判定表）
 - [`.claude/skills/`](.claude/skills/) — 実装フロー・UI 検証・経緯調査・振り返りの記録・ハーネスの見直しの手順
 

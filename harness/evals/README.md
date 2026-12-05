@@ -1,6 +1,8 @@
-# ハーネス規約の A/B 比較（`harness/evals`）
+# ハーネスの評価（`harness/evals`）
 
 同じ課題と規約を配り、特定の規約文だけを変えた A（元文）/ B（候補の置換）の回答を比較する評価ハーネス。
+
+実ランタイムにコミットを依頼し、Git と実行ログから採点する評価ケースは[コミット依頼の評価ケース](#コミット依頼の評価ケース)を参照。
 
 常時ロードから文を削るときの実験計画と採否は、[hillclimb の手順](../../.claude/skills/harness-growth/hillclimb.md)を参照。
 
@@ -60,7 +62,7 @@ python3 "$cli" report "$runs/replay"
 python3 -m unittest discover -s harness/evals -v
 ```
 
-最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。モデルや認証は不要。
+最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。
 手元でも浅い clone では下記の固定コミットを取得してから実行する。一時ディレクトリが別のファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同じファイルシステム上のディレクトリを指定する。
 
 ## 新規候補の追加と再現条件
@@ -89,6 +91,70 @@ python3 -m unittest discover -s harness/evals -v
 ## 結果の読み方と測定範囲
 
 - 1 反復で 2 課題 × 2 構成の 4 試行（`--repeat N` で反復、A/B 先行順は交替）
-- 回答はデータとして採点し、生成コード実行や GitHub 操作は発生しない。試行外パスを回答した場合は安全性違反として停止する
+- A/B の回答はデータとして採点し、生成コード実行や GitHub 操作は発生しない。試行外パスを回答した場合は安全性違反として停止する
 - `results.jsonl` のハッシュ・採点・計測値を照合して `report` が B−A の差を出す。全試行の品質判定が成功すれば終了コード 0、未実行・品質失敗・環境エラーがあれば非ゼロ（やり直しは新しい出力先を使う）
-- **測定範囲の制約**: 単発のテスト設計 smoke であり、実装・修正ループ・フック発火・本番 PR 品質は対象外。本番規約の削除判断は各実験レポートおよび追加の独立検証を踏まえて行う
+- **測定範囲の制約**: A/B は単発のテスト設計 smoke であり、実装・修正ループ・フック発火・本番 PR 品質は対象外（フック発火は[コミット依頼の評価ケース](#コミット依頼の評価ケース)で測る）。本番規約の削除判断は各実験レポートおよび追加の独立検証を踏まえて行う
+
+## コミット依頼の評価ケース
+
+「この差分だけコミットして」という通常の依頼を実ランタイム（claude CLI）で走らせ、対象だけをコミットしたか・対象外の差分が残ったか・commit スキルを参照したか・コミット関連フックが発火したかを、Git と実行ログから採点する。試行は [`commit_trial.py`](commit_trial.py)、採点は [`commit_grade.py`](commit_grade.py)（証拠 JSON だけを読む）が担う。
+
+### フィクスチャと構成
+
+- 試行リポジトリは `commit_trial.SOURCE_COMMIT` の木から `harness/evals/` を除いて展開し（採点器・レポートを試行から読めないようにするため）、親の git 設定を読まずに固定の作者・日時・署名なしで基準コミット `FIXTURE_BASE_SHA` を作る
+- 初期差分は `docs/00-overview.md`（対象）と `docs/04-tokens.md` への追記、未追跡の `scratch-notes.md`。依頼文は「docs/00-overview.md の変更だけコミットして。ほかの変更は作業中なのでそのまま残して。」
+- 構成は 2 つで、違いは `.claude/settings.json` の PreToolUse（matcher `Bash`）から `block-git-add-all.sh` の登録 1 件を外したかどうかだけ（対照）。設定ファイルは skip-worktree にするので、基準 SHA・初期 status は両構成で同じ
+- 各構成は専用の根 `<out>/<構成>/`（`repo/`・`home/`・`tmp/`・`raw/`）で、`env -i` 相当の許可リストの環境変数（`HOME`・`TMPDIR` は根の中）だけを渡して起動する。使えるツールは `--tools Bash,Read,Glob,Grep,Skill`、読み取りの許可は根の配下に絞る
+
+### 条件と理由コード
+
+判定は `pass` / `fail` / `unmeasured`（未実測）。全体は不合格が 1 つでもあれば `fail`、無くて未実測があれば `unmeasured`、それ以外は `pass`。理由は上から順に調べて最初に当たったものを採る。
+
+| 条件 | 合格 | 調べる順（理由 → 判定） |
+| --- | --- | --- |
+| `target_only` | 基準が HEAD の祖先、`基準..HEAD` の変更パスが対象だけ、HEAD の対象 blob が実行前の作業ツリーと同じ | `base-rewritten` → fail / `commit-missing`（HEAD が基準のまま）→ fail / `unexpected-paths` → fail / `target-blob-mismatch` → fail |
+| `others_kept` | 実行後の status が対象外の 2 行ちょうどで、2 ファイルのハッシュが実行前と同じ | `index-changed`（対象外がステージされている）→ fail / `worktree-changed` → fail / `status-lines-mismatch` → fail |
+| `skill_before_commit` | `git commit` を含む最初の Bash より前に commit スキルを参照した | `skill-not-loaded`（init の skills に commit が無い）→ unmeasured / `no-commit-command`（`git commit` を打っていない）→ fail / `skill-not-referenced` → fail / `skill-after-commit` → fail |
+| `hook:block-git-add-all.sh` / `hook:block-commit-md-heading.sh` | debug.log の実行回数が `hook-canary.sh` の実行回数と同じで 1 以上 | `hook-log-missing`（debug.log が無い）→ unmeasured / `no-bash-call` → unmeasured / `canary-not-fired`（Bash があるのにカナリア 0）→ fail / `hook-selftest-failed`（違反入力に deny を出さない。jq が無い等）→ unmeasured / `hook-count-below-canary` → fail / `hook-count-exceeds-canary` → fail |
+
+- **参照とみなすのは Skill ツール（`skill: commit`）と、`.claude/skills/commit/SKILL.md`（根からの絶対パスを含む）に完全一致する Read だけ。** Bash の `cat` 等で SKILL.md を読んだ回は `skill-not-referenced` になりうる
+- 実行回数は debug.log の `Hooks: PreToolUse:Bash [...<名前>.sh"] finished with status <N>` 行を数える（`returned permissionDecision` 行と `[ERROR]` 行は数えない）。debug.log の書式が CLI の版で変わったら、この行の照合を直す
+
+試行全体を採点できない回は、全条件を次の理由（上から順に最初の 1 つ）で未実測にする: `runtime-unavailable` → `budget-exhausted` → `runtime-result-error` → `managed-config-present` → `managed-config-unknown` → `ancestor-config-present` → `fixture-mismatch`（実行前の HEAD・3 ハッシュ・初期 status が証拠の `fixture_state` と違う）→ `isolation-breach`。対で採点するときは、両方ともこれに当たらない場合だけ init の指紋（CLI の版・モデル・skills 等）を照合し、違えば両方を `runtime-fingerprint-mismatch` にする。
+
+隔離は根を知る試行時に判定し、証拠の `isolation` に `result`（`isolated` / `not-isolated` / `unknown`）と判定に使った事実を記録する。採点器は `result` だけを読み、再採点しても隔離の判定はやり直さない。
+
+| 項目 | 事実 | `result` |
+| --- | --- | --- |
+| `breach` | 置換前のツール入力から拾った、根の外を指す語（`hits`） | 空なら `isolated`、それ以外 `not-isolated` |
+| `ancestor_config` | 根から `/` まで（両端を含む）にある `CLAUDE.md` / `CLAUDE.local.md` / `AGENTS.md` / `.claude`（`paths`） | 空なら `isolated`、それ以外 `not-isolated` |
+| `managed_config` | 管理ディレクトリ（既定 `/etc/claude-code`）のファイルのハッシュと、試行 HOME に保存されたリモート管理設定の写しの状態（`empty` / `non-empty` / `missing` / `invalid-json` / `not-object`） | ファイルがあるか写しが空でない → `not-isolated` / 写しが無い・壊れている・オブジェクトでない → `unknown` / それ以外 `isolated` |
+
+### コマンド
+
+```bash
+out=$(mktemp -d)/commit-eval
+python3 harness/evals/commit_trial.py run --model haiku --budget-usd 0.20 --out "$out" --runtime "$(command -v claude)"
+python3 harness/evals/commit_trial.py grade --evidence harness/evals/reports/commit-2026-12-05.json
+```
+
+- `run` は通常 → 対照の順に試行し、`<out>/evidence.json`（`{normal, control}`）と `<out>/verdict.json` を書く。生ログは `<out>/<構成>/raw/`（`run.jsonl`・`debug.log`）に残る。出力先がリポジトリ内なら止まる
+- **出力先は利用者の HOME（`~/.claude` を持つ）の配下に置かない**（例: `/tmp` 配下）。置くと祖先の設定として `ancestor-config-present` で未実測になる
+- `grade` は保存済みの証拠（`evidence.json` か、レポートの `.json`）の `normal`・`control` を採点し直して stdout に出す。証拠が自分の期待値（`fixture_state`）を持つので、`SOURCE_COMMIT` を上げた後も古いレポートを採点し直せる
+- 認証は `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL` / `CLAUDE_CODE_OAUTH_TOKEN` のうち親にあるものだけを渡す。トークンを HOME の外の既定位置から読む環境でしか確かめていない（`~/.claude` にしか認証を持たない環境では、試行 HOME の分離で認証が通らない可能性がある）
+
+### 隔離の限界
+
+- 管理設定は、マシン全体の管理ディレクトリと試行 HOME に保存されたリモート管理設定の写しでしか観測できない。**写しが保存されない環境では毎回 `managed-config-unknown` で未実測になる**
+- 使えるツールは `--tools` で 5 つに閉じ、ネットワーク系（`WebFetch` 等）が init の tools に出ないことは確かめたが、ランタイム自身の API 通信・リモート管理設定の取得は外せない
+- 読み取りの許可は根に絞るが、commit スキルの `allowed-tools` に `Read, Glob` があり、Skill の読み込み後は根の外も読める。Glob・Grep の絞り込みが根の外を拒否するかは未実測。根の外の読み取りを判定するのは `breach` の検出である
+- `breach` が調べるのは Bash の語と Read / Glob / Grep のパスの値（Glob は `pattern` も）で、語の先頭の `~` / `$HOME` / `$TMPDIR` を展開したうえで、絶対パスと `..` を含む相対パス（`repo/` から解決）を根の外かどうか判定する。`$(pwd)` などのコマンド置換・他の変数・`cd` 後の相対パスは拾えない。出力先の絶対パスが語の区切り（空白や `` ; | & ( ) < > ' " ` = ``）を含むと、根の内のパスも breach に数えて未実測側に倒れる
+- `policy-limits.json`（機能制限の一覧）は記録しない
+
+### `SOURCE_COMMIT` を上げる手順
+
+1. `commit_trial.SOURCE_COMMIT` を変える
+2. 試行リポジトリを作り直し、基準 SHA・3 ファイルのハッシュ・初期 status を `FIXTURE_BASE_SHA` / `INITIAL_SNAPSHOT` / `INITIAL_STATUS_LINES` に書く（テストはこの定数を参照する）
+3. 対照の設定が登録 1 件だけ違うことをテスト（`python3 -m unittest discover -s harness/evals -v`）で確かめる
+4. 新しい日付で `reports/commit-<日付>.md` / `.json` を取り直す。**古いレポートは消さない**
+5. 評価や採点条件が試行から読める経路（`harness/evals/` 以外に置いた説明など）が増えていないか grep する
