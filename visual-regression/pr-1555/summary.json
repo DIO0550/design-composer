@@ -1,5 +1,5 @@
 {
-  "reportVersion": "f759afbf0ba59d9b948bc037d852fb0c0da614e1",
+  "reportVersion": "e94e485e06eba32758b07d8d279da404379012ed",
   "maxDiffRatio": 0.002,
   "changed": 0,
   "new": 0,
@@ -702,12 +702,12 @@
       "title": "features/editor/features/assets/CreateComponent",
       "name": "部品名を打っている",
       "status": "passed",
-      "reason": "within-threshold",
-      "diffPixels": 5,
+      "reason": "match",
+      "diffPixels": 0,
       "diffRatio": 0,
       "hasExpected": true,
       "hasActual": true,
-      "hasDiff": true
+      "hasDiff": false
     },
     {
       "story": "features-editor-features-assets-createcomponent--ready",
