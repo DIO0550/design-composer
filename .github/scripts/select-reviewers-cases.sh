@@ -442,4 +442,41 @@ git -C "$repo" update-ref -d refs/remotes/origin/main
 run_selection "$repo"
 report stop "$(run_verdict)" 'origin/main が無いと一覧を出さず 0 以外で終わる'
 
+# `git diff` を失敗させるスタブを置いたディレクトリを作り、そのパスを標準出力へ返す。それ以外の git は本物へ渡す。
+#
+# $1 失敗させる `git diff` の形（`all` ならすべて、`body` なら `--name-only` を含まないものだけ）
+new_failing_git_dir() {
+  local dir real_git
+  dir="$(mktemp -d "$work/stub-XXXXXX")"
+  real_git="$(command -v git)"
+  cat >"$dir/git" <<STUB
+#!/usr/bin/env bash
+if [ "\$1" = diff ]; then
+  [ "$1" = all ] && exit 128
+  [[ " \$* " == *' --name-only '* ]] || exit 128
+fi
+exec "$real_git" "\$@"
+STUB
+  chmod +x "$dir/git"
+  printf '%s' "$dir"
+}
+
+repo="$(new_repo)"
+commit_file "$repo" src/base.ts 'export const base = 2;'
+PATH="$(new_failing_git_dir all):$PATH" run_selection "$repo"
+report stop "$(run_verdict)" '差分の取得に失敗したら一覧を出さず 0 以外で終わる'
+
+repo="$(new_repo)"
+commit_file "$repo" docs/base.md $'# base\nel.innerHTML = x'
+PATH="$(new_failing_git_dir body):$PATH" run_selection "$repo"
+report stop "$(run_verdict)" '差分の本文の取得だけに失敗しても一覧を出さず 0 以外で終わる'
+
+repo="$(new_repo)"
+commit_file "$repo" docs/base.md $'# base\nel.innerHTML = x'
+put_file "$work" external-diff.sh 'exit 0'
+chmod +x "$work/external-diff.sh"
+git -C "$repo" config diff.external "$work/external-diff.sh"
+run_selection "$repo"
+report call "$(stage_one_verdict security-reviewer)" 'ローカル設定に diff.external を入れても、足した行の innerHTML で security-reviewer を呼ぶ'
+
 exit "$cases_failed"

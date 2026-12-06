@@ -5,8 +5,8 @@
 #
 # 使い方: bash .github/scripts/select-reviewers.sh
 # 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、
-# `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。
-# `origin/main` が無いと一覧を出さず exit 1 で終わる。
+# `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。語は大文字・小文字を区別せずに当てる。
+# `origin/main` が無い、または差分を取れないと、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。
 set -uo pipefail
 
 # SKILL.md の「実行されるコード」が指すパス。書き方は `reviewer_conditions` のパス条件と同じ。
@@ -15,6 +15,8 @@ executed_code_paths='src/ src-tauri/ .claude/hooks/ .github/scripts/ harness/git
 # SKILL.md フェーズ 6 の表の呼ぶ条件を、`エージェント|段|パス|語` の 1 行 1 エージェントで表の順に出す。
 # パスは空白区切りで、`常に` / `実行されるコード` を綴りのまま置く。語は `/` 区切り。
 # 表と食い違うと `select-reviewers-cases.sh` が落ちる。
+# 実行時に SKILL.md の表を読まないのは、読むと表の書き換えが「実行されるコード」の変更に当たらず
+# test-reviewer が呼ばれなくなり、人向けの言い回しが構文になるため。
 reviewer_conditions() {
   cat <<'REVIEWER_CONDITIONS'
 solution-reviewer|1|常に|
@@ -31,12 +33,12 @@ test-reviewer|2|実行されるコード|
 REVIEWER_CONDITIONS
 }
 
-# 変更パスがディレクトリ部分で完全一致し、ファイル名部分で glob に当たるか。
+# 変更パスがパス条件と同じディレクトリにあり、ファイル名部分で glob に当たるか。
 # パス全体を glob に当てると `*` が `/` をまたぎ、`harness/records/a/b.sh` まで当たる。
 #
 # $1 変更パス
 # $2 `*` を含むパス条件
-file_name_glob_matches() {
+glob_matches_in_same_dir() {
   [ "${1%/*}" = "${2%/*}" ] || return 1
   [[ "${1##*/}" == ${2##*/} ]]
 }
@@ -49,7 +51,7 @@ file_name_glob_matches() {
 path_matches() {
   case "$2" in
     */) [[ "$1" == "$2"* ]] ;;
-    *'*'*) file_name_glob_matches "$1" "$2" ;;
+    *'*'*) glob_matches_in_same_dir "$1" "$2" ;;
     */*) [ "$1" = "$2" ] ;;
     .*) [[ "$1" == *"$2" ]] ;;
     *) [ "$1" = "$2" ] ;;
@@ -70,14 +72,20 @@ any_path_matches() {
   return 1
 }
 
-# 差分の本文が、`/` 区切りの語のどれかを大文字・小文字を区別せずに含むか。
+# 差分の本文が、`/` 区切りの語のどれかを大文字・小文字を区別せずに含むか。本文を読めなければ、
+# 標準エラーへ理由を出して exit 1 で終わる。
 #
 # $1 `/` 区切りの語
 any_word_matches() {
-  local words word
+  local words word status
   IFS='/' read -ra words <<<"$1"
   for word in "${words[@]}"; do
-    grep -qiF -- "$word" "$diff_text" && return 0
+    grep -qiF -- "$word" "$diff_text"
+    status=$?
+    [ "$status" -eq 0 ] && return 0
+    [ "$status" -eq 1 ] && continue
+    echo 'select-reviewers: 差分の本文を読めないため、一覧を出さずに止める' >&2
+    exit 1
   done
   return 1
 }
@@ -101,22 +109,35 @@ if ! base="$(git merge-base origin/main HEAD)"; then
   exit 1
 fi
 
+# 失敗を「当たらない」と取り違えないよう、一時ファイルへ書いてから終了コードを確かめる。
+if ! scratch="$(mktemp -d)"; then
+  echo 'select-reviewers: 一時ディレクトリを作れないため、一覧を出さずに止める' >&2
+  exit 1
+fi
+trap 'rm -rf "$scratch"' EXIT
+path_list="$scratch/paths"
+# 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。
+diff_text="$scratch/diff"
+# 利用者の diff.external や textconv が本文を差し替えると、語が当たらなくなるため切る。
+if ! {
+  git diff --no-renames --name-only -z "$base" &&
+    git ls-files --others --exclude-standard -z
+} >"$path_list" ||
+  ! {
+    git diff --no-renames --no-ext-diff --no-textconv "$base" &&
+      git ls-files --others --exclude-standard -z | xargs -0 -r cat --
+  } >"$diff_text"; then
+  echo 'select-reviewers: 差分を取れないため、一覧を出さずに止める' >&2
+  exit 1
+fi
+
 changed_paths=()
 while IFS= read -r -d '' path; do
   changed_paths+=("$path")
-done < <(
-  git diff --no-renames --name-only -z "$base"
-  git ls-files --others --exclude-standard -z
-)
+done <"$path_list"
 
-# 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。
-diff_text="$(mktemp)"
-trap 'rm -f "$diff_text"' EXIT
-{
-  git diff --no-renames "$base"
-  git ls-files --others --exclude-standard -z | xargs -0 -r cat --
-} >"$diff_text"
-
+# 途中で止まったときに一覧の一部だけが出ないよう、すべて判定してから出す。
+first_stage=()
 second_stage=無し
 while IFS='|' read -r agent stage paths words; do
   condition_matches "$paths" "$words" || continue
@@ -124,6 +145,7 @@ while IFS='|' read -r agent stage paths words; do
     second_stage="$agent"
     continue
   fi
-  printf '第 1 段: %s\n' "$agent"
+  first_stage+=("$agent")
 done < <(reviewer_conditions)
+printf '第 1 段: %s\n' "${first_stage[@]}"
 printf '第 2 段: %s\n' "$second_stage"
