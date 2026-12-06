@@ -479,4 +479,22 @@ git -C "$repo" config diff.external "$work/external-diff.sh"
 run_selection "$repo"
 report call "$(stage_one_verdict security-reviewer)" 'ローカル設定に diff.external を入れても、足した行の innerHTML で security-reviewer を呼ぶ'
 
+repo="$(new_repo)"
+commit_file "$repo" docs/base.md $'# base\nel.innerHTML = x'
+printf '%s\n' '*.md diff=strip' >"$repo/.git/info/attributes"
+git -C "$repo" config diff.strip.textconv 'sed s/innerHTML//g'
+run_selection "$repo"
+report call "$(stage_one_verdict security-reviewer)" '.git/info/attributes と diff.<driver>.textconv で語を消す設定を入れても、足した行の innerHTML で security-reviewer を呼ぶ'
+
+repo="$(new_repo)"
+git init -q "$repo/nested"
+commit_file "$repo/nested" inner.md '# inner'
+run_selection "$repo"
+report list "$(run_verdict)" '未追跡の入れ子リポジトリがあっても一覧を出す'
+
+repo="$(new_repo)"
+ln -s missing-target "$repo/docs/dangling"
+run_selection "$repo"
+report list "$(run_verdict)" 'リンク切れの未追跡シンボリックリンクがあっても一覧を出す'
+
 exit "$cases_failed"

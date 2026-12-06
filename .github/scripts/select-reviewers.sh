@@ -6,7 +6,8 @@
 # 使い方: bash .github/scripts/select-reviewers.sh
 # 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、
 # `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。語は大文字・小文字を区別せずに当てる。
-# `origin/main` が無い、または差分を取れないと、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。
+# 作業ツリーのルートの特定・一時ディレクトリの作成・`origin/main` との共通祖先・差分の取得・本文の読み取りの
+# どれかに失敗すると、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。
 set -uo pipefail
 
 # SKILL.md の「実行されるコード」が指すパス。書き方は `reviewer_conditions` のパス条件と同じ。
@@ -102,6 +103,47 @@ condition_matches() {
   any_word_matches "$2"
 }
 
+# 未追跡ファイルの一覧を NUL 区切りで `untracked_list` へ書く。
+write_untracked_list() {
+  git ls-files --others --exclude-standard -z >"$untracked_list"
+}
+
+# 変更パスの一覧（`base` からの差分と未追跡ファイル）を NUL 区切りで `path_list` へ書く。
+write_changed_paths() {
+  {
+    git diff --no-renames --name-only -z "$base" &&
+      cat -- "$untracked_list"
+  } >"$path_list"
+}
+
+# 未追跡のパス 1 つの中身を `diff_text` へ足す。シンボリックリンクはリンク先を読まずリンク先のパス文字列を、
+# ディレクトリ（入れ子のリポジトリ・worktree）は何も足さない。どちらも git が差分で中身を辿らない形に合わせる。
+#
+# $1 未追跡のパス
+append_untracked_content() {
+  if [ -L "$1" ]; then
+    readlink -- "$1" >>"$diff_text"
+    return
+  fi
+  [ -d "$1" ] && return 0
+  cat -- "$1" >>"$diff_text"
+}
+
+# 語を当てる本文（`base` からの差分と未追跡ファイルの中身）を `diff_text` へ書く。
+# 利用者の diff.external や textconv が本文を差し替えると、語が当たらなくなるため切る。
+write_diff_text() {
+  local path
+  git diff --no-renames --no-ext-diff --no-textconv "$base" >"$diff_text" || return 1
+  while IFS= read -r -d '' path; do
+    append_untracked_content "$path" || return 1
+  done <"$untracked_list"
+}
+
+# 判定に使う一時ファイル（未追跡ファイルの一覧・変更パスの一覧・差分の本文）をすべて書く。
+write_diff_inputs() {
+  write_untracked_list && write_changed_paths && write_diff_text
+}
+
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 if ! base="$(git merge-base origin/main HEAD)"; then
@@ -118,15 +160,8 @@ trap 'rm -rf "$scratch"' EXIT
 path_list="$scratch/paths"
 # 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。
 diff_text="$scratch/diff"
-# 利用者の diff.external や textconv が本文を差し替えると、語が当たらなくなるため切る。
-if ! {
-  git diff --no-renames --name-only -z "$base" &&
-    git ls-files --others --exclude-standard -z
-} >"$path_list" ||
-  ! {
-    git diff --no-renames --no-ext-diff --no-textconv "$base" &&
-      git ls-files --others --exclude-standard -z | xargs -0 -r cat --
-  } >"$diff_text"; then
+untracked_list="$scratch/untracked"
+if ! write_diff_inputs; then
   echo 'select-reviewers: 差分を取れないため、一覧を出さずに止める' >&2
   exit 1
 fi
