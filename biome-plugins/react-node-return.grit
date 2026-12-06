@@ -1,4 +1,60 @@
-// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。骨組み: まだ何も報告しない。
+// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。`ReactNode` は `undefined` を含むので、`switch` の
+// 枝の書き漏れが TS2366 にならない（rules/coding.md「列挙した状態の網羅を型で強制する」）。
+// 規範は rules/coding.md に残したまま、構文だけで誤検知なく描画用と言える一部だけを見る。見る範囲と取りこぼしの
+// 仕様は .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。
 language js
 
-`__react_node_return_skeleton__`
+pattern react_node_type() {
+  TsReferenceType() as $ref where { $ref <: r"(?:React\s*\.\s*)?ReactNode" }
+}
+
+pattern top_level_react_node() {
+  contains react_node_type() until or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType(), TsFunctionType() }
+}
+
+pattern react_node_return_annotation() {
+  TsReturnTypeAnnotation() as $annotation where { $annotation <: top_level_react_node() }
+}
+
+pattern react_node_parameters() {
+  JsParameters() as $node_params where {
+    $node_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: top_level_react_node() } until or { TsObjectType(), TsFunctionType() }
+  }
+}
+
+pattern function_node() {
+  or { JsFunctionDeclaration(), JsFunctionExportDefaultDeclaration(), TsDeclareFunctionDeclaration(), JsFunctionExpression(), JsArrowFunctionExpression(), JsMethodObjectMember() }
+}
+
+or {
+  function_node() as $fn where {
+    $fn <: contains react_node_return_annotation() as $hit until function_node() as $annotation_stop where { not $annotation_stop <: $fn },
+    or {
+      and {
+        $fn <: contains or { JsxElement(), JsxSelfClosingElement(), JsxFragment() } until function_node() as $jsx_stop where { not $jsx_stop <: $fn },
+        not $fn <: contains react_node_parameters() until or { TsFunctionType(), TsObjectType(), function_node() as $params_stop where { not $params_stop <: $fn } }
+      },
+      $fn <: r"(?s)function\s+[A-Z].*",
+      $fn <: within JsVariableDeclarator() as $component_declarator where {
+        $component_declarator <: r"(?s)[A-Z].*",
+        $component_declarator <: contains $fn until or { JsObjectExpression(), function_node() as $initializer_stop where { not $initializer_stop <: $fn } }
+      }
+    }
+  },
+  or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {
+    $signature <: contains react_node_return_annotation() as $hit
+  },
+  TsFunctionType() as $hit where {
+    $hit <: contains react_node_type() until or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType(), JsParameters(), TsTypeParameters() }
+  },
+  JsVariableDeclarator() as $typed_declarator where {
+    $typed_declarator <: contains TsTypeAnnotation() as $hit until JsInitializerClause(),
+    $hit <: r"(?s):\s*(?:React\s*\.\s*)?(?:FC|FunctionComponent|ComponentType)(?:<.*>)?",
+    $typed_declarator <: contains JsInitializerClause() as $initializer,
+    $initializer <: r"(?s)=\s*(.*)"($initial_value),
+    $initializer <: contains function_node() as $component,
+    $component <: $initial_value
+  }
+} where {
+  register_diagnostic(span=$hit, message="描画の戻り値を `ReactNode` と書かないでください。`ReactNode` は `undefined` を含むので、`switch` を `default` 無しで書いても枝の書き漏れが TS2366 にならず、網羅の強制が効きません。戻り値は `ReactElement`（何も出さない分岐があるなら `ReactElement | null`）と書いてください。関数を代入する変数を `FC` / `FunctionComponent` / `ComponentType` で注釈している場合は、注釈を外して関数に戻り値の型を書いてください（rules/coding.md「列挙した状態の網羅を型で強制する」）。")
+}

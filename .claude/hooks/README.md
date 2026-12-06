@@ -204,6 +204,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 ### `biome-plugins/` の GritQL プラグイン
 
 - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
+- **`react-node-return.grit`**: 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ
 
 ## 動作確認
 

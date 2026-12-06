@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import type { DocumentAccessFailureReason } from "@/domains/session/document-access-failure";
 import type { DocumentError } from "@/domains/session/document-error";
 import type { DocumentOpenFailure } from "@/features/editor/features/document-start/domains/document-session";
@@ -10,12 +10,15 @@ import { Option } from "@/utils/Option";
  * 出す側が持つのは「どの失敗のときに一覧を出すか」までで、その一覧をどう綴るかは呼び出し
  * 側が決める。
  *
+ * `ReactElement` だけにしないのは、何も描かない描き方（ストーリーとテストの既定）を空の
+ * Fragment で書くと Biome の `noUselessFragments` が止めるため。
+ *
  * @param errors 開こうとしたファイルを解釈できなかった理由
- * @returns エラーの一覧
+ * @returns エラーの一覧。何も描かないなら `null`
  */
 export type RenderDocumentErrors = (
   errors: readonly DocumentError[],
-) => ReactNode;
+) => ReactElement | null;
 
 /**
  * I/O の失敗を利用者向けの言い方にする。

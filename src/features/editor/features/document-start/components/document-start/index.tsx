@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import {
   ActionCard,
   type ActionCardContent,
@@ -171,7 +171,7 @@ function RecentFileList({
 }: Readonly<{
   paths: readonly FilePath[];
   onOpen: (path: FilePath) => void;
-}>): ReactNode {
+}>): ReactElement | null {
   if (paths.length === 0) {
     return null;
   }
