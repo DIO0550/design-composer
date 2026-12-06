@@ -1,11 +1,11 @@
 {
   "version": 1,
   "pr": 1555,
-  "sha": "f759afbf0ba59d9b948bc037d852fb0c0da614e1",
+  "sha": "e94e485e06eba32758b07d8d279da404379012ed",
   "issue": 1550,
   "overview": {
-    "title": "if の判定は論理演算子1つまで",
-    "lead": "2つの条件を直接組み合わせる書き方はそのまま使えます。3つ以上を直接つないだ判定だけ、名前を付けるべき場所を知らせます。",
+    "title": "if の演算子の上限と else if の禁止",
+    "lead": "通常の分岐は2つの条件まで直接つなげます。else if は条件の数に関係なく拒否します。",
     "before": [
       {
         "text": "命名規約への違反は読み手が目視で判断していました。"
@@ -18,6 +18,10 @@
       {
         "text": "2つ目の演算子に診断を1件出します。",
         "message": "rule-check"
+      },
+      {
+        "text": "`else if` は条件が単独でも、各節の `if` キーワードに診断を1件出します。",
+        "message": "rule-check"
       }
     ],
     "highlights": [
@@ -26,7 +30,15 @@
         "text": "論理積と論理和を別々に数えず、合わせて何個かを見ます。括弧でまとめても同じです。",
         "go": {
           "kind": "file",
-          "path": ".github/scripts/lib/compound-if-violations.mjs"
+          "path": ".github/scripts/lib/if-statement-violations.mjs"
+        }
+      },
+      {
+        "title": "別の分岐との区別",
+        "text": "禁止するのは `else` に直接 `if` が続く構文です。通常の `else` ブロックや独立した `if` は禁止しません。",
+        "go": {
+          "kind": "file",
+          "path": ".github/scripts/lib/if-statement-violations.mjs"
         }
       }
     ]
@@ -37,7 +49,8 @@
       "label": "構文検査",
       "role": "仮引数と分岐条件を同じ構文走査で検査します。",
       "review": [
-        "演算子1つを許可し、種類を混ぜても2つ目を指すことを確認する。"
+        "演算子1つを許可し、種類を混ぜても2つ目を指すことを確認する。",
+        "else if と通常の else の内側にある独立した if を区別できることを確認する。"
       ]
     },
     {
@@ -60,13 +73,13 @@
       "feature": "check"
     },
     {
-      "path": ".github/scripts/lib/compound-if-violations.mjs",
-      "name": "複合条件の検出",
-      "role": "直接判定をつなぐ演算子をソース順に数え、2つ目に診断します。",
+      "path": ".github/scripts/lib/if-statement-violations.mjs",
+      "name": "分岐の構文検査",
+      "role": "直接の親を見て else if を区別し、通常の if では演算子の上限を検査します。",
       "feature": "check"
     },
     {
-      "path": ".github/scripts/check-compound-if-cases.mjs",
+      "path": ".github/scripts/check-if-statement-cases.mjs",
       "name": "判定表",
       "role": "拒否する例と許す例をコマンドの終了状態で確かめます。",
       "feature": "check"
@@ -108,17 +121,17 @@
       "to": ".github/scripts/lib/typescript-syntax-check.mjs",
       "kind": "cmd",
       "name": "両規則を実行",
-      "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation, reportCompoundIfViolation], MaxParamsFailureLabel)",
+      "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation, reportIfStatementViolation], MaxParamsFailureLabel)",
       "status": "added",
       "via": "call"
     },
     {
       "id": "rule-check",
       "from": ".github/scripts/lib/typescript-syntax-check.mjs",
-      "to": ".github/scripts/lib/compound-if-violations.mjs",
+      "to": ".github/scripts/lib/if-statement-violations.mjs",
       "kind": "qry",
       "name": "判定式を確認",
-      "code": "rule(node, report)",
+      "code": "rule(node, report, parent)",
       "status": "added",
       "via": "call"
     }
@@ -127,7 +140,7 @@
     {
       "id": "lint-flow",
       "label": "複合条件を検査する",
-      "gist": "条件を直接つなぐ演算子が1つなら許可し、2つ以上なら2つ目の位置を知らせます。",
+      "gist": "通常の分岐では演算子の上限を検査し、連鎖する分岐は構文として拒否します。",
       "steps": [
         "request",
         "scan",
@@ -173,11 +186,11 @@
       },
       {
         "id": "compound",
-        "name": "reportCompoundIfViolation",
+        "name": "reportIfStatementViolation",
         "role": "直接の論理式だけを違反にします。",
-        "module": ".github/scripts/lib/compound-if-violations.mjs",
+        "module": ".github/scripts/lib/if-statement-violations.mjs",
         "status": "added",
-        "now": "判定を直接つなぐ2つ目の演算子に診断を出します。"
+        "now": "else if を拒否し、通常の if は2つ目の演算子に診断します。"
       }
     ],
     "edges": [
@@ -193,7 +206,7 @@
         "id": "call-rule",
         "from": "walk",
         "to": "compound",
-        "code": "rule(node, report)",
+        "code": "rule(node, report, parent)",
         "status": "added",
         "now": "構文の部品ごとに検査します。"
       }
@@ -211,6 +224,9 @@
       "after": [
         {
           "text": "3つ以上を直接つなぐ判定では、検査が失敗し2つ目の演算子を表示します。"
+        },
+        {
+          "text": "前の分岐の後に別の分岐を直接連ねる書き方は、条件が一つでも拒否されます。"
         }
       ],
       "relatedIssues": [
@@ -232,6 +248,9 @@
       },
       {
         "text": "判定の意味を名前で表す場合や、比較に使う値を選ぶ処理はそのまま使えます。"
+      },
+      {
+        "text": "通常の代替分岐や、そのブロック内での独立した判定は使えます。"
       }
     ]
   },
@@ -246,11 +265,15 @@
         {
           "kind": "text",
           "text": "括弧・否定・型だけのラッパーを外して、判定をつなぐ `&&` と `||` の両側をたどります。比較や呼び出しの値を作る式には入らないので、副材料の選択は数えません。"
+        },
+        {
+          "kind": "text",
+          "text": "`else if` は、ある `if` の `else` 節がそのまま別の `if` になっている関係です。コメントや改行ではこの関係は変わりません。通常の `else { ... }` なら内側の `if` の親はブロックなので区別できます。"
         }
       ],
       "occurrences": [
         {
-          "path": ".github/scripts/lib/compound-if-violations.mjs",
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
           "text": "条件の論理演算子を数える場所です。"
         }
       ]
@@ -301,6 +324,18 @@
       "phase": "fin",
       "role": "命名レビューの参照先も訂正後の規約に合わせます。",
       "why": "検査とレビューで別のしきい値を持たないようにします。"
+    },
+    {
+      "sha": "c620d0569c1e655898a78d9aecff5a82cc26d4fa",
+      "phase": "revise",
+      "role": "連鎖する分岐を構文として禁止します。",
+      "why": "通常の分岐に認める演算子の上限とは別に扱う必要があります。"
+    },
+    {
+      "sha": "e94e485e06eba32758b07d8d279da404379012ed",
+      "phase": "fin",
+      "role": "最新の lint 配線を取り込み、両方の判定表を残します。",
+      "why": "同一の一覧を変更した履歴を統合しても、既存検査を落とさないためです。"
     }
   ],
   "quiz": [
@@ -314,7 +349,7 @@
       "go": [
         {
           "kind": "file",
-          "path": ".github/scripts/check-compound-if-cases.mjs"
+          "path": ".github/scripts/check-if-statement-cases.mjs"
         }
       ]
     },
@@ -328,7 +363,21 @@
       "go": [
         {
           "kind": "file",
-          "path": ".github/scripts/lib/compound-if-violations.mjs"
+          "path": ".github/scripts/lib/if-statement-violations.mjs"
+        }
+      ]
+    },
+    {
+      "id": "one-else-if",
+      "kind": "yesno",
+      "title": "連鎖の単独条件",
+      "prompt": "`else if (ready)` は演算子がないので許可されるか。",
+      "holds": false,
+      "why": "論理演算子の上限は通常の if に適用します。else if は構文自体を拒否します。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/lib/if-statement-violations.mjs"
         }
       ]
     }
@@ -337,7 +386,7 @@
     {
       "id": "predicate-table",
       "label": "判定の境界",
-      "file": ".github/scripts/check-compound-if-cases.mjs"
+      "file": ".github/scripts/check-if-statement-cases.mjs"
     }
   ],
   "tests": [
@@ -355,8 +404,8 @@
       "then": "終了コードが0で、診断を出さない。",
       "commit": "725e50d74657e5e0cc72149d8c79653017dc519b",
       "targets": [
-        ".github/scripts/check-compound-if-cases.mjs",
-        ".github/scripts/lib/compound-if-violations.mjs"
+        ".github/scripts/check-if-statement-cases.mjs",
+        ".github/scripts/lib/if-statement-violations.mjs"
       ]
     },
     {
@@ -373,8 +422,26 @@
       "then": "2つ目の演算子に1件だけ診断を出す。",
       "commit": "725e50d74657e5e0cc72149d8c79653017dc519b",
       "targets": [
-        ".github/scripts/check-compound-if-cases.mjs",
-        ".github/scripts/lib/compound-if-violations.mjs"
+        ".github/scripts/check-if-statement-cases.mjs",
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ]
+    },
+    {
+      "id": "else-if-chain",
+      "suite": "predicate-table",
+      "name": "else if の連鎖は条件の演算子の数にかかわらず、各 if の位置で 1 件ずつ止まる",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "条件が単独でも禁止され、複合条件との二重診断は出ないことを守ります。",
+      "given": "演算子が0個、1個、2個の3節を連ね、その本文にも独立した複合の分岐がある。",
+      "when": "lint の判定表を実行する。",
+      "then": "連鎖では各節に構文の診断を1件、本文の独立した分岐には通常の複合条件の診断を出す。",
+      "commit": "c620d0569c1e655898a78d9aecff5a82cc26d4fa",
+      "targets": [
+        ".github/scripts/check-if-statement-cases.mjs",
+        ".github/scripts/lib/if-statement-violations.mjs"
       ]
     }
   ]
