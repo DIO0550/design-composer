@@ -4,7 +4,7 @@
   "headBranch": "refactor/1550-named-if-conditions",
   "baseBranch": "main",
   "mergeBase": "814848bc34b5b9c5dda1d66bfcfeecdf1b96a0ba",
-  "head": "e94e485e06eba32758b07d8d279da404379012ed",
+  "head": "303838eba4a9d90c9759c3eb97f7d8bc5f966048",
   "groups": [
     {
       "label": "domains / dcmp",
@@ -842,7 +842,7 @@
           "path": ".github/scripts/check-if-statement-cases.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 220,
+          "additions": 240,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -884,7 +884,7 @@
           "path": ".github/scripts/lib/if-statement-violations.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 60,
+          "additions": 70,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -902,7 +902,7 @@
           "path": ".github/scripts/lib/typescript-syntax-check.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 75,
+          "additions": 84,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -1976,6 +1976,46 @@
       "subject": "🔀 [Merge]: #1550 main の lint 配線を取り込む",
       "body": "- if 文と Biome プラグイン両方の判定表を CI と pre-push に残す\n- 統合後の検査一覧と件数を実際の配線に合わせる\n\n採用理由:\n双方が同じ検査一覧と呼び出し箇所を変更しているため、\nどちらの検査も落とさず統合する。",
       "files": []
+    },
+    {
+      "sha": "303838eba4a9d90c9759c3eb97f7d8bc5f966048",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-06T15:51:45+09:00",
+      "subject": "🐛 [Bug Fix]: #1550 深い構文木も順序を保って走査する",
+      "body": "- 共有走査と if 条件の走査に明示的なスタックを使う\n- 深い初期化式は許可し、深い複合条件では2個目に1件診断する\n\n背景:\n親を渡す再帰走査では、条件の外にある式でもスタック上限で\nlint が失敗した。条件内にも独立した再帰の上限が残っていた。\n\n採用理由:\nノードの順を変えない反復処理にすれば、深い式でも検査を継続し、\n違反の位置と既存規則の出力順を保てる。",
+      "files": [
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 0,
+          "patch": "@@ -11,6 +11,10 @@ const SelectedPath = \"oxlint input.ts\";\n const CompoundMessage = \"if に直書きする && / || は合計 1 個までです。条件に名前を付けてください。\";\n const ElseIfMessage = \"else if は使わないでください。\";\n \n+function logicalChain(operatorCount) {\n+  return Array.from({ length: operatorCount + 1 }, () => \"ready\").join(\" && \");\n+}\n+\n function lintFixture(context, sources) {\n   const root = mkdtempSync(join(tmpdir(), \"if-statement-cases-\"));\n   context.after(() => rmSync(root, { recursive: true, force: true }));\n@@ -106,6 +110,22 @@ test(\"左右の括弧や優先順位にかかわらず、混在する演算子\n   assertCompoundLocations(result, [\"src/grouped.ts:1:14\", \"src/grouped.ts:2:13\", \"src/grouped.ts:3:12\", \"src/grouped.ts:4:14\"]);\n });\n \n+test(\"&& が 1800 個ある変数の初期化式は検査エラーにならない\", (context) => {\n+  const result = lintFixture(context, { \"src/deep-initializer.ts\": `const selected = ${logicalChain(1800)};` });\n+  assert.equal(result.status, 0, result.stderr);\n+  assert.equal(result.stderr, \"\");\n+});\n+\n+test(\"&& が 12500 個ある if も 2 個目の演算子だけを指す\", (context) => {\n+  const result = lintFixture(context, { \"src/deep-if.ts\": `if (${logicalChain(12500)}) {}` });\n+  assertCompoundLocations(result, [\"src/deep-if.ts:1:20\"]);\n+});\n+\n+test(\"非 null アサーションが 12500 個重なる if も 2 個目の演算子だけを指す\", (context) => {\n+  const result = lintFixture(context, { \"src/deep-wrapper.ts\": `if ((a && b && c)${\"!\".repeat(12500)}) {}` });\n+  assertCompoundLocations(result, [\"src/deep-wrapper.ts:1:13\"]);\n+});\n+\n test(\"括弧・否定・型だけのラッパーで囲んでも複合条件は止まる\", (context) => {\n   const source = [\n     \"if ((a && b && c)) {}\",",
+          "patchLines": 34,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 27,
+          "patch": "@@ -14,30 +14,46 @@ function wrapsCondition(expression) {\n }\n \n function unwrapCondition(expression) {\n-  if (wrapsCondition(expression)) {\n-    return unwrapCondition(expression.expression);\n-  }\n-  const isNegation = ts.isPrefixUnaryExpression(expression) && expression.operator === ts.SyntaxKind.ExclamationToken;\n-  if (isNegation) {\n-    return unwrapCondition(expression.operand);\n+  let condition = expression;\n+  while (true) {\n+    if (wrapsCondition(condition)) {\n+      condition = condition.expression;\n+      continue;\n+    }\n+    const isNegation = ts.isPrefixUnaryExpression(condition) && condition.operator === ts.SyntaxKind.ExclamationToken;\n+    if (!isNegation) {\n+      return condition;\n+    }\n+    condition = condition.operand;\n   }\n-  return expression;\n }\n \n-function forEachLogicalOperator(expression, visit) {\n-  const condition = unwrapCondition(expression);\n-  if (!ts.isBinaryExpression(condition)) {\n-    return;\n-  }\n-  const operator = condition.operatorToken;\n-  const isLogical =\n-    operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;\n-  if (!isLogical) {\n-    return;\n+function isLogicalJoin(operator) {\n+  return operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;\n+}\n+\n+function reportExcessLogicalJoin(expression, report) {\n+  const pending = [expression];\n+  let operatorCount = 0;\n+  while (pending.length > 0) {\n+    const node = pending.pop();\n+    if (isLogicalJoin(node)) {\n+      operatorCount += 1;\n+      if (operatorCount === MaxInlineOperators + 1) {\n+        report(node, `if に直書きする && / || は合計 ${MaxInlineOperators} 個までです。条件に名前を付けてください。`);\n+        return;\n+      }\n+      continue;\n+    }\n+    const condition = unwrapCondition(node);\n+    if (!ts.isBinaryExpression(condition)) {\n+      continue;\n+    }\n+    const operator = condition.operatorToken;\n+    if (isLogicalJoin(operator)) {\n+      pending.push(condition.right, operator, condition.left);\n+    }\n   }\n-  forEachLogicalOperator(condition.left, visit);\n-  visit(operator);\n-  forEachLogicalOperator(condition.right, visit);\n }\n \n export function reportIfStatementViolation(node, report, parent) {\n@@ -50,11 +66,5 @@ export function reportIfStatementViolation(node, report, parent) {\n     report(node, \"else if は使わないでください。\");\n     return;\n   }\n-  let operatorCount = 0;\n-  forEachLogicalOperator(node.expression, (operator) => {\n-    operatorCount += 1;\n-    if (operatorCount === MaxInlineOperators + 1) {\n-      report(operator, `if に直書きする && / || は合計 ${MaxInlineOperators} 個までです。条件に名前を付けてください。`);\n-    }\n-  });\n+  reportExcessLogicalJoin(node.expression, report);\n }",
+          "patchLines": 80,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 3,
+          "patch": "@@ -30,13 +30,22 @@ function diagnosticsFor(source, rules) {\n   const report = (location, message) => {\n     diagnostics.push(diagnosticAt(source, location.getStart(source), message));\n   };\n-  function visit(node, parent) {\n+  const pending = [{ node: source, parent: undefined }];\n+  const children = [];\n+  const collectChild = (child) => {\n+    children.push(child);\n+  };\n+  while (pending.length > 0) {\n+    const { node, parent } = pending.pop();\n     for (const rule of rules) {\n       rule(node, report, parent);\n     }\n-    ts.forEachChild(node, (child) => visit(child, node));\n+    ts.forEachChild(node, collectChild);\n+    for (let index = children.length - 1; index >= 0; index -= 1) {\n+      pending.push({ node: children[index], parent: node });\n+    }\n+    children.length = 0;\n   }\n-  visit(source);\n   return diagnostics;\n }\n ",
+          "patchLines": 26,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
