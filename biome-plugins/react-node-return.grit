@@ -1,14 +1,17 @@
-// 描画用の関数・型の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の
-// 網羅を型で強制する」に残したまま、構文だけで誤検知なく描画用と言える一部だけを見る。見る範囲と取りこぼしの
-// 仕様は .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。
+// 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の網羅を型で
+// 強制する」に残したまま、構文だけで誤検知なく描画用と言える形だけを見る。見る範囲と取りこぼしの仕様は
+// .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。
 language js
 
 pattern react_node_type() {
   TsReferenceType() as $ref where { $ref <: r"(?:React\s*\.\s*)?ReactNode" }
 }
 
-pattern element_type() {
-  TsReferenceType() as $ref where { $ref <: r"(?s)(?:React\s*\.\s*)?React(?:Node|Element)(?:\s*<.*>)?" }
+pattern child_type() {
+  or {
+    react_node_type(),
+    TsReferenceType() as $ref where { $ref <: r"(?s)(?:React\s*\.\s*)?ReactElement(?:\s*<.*>)?" }
+  }
 }
 
 pattern type_container() {
@@ -23,12 +26,6 @@ pattern react_node_return_annotation() {
   TsReturnTypeAnnotation() as $annotation where { $annotation <: at_top_level(type=react_node_type()) }
 }
 
-pattern element_parameters() {
-  JsParameters() as $element_params where {
-    $element_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=element_type()) } until or { TsObjectType(), TsFunctionType() }
-  }
-}
-
 pattern function_like() {
   or { JsFunctionDeclaration(), JsFunctionExportDefaultDeclaration(), TsDeclareFunctionDeclaration(), JsFunctionExpression(), JsArrowFunctionExpression(), JsMethodObjectMember() }
 }
@@ -37,10 +34,26 @@ pattern nested_function($outer) {
   or { function_like(), TsFunctionType() } as $nested where { not $nested <: $outer }
 }
 
-// 引数の最上位に要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。
-pattern child_element_helper() {
-  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() } as $callable where {
-    $callable <: contains element_parameters() until or { TsObjectType(), nested_function(outer=$callable) }
+pattern callable() {
+  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() }
+}
+
+// 引数の型の中のオブジェクト型・関数型に書いた注釈は、子要素を取る引数の注釈ではない。
+pattern parameter_type_boundary() {
+  or { TsObjectType(), TsFunctionType() }
+}
+
+// 引数の注釈の最上位に子要素の型を書いた引数リスト。$boundary で探索を止める位置を決める。
+pattern child_parameters($boundary) {
+  JsParameters() as $child_params where {
+    $child_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=child_type()) } until $boundary
+  }
+}
+
+// 引数の最上位に子要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。
+pattern child_element_helper($boundary) {
+  callable() as $callable where {
+    $callable <: contains child_parameters(boundary=$boundary) until or { TsObjectType(), nested_function(outer=$callable) }
   }
 }
 
@@ -62,19 +75,37 @@ pattern capitalized_component() {
   }
 }
 
-or {
+// 大文字のコンポーネントは自分の引数リストの直下だけを見て外し、引数の既定値に置いた関数が子要素を取っても報告する。
+// JSX を組むだけの関数は、既定値に置いた関数の引数まで見て外す（判定表の miss 行）。
+pattern rendering_function() {
   function_like() as $fn where {
-    $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn),
-    or { $fn <: jsx_building_function(), $fn <: capitalized_component() },
-    not $fn <: child_element_helper()
+    or {
+      and {
+        $fn <: capitalized_component(),
+        not $fn <: child_element_helper(boundary=or { parameter_type_boundary(), function_like() })
+      },
+      and {
+        $fn <: jsx_building_function(),
+        not $fn <: child_element_helper(boundary=parameter_type_boundary())
+      }
+    }
+  }
+}
+
+or {
+  rendering_function() as $fn where {
+    $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)
   },
-  or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {
-    $signature <: contains react_node_return_annotation() as $hit,
-    not $signature <: child_element_helper()
-  },
-  TsFunctionType() as $hit where {
-    $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters() },
-    not $hit <: child_element_helper()
+  callable() as $signature where {
+    not $signature <: child_element_helper(boundary=parameter_type_boundary()),
+    or {
+      $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {
+        $hit <: contains react_node_return_annotation()
+      },
+      $signature <: TsFunctionType() as $hit where {
+        $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters() }
+      }
+    }
   },
   JsVariableDeclarator() as $typed_declarator where {
     $typed_declarator <: contains TsTypeAnnotation() as $hit until JsInitializerClause(),
