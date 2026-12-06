@@ -95,3 +95,7 @@ test("中身のある値はフィールドとして現れる", () => {
 test("配列の要素の位置は、配列の位置に添字を角括弧で続けて綴る", () => {
   expect(Json.elementPath("artboards", 2)).toBe("artboards[2]");
 });
+
+test("オブジェクトは JSON のオブジェクトとして判定される", () => {
+  expect(Json.isRecord({ gap: "md" })).toBe(true);
+});

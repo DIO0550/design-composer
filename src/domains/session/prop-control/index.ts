@@ -524,14 +524,14 @@ function rowsOf(
     const clustered = shorthands.find(
       (candidate) => candidate.name === shorthand?.name,
     );
-    if (shorthand === undefined || clustered === undefined) {
+    if (clustered === undefined) {
       return [{ kind: "prop", control: controlOf(editable, props, tokens) }];
     }
     /* 束ねた行は 1 度だけ出す。2 度目以降の longhand は行を作らずに飛ばす。 */
     const isAlreadyPlaced = enabled
       .slice(0, index)
       .some(
-        (candidate) => candidate.definition.shorthand?.name === shorthand.name,
+        (candidate) => candidate.definition.shorthand?.name === clustered.name,
       );
     return isAlreadyPlaced ? [] : [{ kind: "shorthand", shorthand: clustered }];
   });
@@ -887,9 +887,9 @@ export const SelectionControls = {
    *   ので `some` だがセクションが空になる
    */
   forSelection(selection: DocumentSelection): Option<SelectionControls> {
-    const count = DocumentSelection.count(selection);
-    if (count > 1) {
-      return Option.some({ kind: "multiple", count });
+    const multipleCount = DocumentSelection.multipleCount(selection);
+    if (Option.isSome(multipleCount)) {
+      return Option.some({ kind: "multiple", count: multipleCount.value });
     }
     const selected = DocumentSelection.singleName(selection);
     if (!Option.isSome(selected)) {

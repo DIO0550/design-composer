@@ -65,7 +65,10 @@ function propOf(
   prop: string,
 ): Option<number | string | boolean> {
   const node = DesignDocument.findNode(document, name);
-  if (!Option.isSome(node) || !Node.isPrimitive(node.value)) {
+  if (!Option.isSome(node)) {
+    return Option.none;
+  }
+  if (!Node.isPrimitive(node.value)) {
     return Option.none;
   }
   return Option.fromNullable(node.value.props?.[prop]);

@@ -1,5 +1,5 @@
 import { FormatVersion } from "@/domains/dcmp/format-version";
-import type { JsonRecord } from "@/utils/Json";
+import { Json, type JsonRecord } from "@/utils/Json";
 import { Option } from "@/utils/Option";
 import { Result } from "@/utils/Result";
 
@@ -100,10 +100,10 @@ function withFormatVersion(
  * @returns オブジェクトとして読めれば `some`、配列・`null`・それ以外なら `none`
  */
 function asRecord(value: unknown): Option<JsonRecord> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!Json.isRecord(value)) {
     return Option.none;
   }
-  return Option.some(value as JsonRecord);
+  return Option.some(value);
 }
 
 /**
@@ -124,10 +124,10 @@ function migrateUpTo(
   steps: MigrationSteps,
 ): Result<JsonRecord, DocumentMigrationError> {
   const fileVersion = readFormatVersion(document);
-  if (
-    !Option.isSome(fileVersion) ||
-    fileVersion.value.major >= appVersion.major
-  ) {
+  if (!Option.isSome(fileVersion)) {
+    return Result.ok(document);
+  }
+  if (fileVersion.value.major >= appVersion.major) {
     return Result.ok(document);
   }
 

@@ -76,16 +76,6 @@ function typeNameOf(value: unknown): string {
 }
 
 /**
- * その値がオブジェクトか（配列と `null` は含めない）。
- *
- * @param value 判定する値
- * @returns オブジェクトなら true
- */
-function isJsonRecord(value: unknown): value is JsonRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/**
  * オブジェクトの 1 フィールドを、位置を継ぎ足したカーソルとして取り出す。
  *
  * @param cursor 取り出し元のオブジェクトを指しているカーソル
@@ -234,7 +224,7 @@ export const Json = {
    *   `invalid-type` の `err`
    */
   record(cursor: JsonCursor): JsonDecoded<JsonRecordCursor> {
-    if (isJsonRecord(cursor.value)) {
+    if (Json.isRecord(cursor.value)) {
       return Result.ok({ record: cursor.value, path: cursor.path });
     }
     return Json.error(
@@ -594,6 +584,16 @@ export const Json = {
   },
 
   /**
+   * その値がオブジェクトか（配列と `null` は含めない）。
+   *
+   * @param value 判定する値
+   * @returns オブジェクトなら true
+   */
+  isRecord(value: unknown): value is JsonRecord {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  },
+
+  /**
    * 値が未設定なら現れないフィールド。
    *
    * @param key フィールドの名前
@@ -613,7 +613,10 @@ export const Json = {
    *   空のオブジェクト（空文字・`0`・`false` は空とみなさず出す）
    */
   nonEmptyField(key: string, value: JsonValue | undefined): JsonObject {
-    if (value === undefined || isEmpty(value)) {
+    if (value === undefined) {
+      return {};
+    }
+    if (isEmpty(value)) {
       return {};
     }
     return { [key]: value };
