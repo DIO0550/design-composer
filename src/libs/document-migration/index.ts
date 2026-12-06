@@ -127,6 +127,7 @@ function migrateUpTo(
   if (!Option.isSome(fileVersion)) {
     return Result.ok(document);
   }
+
   if (fileVersion.value.major >= appVersion.major) {
     return Result.ok(document);
   }

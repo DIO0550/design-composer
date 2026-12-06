@@ -96,7 +96,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |
 | `block-protected-branch-edit.sh` | **無し**（ブランチ保護未設定） |
 
-仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・then に if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。
+仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。
 
 各フックが発火する環境でも残る主な穴:
 

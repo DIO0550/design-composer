@@ -4,14 +4,14 @@ import ts from "typescript";
 
 const TypeScriptExtensions = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
-function isTypeScriptSourceFile(entry) {
+function isTypeScriptFile(entry) {
   return entry.isFile() && TypeScriptExtensions.has(extname(entry.name));
 }
 
 function sourcePaths() {
   const entries = readdirSync(resolve("src"), { recursive: true, withFileTypes: true });
   return entries
-    .filter(isTypeScriptSourceFile)
+    .filter(isTypeScriptFile)
     .map((entry) => join(entry.parentPath, entry.name))
     .sort();
 }

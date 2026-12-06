@@ -428,6 +428,7 @@ function reachableRefs(
     if (current === undefined) {
       continue;
     }
+
     if (!reached.has(current)) {
       reached.add(current);
       pending.push(...directRefs(components, current));

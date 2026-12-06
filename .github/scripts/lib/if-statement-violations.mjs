@@ -2,10 +2,10 @@ import ts from "typescript";
 
 const ConditionRepair =
   "何を判定しているかを関数で表して呼んでください（帰属先の型のメソッドを優先し、型の絞り込みが要るなら型述語にする）。各条件が既に名前の付いた判定（Option.isSome 等）のとき、または前提を確かめてからその値の性質を見るときは、成り立たない側を 1 つずつ早期 return（ループなら continue）で抜けられるなら if を分けてください。抜けられず if の入れ子や続きの処理の重複になるなら関数にしてください。変数で受けるなら、条件の言い換えではなく何を判定しているかの名前にしてください";
-const ConditionRule = "（rules/naming.md「条件を組んだ式に名前を付ける」）。";
+const ConditionRuleReference = "（rules/naming.md「条件を組んだ式に名前を付ける」）。";
 
-export const CompoundConditionMessage = `if の判定に && / || / 三項演算子で組んだ条件を直接書かないでください。${ConditionRepair}${ConditionRule}`;
-export const NestedIfMessage = `else を持たない if の中に else を持たない if だけを置いて、&& で組む条件を入れ子に分けないでください。${ConditionRepair}${ConditionRule}`;
+export const CompoundConditionMessage = `if の判定に && / || / 三項演算子で組んだ条件を直接書かないでください。${ConditionRepair}${ConditionRuleReference}`;
+export const NestedIfMessage = `else を持たない if の then に else を持たない if だけを置く入れ子は、2 つの条件を && で組んだのと同じです。入れ子にして組んだ条件の禁止を避けないでください。${ConditionRepair}${ConditionRuleReference}`;
 export const ElseIfMessage =
   "else if（else のブロックに if だけを置いた形を含む）は使わないでください。前の if で return して if を並べるか、値の種類で分けるなら switch にしてください（rules/coding.md「実装の基本ルール」）。";
 
@@ -43,6 +43,7 @@ function isLogicalJoin(expression) {
   if (!ts.isBinaryExpression(expression)) {
     return false;
   }
+
   const operator = expression.operatorToken.kind;
   return operator === ts.SyntaxKind.AmpersandAmpersandToken || operator === ts.SyntaxKind.BarBarToken;
 }
@@ -108,14 +109,17 @@ export function reportIfStatementViolation(node, report) {
   if (!ts.isIfStatement(node)) {
     return;
   }
+
   if (isElseClauseIf(node)) {
     report(node, ElseIfMessage);
     return;
   }
+
   if (isNestedIfWithoutElse(node)) {
     report(node, NestedIfMessage);
     return;
   }
+
   const operator = firstJoiningOperator(node.expression);
   if (operator !== undefined) {
     report(operator, CompoundConditionMessage);
