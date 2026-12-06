@@ -21,7 +21,9 @@ async function main(args) {
     process.exitCode = result.status ?? 1;
     return;
   }
-  await import("./check-max-params.mjs");
+  const { checkWithMaxParams } = await import("./check-max-params.mjs");
+  const { compoundIfViolation } = await import("./lib/compound-if-violations.mjs");
+  process.exitCode = checkWithMaxParams(compoundIfViolation);
 }
 
 await main(process.argv.slice(2)).catch((error) => {

@@ -200,8 +200,8 @@ export function useNodeResize(
           params.view,
         ),
     );
-    // 名前を付けた変数にすると narrowing が効かないので、条件はここへ直に書く
-    if (!Option.isSome(bounds) || !Option.isSome(rotated)) {
+    const lacksResizeBounds = !Option.isSome(bounds) || !Option.isSome(rotated);
+    if (lacksResizeBounds) {
       return false;
     }
     const grabbed = NodeResize.grabAt(

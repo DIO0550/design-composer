@@ -89,11 +89,11 @@ export const PropValue = {
    */
   fromJson(cursor: JsonCursor): JsonDecoded<PropValue> {
     const value = cursor.value;
-    if (
+    const isScalar =
       typeof value === "string" ||
       typeof value === "number" ||
-      typeof value === "boolean"
-    ) {
+      typeof value === "boolean";
+    if (isScalar) {
       return Result.ok(value);
     }
     const actual = value === null ? "null" : typeof value;
@@ -578,7 +578,9 @@ export const Node = {
     root: T,
   ): T {
     const refOwnProps = Node.refOwnPropsOf(node);
-    if (root.props === undefined && Object.keys(refOwnProps).length === 0) {
+    const hasNoPropsToReplace =
+      root.props === undefined && Object.keys(refOwnProps).length === 0;
+    if (hasNoPropsToReplace) {
       return root;
     }
     const cleared = Props.apply(

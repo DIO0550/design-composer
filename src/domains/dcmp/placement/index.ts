@@ -75,7 +75,9 @@ export const Placement = {
       return Option.some({ mode: "flow" });
     }
     const hasCoordinates = typeof x === "number" && typeof y === "number";
-    if (placement === "absolute" && hasCoordinates) {
+    const isAbsoluteWithCoordinates =
+      placement === "absolute" && hasCoordinates;
+    if (isAbsoluteWithCoordinates) {
       return Option.some({ mode: "absolute", x, y });
     }
     return Option.none;

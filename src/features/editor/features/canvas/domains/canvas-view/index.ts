@@ -173,7 +173,9 @@ export const CanvasView = {
      * 面積を見るのは余白を足す前。足したあとだと、何も描かれていない（0 × 0 の）対象でも
      * 余白ぶんの大きさを持ってしまい、空の範囲へ寄る倍率が決まってしまう。
      */
-    if (!CanvasBounds.hasArea(drawn) || !CanvasBounds.hasArea(viewport)) {
+    const hasDegenerateBounds =
+      !CanvasBounds.hasArea(drawn) || !CanvasBounds.hasArea(viewport);
+    if (hasDegenerateBounds) {
       return view;
     }
     const content = paddedDocumentBounds(view, drawn);

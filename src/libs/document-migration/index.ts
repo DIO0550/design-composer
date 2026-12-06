@@ -100,7 +100,9 @@ function withFormatVersion(
  * @returns オブジェクトとして読めれば `some`、配列・`null`・それ以外なら `none`
  */
 function asRecord(value: unknown): Option<JsonRecord> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  const isNotRecord =
+    typeof value !== "object" || value === null || Array.isArray(value);
+  if (isNotRecord) {
     return Option.none;
   }
   return Option.some(value as JsonRecord);
@@ -124,10 +126,9 @@ function migrateUpTo(
   steps: MigrationSteps,
 ): Result<JsonRecord, DocumentMigrationError> {
   const fileVersion = readFormatVersion(document);
-  if (
-    !Option.isSome(fileVersion) ||
-    fileVersion.value.major >= appVersion.major
-  ) {
+  const canSkipMigration =
+    !Option.isSome(fileVersion) || fileVersion.value.major >= appVersion.major;
+  if (canSkipMigration) {
     return Result.ok(document);
   }
 

@@ -425,7 +425,8 @@ function reachableRefs(
   const pending = [...directRefs(components, start)];
   while (pending.length > 0) {
     const current = pending.pop();
-    if (current !== undefined && !reached.has(current)) {
+    const isUnvisitedRef = current !== undefined && !reached.has(current);
+    if (isUnvisitedRef) {
       reached.add(current);
       pending.push(...directRefs(components, current));
     }

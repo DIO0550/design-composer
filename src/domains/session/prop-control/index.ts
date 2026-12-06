@@ -524,7 +524,8 @@ function rowsOf(
     const clustered = shorthands.find(
       (candidate) => candidate.name === shorthand?.name,
     );
-    if (shorthand === undefined || clustered === undefined) {
+    const isStandaloneProp = shorthand === undefined || clustered === undefined;
+    if (isStandaloneProp) {
       return [{ kind: "prop", control: controlOf(editable, props, tokens) }];
     }
     /* 束ねた行は 1 度だけ出す。2 度目以降の longhand は行を作らずに飛ばす。 */

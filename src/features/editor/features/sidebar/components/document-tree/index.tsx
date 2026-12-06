@@ -63,7 +63,8 @@ type NodeMarks = Readonly<{
  */
 function contentNote(node: PrimitiveNode): Option<NodeNote> {
   const content = node.props?.[ContentProp];
-  if (content === undefined || content === "") {
+  const hasNoContent = content === undefined || content === "";
+  if (hasNoContent) {
     return Option.none;
   }
   return Option.some({ kind: "content", text: String(content) });

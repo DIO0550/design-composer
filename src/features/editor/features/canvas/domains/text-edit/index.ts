@@ -48,7 +48,8 @@ function forSelection(selection: DocumentSelection): Option<EditableText> {
       return Option.none;
     }
     const node = found.value;
-    if (!Node.isPrimitive(node) || node.type !== TextType) {
+    const isNotEditableText = !Node.isPrimitive(node) || node.type !== TextType;
+    if (isNotEditableText) {
       return Option.none;
     }
     return Option.some({ name, content: contentOf(node) });

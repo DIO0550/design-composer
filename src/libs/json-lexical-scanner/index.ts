@@ -220,7 +220,8 @@ function scanString(text: string, position: number): StringScanOutcome {
  */
 function scanNumber(text: string, position: number): ScanOutcome {
   const match = NumberPattern.exec(text.slice(position));
-  if (match === null || match[0].length === 0) {
+  const isInvalidNumber = match === null || match[0].length === 0;
+  if (isInvalidNumber) {
     return fail(position, [
       { kind: "syntax-error", message: "invalid number", position },
     ]);
@@ -399,7 +400,8 @@ function scanValue(text: string, position: number): ScanOutcome {
       ? ok(result.position, result.errors)
       : fail(result.position, result.errors);
   }
-  if (ch === "-" || StringEx.isDigit(ch)) {
+  const isNumberStart = ch === "-" || StringEx.isDigit(ch);
+  if (isNumberStart) {
     return scanNumber(text, pos);
   }
 

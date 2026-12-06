@@ -83,7 +83,9 @@ function PropertyPanelTitle({
 }: Readonly<{ selection: DocumentSelection }>): ReactElement | null {
   const controls = SelectionControls.forSelection(selection);
 
-  if (Option.isSome(controls) && controls.value.kind === "multiple") {
+  const hasMultipleControls =
+    Option.isSome(controls) && controls.value.kind === "multiple";
+  if (hasMultipleControls) {
     return (
       <h2 className="min-w-0 flex-1 truncate font-semibold text-gray-900 text-sm">
         {SelectionLabels.multiple(controls.value.count)}

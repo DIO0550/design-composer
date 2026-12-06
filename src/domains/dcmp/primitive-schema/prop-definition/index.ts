@@ -349,7 +349,9 @@ export const PropDefinition = {
     const { name, value } = assignment;
 
     if (PropDefinition.isEnum(definition)) {
-      if (typeof value === "string" && definition.values.includes(value)) {
+      const isAllowedEnumValue =
+        typeof value === "string" && definition.values.includes(value);
+      if (isAllowedEnumValue) {
         return [];
       }
       return [

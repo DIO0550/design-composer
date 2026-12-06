@@ -185,7 +185,8 @@ function sizeOf(props: Props, axis: Axis): Option<Size> {
     return Option.some({ mode: "fill", limits });
   }
   const length = props[axis];
-  if (mode === "fixed" && typeof length === "number") {
+  const hasFixedLength = mode === "fixed" && typeof length === "number";
+  if (hasFixedLength) {
     return Option.some({ mode: "fixed", length });
   }
   return Option.none;

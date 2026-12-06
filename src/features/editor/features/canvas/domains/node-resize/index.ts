@@ -523,8 +523,8 @@ function combinedGrip(
   width: Option<AxisGrab>,
   height: Option<AxisGrab>,
 ): Option<ResizeGrip> {
-  // 名前を付けた変数にすると narrowing が効かないので、条件はここへ直に書く
-  if (Option.isSome(width) && Option.isSome(height)) {
+  const hasBothGrips = Option.isSome(width) && Option.isSome(height);
+  if (hasBothGrips) {
     return Option.some({
       kind: "both",
       width: width.value,
