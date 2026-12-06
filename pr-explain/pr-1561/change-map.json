@@ -4,7 +4,7 @@
   "headBranch": "claude/magical-cannon-plexdw",
   "baseBranch": "main",
   "mergeBase": "814848bc34b5b9c5dda1d66bfcfeecdf1b96a0ba",
-  "head": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+  "head": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
   "groups": [
     {
       "label": "src-tauri",
@@ -229,7 +229,7 @@
           "path": ".github/scripts/select-reviewers-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 532,
+          "additions": 564,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -238,7 +238,7 @@
           "path": ".github/scripts/select-reviewers.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 186,
+          "additions": 189,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -642,6 +642,52 @@
           "patchLines": 9,
           "truncated": false,
           "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T09:20:19Z",
+      "subject": "🐛 [Bug Fix]: #1556 未追跡ファイルの読み取りが標準入力やファイル境界をまたがないようにする",
+      "body": "- append_untracked_content を cat <\"$1\" で開き、`-` という名前のファイルで\n  cat が標準入力（外側のループが読む未追跡一覧）を食わないようにした\n- 未追跡ファイルごとに末尾へ改行を足し、前のファイルの末尾と次のファイルの\n  先頭がつながって語が成立しないようにした\n- 判定表に `-` の名前・改行なし境界の 2 ケースと、入れ子リポジトリ・リンク切れの\n  ケースで一覧の中身（第 1 段・第 2 段）まで確かめる 4 ケースを追加\n\n背景:\nPR #1561 への bot（Devin）のレビュー指摘 2 件。どちらも一時リポジトリで再現した。\n\n採用理由:\n`-` の件は exit 0 のまま ui-reviewer 等が黙って欠けるため、取りこぼす向きの\n誤りとして直した。境界の件は余計なレビューの起動だが、同じ箇所の 1 行で直るため\n同時に直した。既存の「一覧を出す」2 ケースは終了コードしか見ていなかったので、\n同じ準備で出力まで確かめるケースを別に足した（第 1 工程のテストは書き換えない）。\n\n代替案:\n- 本文を語の照合前に確定せず逐次照合する（性能の指摘）は、呼ぶのが 1〜2 回の\n  CLI で失敗経路が 2 通りに分かれるため見送り、PR のスレッドで理由を返した\n\n影響とトレードオフ:\ngit diff の本文は `\\ No newline at end of file` の行で終わるため、本文と未追跡の\n中身の境界はつながらないことを確認し、そこには手を入れていない。\n追加ケースはそれぞれのミューテーションで NG、復元後に ok。第 1 工程の判定表は追加のみ。\n\n参考:\n- https://github.com/DIO0550/design-composer/pull/1561\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 0,
+          "patch": "@@ -529,4 +529,36 @@ commit_file \"$repo\" src/base.ts 'export const base = 2;'\n PATH=\"$(new_failing_git_dir ls-files):$PATH\" run_selection \"$repo\"\n report stop \"$(run_verdict)\" '未追跡ファイルの一覧の取得に失敗したら一覧を出さず 0 以外で終わる'\n \n+repo=\"$(new_repo)\"\n+put_file \"$repo\" - 'x'\n+put_file \"$repo\" docs/new.md 'UI 案のとおり'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict ui-reviewer)\" '`-` という名前の未追跡ファイルがあっても、後続の未追跡ファイルの UI 案で ui-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+printf '%s' 'UI' >\"$repo/docs/a.md\"\n+put_file \"$repo\" docs/b.md ' 案のとおり'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict ui-reviewer)\" '改行で終わらない未追跡ファイルの末尾と次のファイルの先頭で語がつながっても ui-reviewer を呼ばない'\n+\n+# 控えた CLI の結果が、語もパスも当たらない差分の一覧（第 1 段に常に呼ぶ solution-reviewer、第 2 段に 無し）を\n+# 出しているかを報告する。exit 0 だけでは、一覧を出し忘れても list と読むため。\n+#\n+# $1 ケースの前提（「〜があっても、」まで）\n+report_default_list() {\n+  report call \"$(stage_one_verdict solution-reviewer)\" \"${1}第 1 段に solution-reviewer を出す\"\n+  report 無し \"$(stage_two_verdict)\" \"${1}第 2 段は 無し\"\n+}\n+\n+repo=\"$(new_repo)\"\n+git init -q \"$repo/nested\"\n+commit_file \"$repo/nested\" inner.md '# inner'\n+run_selection \"$repo\"\n+report_default_list '未追跡の入れ子リポジトリがあっても、'\n+\n+repo=\"$(new_repo)\"\n+ln -s missing-target \"$repo/docs/dangling\"\n+run_selection \"$repo\"\n+report_default_list 'リンク切れの未追跡シンボリックリンクがあっても、'\n+\n exit \"$cases_failed\"",
+          "patchLines": 37,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "patch": "@@ -118,6 +118,7 @@ write_changed_paths() {\n \n # 未追跡のパス 1 つの中身を `diff_text` へ足す。シンボリックリンクはリンク先を読まずリンク先のパス文字列を、\n # ディレクトリ（入れ子のリポジトリ・worktree）は何も足さない。どちらも git が差分で中身を辿らない形に合わせる。\n+# ファイルの中身の後ろには改行を足し、改行で終わらないファイルの末尾と次のファイルの先頭で語がつながらないようにする。\n #\n # $1 未追跡のパス\n append_untracked_content() {\n@@ -126,7 +127,9 @@ append_untracked_content() {\n     return\n   fi\n   [ -d \"$1\" ] && return 0\n-  cat -- \"$1\" >>\"$diff_text\"\n+  # 引数で渡すと `-` という名前のファイルを cat が標準入力と読み、呼び出し側のループが読む一覧の残りを食う。\n+  cat <\"$1\" >>\"$diff_text\" || return 1\n+  echo >>\"$diff_text\"\n }\n \n # 語を当てる本文（`base` からの差分と未追跡ファイルの中身）を `diff_text` へ書く。",
+          "patchLines": 19,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
             {
               "old": null,
               "new": null
