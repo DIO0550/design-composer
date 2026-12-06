@@ -62,6 +62,12 @@ pass|`ObjectEx.isObject` の定義そのもの|src/utils/ObjectEx.ts|export cons
 pass|`ObjectEx.isObject` を通している|src/libs/ipc/index.ts|import { ObjectEx } from "@/utils/ObjectEx";\nexport const f = (v: unknown) => ObjectEx.isObject(v);\n
 pass|配列まで外す判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);\n
 pass|配列まで外す否定の判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || Array.isArray(v);\n
+pass|配列まで外す判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(v);\n
+pass|配列まで外す否定の判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || !("key" in v) || Array.isArray(v);\n
+pass|括弧でくくった論理式の外で配列まで外す|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null && "key" in v) && !Array.isArray(v);\n
+deny|間に条件を挟んだ配列判定が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(w);\n
+deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/libs/ipc/index.ts|declare function g(x: boolean, y: number): boolean;\nexport const f = (v: unknown) => g(typeof v === "object" && v !== null, 1) && !Array.isArray(v);\n
+deny|配列判定が論理和でつながっている(配列を外していない)|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null) || !Array.isArray(v);\n
 pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && w !== null;\n
 miss|順序を入れ替えた `v !== null && typeof v === "object"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === "object";\n
 CASES
