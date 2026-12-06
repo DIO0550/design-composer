@@ -1,0 +1,3881 @@
+{
+  "version": 1,
+  "pr": 1562,
+  "sha": "bb9523affebe4bda23facfb6cc7cdca7a4b11ad3",
+  "issue": 1550,
+  "overview": {
+    "title": "if の判定に組んだ条件を直書きさせない lint と、既存 26 箇所の書き換え",
+    "lead": "`src/` の TypeScript で、`if` の判定部に `&&` / `||` / 三項演算子を直書きする形と、`else if`・入れ子で同じ意味を書く形を `pnpm run lint` が止め、直し方を案内するようになった。既存の 26 箇所は振る舞いを変えずに関数・型述語・ガード分割・単一の判定へ書き換えた。",
+    "before": [
+      {
+        "text": "`if (a && b)` のように判定へ条件を組んで書いても、lint は何も報告しなかった(規約の文だけが「変数へ入れてから使う」と求めていた)"
+      },
+      {
+        "text": "`else if` も、else ブロックに `if` だけを置く形も、検査されずに書けた"
+      },
+      {
+        "text": "仮引数の上限の検査は `check-max-params.mjs` が解析から走査まで 1 本で持ち、`run-lint.mjs` から読み込まれて走っていた",
+        "message": "max-params-old"
+      },
+      {
+        "text": "帯の見出しの件数は、本文と同じ `SelectionControls.forSelection` の結果が `multiple` の枝かを `&&` で組んで見て読んでいた",
+        "message": "title-controls"
+      }
+    ],
+    "after": [
+      {
+        "text": "`if` の判定の最上位に `&&` / `||` / 三項式があると、ソース順で最初の演算子を指して `CompoundConditionMessage` で止まる(括弧・否定・`as` などの包みの内側も同じ)",
+        "message": "if-rule"
+      },
+      {
+        "text": "`else if` と、else ブロックの唯一の文が `if` の形は、条件によらず `ElseIfMessage` で止まる",
+        "message": "if-rule"
+      },
+      {
+        "text": "else を持たない `if` の then に else を持たない `if` だけを置く入れ子は、`NestedIfMessage` で内側の `if` を指して止まる",
+        "message": "if-rule"
+      },
+      {
+        "text": "比較・呼び出し・`??`・添字の内側にある組んだ条件と、`if` の外(JSX・ループ・`return`)は止めない"
+      },
+      {
+        "text": "`src/` に構文エラーがあれば、違反とは別の終了コード 2 で止まる",
+        "message": "syntax-check"
+      },
+      {
+        "text": "仮引数の上限と if 文の 2 規則は、1 回の構文解析を共有して流れる",
+        "message": "syntax-check"
+      },
+      {
+        "text": "帯の見出しの件数は `DocumentSelection.multipleCount` から読み、本文と同じ関数(`SelectionState.multipleCount`)で「複数か」が決まる",
+        "message": "title-count"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "直し方の線引き",
+        "text": "メッセージの `ConditionRepair` にある「ガード分割してよい条件」と「抜けられないなら関数」の線引きが、26 箇所の振り分けと食い違わないか",
+        "go": {
+          "kind": "module",
+          "path": ".github/scripts/lib/if-statement-violations.mjs"
+        }
+      },
+      {
+        "title": "帯の件数の出どころ",
+        "text": "帯の件数を編集欄の構成ではなく選択から読むようにした。本文と「複数か」が食い違わないか",
+        "go": {
+          "kind": "stepChange",
+          "flow": "title",
+          "stepChange": 2
+        }
+      },
+      {
+        "title": "親の参照を張る構文解析",
+        "text": "入れ子と else ブロックを見分けるため、`createCompilerHost(options, true)` で `node.parent` を張った。型検査は走らせない",
+        "go": {
+          "kind": "callEdge",
+          "id": "e-program"
+        }
+      },
+      {
+        "title": "入れ子の抜け道",
+        "text": "検証第 1 周で見つかった `else { if }` と then に if だけの入れ子も止める。`src/` の該当は 0 件",
+        "go": {
+          "kind": "callBox",
+          "id": "report-if"
+        }
+      },
+      {
+        "title": "ガード分割した箇所",
+        "text": "16 箇所で評価順と短絡を保っているか。対応表は Issue #1550 の計画 v9",
+        "go": {
+          "kind": "feature",
+          "id": "rewrite"
+        }
+      },
+      {
+        "title": "失敗見出しの共用",
+        "text": "if 文の規則の起動に失敗しても「仮引数の検査に失敗しました」の見出しで出る(既存の判定表が照合するため据え置いた)",
+        "go": {
+          "kind": "file",
+          "path": ".github/scripts/run-lint.mjs"
+        }
+      },
+      {
+        "title": "判定表の配線",
+        "text": "if 文の判定表を pre-push と CI の `check` ジョブに足した",
+        "go": {
+          "kind": "flow",
+          "id": "cases"
+        }
+      },
+      {
+        "title": "ハーネスの層",
+        "text": "規則・走査・判定表・README・規約の更新はこの層にまとまる",
+        "go": {
+          "kind": "layer",
+          "layer": "ハーネス"
+        }
+      },
+      {
+        "title": "lint が見る規則",
+        "text": "push 前の lint が流す構文規則が 1 つから 2 つになった",
+        "go": {
+          "kind": "message",
+          "id": "if-rule"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "if-rule",
+      "label": "if 文の規則",
+      "role": "if の判定に組んだ条件・else if・入れ子を見つけ、直し方と規約の節を添えて報告する",
+      "review": [
+        "最上位の三項式を止め、`??` 単独と値の式の内側を通す線引きが、計画の却下案(三項式を通す・`??` も止める)と合っているか",
+        "`isNestedIfWithoutElse` が、外側か内側のどちらかに else がある入れ子と、文が 2 つある then を通すか",
+        "1 つの `if` につき報告が最大 1 件で、else の節 → 入れ子 → 組んだ条件の順に優先されるか"
+      ]
+    },
+    {
+      "id": "syntax-walk",
+      "label": "構文の走査の共有",
+      "role": "TypeScript の構文解析と走査を 1 回にし、仮引数と if 文の 2 規則へ各ノードを渡す",
+      "review": [
+        "`createCompilerHost(options, true)` で `node.parent` が張られ、型検査は走らないままか",
+        "`check-max-params.mjs` 単体でも、以前と同じ終了コード(0 / 1 / 2)と失敗見出しを返すか"
+      ]
+    },
+    {
+      "id": "rewrite",
+      "label": "組んだ条件の書き換え",
+      "role": "`src/` の既存 26 箇所を、振る舞いを変えずに関数・型述語・ガード分割・単一の判定へ書き換える",
+      "review": [
+        "ガード分割した 16 箇所で、評価順と短絡が元と同じか",
+        "#13 `combinedGrip` と #25 `Option.equals` の同値の根拠(偽の側の続きを 1 式へ簡約)が成り立つか",
+        "#11 `rowsOf` で外したガード(`shorthand === undefined`)が本当に冗長か"
+      ]
+    },
+    {
+      "id": "selection-count",
+      "label": "複数選択の件数",
+      "role": "「複数選んでいるか・何件か」を選択の状態の 1 関数で決め、帯と本文が同じ答えを使う",
+      "review": [
+        "`DocumentSelection.count` を消しても、帯と本文の「複数か」が同じ選択に対して食い違わないか",
+        "`SelectionControls` の `multiple.count` を残した理由(既存テストの書き換えになる)が妥当か"
+      ]
+    },
+    {
+      "id": "pinning",
+      "label": "書き換え前の固定テスト",
+      "role": "書き換え前のコードで通るテストを足し、既存テストが守っていなかった分岐を固定する",
+      "review": [
+        "固定テストが書き換え前のコードで通り、条件の片側を落とす変異で落ちる形か"
+      ]
+    },
+    {
+      "id": "norms",
+      "label": "規約と文書",
+      "role": "規範(rules)と、検査の本数・配線の説明(README)を新しい lint に合わせる",
+      "review": [
+        "常時ロードが 618/618 行のまま増えていないか",
+        "`else if` の禁止がハーネスのスクリプトに及ばないと、規約の行だけで読めるか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "if 文の規則・構文の走査・判定表と、その配線(pre-push・CI)、規約・README の更新"
+    },
+    {
+      "layer": "domains / dcmp",
+      "role": "ノード・配置・大きさ・prop の定義などにある組んだ条件の書き換え箇所"
+    },
+    {
+      "layer": "domains / session",
+      "role": "選択の状態に複数選択の件数を足し、編集欄の作り分けもそれを使う"
+    },
+    {
+      "layer": "libs",
+      "role": "IPC・マイグレーション・ドロップ・JSON の字句解析にある組んだ条件の書き換え箇所"
+    },
+    {
+      "layer": "utils",
+      "role": "`Json.isRecord` の公開と、`Option.equals`・並べ替えのドラッグの書き換え"
+    },
+    {
+      "layer": "features / editor/features/canvas",
+      "role": "表示範囲・リサイズ・テキスト編集にある組んだ条件の書き換え箇所"
+    },
+    {
+      "layer": "features / editor/features/inspector",
+      "role": "プロパティパネルの帯の件数の出どころを選択へ移す"
+    },
+    {
+      "layer": "features / editor/features/sidebar",
+      "role": "ドキュメントツリーの文言の補助情報の判定を分ける"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/scripts/run-lint.mjs",
+      "name": "lint の入口",
+      "role": "oxlint を走らせ、通れば TypeScript の構文規則を流す(`pnpm run lint` の本体)",
+      "feature": "syntax-walk",
+      "change": "`check-max-params.mjs` の読み込みを、共有の走査へ 2 規則を渡す呼び出しに替えた",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "name": "構文の走査",
+      "role": "`src/` の TypeScript を 1 回解析し、各ノードを規則の並びへ渡す",
+      "feature": "syntax-walk",
+      "change": "新しく作った(`check-max-params.mjs` の解析と走査を切り出し、親の参照を張る)",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/lib/max-params-violations.mjs",
+      "name": "仮引数の規則",
+      "role": "関数の 4 つ目の仮引数を報告する",
+      "feature": "syntax-walk",
+      "change": "`check-max-params.mjs` から規則だけを切り出した"
+    },
+    {
+      "path": ".github/scripts/check-max-params.mjs",
+      "name": "仮引数の検査の単体入口",
+      "role": "仮引数の規則だけを共有の走査で流す(判定表 `check-max-params-cases.mjs` が呼ぶ)",
+      "feature": "syntax-walk",
+      "change": "本体を共有部品の呼び出し 1 行にした"
+    },
+    {
+      "path": ".github/scripts/lib/if-statement-violations.mjs",
+      "name": "if 文の規則",
+      "role": "if の判定に組んだ条件・else if・入れ子を見つけ、直し方つきの文で報告する",
+      "feature": "if-rule",
+      "change": "新しく作った",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/check-if-statement-cases.mjs",
+      "name": "if 文の判定表",
+      "role": "fixture を一時フォルダに書き、`run-lint.mjs` を実際に走らせて報告の行を照合する 19 件",
+      "feature": "if-rule",
+      "change": "新しく作った"
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "push 前の検査",
+      "role": "push の前に型・lint・判定表を一括で走らせる",
+      "feature": "if-rule",
+      "change": "if 文の判定表を、仮引数の上限の判定表の次に足した"
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "CI の検査",
+      "role": "PR で lint・型・テストと判定表を走らせる",
+      "feature": "if-rule",
+      "change": "`check` ジョブに if 文の判定表の step を足した"
+    },
+    {
+      "path": "src/domains/session/selection-state/index.ts",
+      "name": "選択の状態",
+      "role": "未選択・単一・複数の直和で選択を持つ",
+      "feature": "selection-count",
+      "change": "`multipleCount` を `singleName` の対として足した",
+      "icon": "store"
+    },
+    {
+      "path": "src/domains/session/document-selection/index.ts",
+      "name": "ドキュメントと選択の対",
+      "role": "ドキュメントと選択を組で持ち、対しか持たない消費側へ選択の答えを委ねる",
+      "feature": "selection-count",
+      "change": "`count` を消し、`multipleCount` を置いた"
+    },
+    {
+      "path": "src/domains/session/prop-control/index.ts",
+      "name": "選択の編集欄",
+      "role": "選択から右ペインの入力欄の構成(`SelectionControls`)を作る",
+      "feature": "selection-count",
+      "change": "`forSelection` が `multipleCount` で複数選択を作る。`rowsOf` の冗長なガードを外した(#11)"
+    },
+    {
+      "path": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+      "name": "プロパティパネル",
+      "role": "右ペインの帯の見出しと本文を描く",
+      "feature": "selection-count",
+      "change": "帯の件数を `DocumentSelection.multipleCount` から読む(#16)",
+      "icon": "widget"
+    },
+    {
+      "path": "src/features/editor/components/editor-right-pane/index.tsx",
+      "name": "右ペイン",
+      "role": "帯と本文へ同じ 1 つの選択を渡す",
+      "icon": "widget"
+    },
+    {
+      "path": "src/domains/dcmp/node/index.ts",
+      "name": "ノード",
+      "role": "`.dcmp` のノードと prop の値の読み書き・焼き込み",
+      "feature": "rewrite",
+      "change": "型述語 `isPropValue`(#5)と `hasNoPropsToWrite`・`hasNoRefOwnProps`(#6)を足した"
+    },
+    {
+      "path": "src/utils/Json.ts",
+      "name": "JSON の読み書き",
+      "role": "JSON の値をカーソルで読み、フィールドを組む",
+      "feature": "rewrite",
+      "change": "`Json.isRecord` を公開し、非公開の `isJsonRecord` を一本化した。`nonEmptyField` をガード分割(#24)"
+    },
+    {
+      "path": "src/libs/document-migration/index.ts",
+      "name": "マイグレーション",
+      "role": "古い版の `.dcmp` を今の版へ上げる",
+      "feature": "rewrite",
+      "change": "`asRecord` を `Json.isRecord` に(#19)、`migrateUpTo` をガード分割(#20)"
+    },
+    {
+      "path": "src/libs/document-ipc/index.ts",
+      "name": "ドキュメントの IPC",
+      "role": "Tauri との読み書きと外部変更の通知を受ける",
+      "feature": "rewrite",
+      "change": "型述語 `isDocumentChangedPayload` で届いた値を絞る(#18)"
+    },
+    {
+      "path": "src/libs/json-lexical-scanner/index.ts",
+      "name": "JSON の字句解析",
+      "role": "JSON の文字列を読み、構文エラーの位置を返す",
+      "feature": "rewrite",
+      "change": "`isNumberStart`(#23)と、`scanNumber` の単一の判定(#22)"
+    },
+    {
+      "path": "src/domains/dcmp/primitive-schema/prop-definition/index.ts",
+      "name": "prop の定義",
+      "role": "prop に設定した値が定義に合うかを調べる",
+      "feature": "rewrite",
+      "change": "enum の判定を `some` の 1 つの判定にした(#8)"
+    },
+    {
+      "path": "src/features/editor/features/canvas/domains/node-resize/index.ts",
+      "name": "ノードのリサイズ",
+      "role": "掴んだ辺・隅からリサイズの掴み方を組む",
+      "feature": "rewrite",
+      "change": "`combinedGrip` をガード分割し、narrowing の理由のコメントを消した(#13)"
+    },
+    {
+      "path": "src/features/editor/features/canvas/hooks/use-node-resize/index.ts",
+      "name": "リサイズのフック",
+      "role": "辺・隅を押したときに掴むかを決め、ドラッグ中の状態を持つ",
+      "feature": "rewrite",
+      "change": "`grabAt` をガード分割し、narrowing の理由のコメントを消した(#15)"
+    },
+    {
+      "path": "rules/naming.md",
+      "name": "命名規約",
+      "role": "条件を組んだ式に名前を付ける規範を持つ",
+      "feature": "norms",
+      "change": "「変数へ入れてから使う」を「関数で表して呼ぶ」に書き換えた",
+      "graph": false
+    },
+    {
+      "path": "rules/coding.md",
+      "name": "コーディング規約",
+      "role": "ネストの上限などの実装の基本ルールを持つ",
+      "feature": "norms",
+      "change": "TypeScript の `else if` 禁止を足し、ハーネスのスクリプトには及ばないと断った",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "author",
+      "label": "実装する人",
+      "role": "コードを書いて push する(実装するエージェント・人)",
+      "icon": "person"
+    },
+    {
+      "id": "oxlint",
+      "label": "oxlint",
+      "role": "既存の lint 規則で指定ファイルを検査する外部の lint",
+      "icon": "scan"
+    }
+  ],
+  "messages": [
+    {
+      "id": "push",
+      "from": "author",
+      "to": "harness/githooks/pre-push",
+      "kind": "cmd",
+      "name": "push する",
+      "code": "git push",
+      "via": "exec"
+    },
+    {
+      "id": "lint",
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/run-lint.mjs",
+      "kind": "cmd",
+      "name": "lint を走らせる",
+      "code": "run_check \"lint\" pnpm run lint",
+      "via": "exec"
+    },
+    {
+      "id": "oxlint",
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "oxlint",
+      "kind": "qry",
+      "name": "oxlint で検査する",
+      "code": "spawnSync(process.execPath, [oxlintEntry(), ...args], { stdio: \"inherit\" })",
+      "via": "exec",
+      "returns": "終了コード。0 でなければ構文規則は走らない"
+    },
+    {
+      "id": "max-params-old",
+      "from": ".github/scripts/run-lint.mjs",
+      "to": ".github/scripts/check-max-params.mjs",
+      "kind": "cmd",
+      "name": "仮引数の検査を読み込む",
+      "code": "await import(\"./check-max-params.mjs\")",
+      "via": "call",
+      "payload": "なし(読み込まれた時点で検査が走り、終了コードを書く)",
+      "status": "removed"
+    },
+    {
+      "id": "syntax-check",
+      "from": ".github/scripts/run-lint.mjs",
+      "to": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "kind": "qry",
+      "name": "2 規則を 1 回の解析で流す",
+      "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation, reportIfStatementViolation], MaxParamsFailureLabel)",
+      "via": "call",
+      "payload": "規則の並びと失敗見出し",
+      "returns": "終了コード(0 違反なし / 1 違反あり / 2 構文エラーか起動の失敗)",
+      "status": "added"
+    },
+    {
+      "id": "max-params-rule",
+      "from": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "to": ".github/scripts/lib/max-params-violations.mjs",
+      "kind": "qry",
+      "name": "仮引数を調べる",
+      "code": "rule(node, report)",
+      "via": "call",
+      "payload": "ノードと報告の関数",
+      "status": "added"
+    },
+    {
+      "id": "if-rule",
+      "from": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "to": ".github/scripts/lib/if-statement-violations.mjs",
+      "kind": "qry",
+      "name": "if 文を調べる",
+      "code": "rule(node, report)",
+      "via": "call",
+      "payload": "ノード(`node.parent` が張られている)と報告の関数",
+      "status": "added"
+    },
+    {
+      "id": "single-max-params",
+      "from": ".github/scripts/check-max-params.mjs",
+      "to": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "kind": "qry",
+      "name": "仮引数の規則だけを流す",
+      "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation], MaxParamsFailureLabel)",
+      "via": "call",
+      "returns": "終了コード",
+      "status": "added"
+    },
+    {
+      "id": "cases-prepush",
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "kind": "cmd",
+      "name": "if 文の判定表を走らせる",
+      "code": "run_check \"if 文の判定表\" node .github/scripts/check-if-statement-cases.mjs",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "cases-ci",
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "kind": "cmd",
+      "name": "CI で if 文の判定表を走らせる",
+      "code": "node .github/scripts/check-if-statement-cases.mjs",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "cases-lint",
+      "from": ".github/scripts/check-if-statement-cases.mjs",
+      "to": ".github/scripts/run-lint.mjs",
+      "kind": "qry",
+      "name": "fixture に lint を当てる",
+      "code": "spawnSync(process.execPath, [LintRunner, \"--format\", \"json\", SelectedPath], { cwd: root, encoding: \"utf8\" })",
+      "via": "exec",
+      "payload": "一時フォルダに書いた `src/` の fixture",
+      "returns": "終了コード・標準出力(oxlint の JSON)・標準エラー(違反の行)",
+      "status": "added"
+    },
+    {
+      "id": "render-title",
+      "from": "src/features/editor/components/editor-right-pane/index.tsx",
+      "to": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+      "kind": "qry",
+      "name": "帯の見出しを描く",
+      "code": "<PropertyPanel.Title selection={documentSelection} />",
+      "via": "call",
+      "payload": "ドキュメントと選択の対"
+    },
+    {
+      "id": "render-body",
+      "from": "src/features/editor/components/editor-right-pane/index.tsx",
+      "to": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+      "kind": "qry",
+      "name": "本文を描く",
+      "code": "<PropertyPanel.Body selection={documentSelection} isFrozen={isFrozen} … />",
+      "via": "call",
+      "payload": "ドキュメントと選択の対・凍結中か・編集の受け口"
+    },
+    {
+      "id": "title-controls",
+      "from": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+      "to": "src/domains/session/prop-control/index.ts",
+      "kind": "qry",
+      "name": "編集欄の構成から件数を読む",
+      "code": "SelectionControls.forSelection(selection)",
+      "via": "call",
+      "returns": "`Option<SelectionControls>`。`multiple` の枝なら件数を持つ",
+      "status": "removed"
+    },
+    {
+      "id": "title-count",
+      "from": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+      "to": "src/domains/session/document-selection/index.ts",
+      "kind": "qry",
+      "name": "複数選択の件数を引く",
+      "code": "DocumentSelection.multipleCount(selection)",
+      "via": "call",
+      "returns": "複数選択なら件数の `some`、それ以外は `none`",
+      "status": "added"
+    },
+    {
+      "id": "body-controls",
+      "from": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+      "to": "src/domains/session/prop-control/index.ts",
+      "kind": "qry",
+      "name": "編集欄の構成を作る",
+      "code": "SelectionControls.forSelection(selection)",
+      "via": "call",
+      "returns": "`Option<SelectionControls>`"
+    },
+    {
+      "id": "controls-count",
+      "from": "src/domains/session/prop-control/index.ts",
+      "to": "src/domains/session/document-selection/index.ts",
+      "kind": "qry",
+      "name": "複数選択か確かめる",
+      "code": "DocumentSelection.multipleCount(selection)",
+      "via": "call",
+      "returns": "複数選択なら件数の `some`",
+      "status": "changed"
+    },
+    {
+      "id": "selection-count-old",
+      "from": "src/domains/session/document-selection/index.ts",
+      "to": "src/domains/session/selection-state/index.ts",
+      "kind": "qry",
+      "name": "選ばれている件数を数える",
+      "code": "SelectionState.count(selection.selected)",
+      "via": "call",
+      "returns": "件数(未選択なら 0)",
+      "status": "removed"
+    },
+    {
+      "id": "selection-count",
+      "from": "src/domains/session/document-selection/index.ts",
+      "to": "src/domains/session/selection-state/index.ts",
+      "kind": "qry",
+      "name": "複数選択の件数を引く(選択の状態)",
+      "code": "SelectionState.multipleCount(selection.selected)",
+      "via": "call",
+      "returns": "`multiple` の枝なら件数の `some`",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "push-lint",
+      "label": "push で lint が走るとき",
+      "gist": "oxlint の後に流す構文規則が仮引数の 1 つから 2 つになり、解析は 1 回のまま共有する",
+      "text": "`harness/githooks/pre-push` が `pnpm run lint` を呼び、`run-lint.mjs` が oxlint の後に TypeScript の構文規則を流す。CI の `check` ジョブの `Lint` step も同じ入口を通る。",
+      "steps": [
+        "push",
+        "lint",
+        "oxlint",
+        "syntax-check",
+        "max-params-rule",
+        "if-rule"
+      ],
+      "beforeSteps": [
+        "push",
+        "lint",
+        "oxlint",
+        "max-params-old"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 3,
+          "afterText": "oxlint が 0 以外で終わると、そこで止まり構文規則は走らない"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 4,
+          "beforeText": "`check-max-params.mjs` を読み込み、解析・再帰の走査・仮引数の判定を 1 本で走らせていた",
+          "change": "解析と走査を共有部品へ、判定を規則へ切り出した",
+          "beforeCost": "heavy"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "`src/` の TypeScript を 1 回だけ解析し、構文エラーなら 2 で止まる",
+          "change": "解析を 1 回に保ったまま規則を足せるようにした",
+          "afterCost": "heavy"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "各ノードを仮引数の規則へ渡す",
+          "change": "判定は切り出す前と同じ"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "同じノードを if 文の規則へ渡し、組んだ条件・else if・入れ子を報告する",
+          "change": "新しい規則"
+        }
+      ],
+      "measure": {
+        "what": "push 前の lint が流す TypeScript の構文規則",
+        "before": "仮引数の上限の 1 つ(解析 1 回)",
+        "after": "仮引数の上限と if 文の 2 つ(解析 1 回)"
+      }
+    },
+    {
+      "id": "cases",
+      "label": "if 文の判定表を走らせるとき",
+      "gist": "判定表が fixture に本物の lint を当て、報告の行と終了コードを照合する",
+      "text": "pre-push と CI の `check` ジョブが判定表を走らせる。判定表は一時フォルダに `src/` の fixture を書き、`run-lint.mjs` を別プロセスで起動する。",
+      "steps": [
+        "cases-prepush",
+        "cases-lint",
+        "oxlint",
+        "syntax-check",
+        "if-rule"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "仮引数の上限の判定表の次に走る",
+          "change": "pre-push に 1 行足した(CI の `check` ジョブにも step を足した)"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "fixture ごとに `run-lint.mjs` を `--format json` で起動する",
+          "change": "新しい判定表"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "oxlint は指定した 1 ファイルだけを見る(fixture の違反は報告しない)",
+          "change": "oxlint への引数が渡ることも 1 件で確かめる"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "fixture の `src/` を解析する",
+          "change": "拡張子・`src` 外・構文エラーの扱いを配線ごと確かめる"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "報告の行(位置と文)を期待と照合する",
+          "change": "19 件"
+        }
+      ],
+      "measure": {
+        "what": "pre-push が走らせる検査",
+        "before": "45 本(判定表 33 本)",
+        "after": "46 本(判定表 34 本)"
+      }
+    },
+    {
+      "id": "title",
+      "label": "複数選んだときの帯の見出し",
+      "gist": "帯は編集欄の構成を作らずに、選択から件数だけを引くようになった",
+      "text": "右ペインが同じ選択を帯と本文へ渡し、帯の見出しは複数選択なら「n selected」を出す。",
+      "steps": [
+        "render-title",
+        "title-count",
+        "selection-count"
+      ],
+      "beforeSteps": [
+        "render-title",
+        "title-controls",
+        "controls-count",
+        "selection-count-old"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "件数のためだけに `SelectionControls.forSelection` で編集欄の構成を作り、`multiple` の枝かを `&&` で組んで見る",
+          "afterText": "`DocumentSelection.multipleCount` の `Option.isSome` 1 つで見る",
+          "change": "帯の件数の出どころを選択へ移した(#16)。単一選択のセクションまで組み立てる手間が帯から消えた",
+          "beforeCost": "heavy"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 3,
+          "beforeText": "`forSelection` の中で `DocumentSelection.count(selection) > 1` を見ていた",
+          "change": "帯は編集欄の構成を経由しなくなった"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 4,
+          "afterStep": 3,
+          "beforeText": "`SelectionState.count` で件数を数え、呼び出し側が `> 1` で複数かを決める",
+          "afterText": "`SelectionState.multipleCount` が `multiple` の枝のときだけ件数を返す",
+          "change": "「複数 = 2 件以上」を選択の状態の 1 か所で決める"
+        }
+      ],
+      "measure": {
+        "what": "帯の見出しが件数のために作る値",
+        "before": "編集欄の構成(単一選択なら入力欄のセクションまで)",
+        "after": "件数の Option だけ"
+      }
+    },
+    {
+      "id": "body",
+      "label": "複数選んだときの本文",
+      "gist": "本文は前と同じく編集欄の構成から出す。「複数か」の決め方だけが選択の状態へ移った",
+      "steps": [
+        "render-body",
+        "body-controls",
+        "controls-count",
+        "selection-count"
+      ],
+      "beforeSteps": [
+        "render-body",
+        "body-controls",
+        "controls-count",
+        "selection-count-old"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2
+        },
+        {
+          "status": "changed",
+          "beforeStep": 3,
+          "afterStep": 3,
+          "beforeText": "`DocumentSelection.count(selection)` の件数が `> 1` なら複数選択にする",
+          "afterText": "`DocumentSelection.multipleCount(selection)` が `some` なら、その件数で複数選択にする",
+          "change": "返す値 `{ kind: \"multiple\", count }` は同じ"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 4,
+          "afterStep": 4,
+          "beforeText": "`SelectionState.count` で件数を数える",
+          "afterText": "`SelectionState.multipleCount` が複数選択のときだけ件数を返す",
+          "change": "帯と同じ関数を通る"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "構文の検査は「入口 → 共有の走査 → 規則」の 3 段になり、帯の件数は選択の状態から引く",
+    "text": "変更前は `run-lint.mjs` が `check-max-params.mjs` を読み込み、そこで解析・再帰の走査・仮引数の判定が走っていた。変更後は `runTypeScriptSyntaxCheck` が解析と走査を持ち、仮引数と if 文の規則を各ノードに当てる。src 側では、帯の見出しが `SelectionControls.forSelection` を呼ばずに `DocumentSelection.multipleCount` を呼び、`forSelection` も同じ関数で複数選択を作る。",
+    "review": [
+      "`check-max-params.mjs` から走査を外したあと、単体の入口と `run-lint.mjs` が同じ解析の設定を使っているか",
+      "`DocumentSelection.count` を消したあと、それを呼ぶ線が残っていないか"
+    ],
+    "boxes": [
+      {
+        "id": "run-lint-main",
+        "name": "main",
+        "role": "oxlint の後に構文規則を流す",
+        "module": ".github/scripts/run-lint.mjs",
+        "status": "changed",
+        "was": "oxlint の後に `check-max-params.mjs` を読み込む",
+        "now": "oxlint の後に `runTypeScriptSyntaxCheck` へ 2 規則を渡す"
+      },
+      {
+        "id": "check-max-params-main",
+        "name": "check-max-params.mjs",
+        "role": "仮引数の検査の単体入口",
+        "module": ".github/scripts/check-max-params.mjs",
+        "status": "changed",
+        "was": "解析・走査・仮引数の判定をすべて持ち、読み込まれると走る",
+        "now": "共有の走査に仮引数の規則だけを渡す 1 行"
+      },
+      {
+        "id": "parameter-violations",
+        "name": "parameterViolations",
+        "role": "再帰で構文木を辿り、仮引数の違反を集める",
+        "module": ".github/scripts/check-max-params.mjs",
+        "status": "removed",
+        "was": "内側の `visit` を再帰で呼び、関数の形のノードで仮引数を数えていた"
+      },
+      {
+        "id": "run-syntax-check",
+        "name": "runTypeScriptSyntaxCheck",
+        "role": "`src/` を 1 回解析し、規則を流して終了コードを返す",
+        "module": ".github/scripts/lib/typescript-syntax-check.mjs",
+        "status": "added",
+        "now": "構文エラーなら 2、違反なら 1、なければ 0。起動の失敗は失敗見出しつきで 2"
+      },
+      {
+        "id": "create-program",
+        "name": "ts.createProgram",
+        "role": "TypeScript のファイルを構文解析する",
+        "module": ".github/scripts/lib/typescript-syntax-check.mjs",
+        "status": "changed",
+        "was": "host を渡さずに呼び、`node.parent` は張られない",
+        "now": "`ts.createCompilerHost(options, true)` を host に渡し、`node.parent` を張る"
+      },
+      {
+        "id": "diagnostics-for",
+        "name": "diagnosticsFor",
+        "role": "積み上げで構文木を行きがけ順に辿り、各ノードを規則へ渡す",
+        "module": ".github/scripts/lib/typescript-syntax-check.mjs",
+        "status": "added",
+        "now": "再帰しないので、`&&` が 12500 個続く判定でも止まらない"
+      },
+      {
+        "id": "report-max-params",
+        "name": "reportMaxParamsViolation",
+        "role": "関数の形のノードで 4 つ目の仮引数を報告する",
+        "module": ".github/scripts/lib/max-params-violations.mjs",
+        "status": "added",
+        "now": "判定は切り出す前と同じ(`this` 仮引数は数えない)"
+      },
+      {
+        "id": "report-if",
+        "name": "reportIfStatementViolation",
+        "role": "if 文 1 つにつき違反を最大 1 件報告する",
+        "module": ".github/scripts/lib/if-statement-violations.mjs",
+        "status": "added",
+        "now": "else の節に if だけ → then に if だけの入れ子 → 組んだ条件の順に見る"
+      },
+      {
+        "id": "first-joining",
+        "name": "firstJoiningOperator",
+        "role": "判定部の最上位で条件を組む演算子のうち、ソース順で最初のものを返す",
+        "module": ".github/scripts/lib/if-statement-violations.mjs",
+        "status": "added",
+        "now": "包み(括弧・否定・型だけの包み)を外し、前に書かれる枝を下りきる。比較・呼び出し・`??` の内側は見ない"
+      },
+      {
+        "id": "title",
+        "name": "PropertyPanelTitle",
+        "role": "帯の見出しを描く",
+        "module": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+        "status": "changed",
+        "was": "`forSelection` の結果が `multiple` の枝かを `&&` で組んで見る",
+        "now": "`DocumentSelection.multipleCount` の `Option.isSome` 1 つで見る"
+      },
+      {
+        "id": "for-selection",
+        "name": "SelectionControls.forSelection",
+        "role": "選択から編集欄の構成を作る",
+        "module": "src/domains/session/prop-control/index.ts",
+        "status": "changed",
+        "was": "`DocumentSelection.count(selection) > 1` で複数選択を作る",
+        "now": "`DocumentSelection.multipleCount` が `some` なら複数選択を作る"
+      },
+      {
+        "id": "doc-count",
+        "name": "DocumentSelection.count",
+        "role": "選ばれている件数",
+        "module": "src/domains/session/document-selection/index.ts",
+        "status": "removed",
+        "was": "件数を返す(未選択なら 0)。唯一の呼び出しは `forSelection`"
+      },
+      {
+        "id": "doc-multiple-count",
+        "name": "DocumentSelection.multipleCount",
+        "role": "対から選択の状態へ委ねる",
+        "module": "src/domains/session/document-selection/index.ts",
+        "status": "added",
+        "now": "複数選択のときだけ件数を `some` で返す"
+      },
+      {
+        "id": "state-count",
+        "name": "SelectionState.count",
+        "role": "選ばれている件数",
+        "module": "src/domains/session/selection-state/index.ts",
+        "now": "未選択 0・単一 1・複数は 2 以上"
+      },
+      {
+        "id": "state-multiple-count",
+        "name": "SelectionState.multipleCount",
+        "role": "複数選択の件数",
+        "module": "src/domains/session/selection-state/index.ts",
+        "status": "added",
+        "now": "`multiple` の枝なら `count` を `some` で返す。`singleName` の対"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-run-old",
+        "from": "run-lint-main",
+        "to": "check-max-params-main",
+        "code": "await import(\"./check-max-params.mjs\")",
+        "status": "removed",
+        "was": "読み込んだ時点で検査が走り、終了コードを書いていた"
+      },
+      {
+        "id": "e-run-syntax",
+        "from": "run-lint-main",
+        "to": "run-syntax-check",
+        "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation, reportIfStatementViolation], MaxParamsFailureLabel)",
+        "status": "added",
+        "now": "2 規則を渡し、返った終了コードを `process.exitCode` にする"
+      },
+      {
+        "id": "e-single-syntax",
+        "from": "check-max-params-main",
+        "to": "run-syntax-check",
+        "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation], MaxParamsFailureLabel)",
+        "status": "added",
+        "now": "仮引数の規則だけを渡す"
+      },
+      {
+        "id": "e-old-params",
+        "from": "check-max-params-main",
+        "to": "parameter-violations",
+        "code": "sources.flatMap(parameterViolations)",
+        "status": "removed",
+        "was": "ファイルごとに再帰の走査で違反を集めていた"
+      },
+      {
+        "id": "e-old-program",
+        "from": "check-max-params-main",
+        "to": "create-program",
+        "code": "ts.createProgram({ rootNames, options: { noResolve: true, noLib: true, … } })",
+        "status": "removed",
+        "was": "host を渡さずに解析していた"
+      },
+      {
+        "id": "e-program",
+        "from": "run-syntax-check",
+        "to": "create-program",
+        "code": "ts.createProgram({ rootNames, options, host: ts.createCompilerHost(options, true) })",
+        "status": "added",
+        "now": "親の参照を張らせる。型検査は通さない"
+      },
+      {
+        "id": "e-diag",
+        "from": "run-syntax-check",
+        "to": "diagnostics-for",
+        "code": "sources.flatMap((source) => diagnosticsFor(source, rules))",
+        "status": "added",
+        "now": "構文エラーが無いときだけ走る"
+      },
+      {
+        "id": "e-rule-params",
+        "from": "diagnostics-for",
+        "to": "report-max-params",
+        "code": "rule(node, report)",
+        "status": "added",
+        "now": "各ノードで呼ぶ"
+      },
+      {
+        "id": "e-rule-if",
+        "from": "diagnostics-for",
+        "to": "report-if",
+        "code": "rule(node, report)",
+        "status": "added",
+        "now": "同じノードで続けて呼ぶ"
+      },
+      {
+        "id": "e-first",
+        "from": "report-if",
+        "to": "first-joining",
+        "code": "firstJoiningOperator(node.expression)",
+        "status": "added",
+        "now": "else の節でも入れ子でもないときだけ呼ぶ"
+      },
+      {
+        "id": "e-title-old",
+        "from": "title",
+        "to": "for-selection",
+        "code": "SelectionControls.forSelection(selection)",
+        "status": "removed",
+        "was": "件数のためだけに編集欄の構成を作っていた"
+      },
+      {
+        "id": "e-title-new",
+        "from": "title",
+        "to": "doc-multiple-count",
+        "code": "DocumentSelection.multipleCount(selection)",
+        "status": "added",
+        "now": "件数だけを引く"
+      },
+      {
+        "id": "e-fs-old",
+        "from": "for-selection",
+        "to": "doc-count",
+        "code": "DocumentSelection.count(selection)",
+        "status": "removed",
+        "was": "件数を受けて `> 1` を見ていた"
+      },
+      {
+        "id": "e-fs-new",
+        "from": "for-selection",
+        "to": "doc-multiple-count",
+        "code": "DocumentSelection.multipleCount(selection)",
+        "status": "added",
+        "now": "`Option.isSome` で見て、その件数を `multiple` に入れる"
+      },
+      {
+        "id": "e-doc-old",
+        "from": "doc-count",
+        "to": "state-count",
+        "code": "SelectionState.count(selection.selected)",
+        "status": "removed",
+        "was": "選択の状態へ委ねていた"
+      },
+      {
+        "id": "e-doc-new",
+        "from": "doc-multiple-count",
+        "to": "state-multiple-count",
+        "code": "SelectionState.multipleCount(selection.selected)",
+        "status": "added",
+        "now": "選択の状態へ委ねる"
+      },
+      {
+        "id": "e-state",
+        "from": "state-multiple-count",
+        "to": "state-count",
+        "code": "SelectionState.count(selection)",
+        "status": "added",
+        "now": "`multiple` の枝のときだけ数える"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "phase": "prep",
+      "role": "書き換える前に、既存テストが守っていない分岐を今のコードで固定する",
+      "why": "flow:refactor では、書き換えない既存テストが振る舞いを保った根拠になる。条件の片側を落とす変異を当てると、既存テストが落ちない分岐が 12 箇所あったので、書き換えより先に今のコードで通るテストを足した。各テストは対応する変異で狙った 1 件だけが落ちることを実測している。",
+      "review": [
+        "足したテストが書き換え前のコードで通り、狙った片側の変異で落ちる形か",
+        "テスト本文以外の変更が `node.ref-node.test.ts` の import(型 `PrimitiveNode`)だけか"
+      ],
+      "before": [
+        {
+          "text": "#5・#6・#6'・#15・#17・#19・#21・#22・#23・#24 の分岐の片側は、どのテストにも守られていなかった"
+        }
+      ],
+      "after": [
+        {
+          "text": "11 項目・13 件のテストが、書き換え前のコードで各分岐の答えを固定する"
+        }
+      ],
+      "notes": [
+        {
+          "path": "src/features/editor/features/canvas/hooks/use-node-resize/__tests__/use-node-resize.normal.test.tsx",
+          "start": 385,
+          "end": 399,
+          "text": "回転 0 と 30 の対。回っていなければ回る前の大きさを測れなくても掴み、回っていれば掴まない。#15 の 2 つ目の条件を落とす変異で後者だけが落ちる"
+        },
+        {
+          "path": "src/domains/dcmp/node/__tests__/node.ref-node.test.ts",
+          "start": 114,
+          "end": 123,
+          "text": "`toBe` で同じ参照が返ることまで見る。`splitRefOwnProps` の近道を外すと別のオブジェクトになって落ちる"
+        },
+        {
+          "path": "src/libs/file-drop/__tests__/file-drop.edge.test.ts",
+          "start": 95,
+          "end": 109,
+          "text": "配られる側の 1 件を混ぜ、配る処理ごと壊れていても通る形を防いでいる"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "src/domains/dcmp/node/__tests__/node.json.test.ts",
+          "start": 51,
+          "end": 66,
+          "feature": "pinning",
+          "text": "#5 の両側(数値・真偽値も prop 値として読める)を固定した"
+        },
+        {
+          "path": "src/domains/dcmp/node/__tests__/node.ref-node.test.ts",
+          "start": 2,
+          "end": 134,
+          "feature": "pinning",
+          "text": "#6・#6' の近道(書く値が無ければ根をそのまま返す)と、props の無い根に値が当たる側を固定した"
+        },
+        {
+          "path": "src/features/editor/features/canvas/hooks/use-node-resize/__tests__/use-node-resize.normal.test.tsx",
+          "start": 324,
+          "end": 399,
+          "feature": "pinning",
+          "text": "#15 の 2 つ目の条件(回る前の大きさを測れない)を、回転の有無の対で固定した"
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/document-tree/__tests__/document-tree.type-display.test.tsx",
+          "start": 83,
+          "end": 108,
+          "feature": "pinning",
+          "text": "#17 の両側(未設定と空文字)で文言の補助情報が出ないことを固定した"
+        },
+        {
+          "path": "src/libs/document-migration/__tests__/document-migration.edge.test.ts",
+          "start": 75,
+          "end": 78,
+          "feature": "pinning",
+          "text": "#19 の null の側を固定した"
+        },
+        {
+          "path": "src/libs/file-drop/__tests__/file-drop.edge.test.ts",
+          "start": 94,
+          "end": 109,
+          "feature": "pinning",
+          "text": "#21 の 2 つ目の条件(要素がすべて文字列か)を固定した"
+        },
+        {
+          "path": "src/libs/json-lexical-scanner/__tests__/json-lexical-scanner.edge.test.ts",
+          "start": 55,
+          "end": 61,
+          "feature": "pinning",
+          "text": "#22 の数字の無い `-` の側を固定した"
+        },
+        {
+          "path": "src/libs/json-lexical-scanner/__tests__/json-lexical-scanner.normal.test.ts",
+          "start": 50,
+          "end": 54,
+          "feature": "pinning",
+          "text": "#23 の `-` で始まる数値の側を固定した"
+        },
+        {
+          "path": "src/utils/__tests__/Json.normal.test.ts",
+          "start": 85,
+          "end": 88,
+          "feature": "pinning",
+          "text": "#24 の未設定の側を固定した"
+        }
+      ]
+    },
+    {
+      "sha": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "phase": "core",
+      "role": "if の組んだ条件を止める lint を足し、既存 26 箇所を関数・型述語・ガード分割・単一の判定へ書き換える",
+      "why": "前回の #1555 は条件を直前のローカル変数へ移すだけで lint を通す形になっていた。依頼者の意図は「関数などで条件に意味を付ければ、if に条件を複数書かなくて済む」だったので、関数を第一の直し方とし、名前の付いた判定や前提 → 性質の組はガード分割で抜ける形を認めた。直し方の線引きは違反した人が必ず読む lint のメッセージだけに置き、規約は規範だけにして常時ロードを増やさない。",
+      "flows": [
+        "push-lint",
+        "cases",
+        "title",
+        "body"
+      ],
+      "review": [
+        "`CompoundConditionMessage` の線引きと、26 箇所の振り分け(ガード分割 16・関数と型述語 6・単一の判定 4)が食い違わないか",
+        "ガード分割した箇所で、評価順と短絡が元と同じか",
+        "帯の件数を `DocumentSelection.multipleCount` から読んでも、本文と「複数か」が食い違わないか",
+        "`rules/naming.md` の 1 行が常時ロードの行数を増やしていないか"
+      ],
+      "before": [
+        {
+          "text": "`if` の判定に `&&` / `||` を直書きしても lint は通った"
+        },
+        {
+          "text": "`run-lint.mjs` は oxlint の後に `check-max-params.mjs` を読み込むだけだった",
+          "message": "max-params-old"
+        }
+      ],
+      "after": [
+        {
+          "text": "`run-lint.mjs` は 1 回の解析で仮引数と if 文の 2 規則を流す",
+          "message": "syntax-check"
+        },
+        {
+          "text": "if 文の規則が組んだ条件と `else if` を報告する",
+          "message": "if-rule"
+        },
+        {
+          "text": "帯の見出しは `DocumentSelection.multipleCount` から件数を読む",
+          "message": "title-count"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 3,
+          "end": 6,
+          "text": "メッセージに直し方まで書く。ガード分割の線引きの置き場所はここだけ(規約にも判例にも写さない)"
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 74,
+          "end": 87,
+          "text": "この時点では親だけを受け取り、`else if` だけを見ていた。else ブロックや入れ子は第 1 周の修正で足す"
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "start": 28,
+          "end": 50,
+          "text": "再帰せず積み上げで辿る。子を逆順に積むので、規則はソース順で呼ばれる"
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "start": 24,
+          "end": 30,
+          "text": "失敗見出しは既存の判定表が照合する `MaxParamsFailureLabel` のまま共用する"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+          "start": 84,
+          "end": 89,
+          "text": "帯は件数だけが要るので、編集欄の構成を作らずに選択から引く(#16)"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+          "side": "old",
+          "start": 84,
+          "end": 86,
+          "text": "組んだ条件の直書き。`forSelection` の結果を件数のためだけに使っていた"
+        },
+        {
+          "path": "src/domains/session/selection-state/index.ts",
+          "start": 66,
+          "end": 77,
+          "text": "`singleName` の対。`multiple` の枝は 2 件以上を構造で持つので、`count > 1` と同じ"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/node-resize/index.ts",
+          "start": 522,
+          "end": 537,
+          "text": "#13。width が none なら `Option.or(width, height)` は height なので、1 つ目のガードの続きは `Option.map(height, …)` に簡約できる"
+        },
+        {
+          "path": "src/domains/session/prop-control/index.ts",
+          "start": 527,
+          "end": 527,
+          "text": "#11。`shorthand` が undefined なら、`candidate.name`(undefined を含まない `ShorthandName`)と一致せず `clustered` も undefined になる。`shorthand === undefined` は冗長だった"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/agents/naming-reviewer.md",
+          "start": 26,
+          "end": 26,
+          "feature": "norms",
+          "text": "分けた `if` が分けてよい形かを、メッセージの置き場所を指して見させる"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 99,
+          "end": 214,
+          "feature": "norms",
+          "text": "if 文の判定が `pnpm run lint` の層だけで走ること、判定表の本数を更新した"
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "start": 1,
+          "end": 143,
+          "feature": "if-rule",
+          "text": "if 文の判定表 17 件を足した"
+        },
+        {
+          "path": ".github/scripts/check-max-params.mjs",
+          "start": 1,
+          "end": 4,
+          "feature": "syntax-walk",
+          "text": "本体を共有の走査の呼び出し 1 行にした"
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 1,
+          "end": 87,
+          "feature": "if-rule",
+          "text": "組んだ条件と else if を報告する規則を足した"
+        },
+        {
+          "path": ".github/scripts/lib/max-params-violations.mjs",
+          "start": 1,
+          "end": 22,
+          "feature": "syntax-walk",
+          "text": "仮引数の規則を切り出した"
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "start": 1,
+          "end": 84,
+          "feature": "syntax-walk",
+          "text": "解析と走査を共有部品へ切り出した"
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "start": 24,
+          "end": 30,
+          "feature": "syntax-walk",
+          "text": "2 規則を 1 回の解析で流す"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 56,
+          "end": 58,
+          "feature": "if-rule",
+          "text": "`check` ジョブに if 文の判定表を足した"
+        },
+        {
+          "path": "harness/case-law/naming.md",
+          "side": "old",
+          "start": 48,
+          "end": 48,
+          "feature": "norms",
+          "text": "規約の写しだった 1 行を消した"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 20,
+          "end": 54,
+          "feature": "norms",
+          "text": "検査の本数と一覧・飛ぶ検査を更新した"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 28,
+          "end": 28,
+          "feature": "if-rule",
+          "text": "if 文の判定表を足した"
+        },
+        {
+          "path": "rules/coding.md",
+          "start": 85,
+          "end": 85,
+          "feature": "norms",
+          "text": "TypeScript の else if 禁止を足した"
+        },
+        {
+          "path": "rules/naming.md",
+          "start": 23,
+          "end": 23,
+          "feature": "norms",
+          "text": "規範を「関数で表して呼ぶ」に書き換えた"
+        },
+        {
+          "path": "src/domains/dcmp/component/index.ts",
+          "start": 428,
+          "end": 431,
+          "feature": "rewrite",
+          "text": "#1 をガード分割した(1 つ目を continue、2 つ目は本体を包む if)"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/design-document.constraint.test.ts",
+          "start": 68,
+          "end": 71,
+          "feature": "rewrite",
+          "text": "#2 テスト補助 `propOf` の条件だけを 2 つのガードに(依頼者の承認済み)"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "start": 218,
+          "end": 758,
+          "feature": "rewrite",
+          "text": "#3・#4 をガード分割した"
+        },
+        {
+          "path": "src/domains/dcmp/node/index.ts",
+          "start": 80,
+          "end": 644,
+          "feature": "rewrite",
+          "text": "#5 を型述語 `isPropValue`、#6 を `hasNoPropsToWrite` にし、空判定を `hasNoRefOwnProps` で共通化した"
+        },
+        {
+          "path": "src/domains/dcmp/placement/index.ts",
+          "start": 78,
+          "end": 84,
+          "feature": "rewrite",
+          "text": "#7 をガード分割した"
+        },
+        {
+          "path": "src/domains/dcmp/primitive-schema/prop-definition/index.ts",
+          "start": 352,
+          "end": 352,
+          "feature": "rewrite",
+          "text": "#8 を `some` の 1 つの判定にした"
+        },
+        {
+          "path": "src/domains/dcmp/size/index.ts",
+          "start": 188,
+          "end": 194,
+          "feature": "rewrite",
+          "text": "#9 をガード分割した"
+        },
+        {
+          "path": "src/domains/session/document-selection/index.ts",
+          "start": 92,
+          "end": 101,
+          "feature": "selection-count",
+          "text": "`count` を消し、`multipleCount` を置いた"
+        },
+        {
+          "path": "src/domains/session/prop-control/__tests__/prop-control.shorthand.test.ts",
+          "start": 41,
+          "end": 41,
+          "feature": "rewrite",
+          "text": "#10 テスト補助 `shorthandRow` の条件だけを 1 つの比較に(依頼者の承認済み)"
+        },
+        {
+          "path": "src/domains/session/prop-control/index.ts",
+          "start": 527,
+          "end": 534,
+          "feature": "rewrite",
+          "text": "#11 の冗長なガードを外し、比較先を `clustered.name` にした"
+        },
+        {
+          "path": "src/domains/session/prop-control/index.ts",
+          "start": 890,
+          "end": 892,
+          "feature": "selection-count",
+          "text": "`forSelection` が `DocumentSelection.multipleCount` で複数選択を作る"
+        },
+        {
+          "path": "src/domains/session/selection-state/__tests__/selection-state.edge.test.ts",
+          "start": 61,
+          "end": 66,
+          "feature": "selection-count",
+          "text": "未選択での `multipleCount` を確かめるテスト"
+        },
+        {
+          "path": "src/domains/session/selection-state/__tests__/selection-state.normal.test.ts",
+          "start": 62,
+          "end": 77,
+          "feature": "selection-count",
+          "text": "複数選択と単一選択での `multipleCount` を確かめるテスト"
+        },
+        {
+          "path": "src/domains/session/selection-state/index.ts",
+          "start": 66,
+          "end": 77,
+          "feature": "selection-count",
+          "text": "`multipleCount` を足した"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-view/index.ts",
+          "start": 176,
+          "end": 179,
+          "feature": "rewrite",
+          "text": "#12 をガード分割した"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/node-resize/index.ts",
+          "start": 526,
+          "end": 536,
+          "feature": "rewrite",
+          "text": "#13 をガード分割し、narrowing の理由のコメントを消した"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/text-edit/index.ts",
+          "start": 51,
+          "end": 54,
+          "feature": "rewrite",
+          "text": "#14 をガード分割した"
+        },
+        {
+          "path": "src/features/editor/features/canvas/hooks/use-node-resize/index.ts",
+          "start": 203,
+          "end": 206,
+          "feature": "rewrite",
+          "text": "#15 をガード分割し、narrowing の理由のコメントを消した"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+          "start": 84,
+          "end": 159,
+          "feature": "selection-count",
+          "text": "#16 帯の件数を `DocumentSelection.multipleCount` から読み、doc を書き換えた"
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/document-tree/index.tsx",
+          "start": 66,
+          "end": 69,
+          "feature": "rewrite",
+          "text": "#17 をガード分割した"
+        },
+        {
+          "path": "src/libs/document-ipc/index.ts",
+          "start": 105,
+          "end": 193,
+          "feature": "rewrite",
+          "text": "#18 を型述語 `isDocumentChangedPayload` にした"
+        },
+        {
+          "path": "src/libs/document-ipc/index.ts",
+          "side": "old",
+          "start": 175,
+          "end": 177,
+          "feature": "rewrite",
+          "text": "#18 を型述語 `isDocumentChangedPayload` にした"
+        },
+        {
+          "path": "src/libs/document-migration/index.ts",
+          "start": 2,
+          "end": 130,
+          "feature": "rewrite",
+          "text": "#19 を `Json.isRecord`、#20 をガード分割した"
+        },
+        {
+          "path": "src/libs/file-drop/index.ts",
+          "start": 32,
+          "end": 35,
+          "feature": "rewrite",
+          "text": "#21 をガード分割した"
+        },
+        {
+          "path": "src/libs/json-lexical-scanner/index.ts",
+          "start": 222,
+          "end": 412,
+          "feature": "rewrite",
+          "text": "#22 を単一の判定、#23 を `isNumberStart` にした"
+        },
+        {
+          "path": "src/utils/Json.ts",
+          "start": 227,
+          "end": 619,
+          "feature": "rewrite",
+          "text": "#24 をガード分割し、`Json.isRecord` を公開して `isJsonRecord` を一本化した"
+        },
+        {
+          "path": "src/utils/Json.ts",
+          "side": "old",
+          "start": 78,
+          "end": 87,
+          "feature": "rewrite",
+          "text": "#24 をガード分割し、`Json.isRecord` を公開して `isJsonRecord` を一本化した"
+        },
+        {
+          "path": "src/utils/Option.ts",
+          "start": 132,
+          "end": 138,
+          "feature": "rewrite",
+          "text": "#25 をガード分割した"
+        },
+        {
+          "path": "src/utils/ReorderDrag.ts",
+          "start": 103,
+          "end": 106,
+          "feature": "rewrite",
+          "text": "#26 をガード分割した"
+        },
+        {
+          "path": "src/utils/__tests__/Json.edge.test.ts",
+          "start": 130,
+          "end": 137,
+          "feature": "rewrite",
+          "text": "`Json.isRecord` が配列・null・文字列で偽になるテスト"
+        },
+        {
+          "path": "src/utils/__tests__/Json.normal.test.ts",
+          "start": 98,
+          "end": 101,
+          "feature": "rewrite",
+          "text": "`Json.isRecord` がオブジェクトで真になるテスト"
+        }
+      ]
+    },
+    {
+      "sha": "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+      "phase": "revise",
+      "role": "検証第 1 周の採用指摘 14 件を直し、else { if } と入れ子の抜け道も止める",
+      "why": "`else { if }` と、else なし if の then に else なし if だけを置く入れ子は、`else if` と `&&` の禁止を 1 段深いネストで抜けられる。`src/` の該当は 0 件なので書き換えを増やさずに止められる。else ブロックと then ブロックを見分けるには祖父の構文が要り、規則へ親だけを渡す形では足りないので、パーサに親の参照を張らせた。",
+      "flows": [
+        "push-lint",
+        "cases"
+      ],
+      "review": [
+        "`isElseClauseIf` と `isNestedIfWithoutElse` が、外側・内側のどちらかに else がある入れ子と、文が 2 つあるブロックを通すか",
+        "`createCompilerHost(options, true)` を渡しても型検査が走らず、解析が 1 回のままか",
+        "`scanNumber` を `match === null` の 1 判定にした前提(`NumberPattern` は空文字に一致しない)が成り立つか"
+      ],
+      "before": [
+        {
+          "text": "`else { if (b) }` と `if (a) { if (b) }` は lint を通った"
+        }
+      ],
+      "after": [
+        {
+          "text": "前者は `ElseIfMessage`、後者は `NestedIfMessage` で止まる",
+          "message": "if-rule"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 3,
+          "end": 10,
+          "text": "直し方の文 `ConditionRepair` を 1 つにし、3 つのメッセージの末尾に規約の節を付けた"
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 79,
+          "end": 106,
+          "text": "`clauseOf` で「節として見た文」を決めると、`else if` と `else { if }`、then の if 直置きとブロック内の唯一の if を同じに扱える"
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "start": 62,
+          "end": 64,
+          "text": "host を渡さないと `node.parent` が張られない(TypeScript 5.8.3 で実測)"
+        },
+        {
+          "path": "src/libs/json-lexical-scanner/index.ts",
+          "start": 221,
+          "end": 230,
+          "text": "`NumberPattern` は空文字に一致しないので、`?? 0` で不在を埋めずに `null` のガード 1 つで同じ振る舞いになる"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "start": 751,
+          "end": 764,
+          "text": "純粋関数 `childPlacementOf` を `position` のガードの後ろへ移した。書き換え前も計算は条件より前だった"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 99,
+          "end": 99,
+          "feature": "norms",
+          "text": "検査の対象に三項演算子・入れ子・else { if } を書き足した"
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "start": 8,
+          "end": 155,
+          "feature": "if-rule",
+          "text": "入れ子と else ブロックのケースを足し、配線のケースの名前を直した(17 → 19 件)"
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 3,
+          "end": 118,
+          "feature": "if-rule",
+          "text": "else { if } と入れ子を止め、直し方の文を 1 つにまとめて規約の節を参照した"
+        },
+        {
+          "path": ".github/scripts/lib/max-params-violations.mjs",
+          "start": 5,
+          "end": 21,
+          "feature": "syntax-walk",
+          "text": "仮引数のメッセージを export した"
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "start": 7,
+          "end": 64,
+          "feature": "syntax-walk",
+          "text": "`node.parent` を張らせ、規則の引数を `(node, report)` にした"
+        },
+        {
+          "path": "harness/case-law/naming.md",
+          "start": 48,
+          "end": 48,
+          "feature": "norms",
+          "text": "写しを消した後の例文に導入を戻した"
+        },
+        {
+          "path": "rules/coding.md",
+          "start": 85,
+          "end": 85,
+          "feature": "norms",
+          "text": "else if の禁止だけがハーネスに及ばないと読める文にした"
+        },
+        {
+          "path": "rules/naming.md",
+          "start": 23,
+          "end": 23,
+          "feature": "norms",
+          "text": "「そばに」を「判定のそばに」と補った"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "start": 221,
+          "end": 764,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れ、`childPlacementOf` を `position` のガードの後ろへ移した"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "side": "old",
+          "start": 754,
+          "end": 754,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れ、`childPlacementOf` を `position` のガードの後ろへ移した"
+        },
+        {
+          "path": "src/domains/dcmp/placement/index.ts",
+          "start": 77,
+          "end": 86,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/domains/dcmp/size/index.ts",
+          "start": 187,
+          "end": 196,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/domains/session/prop-control/index.ts",
+          "start": 894,
+          "end": 913,
+          "feature": "selection-count",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-view/index.ts",
+          "start": 179,
+          "end": 183,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/node-resize/index.ts",
+          "start": 529,
+          "end": 533,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/text-edit/index.ts",
+          "start": 50,
+          "end": 59,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/features/editor/features/canvas/hooks/use-node-resize/index.ts",
+          "start": 206,
+          "end": 219,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+          "start": 93,
+          "end": 93,
+          "feature": "selection-count",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/document-tree/index.tsx",
+          "start": 58,
+          "end": 72,
+          "feature": "rewrite",
+          "text": "UI 案で裏取りできない括弧書きを消し、空行を入れた"
+        },
+        {
+          "path": "src/libs/file-drop/index.ts",
+          "start": 31,
+          "end": 45,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/libs/json-lexical-scanner/index.ts",
+          "start": 222,
+          "end": 229,
+          "feature": "rewrite",
+          "text": "`scanNumber` を `match === null` の 1 判定にした"
+        },
+        {
+          "path": "src/utils/Json.ts",
+          "start": 2,
+          "end": 624,
+          "feature": "rewrite",
+          "text": "`Json.isRecord` を `ObjectEx.isObject` に乗せ、空行を入れた"
+        },
+        {
+          "path": "src/utils/Option.ts",
+          "start": 135,
+          "end": 139,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/utils/ReorderDrag.ts",
+          "start": 106,
+          "end": 110,
+          "feature": "rewrite",
+          "text": "ガードの後に空行を入れた"
+        },
+        {
+          "path": "src/utils/__tests__/Json.edge.test.ts",
+          "start": 131,
+          "end": 131,
+          "feature": "rewrite",
+          "text": "テスト名を `JsonRecord` の語彙にそろえた"
+        },
+        {
+          "path": "src/utils/__tests__/Json.normal.test.ts",
+          "start": 99,
+          "end": 99,
+          "feature": "rewrite",
+          "text": "テスト名を `JsonRecord` の語彙にそろえた"
+        }
+      ]
+    },
+    {
+      "sha": "a39e1b9f77e80889e1f1af1d2b42a4a9f6ddb40d",
+      "phase": "revise",
+      "role": "検証第 2 周の採用指摘 6 件(空行・入れ子の文言・改名)を直す",
+      "why": "旧名 `isTypeScriptSourceFile` は構文木の `ts.SourceFile` と、`ConditionRule` はハーネスの規則(検査関数)と紛れる。&& を含まない入れ子で「&& を入れ子に分けないで」と出ると、利用者が && を探してしまうので、入れ子が && と同じ意味であることを主語にした。",
+      "flows": [
+        "push-lint"
+      ],
+      "review": [
+        "`NestedIfMessage` の第 1 文が、&& を含まない入れ子で出ても読み違えない文か"
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 8,
+          "end": 8,
+          "text": "入れ子が 2 つの条件を && で組んだのと同じ、を主語にした"
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "start": 7,
+          "end": 9,
+          "text": "Dirent(フォルダの項目)の性質で名付け直した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 99,
+          "end": 99,
+          "feature": "norms",
+          "text": "入れ子の説明を判定どおり(外側・内側とも else なし)にした"
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "start": 5,
+          "end": 122,
+          "feature": "if-rule",
+          "text": "`NestedIfMessage` を入れ子が && と同じ意味であることを主語にした文にし、空行で分けた"
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "start": 7,
+          "end": 14,
+          "feature": "syntax-walk",
+          "text": "`isTypeScriptSourceFile` を `isTypeScriptFile` に改名した"
+        },
+        {
+          "path": "src/domains/dcmp/component/index.ts",
+          "start": 431,
+          "end": 431,
+          "feature": "rewrite",
+          "text": "#1 のガードの後に空行を入れた"
+        },
+        {
+          "path": "src/libs/document-migration/index.ts",
+          "start": 130,
+          "end": 130,
+          "feature": "rewrite",
+          "text": "#20 のガードの後に空行を入れた"
+        }
+      ]
+    },
+    {
+      "sha": "bb9523affebe4bda23facfb6cc7cdca7a4b11ad3",
+      "phase": "fin",
+      "role": "ミューテーション検証で見つかった穴 2 件をテストで埋める",
+      "why": "第 2 段のミューテーション検証(src 72・ハーネス 60 の変異)で、enum の判定から文字列でない側を通す変異と、帯の件数を 2 に固定する変異が、どのテストでも落ちなかった。書き換え前は `typeof value === \"string\"` が非文字列の側を明示していたが、今は `===` が暗黙に担う。帯の件数は出どころを移したので、誤実装でも出せる 2 以外の件数で確かめる。",
+      "flows": [
+        "title"
+      ],
+      "review": [
+        "足した 2 件が、それぞれの変異(8d・16g)で落ち、元へ戻すと通るか"
+      ],
+      "notes": [
+        {
+          "path": "src/domains/dcmp/primitive-schema/prop-definition/__tests__/prop-definition.validation.test.ts",
+          "start": 39,
+          "end": 55,
+          "text": "値 1(数値)。`some((allowed) => allowed === value)` は型の違う値を一致させない"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.heading.test.tsx",
+          "start": 121,
+          "end": 125,
+          "text": "既存の「2 selected」だけでは、件数を 2 に固定する誤りを捕まえられなかった"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "src/domains/dcmp/primitive-schema/prop-definition/__tests__/prop-definition.validation.test.ts",
+          "start": 39,
+          "end": 56,
+          "feature": "pinning",
+          "text": "#8 の文字列でない値の側を固定した"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.heading.test.tsx",
+          "start": 121,
+          "end": 126,
+          "feature": "pinning",
+          "text": "#16 帯の件数を 2 以外(3)で固定した"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "if-cases",
+      "label": "if 文の判定表",
+      "file": ".github/scripts/check-if-statement-cases.mjs"
+    },
+    {
+      "id": "selection-normal",
+      "label": "選択の状態(通常)",
+      "file": "src/domains/session/selection-state/__tests__/selection-state.normal.test.ts"
+    },
+    {
+      "id": "selection-edge",
+      "label": "選択の状態(端)",
+      "file": "src/domains/session/selection-state/__tests__/selection-state.edge.test.ts"
+    },
+    {
+      "id": "panel-heading",
+      "label": "プロパティパネルの見出し",
+      "file": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.heading.test.tsx"
+    },
+    {
+      "id": "prop-control-normal",
+      "label": "選択の編集欄(通常)",
+      "file": "src/domains/session/prop-control/__tests__/prop-control.normal.test.ts"
+    },
+    {
+      "id": "prop-definition",
+      "label": "prop の定義の検証",
+      "file": "src/domains/dcmp/primitive-schema/prop-definition/__tests__/prop-definition.validation.test.ts"
+    },
+    {
+      "id": "node-resize-hook",
+      "label": "ノードのリサイズのフック",
+      "file": "src/features/editor/features/canvas/hooks/use-node-resize/__tests__/use-node-resize.normal.test.tsx"
+    },
+    {
+      "id": "node-ref",
+      "label": "ノードの部品参照",
+      "file": "src/domains/dcmp/node/__tests__/node.ref-node.test.ts"
+    },
+    {
+      "id": "file-drop",
+      "label": "ファイルのドロップ(端)",
+      "file": "src/libs/file-drop/__tests__/file-drop.edge.test.ts"
+    },
+    {
+      "id": "json-normal",
+      "label": "JSON の読み書き(通常)",
+      "file": "src/utils/__tests__/Json.normal.test.ts"
+    },
+    {
+      "id": "json-edge",
+      "label": "JSON の読み書き(端)",
+      "file": "src/utils/__tests__/Json.edge.test.ts"
+    },
+    {
+      "id": "scanner-edge",
+      "label": "JSON の字句解析(端)",
+      "file": "src/libs/json-lexical-scanner/__tests__/json-lexical-scanner.edge.test.ts"
+    },
+    {
+      "id": "tree-type",
+      "label": "ドキュメントツリーの種類の表示",
+      "file": "src/features/editor/features/sidebar/components/document-tree/__tests__/document-tree.type-display.test.tsx"
+    }
+  ],
+  "tests": [
+    {
+      "id": "c-single",
+      "suite": "if-cases",
+      "name": "&& / || が 1 個でも、その演算子を指して止まる",
+      "techniques": [
+        "boundary",
+        "error"
+      ],
+      "why": "演算子 1 個までを許す案は却下した(名前のない 2 条件が残る)。1 個でも止まることが境界",
+      "given": "`src/` に `&&` / `||` を 1 個だけ使った if を 4 つ書いた fixture",
+      "when": "lint を走らせる",
+      "then": "4 つとも、その演算子の列を指して `CompoundConditionMessage` で報告され、終了コードは 1",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 47,
+        "end": 51,
+        "text": "test(\"&& / || が 1 個でも、その演算子を指して止まる\", (context) => {\n  const source = [\"if (a && b) {}\", \"if (a || b) {}\", \"if (!(a || b)) {}\", \"if ((a && b)) {}\"].join(\"\\n\");\n  const result = lintFixture(context, { \"src/single-operator.ts\": source });\n  assertCompoundLocations(result, [\"src/single-operator.ts:1:7\", \"src/single-operator.ts:2:7\", \"src/single-operator.ts:3:9\", \"src/single-operator.ts:4:8\"]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ],
+      "values": {
+        "columns": [
+          "判定部",
+          "指す列"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`a && b`",
+              "7(`&&`)"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`!(a || b)`",
+              "9(否定と括弧の内側の `||`)"
+            ]
+          },
+          {
+            "cells": [
+              "`((a && b))`",
+              "8"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c-wrapped",
+      "suite": "if-cases",
+      "name": "括弧・否定・型だけのラッパーで囲んでも止まる",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "`as boolean` や `!` で包めば抜けられるなら、規則は形だけの言い換えで避けられる",
+      "given": "括弧・否定・`as`・`satisfies`・`<T>`・後置 `!`・型引数で包んだ組んだ条件",
+      "when": "lint を走らせる",
+      "then": "包みを外した最上位の最初の演算子を指して止まる",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 65,
+        "end": 69,
+        "text": "test(\"括弧・否定・型だけのラッパーで囲んでも止まる\", (context) => {\n  const source = [\"if (!((a || b) as boolean)) {}\", \"if ((a && b) satisfies boolean) {}\", \"if (<boolean>(a || b)) {}\", \"if ((a && b)!) {}\", \"if ((a || b)<boolean>) {}\", \"if (a && !(b || c)) {}\"].join(\"\\n\");\n  const result = lintFixture(context, { \"src/wrapped.ts\": source });\n  assertCompoundLocations(result, [\"src/wrapped.ts:1:10\", \"src/wrapped.ts:2:8\", \"src/wrapped.ts:3:17\", \"src/wrapped.ts:4:8\", \"src/wrapped.ts:5:8\", \"src/wrapped.ts:6:7\"]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-else-if",
+      "suite": "if-cases",
+      "name": "else if の連鎖は条件によらず、各 if の位置で 1 件ずつ止まる",
+      "techniques": [
+        "state"
+      ],
+      "why": "`else if` の禁止は条件の中身と関係しない(TypeScript では前の if で return して並べるか switch)",
+      "given": "単独条件・組んだ条件の `else if` が 3 つ続く連鎖",
+      "when": "lint を走らせる",
+      "then": "各 `else if` の `if` の位置で `ElseIfMessage` が 1 件ずつ出て、組んだ条件の報告は重ねない",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 71,
+        "end": 75,
+        "text": "test(\"else if の連鎖は条件によらず、各 if の位置で 1 件ずつ止まる\", (context) => {\n  const source = [\"if (a) {} else if (b) {}\", \"else if (c && d) {}\", \"else if (e || f || g) {\", \"  if (h) {}\", \"  work();\", \"}\"].join(\"\\n\");\n  const result = lintFixture(context, { \"src/chain.ts\": source });\n  assertDiagnostics(result, [`src/chain.ts:1:16: ${ElseIfMessage}`, `src/chain.ts:2:6: ${ElseIfMessage}`, `src/chain.ts:3:6: ${ElseIfMessage}`]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-else-block",
+      "suite": "if-cases",
+      "name": "else ブロックの唯一の文が if なら、else if と同じく条件によらず if の位置で止まる",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "`else { if (b) }` は `else if (b)` と同じ意味で、ブロックで包めば禁止を抜けられた(検証第 1 周 S-1)",
+      "given": "else ブロックの唯一の文が `if` の形 2 つ(条件は単独と組んだもの)",
+      "when": "lint を走らせる",
+      "then": "どちらも `if` の位置で `ElseIfMessage`",
+      "commit": "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 83,
+        "end": 87,
+        "text": "test(\"else ブロックの唯一の文が if なら、else if と同じく条件によらず if の位置で止まる\", (context) => {\n  const source = [\"if (a) {} else { if (b) {} }\", \"if (c) {} else {\", \"  if (d && e) {}\", \"}\"].join(\"\\n\");\n  const result = lintFixture(context, { \"src/else-block.ts\": source });\n  assertDiagnostics(result, [`src/else-block.ts:1:18: ${ElseIfMessage}`, `src/else-block.ts:3:3: ${ElseIfMessage}`]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-nested",
+      "suite": "if-cases",
+      "name": "else を持たない if の then に else を持たない if だけを置いた入れ子は、条件によらず内側の if の位置で止まる",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "`if (a) { if (b) }` は `if (a && b)` と同じ意味で、入れ子にすれば組んだ条件の禁止を抜けられた",
+      "given": "ブロックあり・なし・内側が組んだ条件の入れ子 3 つ",
+      "when": "lint を走らせる",
+      "then": "内側の `if` の位置で `NestedIfMessage`。内側の組んだ条件は重ねて報告しない",
+      "commit": "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 89,
+        "end": 93,
+        "text": "test(\"else を持たない if の then に else を持たない if だけを置いた入れ子は、条件によらず内側の if の位置で止まる\", (context) => {\n  const source = [\"if (a) { if (b) {} }\", \"if (c) if (d) {}\", \"if (e) {\", \"  if (f || g) {}\", \"}\"].join(\"\\n\");\n  const result = lintFixture(context, { \"src/nested.ts\": source });\n  assertDiagnostics(result, [`src/nested.ts:1:10: ${NestedIfMessage}`, `src/nested.ts:2:8: ${NestedIfMessage}`, `src/nested.ts:4:3: ${NestedIfMessage}`]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ],
+      "values": {
+        "columns": [
+          "形",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`if (a) { if (b) {} }`",
+              "止まる"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`if (c) if (d) {}`",
+              "止まる"
+            ]
+          },
+          {
+            "cells": [
+              "`if (e) { if (f || g) {} }`",
+              "止まる(内側の `||` は重ねて報告しない)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c-independent",
+      "suite": "if-cases",
+      "name": "外側か内側が else を持つ入れ子・文が 2 つある then と else ブロック・同じ階層にある独立した if は通る",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "else を持つ入れ子や、文が 2 つあるブロックは && / else if の言い換えではない。止めすぎると正当な分岐まで書き換えさせる",
+      "given": "外側か内側に else がある入れ子・then / else に文が 2 つ・独立した if の 7 行",
+      "when": "lint を走らせる",
+      "then": "報告なしで終了コード 0",
+      "commit": "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 95,
+        "end": 98,
+        "text": "test(\"外側か内側が else を持つ入れ子・文が 2 つある then と else ブロック・同じ階層にある独立した if は通る\", (context) => {\n  const source = [\"if (a) { if (b) {} } else { work(); }\", \"if (c) { if (d) {} else { work(); } }\", \"if (e) if (f) {} else {}\", \"if (g) { if (h) {} work(); }\", \"if (i) {} else { if (j) {} work(); }\", \"if (k) {}\", \"if (l) {} else { work(); }\"].join(\"\\n\");\n  assertPasses(lintFixture(context, { \"src/independent.ts\": source }));\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-named",
+      "suite": "if-cases",
+      "name": "単独条件・関数呼び出し・名前を付けた条件・?? 単独は通る",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "規則が求める直し方(関数・名前の付いた変数)そのものを止めてはいけない。`??` は既定値の演算子で論理積・論理和ではない",
+      "given": "単独条件・`!!`・述語の呼び出し・名前付きの変数・`??` の if",
+      "when": "lint を走らせる",
+      "then": "報告なしで終了コード 0",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 100,
+        "end": 103,
+        "text": "test(\"単独条件・関数呼び出し・名前を付けた条件・?? 単独は通る\", (context) => {\n  const source = [\"if (ready) {}\", \"if (!!ready) {}\", \"if (isReady(value)) {}\", \"const canSave = a && b;\", \"if (canSave) {}\", \"if (value ?? fallback) {}\"].join(\"\\n\");\n  assertPasses(lintFixture(context, { \"src/named.ts\": source }));\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-ternary",
+      "suite": "if-cases",
+      "name": "最上位の三項式は && / || と同じく、ソース順で最初の演算子を指して止まる",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "`if (a ? b : false)` は `a && b` の言い換えで、通すと抜け道になる",
+      "given": "最上位に三項式を置いた if 4 つ(条件の中に && があるものを含む)",
+      "when": "lint を走らせる",
+      "then": "ソース順で最初の演算子(`?` か `&&`)を指して止まる",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 105,
+        "end": 109,
+        "text": "test(\"最上位の三項式は && / || と同じく、ソース順で最初の演算子を指して止まる\", (context) => {\n  const source = [\"if (a ? b : false) {}\", \"if (!(a ? b : c)) {}\", \"if ((a && b) ? c : d) {}\", \"if (a ? b && c : d) {}\"].join(\"\\n\");\n  const result = lintFixture(context, { \"src/conditional.ts\": source });\n  assertCompoundLocations(result, [\"src/conditional.ts:1:7\", \"src/conditional.ts:2:9\", \"src/conditional.ts:3:8\", \"src/conditional.ts:4:7\"]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-value",
+      "suite": "if-cases",
+      "name": "比較・呼び出し・??・添字の内側にある組んだ条件は数えない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "`(a || b) === expected` の内側は値を作る式で、判定を組んでいるのではない",
+      "given": "比較・呼び出しの引数・`??` の右辺・添字・比較の中の三項式に組んだ条件がある if",
+      "when": "lint を走らせる",
+      "then": "報告なしで終了コード 0",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 111,
+        "end": 114,
+        "text": "test(\"比較・呼び出し・??・添字の内側にある組んだ条件は数えない\", (context) => {\n  const source = [\"if ((a || b) === expected) {}\", \"if (predicate(a && b)) {}\", \"if (value ?? (a || b)) {}\", \"if (choices[a || b]) {}\", \"if ((pickFirst ? (a && b) : d) === expected) {}\"].join(\"\\n\");\n  assertPasses(lintFixture(context, { \"src/value-selection.ts\": source }));\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-deep",
+      "suite": "if-cases",
+      "name": "&& が 12500 個ある if も最初の演算子だけを指す",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "再帰で辿るとスタックが尽きて検査自体が落ちる。走査も包みの外しも再帰しない",
+      "given": "`&&` を 12500 個つないだ判定の if",
+      "when": "lint を走らせる",
+      "then": "1 件だけ、先頭の `&&` を指して報告する",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 125,
+        "end": 128,
+        "text": "test(\"&& が 12500 個ある if も最初の演算子だけを指す\", (context) => {\n  const result = lintFixture(context, { \"src/deep-if.ts\": `if (${logicalChain(12500)}) {}` });\n  assertCompoundLocations(result, [\"src/deep-if.ts:1:11\"]);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/if-statement-violations.mjs",
+        ".github/scripts/lib/typescript-syntax-check.mjs"
+      ],
+      "covers": [
+        "syntax-check",
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-scope",
+      "suite": "if-cases",
+      "name": "run-lint.mjs の配線でも、4 種類の拡張子とテスト配下を調べ、src 外と TypeScript 以外は対象にしない",
+      "techniques": [
+        "boundary",
+        "equivalence"
+      ],
+      "why": "規則の対象は `src/` の TypeScript だけ。ハーネスのスクリプト(`.mjs` 等)や `src` 外へ広がると、`else if` の禁止がハーネスに及ばないという決定(Q5)が崩れる",
+      "given": "同じ違反を書いた `src/` の `.ts`・`.tsx`・`.mts`・`.cts`(テスト配下を含む)と、`docs/` の `.ts`・`src/` の `.js`・`.jsx`・`.mjs`・`.cjs`",
+      "when": "`run-lint.mjs` を走らせる",
+      "then": "`src/` の TypeScript 4 つだけが、組んだ条件と else if の 2 行ずつ報告される",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 135,
+        "end": 141,
+        "text": "test(\"run-lint.mjs の配線でも、4 種類の拡張子とテスト配下を調べ、src 外と TypeScript 以外は対象にしない\", (context) => {\n  const paths = [\"src/__tests__/fixture.normal.test.cts\", \"src/logic.mts\", \"src/syntax.ts\", \"src/view.tsx\"];\n  const source = \"if (a && b) {} else if (ready) {}\";\n  const sources = Object.fromEntries(paths.map((path) => [path, source]));\n  const result = lintFixture(context, { ...sources, \"docs/outside.ts\": source, \"src/outside.js\": source, \"src/outside.jsx\": source, \"src/outside.mjs\": source, \"src/outside.cjs\": source });\n  assertDiagnostics(result, paths.flatMap((path) => [`${path}:1:7: ${CompoundConditionMessage}`, `${path}:1:21: ${ElseIfMessage}`]));\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/typescript-syntax-check.mjs",
+        ".github/scripts/run-lint.mjs"
+      ],
+      "covers": [
+        "syntax-check",
+        "if-rule"
+      ]
+    },
+    {
+      "id": "c-syntax-error",
+      "suite": "if-cases",
+      "name": "run-lint.mjs の配線でも、不正な TypeScript は if 文の違反とは別の終了コードになる",
+      "techniques": [
+        "error"
+      ],
+      "why": "構文が壊れたファイルは規則で判定できない。違反(1)と区別できないと、壊れたファイルを違反として直しに行ってしまう",
+      "given": "閉じていない関数宣言だけの `src/broken.ts`",
+      "when": "`run-lint.mjs` を走らせる",
+      "then": "終了コード 2 で、`構文エラー TS…` の行を出す",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 143,
+        "end": 147,
+        "text": "test(\"run-lint.mjs の配線でも、不正な TypeScript は if 文の違反とは別の終了コードになる\", (context) => {\n  const result = lintFixture(context, { \"src/broken.ts\": \"export function broken(\" });\n  assert.equal(result.status, 2, result.stderr);\n  assert.match(result.stderr, /^src\\/broken\\.ts:1:\\d+: 構文エラー TS\\d+:/);\n});"
+      },
+      "targets": [
+        ".github/scripts/lib/typescript-syntax-check.mjs",
+        ".github/scripts/run-lint.mjs"
+      ],
+      "covers": [
+        "syntax-check"
+      ]
+    },
+    {
+      "id": "c-wiring",
+      "suite": "if-cases",
+      "name": "lint は oxlint に指定ファイルと JSON 指定を渡し、仮引数と if 文の違反を報告する",
+      "techniques": [
+        "state"
+      ],
+      "why": "`pnpm run lint` の引数が oxlint に届き、その後に 2 規則が同じ解析で走ることを 1 件で確かめる",
+      "given": "`curly` を有効にした `.oxlintrc.json`・選んでいない JS・仮引数 4 つと組んだ条件と `else if` を持つ TS",
+      "when": "`--format json` と 1 ファイルを指定して lint を走らせる",
+      "then": "oxlint の JSON は指定した 1 ファイルだけで違反なし、標準エラーに仮引数・組んだ条件・else if の 3 行",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": ".github/scripts/check-if-statement-cases.mjs",
+        "start": 149,
+        "end": 156,
+        "text": "test(\"lint は oxlint に指定ファイルと JSON 指定を渡し、仮引数と if 文の違反を報告する\", (context) => {\n  const result = lintFixture(context, { \".oxlintrc.json\": JSON.stringify({ rules: { curly: [\"error\", \"all\"] } }), \"unselected.js\": \"if (ready) work();\", \"src/mixed.ts\": \"function use(a, b, c, d) { if (a || c) {} else if (ready) {} }\" });\n  assert.equal(result.status, 1, result.stderr);\n  const report = JSON.parse(result.stdout);\n  assert.equal(report.number_of_files, 1);\n  assert.deepEqual(report.diagnostics, []);\n  assert.deepEqual(result.stderr.trim().split(\"\\n\"), [`src/mixed.ts:1:23: ${MaxParamsMessage}`, `src/mixed.ts:1:34: ${CompoundConditionMessage}`, `src/mixed.ts:1:48: ${ElseIfMessage}`]);\n});"
+      },
+      "targets": [
+        ".github/scripts/run-lint.mjs",
+        ".github/scripts/lib/typescript-syntax-check.mjs",
+        ".github/scripts/lib/max-params-violations.mjs",
+        ".github/scripts/lib/if-statement-violations.mjs"
+      ],
+      "covers": [
+        "oxlint",
+        "syntax-check",
+        "max-params-rule",
+        "if-rule"
+      ]
+    },
+    {
+      "id": "s-multiple",
+      "suite": "selection-normal",
+      "name": "複数選択のときは選ばれている件数を取り出せる",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "帯と本文の「複数か」と件数を決める 1 つの関数",
+      "given": "3 つの名前から作った選択",
+      "when": "`SelectionState.multipleCount` を呼ぶ",
+      "then": "`Option.some(3)`",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": "src/domains/session/selection-state/__tests__/selection-state.normal.test.ts",
+        "start": 63,
+        "end": 71,
+        "text": "test(\"複数選択のときは選ばれている件数を取り出せる\", () => {\n  const selection = SelectionState.create([\n    \"home-login\",\n    \"settings-login\",\n    \"about-login\",\n  ]);\n\n  expect(SelectionState.multipleCount(selection)).toEqual(Option.some(3));\n});"
+      },
+      "targets": [
+        "src/domains/session/selection-state/index.ts"
+      ],
+      "covers": [
+        "selection-count"
+      ]
+    },
+    {
+      "id": "s-single",
+      "suite": "selection-normal",
+      "name": "単一選択のときは複数選択の件数を取り出せない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "件数 1 は「複数」ではない。`count > 1` の境界",
+      "given": "1 つの名前から作った選択",
+      "when": "`SelectionState.multipleCount` を呼ぶ",
+      "then": "`none`",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": "src/domains/session/selection-state/__tests__/selection-state.normal.test.ts",
+        "start": 73,
+        "end": 77,
+        "text": "test(\"単一選択のときは複数選択の件数を取り出せない\", () => {\n  const selection = SelectionState.create([\"home-title\"]);\n\n  expect(Option.isSome(SelectionState.multipleCount(selection))).toBe(false);\n});"
+      },
+      "targets": [
+        "src/domains/session/selection-state/index.ts"
+      ],
+      "covers": [
+        "selection-count"
+      ]
+    },
+    {
+      "id": "s-none",
+      "suite": "selection-edge",
+      "name": "何も選ばれていないときは複数選択の件数を取り出せない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "未選択は件数 0 で、帯は件数を出さない",
+      "given": "未選択の状態",
+      "when": "`SelectionState.multipleCount` を呼ぶ",
+      "then": "`none`",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": "src/domains/session/selection-state/__tests__/selection-state.edge.test.ts",
+        "start": 62,
+        "end": 66,
+        "text": "test(\"何も選ばれていないときは複数選択の件数を取り出せない\", () => {\n  expect(Option.isSome(SelectionState.multipleCount(SelectionState.None))).toBe(\n    false,\n  );\n});"
+      },
+      "targets": [
+        "src/domains/session/selection-state/index.ts"
+      ],
+      "covers": [
+        "selection-count"
+      ]
+    },
+    {
+      "id": "h-three",
+      "suite": "panel-heading",
+      "name": "3 つ選んでいると見出しに選択数として 3 が出る",
+      "techniques": [
+        "regression",
+        "boundary"
+      ],
+      "why": "件数の出どころを移したので、誤実装でも出せる 2 以外の件数で見る(変異 16g が既存テストを通った)",
+      "given": "3 つの要素を選んだプロパティパネル",
+      "when": "帯の見出しを描く",
+      "then": "見出し「3 selected」が出る",
+      "commit": "bb9523affebe4bda23facfb6cc7cdca7a4b11ad3",
+      "excerpt": {
+        "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.heading.test.tsx",
+        "start": 121,
+        "end": 125,
+        "text": "test(\"3 つ選んでいると見出しに選択数として 3 が出る\", () => {\n  renderSelected(\"home-login\", \"home-signup\", \"home-body\");\n\n  expect(screen.getByRole(\"heading\", { name: \"3 selected\" })).toBeDefined();\n});"
+      },
+      "targets": [
+        "src/features/editor/features/inspector/components/property-panel/index.tsx"
+      ],
+      "covers": [
+        "render-title",
+        "title-count"
+      ]
+    },
+    {
+      "id": "h-two",
+      "suite": "panel-heading",
+      "name": "複数選んでいると見出しに選択数が出る",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "帯の件数の出どころを変えても、複数選択の見出しが件数になること(既存のテスト)",
+      "given": "2 つの要素を選んだプロパティパネル",
+      "when": "帯の見出しを描く",
+      "then": "見出し「2 selected」が出る",
+      "excerpt": {
+        "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.heading.test.tsx",
+        "start": 115,
+        "end": 119,
+        "text": "test(\"複数選んでいると見出しに選択数が出る\", () => {\n  renderSelected(\"home-login\", \"home-signup\");\n\n  expect(screen.getByRole(\"heading\", { name: \"2 selected\" })).toBeDefined();\n});"
+      },
+      "targets": [
+        "src/features/editor/features/inspector/components/property-panel/index.tsx"
+      ],
+      "covers": [
+        "render-title",
+        "title-count"
+      ]
+    },
+    {
+      "id": "pc-multiple",
+      "suite": "prop-control-normal",
+      "name": "複数選んでいるときは編集欄を持たず選択件数だけを持つ",
+      "techniques": [
+        "state"
+      ],
+      "why": "本文側の「複数か」が `multipleCount` に移っても同じ値を作ること(既存のテスト)",
+      "given": "複数選択の選択",
+      "when": "`SelectionControls.forSelection` を呼ぶ",
+      "then": "`{ kind: \"multiple\", count }` だけを持つ",
+      "excerpt": {
+        "path": "src/domains/session/prop-control/__tests__/prop-control.normal.test.ts",
+        "start": 76,
+        "end": 91,
+        "text": "test(\"複数選んでいるときは編集欄を持たず選択件数だけを持つ\", () => {\n  const selection = setupSelection(\n    [\n      { name: \"box\", type: \"Box\" },\n      { name: \"title\", type: \"Text\" },\n      { name: \"note\", type: \"Text\" },\n    ],\n    \"box\",\n    \"title\",\n    \"note\",\n  );\n\n  expect(SelectionControls.forSelection(selection)).toEqual(\n    Option.some({ kind: \"multiple\", count: 3 }),\n  );\n});"
+      },
+      "targets": [
+        "src/domains/session/prop-control/index.ts"
+      ],
+      "covers": [
+        "body-controls",
+        "controls-count"
+      ]
+    },
+    {
+      "id": "enum-non-string",
+      "suite": "prop-definition",
+      "name": "enum の prop に文字列でない値を設定すると enum-violation になる",
+      "techniques": [
+        "regression",
+        "equivalence"
+      ],
+      "why": "#8 で `typeof value === \"string\"` を外し、非文字列の側を `===` が暗黙に担うようになった(変異 8d が既存テストを通った)",
+      "given": "values が `row` / `column` の enum の定義",
+      "when": "値 1(数値)を検証する",
+      "then": "`enum-violation` が 1 件",
+      "commit": "bb9523affebe4bda23facfb6cc7cdca7a4b11ad3",
+      "excerpt": {
+        "path": "src/domains/dcmp/primitive-schema/prop-definition/__tests__/prop-definition.validation.test.ts",
+        "start": 39,
+        "end": 55,
+        "text": "test(\"enum の prop に文字列でない値を設定すると enum-violation になる\", () => {\n  const definition = {\n    domain: \"enum\",\n    values: [\"row\", \"column\"],\n    group: \"layout\",\n  } as const;\n\n  expect(\n    PropDefinition.collectErrors(\n      definition,\n      { name: \"layout\", value: 1 },\n      TokenSet.empty(),\n    ),\n  ).toEqual([\n    expect.objectContaining({ kind: \"enum-violation\", prop: \"layout\" }),\n  ]);\n});"
+      },
+      "targets": [
+        "src/domains/dcmp/primitive-schema/prop-definition/index.ts"
+      ]
+    },
+    {
+      "id": "resize-unrotated",
+      "suite": "node-resize-hook",
+      "name": "回る前の大きさを測れない要素でも、回っていなければ辺を押すとハンドルを掴む",
+      "techniques": [
+        "state"
+      ],
+      "why": "#15 の対照。回っていなければ回る前の大きさを測れなくても掴める",
+      "given": "回転 0 の、回る前の大きさを測れない要素",
+      "when": "辺を押す",
+      "then": "掴む",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "excerpt": {
+        "path": "src/features/editor/features/canvas/hooks/use-node-resize/__tests__/use-node-resize.normal.test.tsx",
+        "start": 385,
+        "end": 391,
+        "text": "test(\"回る前の大きさを測れない要素でも、回っていなければ辺を押すとハンドルを掴む\", () => {\n  render(<SvgNodeResizeHarness selection={rotatedPanelSelection(0)} />);\n\n  pressPointer(panel(), { x: 298, y: 100 });\n\n  expect(grabbed()).toBe(\"掴んだ\");\n});"
+      },
+      "targets": [
+        "src/features/editor/features/canvas/hooks/use-node-resize/index.ts"
+      ]
+    },
+    {
+      "id": "resize-rotated",
+      "suite": "node-resize-hook",
+      "name": "回っていて回る前の大きさを測れないときは、辺を押してもハンドルは掴まない",
+      "techniques": [
+        "state",
+        "boundary"
+      ],
+      "why": "#15 の 2 つ目の条件を、ガード分割の前に固定する(既存テストはこの側を守っていなかった)",
+      "given": "回転 30 の、回る前の大きさを測れない要素",
+      "when": "辺を押す",
+      "then": "掴まない",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "excerpt": {
+        "path": "src/features/editor/features/canvas/hooks/use-node-resize/__tests__/use-node-resize.normal.test.tsx",
+        "start": 393,
+        "end": 399,
+        "text": "test(\"回っていて回る前の大きさを測れないときは、辺を押してもハンドルは掴まない\", () => {\n  render(<SvgNodeResizeHarness selection={rotatedPanelSelection(30)} />);\n\n  pressPointer(panel(), { x: 298, y: 100 });\n\n  expect(grabbed()).toBe(\"掴んでいない\");\n});"
+      },
+      "targets": [
+        "src/features/editor/features/canvas/hooks/use-node-resize/index.ts"
+      ]
+    },
+    {
+      "id": "ref-same-root",
+      "suite": "node-ref",
+      "name": "インスタンス自身の値として持てる prop が 1 つも書かれていなければ、根は渡したノードそのものになる",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "#6' で空判定を `hasNoRefOwnProps` に移しても、近道(同じ参照を返す)が残ること",
+      "given": "ロックなどインスタンス自身の値を持たないノード",
+      "when": "`Node.splitRefOwnProps` を呼ぶ",
+      "then": "`root` は渡したノードと同じ参照",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "excerpt": {
+        "path": "src/domains/dcmp/node/__tests__/node.ref-node.test.ts",
+        "start": 114,
+        "end": 123,
+        "text": "test(\"インスタンス自身の値として持てる prop が 1 つも書かれていなければ、根は渡したノードそのものになる\", () => {\n  const node = {\n    name: \"card\",\n    type: \"Box\",\n    props: { gap: \"md\" },\n    children: [{ name: \"card-title\", type: \"Text\" }],\n  };\n\n  expect(Node.splitRefOwnProps(node).root).toBe(node);\n});"
+      },
+      "targets": [
+        "src/domains/dcmp/node/index.ts"
+      ]
+    },
+    {
+      "id": "ref-no-props",
+      "suite": "node-ref",
+      "name": "props を持たない部品の根でもインスタンス自身の値が当たる",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "#6 の 2 つ目の条件の側。根に props が無くても、当てる値があれば焼き込む",
+      "given": "props の無い部品の根と、ロックを持つインスタンス",
+      "when": "`Node.applyRefOwnPropsToRoot` を呼ぶ",
+      "then": "根の props がロックだけになる",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "excerpt": {
+        "path": "src/domains/dcmp/node/__tests__/node.ref-node.test.ts",
+        "start": 125,
+        "end": 134,
+        "text": "test(\"props を持たない部品の根でもインスタンス自身の値が当たる\", () => {\n  const componentRoot: PrimitiveNode = { name: \"card\", type: \"Box\" };\n\n  const root = Node.applyRefOwnPropsToRoot(\n    { name: \"submit\", ref: \"card\", locking: \"locked\" },\n    componentRoot,\n  );\n\n  expect(root.props).toEqual({ locking: \"locked\" });\n});"
+      },
+      "targets": [
+        "src/domains/dcmp/node/index.ts"
+      ]
+    },
+    {
+      "id": "drop-non-string",
+      "suite": "file-drop",
+      "name": "文字列でない要素を含むパスの並びは配られない",
+      "techniques": [
+        "error"
+      ],
+      "why": "#21 の 2 つ目の条件(要素がすべて文字列か)を固定する",
+      "given": "文字列と数値の混ざったパスの並び",
+      "when": "ドロップの通知を届ける",
+      "then": "その並びは配られず、後の正しいドロップだけが届く",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "excerpt": {
+        "path": "src/libs/file-drop/__tests__/file-drop.edge.test.ts",
+        "start": 95,
+        "end": 109,
+        "text": "test(\"文字列でない要素を含むパスの並びは配られない\", async () => {\n  const fake = createFileDropFake();\n  const received: (readonly string[])[] = [];\n  Result.unwrap(\n    await fake.drop.subscribeDropped((paths) => {\n      received.push(paths);\n    }),\n  );\n\n  fake.deliverUnknown({ paths: [Path, 42] });\n  // 配られる側を 1 件混ぜる。配る処理ごと壊れていても通る、を防ぐ。\n  fake.dropFiles([Path]);\n\n  expect(received).toStrictEqual([[Path]]);\n});"
+      }
+    },
+    {
+      "id": "json-record",
+      "suite": "json-normal",
+      "name": "オブジェクトは読み込んだ直後のオブジェクトとして判定される",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "#19 で公開した `Json.isRecord` の真の側",
+      "given": "`{ gap: \"md\" }`",
+      "when": "`Json.isRecord` を呼ぶ",
+      "then": "`true`",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": "src/utils/__tests__/Json.normal.test.ts",
+        "start": 99,
+        "end": 101,
+        "text": "test(\"オブジェクトは読み込んだ直後のオブジェクトとして判定される\", () => {\n  expect(Json.isRecord({ gap: \"md\" })).toBe(true);\n});"
+      },
+      "targets": [
+        "src/utils/Json.ts"
+      ]
+    },
+    {
+      "id": "json-not-record",
+      "suite": "json-edge",
+      "name": "配列・null・文字列は読み込んだ直後のオブジェクトとして判定されない",
+      "techniques": [
+        "equivalence",
+        "boundary"
+      ],
+      "why": "`ObjectEx.isObject` は配列を含むので、配列を外す条件が要る",
+      "given": "`[]`・`null`・`\"card\"`",
+      "when": "`Json.isRecord` を呼ぶ",
+      "then": "3 つとも `false`",
+      "commit": "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+      "excerpt": {
+        "path": "src/utils/__tests__/Json.edge.test.ts",
+        "start": 131,
+        "end": 137,
+        "text": "test(\"配列・null・文字列は読み込んだ直後のオブジェクトとして判定されない\", () => {\n  expect([[], null, \"card\"].map((value) => Json.isRecord(value))).toEqual([\n    false,\n    false,\n    false,\n  ]);\n});"
+      },
+      "targets": [
+        "src/utils/Json.ts"
+      ]
+    },
+    {
+      "id": "scanner-minus",
+      "suite": "scanner-edge",
+      "name": "- の後に数字がない値は invalid number の構文エラーとして検出される",
+      "techniques": [
+        "error"
+      ],
+      "why": "#22・#23 を書き換えても、`-` だけの値が数値の読み取りで失敗すること",
+      "given": "`-` の後に数字がない値",
+      "when": "字句解析する",
+      "then": "`invalid number` の構文エラー",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8",
+      "excerpt": {
+        "path": "src/libs/json-lexical-scanner/__tests__/json-lexical-scanner.edge.test.ts",
+        "start": 56,
+        "end": 61,
+        "text": "test(\"- の後に数字がない値は invalid number の構文エラーとして検出される\", () => {\n  const errors = JsonLexicalScanner.scan('{\"a\":-}');\n  expect(errors).toEqual([\n    { kind: \"syntax-error\", message: \"invalid number\", position: 5 },\n  ]);\n});"
+      },
+      "targets": [
+        "src/libs/json-lexical-scanner/index.ts"
+      ]
+    },
+    {
+      "id": "tree-content",
+      "suite": "tree-type",
+      "name": "content が%sの Text の行には文言の補助情報が出ない",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "#17 の両側(未設定と空文字)を固定する",
+      "given": "content が未設定・空文字の Text",
+      "when": "ドキュメントツリーを描く",
+      "then": "その行に文言の補助情報が出ない",
+      "commit": "af3ff767631c08cc56d6afdb4683907ee42d91b8"
+    }
+  ],
+  "impact": {
+    "title": "アプリの操作は変わらず、if に組んだ条件を書くと push 前と CI の lint が止める",
+    "lead": "アプリを操作する人から見た振る舞いは変わりません。変わったのは、このリポジトリでコードを書く人(実装するエージェント・人)が push するときと CI の lint で、if の判定に条件を組んで書いた形・else if・入れ子を止め、直し方を案内します。",
+    "changed": {
+      "before": [
+        {
+          "text": "if の判定に && や || で組んだ条件をそのまま書いても、lint は通っていた"
+        },
+        {
+          "text": "else if や、else の中に if だけを置く形も書けた"
+        }
+      ],
+      "after": [
+        {
+          "text": "if の判定に && / || / 三項演算子で組んだ条件を書くと、push 前と CI の lint が最初の演算子の位置を示して止める",
+          "message": "if-rule"
+        },
+        {
+          "text": "else if と、else の中に if だけを置く形は、条件によらず止まる",
+          "message": "if-rule"
+        },
+        {
+          "text": "else のない if の中に else のない if だけを置く入れ子も、2 つの条件を && で組んだのと同じとして止まる",
+          "message": "if-rule"
+        },
+        {
+          "text": "止めたときの文が、判定を関数にするか、if を分けて早く抜けるかの直し方と、規約の節を案内する"
+        }
+      ],
+      "text": "直し方は止めたときの文で案内するので、規約を読み直さなくても、その場で書き直せます。",
+      "specs": [
+        {
+          "path": "rules/naming.md",
+          "locator": "「条件を組んだ式に名前を付ける」の本文",
+          "text": "変数へ入れてから使う、を判定を関数で表して呼ぶに書き換え、if の判定では三項演算子も対象と書いた",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        },
+        {
+          "path": "rules/coding.md",
+          "locator": "「実装の基本ルール」のブロックのネストの行",
+          "text": "アプリのソースでは else if を使わないと足し、ハーネスのスクリプトには及ばないと断った",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "locator": "「カバー範囲と残る穴」の仮引数の上限の段落",
+          "text": "if 文の判定も push 前と CI の lint だけで走り、編集直後の lint では走らないと書き足した",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+            "a39e1b9f77e80889e1f1af1d2b42a4a9f6ddb40d"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1550,
+          "text": "直書きは 0 個・関数を優先・else if の禁止はアプリのソースだけ・if を分けて抜ける直し方を認める、を依頼者が決めた"
+        }
+      ],
+      "primers": [
+        "if-rule-codebase",
+        "guard-split"
+      ]
+    },
+    "tables": [
+      {
+        "label": "lint が if を止めるか",
+        "gist": "止まるかを決めるのは、判定の書き方と、書いた場所の 2 つ。",
+        "text": "右の列は、この変更に巻き込まれて止まるようになっていないことを示します。",
+        "rowHeads": [
+          {
+            "id": "joined",
+            "label": "判定に && / || を組んで書く"
+          },
+          {
+            "id": "ternary",
+            "label": "判定の最上位に三項演算子"
+          },
+          {
+            "id": "else-if",
+            "label": "else if・else の中に if だけ"
+          },
+          {
+            "id": "nested",
+            "label": "else のない if の中に else のない if だけ",
+            "note": "外側か内側に else があれば対象外"
+          },
+          {
+            "id": "inner",
+            "label": "比較や呼び出しの内側で && を使う"
+          },
+          {
+            "id": "named",
+            "label": "名前を付けた判定 1 つ"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "app",
+            "label": "アプリのソース(TypeScript)"
+          },
+          {
+            "id": "outside",
+            "label": "ハーネスのスクリプトや TypeScript 以外"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "joined",
+            "columnHead": "app",
+            "result": "止まる(最初の演算子の位置)",
+            "was": "通る",
+            "tests": [
+              "c-single",
+              "c-wrapped"
+            ]
+          },
+          {
+            "rowHead": "ternary",
+            "columnHead": "app",
+            "result": "止まる(最初の演算子の位置)",
+            "was": "通る",
+            "tests": [
+              "c-ternary"
+            ]
+          },
+          {
+            "rowHead": "else-if",
+            "columnHead": "app",
+            "result": "止まる(if の位置)",
+            "was": "通る",
+            "tests": [
+              "c-else-if",
+              "c-else-block"
+            ]
+          },
+          {
+            "rowHead": "nested",
+            "columnHead": "app",
+            "result": "止まる(内側の if の位置)",
+            "was": "通る",
+            "tests": [
+              "c-nested",
+              "c-independent"
+            ]
+          },
+          {
+            "rowHead": "inner",
+            "columnHead": "app",
+            "result": "通る",
+            "tests": [
+              "c-value"
+            ]
+          },
+          {
+            "rowHead": "named",
+            "columnHead": "app",
+            "result": "通る",
+            "tests": [
+              "c-named"
+            ]
+          },
+          {
+            "rowHead": "joined",
+            "columnHead": "outside",
+            "result": "通る",
+            "tests": [
+              "c-scope"
+            ]
+          },
+          {
+            "rowHead": "ternary",
+            "columnHead": "outside",
+            "result": "通る"
+          },
+          {
+            "rowHead": "else-if",
+            "columnHead": "outside",
+            "result": "通る",
+            "note": "規約にもハーネスには及ばないと書いた",
+            "tests": [
+              "c-scope"
+            ]
+          },
+          {
+            "rowHead": "nested",
+            "columnHead": "outside",
+            "result": "通る"
+          },
+          {
+            "rowHead": "inner",
+            "columnHead": "outside",
+            "result": "通る"
+          },
+          {
+            "rowHead": "named",
+            "columnHead": "outside",
+            "result": "通る"
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "push 前の検査に if 文の判定表が加わる",
+        "before": [
+          {
+            "text": "push 前の検査は 45 本で、if 文の判定を確かめる表はなかった"
+          }
+        ],
+        "after": [
+          {
+            "text": "push 前と CI で if 文の判定表 19 件が走り、lint の判定が崩れると止まる",
+            "message": "cases-prepush"
+          }
+        ],
+        "text": "push 前に走る検査は 46 本になります。",
+        "tests": [
+          "c-wiring",
+          "c-syntax-error"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "複数選んだときの右ペインの見出しは、これまでどおり選んだ件数を出す(3 つなら 3 selected)",
+        "tests": [
+          "h-two",
+          "h-three",
+          "pc-multiple"
+        ]
+      },
+      {
+        "text": "回転した要素で、回る前の大きさを測れないときに辺を押しても掴まない振る舞いは変わらない",
+        "tests": [
+          "resize-unrotated",
+          "resize-rotated"
+        ]
+      },
+      {
+        "text": "一覧にある値だけを選べる prop に、文字列でない値を入れるとエラーになるのは変わらない",
+        "tests": [
+          "enum-non-string"
+        ]
+      },
+      {
+        "text": "ドロップしたパスの並びに文字列でないものが混ざると配られないのは変わらない",
+        "tests": [
+          "drop-non-string"
+        ]
+      },
+      {
+        "text": "ツリーで文言が未設定か空の Text の行に、文言の補助情報が出ないのは変わらない",
+        "tests": [
+          "tree-content"
+        ]
+      },
+      {
+        "text": "マイナス記号の後に数字がない値が、数値の構文エラーとして見つかるのは変わらない",
+        "tests": [
+          "scanner-minus"
+        ]
+      },
+      {
+        "text": "JSX の中・ループの条件・return に && を書くのは、これまでどおり止めない"
+      },
+      {
+        "text": "編集直後に走る lint では if 文の判定は走らず、push 前と CI だけで走る"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "harness/case-law/naming.md",
+        "locator": "「条件を組んだ式に名前を付ける」の表の OK 2(条件ごとに変数へ分け、最後に連言にする)",
+        "text": "判断の書き換えは後続に回し、この変更では変えていない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "create-program",
+      "category": "typescript · compiler api",
+      "label": "`ts.createProgram` と `ts.createCompilerHost`",
+      "gist": "TypeScript のソースを[[構文木|ast]]に読み込むための入口。`typescript` パッケージが公開する Compiler API の関数で、型検査を走らせずに構文だけを読むこともできる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`ts.createProgram` は、読むファイル(`rootNames`)とコンパイラの設定(`options`)を受け取り、ファイルごとの[[構文木|ast]](`ts.SourceFile`)をまとめた Program を返す。`program.getSourceFile(path)` で 1 ファイルの構文木を、`program.getSyntacticDiagnostics()` で構文エラーだけを取り出せる。"
+        },
+        {
+          "kind": "declaration",
+          "code": "function createCompilerHost(options: CompilerOptions, setParentNodes?: boolean): CompilerHost"
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "options",
+              "type": "CompilerOptions",
+              "text": "Program に渡すのと同じ設定。この検査は `noResolve` と `noLib` で、import の先や標準の型定義を読みに行かない"
+            },
+            {
+              "name": "setParentNodes",
+              "type": "boolean",
+              "text": "`true` なら、構文木の各[[ノード|node]]に親を指す `parent` を張る",
+              "note": "省けば張らない"
+            }
+          ]
+        },
+        {
+          "kind": "caution",
+          "text": "`createProgram` に host を渡さないと、親を張らないまま[[構文木|ast]]を作り、`node.parent` は `undefined` になる。`program.getSyntacticDiagnostics()` を呼んでも張られない(TypeScript 5.8.3 で実測)。外側の構文を `parent` で辿る規則は、host を作って `setParentNodes` に `true` を渡す。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "lineRange": {
+            "start": 62,
+            "end": 64
+          },
+          "text": "`noResolve`・`noLib` の設定で、親を張る host を渡して Program を作る",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "for-each-child",
+        "syntax-check-shared"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "for-each-child",
+      "category": "typescript · compiler api",
+      "label": "`ts.forEachChild` と構文木の走査",
+      "gist": "[[構文木|ast]]の 1 つの[[ノード|node]]から、直下の子ノードを順に取り出す関数。子ごとに受け取った関数を呼び、孫には降りない。",
+      "passages": [
+        {
+          "kind": "declaration",
+          "code": "function forEachChild<T>(node: Node, cbNode: (node: Node) => T | undefined, cbNodes?: (nodes: NodeArray<Node>) => T | undefined): T | undefined"
+        },
+        {
+          "kind": "text",
+          "text": "この検査は再帰の代わりに配列 `pending` を積み上げとして使う。取り出した[[ノード|node]]を規則へ渡し、子を逆順に積むので、規則はソース順の行きがけ順(親 → 先頭の子 → その子 …)で呼ばれる。`&&` が 12500 個続く判定のような深い木でも、関数呼び出しが深くならないので止まらない。"
+        },
+        {
+          "kind": "caution",
+          "text": "`cbNode` が `undefined` 以外を返すと、走査はそこで終わる。`(child) => children.push(child)` のように値を返す式を矢印関数の本体にすると、最初の子だけで止まる(`push` は長さを返す)。集めるだけの関数は `{ … }` で包んで何も返さない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "lineRange": {
+            "start": 32,
+            "end": 54
+          },
+          "text": "`diagnosticsFor` が積み上げで辿り、各ノードを規則の並びへ渡す",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "create-program",
+        "syntax-kind"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "syntax-kind",
+      "category": "typescript · compiler api",
+      "label": "`ts.isIfStatement` と構文の種類",
+      "gist": "[[ノード|node]]がどの構文かを確かめ、その構文の形へ[[絞り込む|narrowing]]関数の群れ。`ts.isIfStatement(node)` が真なら、`node.expression`(判定部)・`node.thenStatement`・`node.elseStatement` を読める。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`if (a) {} else if (b) {}` の 2 つ目の `if` は、1 つ目の `IfStatement` の `elseStatement` に入った別の `IfStatement` になる。`else { if (b) {} }` では `elseStatement` は `Block` で、その唯一の文が `if` になる。"
+        },
+        {
+          "kind": "text",
+          "text": "`a && b` は `BinaryExpression` で、演算子は `operatorToken.kind` が `ts.SyntaxKind.AmpersandAmpersandToken`(`||` なら `BarBarToken`)。`a ? b : c` は `ConditionalExpression` で、`?` の位置は `questionToken`。括弧は `ParenthesizedExpression`、否定は演算子が `ExclamationToken` の `PrefixUnaryExpression` という別の[[ノード|node]]で包まれる。"
+        },
+        {
+          "kind": "memo",
+          "text": "報告の位置は `node.getStart(source)` で取る。コメントや空白を飛ばした、構文の最初の文字の位置になる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "lineRange": {
+            "start": 42,
+            "end": 49
+          },
+          "text": "`isLogicalJoin` が `&&` / `||` の二項式かを見る"
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "lineRange": {
+            "start": 80,
+            "end": 106
+          },
+          "text": "`clauseOf` で節として見た文を決め、else の節と then の入れ子を見分ける"
+        }
+      ],
+      "seeAlso": [
+        "for-each-child",
+        "if-rule-codebase"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "type-predicate",
+      "category": "typescript",
+      "label": "型述語(`value is T`)",
+      "gist": "真偽値を返す関数の戻り値の型に `value is T` と書くと、その関数が真を返した側で、引数の型が `T` に[[絞り込まれる|narrowing]]。判定を関数へ移しても、呼び出し側の絞り込みを保てる。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "src/domains/dcmp/node/index.ts",
+            "start": 80,
+            "end": 92,
+            "emphasis": [
+              {
+                "start": 86,
+                "end": 86
+              }
+            ],
+            "text": "/**\n * その値が prop の値（`PropValue`）になれるか。\n *\n * @param value 判定する値\n * @returns 文字列・数値・真偽値なら `true`。それ以外（`null`・配列・オブジェクト等）なら `false`\n */\nfunction isPropValue(value: unknown): value is PropValue {\n  return (\n    typeof value === \"string\" ||\n    typeof value === \"number\" ||\n    typeof value === \"boolean\"\n  );\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`isPropValue(value)` が真なら、`if` の中で `value` は `PropValue`(文字列・数値・真偽値)として扱える。戻り値の型を `boolean` と書いた関数に移すと、呼び出し側では `value` が `unknown` のまま残り。"
+        },
+        {
+          "kind": "caution",
+          "text": "述語の本体が型と食い違っていても、型検査は気づかない。`value is T` と書く関数は、本体の判定が `T` の定義と一致していることを書く側が守る。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/domains/dcmp/node/index.ts",
+          "lineRange": {
+            "start": 80,
+            "end": 92
+          },
+          "text": "#5 `isPropValue`",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        },
+        {
+          "path": "src/libs/document-ipc/index.ts",
+          "lineRange": {
+            "start": 169,
+            "end": 183
+          },
+          "text": "#18 `isDocumentChangedPayload` が、パスと中身を文字列で持つ形へ絞る",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        },
+        {
+          "path": "src/utils/Json.ts",
+          "lineRange": {
+            "start": 587,
+            "end": 595
+          },
+          "text": "#19 `Json.isRecord` が `JsonRecord` へ絞る",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "control-flow-narrowing",
+        "guard-split"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "control-flow-narrowing",
+      "category": "typescript",
+      "label": "早期 return による絞り込み",
+      "gist": "`if (!Option.isSome(x)) return …;` の後の行では、TypeScript は `x` を `some` の側に[[絞り込む|narrowing]]。条件を 1 つずつ早期 return で抜けると、後ろの行で `x.value` を読める。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "src/features/editor/features/canvas/domains/node-resize/index.ts",
+            "start": 522,
+            "end": 539,
+            "text": "function combinedGrip(\n  width: Option<AxisGrab>,\n  height: Option<AxisGrab>,\n): Option<ResizeGrip> {\n  if (!Option.isSome(width)) {\n    return Option.map(height, ResizeGrip.create);\n  }\n\n  if (!Option.isSome(height)) {\n    return Option.some(ResizeGrip.create(width.value));\n  }\n\n  return Option.some({\n    kind: \"both\",\n    width: width.value,\n    height: height.value,\n  });\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "TypeScript は `if` の分岐・`return`・`&&` の右辺などの制御の流れを追い、その地点で成り立つ型に[[絞り込む|narrowing]]。ガードで抜けた後ろでは、抜けなかった側の型として扱われる。"
+        },
+        {
+          "kind": "history",
+          "text": "変更前の `combinedGrip` と `useNodeResize` の `grabAt` には「名前を付けた変数にすると narrowing が効かないので、条件はここへ直に書く」というコメントがあった。ガード分割で各 `if` が単独の判定になり、直書きする理由ごと消えたのでコメントも消した。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/features/canvas/domains/node-resize/index.ts",
+          "lineRange": {
+            "start": 522,
+            "end": 539
+          },
+          "text": "#13 2 つの軸の掴みを 1 つずつ抜ける",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        },
+        {
+          "path": "src/features/editor/features/canvas/hooks/use-node-resize/index.ts",
+          "lineRange": {
+            "start": 203,
+            "end": 209
+          },
+          "text": "#15 測れた大きさと回転を 1 つずつ抜ける",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "type-predicate",
+        "guard-split"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "node-test-spawn",
+      "category": "javascript · node",
+      "label": "`node:test` と `spawnSync`",
+      "gist": "Node.js に最初から付いてくるテストの仕組み(`node:test`)と、別のプロセスを起動して終わるまで待つ関数(`spawnSync`)。判定表は fixture ごとに本物の lint を別プロセスで走らせ、出力を照合する。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/check-if-statement-cases.mjs",
+            "start": 18,
+            "end": 31,
+            "text": "function lintFixture(context, sources) {\n  const root = mkdtempSync(join(tmpdir(), \"if-statement-cases-\"));\n  context.after(() => rmSync(root, { recursive: true, force: true }));\n  writeFileSync(join(root, SelectedPath), \"export const selected = true;\");\n  for (const [path, source] of Object.entries(sources)) {\n    const destination = join(root, path);\n    mkdirSync(dirname(destination), { recursive: true });\n    writeFileSync(destination, source);\n  }\n  const result = spawnSync(process.execPath, [LintRunner, \"--format\", \"json\", SelectedPath], { cwd: root, encoding: \"utf8\" });\n  assert.ifError(result.error);\n  assert.equal(result.signal, null);\n  return result;\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`test(name, fn)` の `fn` は `context` を受け取り、`context.after(cb)` でそのテストの後の片付け(一時フォルダの削除)を登録できる。`spawnSync(command, args, { cwd, encoding: \"utf8\" })` は、終了コード(`status`)・標準出力・標準エラーを文字列で持つ結果を返す。"
+        },
+        {
+          "kind": "memo",
+          "text": "`process.execPath` は今動いている `node` 自身の場所。PATH に別の Node.js があっても、同じ版で `run-lint.mjs` を起動できる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "lineRange": {
+            "start": 18,
+            "end": 31
+          },
+          "text": "`lintFixture` が一時フォルダに fixture を書き、`run-lint.mjs` を起動する",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "if-rule-codebase"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "if-rule-codebase",
+      "category": "harness · lint",
+      "label": "if 文の規則",
+      "status": "added",
+      "gist": "1 つの `if` につき、else の節に if だけ → then に if だけの入れ子 → 組んだ条件の順に見て、最初に当たった 1 件だけを報告する規則。報告の文に直し方と規約の節を入れる。[[構文の種類|syntax-kind-term]]の見分け方は「`ts.isIfStatement` と構文の種類」を参照。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/lib/if-statement-violations.mjs",
+            "start": 108,
+            "end": 127,
+            "emphasis": [
+              {
+                "start": 113,
+                "end": 121
+              }
+            ],
+            "text": "export function reportIfStatementViolation(node, report) {\n  if (!ts.isIfStatement(node)) {\n    return;\n  }\n\n  if (isElseClauseIf(node)) {\n    report(node, ElseIfMessage);\n    return;\n  }\n\n  if (isNestedIfWithoutElse(node)) {\n    report(node, NestedIfMessage);\n    return;\n  }\n\n  const operator = firstJoiningOperator(node.expression);\n  if (operator !== undefined) {\n    report(operator, CompoundConditionMessage);\n  }\n}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "if を分けて(ガード分割で)直してよいのは、各条件が既に名前の付いた判定(`Option.isSome` 等)のときと、前提を確かめてからその値の性質を見るときで、成り立たない側を 1 つずつ早期 return / `continue` で抜けられる場合だけ。抜けられず入れ子や続きの処理の重複になるなら関数にする(`ConditionRepair`)。"
+        },
+        {
+          "kind": "spec",
+          "text": "規範は `rules/naming.md`「条件を組んだ式に名前を付ける」と `rules/coding.md`「実装の基本ルール」に置き、直し方の線引きはメッセージだけに置く(依頼者の決定 Q4。規約の 1 行が 381 字に膨らむ案は却下)。"
+        },
+        {
+          "kind": "history",
+          "text": "前回の #1555 は、条件を直前のローカル変数へ移すだけで lint を通す形になっていた。変数で受けるなら条件の言い換えではなく何を判定しているかの名前にする、とメッセージで求める。"
+        },
+        {
+          "kind": "caution",
+          "text": "この規則は `pnpm run lint`(pre-push と CI の `check` ジョブ)だけで走り、Claude Code の編集直後・push 前の lint フックでは走らない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "lineRange": {
+            "start": 3,
+            "end": 10
+          },
+          "text": "3 つのメッセージと、共通の直し方 `ConditionRepair`",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+            "a39e1b9f77e80889e1f1af1d2b42a4a9f6ddb40d"
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "lineRange": {
+            "start": 108,
+            "end": 127
+          },
+          "text": "1 つの if を見る順",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace",
+            "a39e1b9f77e80889e1f1af1d2b42a4a9f6ddb40d"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "syntax-kind",
+        "guard-split"
+      ],
+      "tests": [
+        "c-single",
+        "c-else-if",
+        "c-else-block",
+        "c-nested",
+        "c-independent",
+        "c-named",
+        "c-ternary",
+        "c-value",
+        "c-scope"
+      ],
+      "flows": [
+        "push-lint",
+        "cases"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "syntax-check-shared",
+      "category": "harness · lint",
+      "label": "構文の走査の共有",
+      "status": "added",
+      "gist": "`src/` の TypeScript を 1 回だけ解析し、各[[ノード|node]]を規則の並びへ渡す部品。仮引数の規則と if 文の規則が同じ走査を使う。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+            "start": 56,
+            "end": 87,
+            "text": "export function runTypeScriptSyntaxCheck(rules, failureLabel) {\n  try {\n    const rootNames = sourcePaths();\n    if (rootNames.length === 0) {\n      throw new Error(\"src に検査対象の TypeScript ファイルがありません。\");\n    }\n    const options = { noResolve: true, noLib: true, types: [], target: ts.ScriptTarget.Latest, jsx: ts.JsxEmit.Preserve };\n    // 規則が node.parent から外側の構文を辿るため、型検査を通さずに親の参照を張らせる。\n    const program = ts.createProgram({ rootNames, options, host: ts.createCompilerHost(options, true) });\n    const sources = rootNames.map((path) => {\n      const source = program.getSourceFile(path);\n      if (source === undefined) {\n        throw new Error(`ソースを読み込めません: ${path}`);\n      }\n      return source;\n    });\n    const syntaxErrors = program.getSyntacticDiagnostics().map(syntaxError);\n    if (syntaxErrors.length > 0) {\n      console.error(syntaxErrors.join(\"\\n\"));\n      return 2;\n    }\n    const violations = sources.flatMap((source) => diagnosticsFor(source, rules));\n    if (violations.length > 0) {\n      console.error(violations.join(\"\\n\"));\n      return 1;\n    }\n    return 0;\n  } catch (error) {\n    console.error(`${failureLabel}: ${error.message}`);\n    return 2;\n  }\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`runTypeScriptSyntaxCheck(rules, failureLabel)` は、構文エラーがあれば一覧を出して 2、違反があれば 1、なければ 0 を返す。規則は `(node, report)` を受け取り、`report(位置のノード, 文)` で違反を足す。"
+        },
+        {
+          "kind": "caution",
+          "text": "起動に失敗したときの見出しは `MaxParamsFailureLabel`(「仮引数の検査に失敗しました」)のままで、if 文の規則を含む失敗もこの見出しで出る。既存の判定表 `check-max-params-cases.mjs` が見出しを照合しており、flow:refactor では書き換えない範囲なので据え置いた。"
+        },
+        {
+          "kind": "history",
+          "text": "以前は `check-max-params.mjs` が解析・再帰の走査・仮引数の判定をすべて持ち、`run-lint.mjs` から読み込まれた時点で走っていた。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "lineRange": {
+            "start": 56,
+            "end": 87
+          },
+          "text": "解析・構文エラー・違反の順に終了コードを決める",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "lineRange": {
+            "start": 24,
+            "end": 30
+          },
+          "text": "oxlint の後に 2 規則を渡す",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-max-params.mjs",
+          "lineRange": {
+            "start": 1,
+            "end": 4
+          },
+          "text": "仮引数の規則だけを渡す単体の入口",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "create-program",
+        "for-each-child"
+      ],
+      "tests": [
+        "c-deep",
+        "c-syntax-error",
+        "c-wiring"
+      ],
+      "flows": [
+        "push-lint"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "guard-split",
+      "category": "src · 書き換え",
+      "label": "ガード分割と関数の分かれ目",
+      "gist": "26 箇所の組んだ条件を、ガード分割 16・関数と型述語 6・単一の判定 4 に振り分けた基準。どれも評価順と短絡を元と同じに保つ。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "ガード分割の 16 箇所は 3 つの形に分かれる。元から `if (!a || !b) return 短い式` の形が 11 箇所(#2・#3・#4・#12・#14・#15・#17・#20・#21・#24・#26)、`if (a && b) return X; return 続き` で続きが条件ごとに 1 式へ簡約できる形が 4 箇所(#7・#9・#13・#25)、ループ本体の末尾で本体を包む形が 1 箇所(#1)。"
+        },
+        {
+          "kind": "text",
+          "text": "#6(`applyRefOwnPropsToRoot`)と #16(帯の見出し)は、真の側が短い値を返し、両条件の偽の側が長い続きを共有する。分けると `if (a) { if (b) return … }` の入れ子か続きの重複になるので、関数(`hasNoPropsToWrite`・`DocumentSelection.multipleCount`)にした。"
+        },
+        {
+          "kind": "text",
+          "text": "残る 8 箇所はガード分割を考える対象にならない。型述語 2(#5 `isPropValue`・#18 `isDocumentChangedPayload`)、関数 2(#19 `Json.isRecord`・#23 `isNumberStart`)、単一の判定・比較 4(#8・#10・#11・#22)。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "src/utils/Option.ts",
+            "start": 127,
+            "end": 141,
+            "text": "  equals<T>(\n    option: Option<T>,\n    other: Option<T>,\n    equalsValue: (value: T, otherValue: T) => boolean,\n  ): boolean {\n    if (!option[SomeTag]) {\n      return !other[SomeTag];\n    }\n\n    if (!other[SomeTag]) {\n      return false;\n    }\n\n    return equalsValue(option.value, other.value);\n  },"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "#25 の同値の根拠: some の印は `true` / `false` のリテラルなので、`option` が none なら続きの `option[SomeTag] === other[SomeTag]` は `!other[SomeTag]`、`option` が some で `other` が none なら `false` になる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/domains/dcmp/placement/index.ts",
+          "lineRange": {
+            "start": 74,
+            "end": 88
+          },
+          "text": "#7 absolute の配置 → 座標の順に抜ける",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        },
+        {
+          "path": "src/utils/Option.ts",
+          "lineRange": {
+            "start": 127,
+            "end": 141
+          },
+          "text": "#25 some の印を 1 つずつ見る",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        },
+        {
+          "path": "src/domains/dcmp/node/index.ts",
+          "lineRange": {
+            "start": 298,
+            "end": 323
+          },
+          "text": "#6 分けられない形を関数にした",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "control-flow-narrowing",
+        "if-rule-codebase",
+        "type-predicate"
+      ],
+      "tests": [
+        "resize-unrotated",
+        "resize-rotated",
+        "ref-same-root",
+        "ref-no-props",
+        "drop-non-string",
+        "enum-non-string",
+        "scanner-minus"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "multiple-count",
+      "category": "domains · session",
+      "label": "複数選択の件数",
+      "status": "added",
+      "gist": "`SelectionState.multipleCount` は、複数選択のときだけ件数を `some` で返す。単一選択なら名前を返す `singleName` の対で、帯と本文の「複数か」をこの 1 関数で決める。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "src/domains/session/selection-state/index.ts",
+            "start": 66,
+            "end": 77,
+            "text": "  /**\n   * 2 つ以上選ばれているときの、その件数。`singleName` の対。\n   *\n   * @param selection 件数の出どころになる選択\n   * @returns 複数選択なら選ばれている件数。未選択と単一選択では `none`\n   */\n  multipleCount(selection: SelectionState): Option<number> {\n    return selection.kind === \"multiple\"\n      ? Option.some(SelectionState.count(selection))\n      : Option.none;\n  },\n"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`SelectionState` の `multiple` の枝は `TwoOrMoreArray`(2 件以上を構造で持つ並び)なので、`kind === \"multiple\"` と「件数 > 1」は同じ。`forSelection` の `count > 1` が消え、選択の件数から「複数」を導く箇所は `SelectionState.create` の 1 つになった。"
+        },
+        {
+          "kind": "history",
+          "text": "変更前の帯は件数のためだけに `SelectionControls.forSelection` を呼び、結果が `multiple` の枝かを `&&` で組んで見ていた。"
+        },
+        {
+          "kind": "memo",
+          "text": "`SelectionControls` の `multiple.count` は本番で読む箇所が 0 件になったが、消すには既存テストの書き換えが要るので後続 Issue に回した。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/domains/session/selection-state/index.ts",
+          "lineRange": {
+            "start": 66,
+            "end": 77
+          },
+          "text": "`singleName` の対として足した",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        },
+        {
+          "path": "src/domains/session/document-selection/index.ts",
+          "lineRange": {
+            "start": 91,
+            "end": 102
+          },
+          "text": "`count` を消し、選択の状態へ委ねる `multipleCount` を置いた",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08"
+          ]
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/index.tsx",
+          "lineRange": {
+            "start": 81,
+            "end": 98
+          },
+          "text": "帯の見出しが件数を引く",
+          "shas": [
+            "2eb0e6217a42424bf1b1daf31dcc293e1e19bf08",
+            "563ed1446ec145e214bc5f1a7415ccf91b8b1ace"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "guard-split"
+      ],
+      "tests": [
+        "s-multiple",
+        "s-single",
+        "s-none",
+        "h-three",
+        "h-two",
+        "pc-multiple"
+      ],
+      "flows": [
+        "title",
+        "body"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "ast",
+      "label": "構文木",
+      "text": "ソースコードを、文や式の入れ子として木の形に表したもの。`if (a && b)` なら、`if` 文の下に判定部の `&&` の式があり、その下に `a` と `b` がある。"
+    },
+    {
+      "id": "node",
+      "label": "ノード",
+      "text": "構文木の 1 つの要素。文・式・識別子などがそれぞれ 1 つのノードで、種類(`SyntaxKind`)を持つ。"
+    },
+    {
+      "id": "narrowing",
+      "label": "型の絞り込み",
+      "text": "TypeScript が条件分岐の結果から、その地点での変数の型をより狭い型として扱うこと。`Option.isSome(x)` が真の側では `x.value` を読める。"
+    },
+    {
+      "id": "syntax-kind-term",
+      "label": "構文の種類",
+      "text": "ノードが if 文・二項式・括弧などのどれかを表す値。`ts.isIfStatement` のような関数で確かめる。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "not-stopped",
+      "kind": "choice",
+      "title": "lint が止めない形",
+      "prompt": "変更後、`src/` の TypeScript で lint が止めないのはどれですか。",
+      "options": [
+        "`if (a && b) {}`",
+        "`if (a ? b : false) {}`",
+        "`if ((a || b) === expected) {}`",
+        "`if (a) {} else { if (b) {} }`"
+      ],
+      "answer": 3,
+      "why": "比較・呼び出し・`??`・添字の内側にある組んだ条件は値の式として見ない。最上位の三項式は `&&` の言い換えとして止まり、else ブロックに if だけを置く形は `else if` と同じく止まる。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "first-joining"
+        },
+        {
+          "kind": "message",
+          "id": "if-rule"
+        }
+      ]
+    },
+    {
+      "id": "nested-escape",
+      "kind": "yesno",
+      "title": "入れ子の抜け道",
+      "prompt": "`if (a) { if (b) {} }`(外側も内側も else なし)は、条件に && を書いていないので lint を通る。",
+      "holds": false,
+      "why": "else なしの if の then に else なしの if だけを置く入れ子は `a && b` と同じ意味なので、`NestedIfMessage` で内側の if を指して止まる。検証第 1 周で抜け道として見つかり、`src/` の該当が 0 件だったので足した。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "report-if"
+        }
+      ]
+    },
+    {
+      "id": "title-source",
+      "kind": "choice",
+      "title": "帯の件数の出どころ",
+      "prompt": "変更後、複数選んだときの帯の見出しは件数をどこから読みますか。",
+      "options": [
+        "`SelectionControls.forSelection` の `multiple` の枝",
+        "`DocumentSelection.multipleCount`",
+        "`DocumentSelection.count` と `> 1` の比較",
+        "右ペインが数えて渡す件数"
+      ],
+      "answer": 2,
+      "why": "帯は件数だけが要るので、編集欄の構成を作らずに `DocumentSelection.multipleCount` から引く。本文の `forSelection` も同じ関数で複数選択を作るので、同じ選択なら食い違わない。`DocumentSelection.count` は消した。",
+      "go": [
+        {
+          "kind": "stepChange",
+          "flow": "title",
+          "stepChange": 2
+        },
+        {
+          "kind": "callEdge",
+          "id": "e-title-new"
+        }
+      ]
+    },
+    {
+      "id": "lint-order",
+      "kind": "order",
+      "title": "lint の順",
+      "prompt": "`pnpm run lint` が走ってから違反が報告されるまでの順に並べてください。",
+      "items": [
+        "oxlint を走らせる",
+        "src の TypeScript を 1 回だけ構文解析する",
+        "構文エラーがあれば終了コード 2 で止まる",
+        "各ノードを仮引数と if 文の規則へ渡す"
+      ],
+      "why": "oxlint が 0 以外で終わると構文規則は走らない。構文エラーは規則で判定できないので、違反を探す前に別の終了コードで止まる。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "push-lint"
+        },
+        {
+          "kind": "module",
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs"
+        }
+      ]
+    },
+    {
+      "id": "parent-pointer",
+      "kind": "yesno",
+      "title": "親の参照",
+      "prompt": "TypeScript 5.8.3 では、`ts.createProgram` に host を渡さなくても、構文木の各ノードに `node.parent` が張られる。",
+      "holds": false,
+      "why": "host を渡さないと `node.parent` は `undefined` のまま。else ブロックと then ブロックを見分けるには祖父の構文が要るので、`createCompilerHost(options, true)` で親を張らせた。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "create-program"
+        }
+      ]
+    },
+    {
+      "id": "function-not-guard",
+      "kind": "choice",
+      "title": "分けられない形",
+      "prompt": "次のうち、ガード分割せずに関数へ置き換えたのはどれですか。",
+      "options": [
+        "#7 `Placement.fromProps`",
+        "#6 `Node.applyRefOwnPropsToRoot`",
+        "#12 `CanvasView.fitTo`",
+        "#25 `Option.equals`"
+      ],
+      "answer": 2,
+      "why": "#6 は真の側が根をそのまま返し、両条件の偽の側が焼き込みの本体を共有する。分けると入れ子か本体の重複になるので `hasNoPropsToWrite` にした。#7・#12・#25 は偽の側の続きを 1 式にできるのでガード分割した。",
+      "go": [
+        {
+          "kind": "module",
+          "path": "src/domains/dcmp/node/index.ts"
+        },
+        {
+          "kind": "feature",
+          "id": "rewrite"
+        }
+      ]
+    },
+    {
+      "id": "app-behavior",
+      "kind": "yesno",
+      "title": "アプリの振る舞い",
+      "prompt": "この変更で、複数選んだときに右ペインの帯に出る文言が変わった。",
+      "holds": false,
+      "why": "出どころを選択へ移しただけで、帯は今も「n selected」を出す。既存のテスト(2 selected)と、件数 3 で確かめるテストが守る。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "title"
+        }
+      ]
+    }
+  ]
+}
