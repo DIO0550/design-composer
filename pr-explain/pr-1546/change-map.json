@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-7zp3wp",
   "baseBranch": "main",
   "mergeBase": "d0e963733900482f67d759898b3bd529e3ea8f82",
-  "head": "c13b603b3d7b46df71b7ad4a6fc46cc47c1d653c",
+  "head": "d76b09313f85d0c07f4f57aa08787deae65c0c0e",
   "groups": [
     {
       "label": "utils",
@@ -131,7 +131,7 @@
           "path": ".github/scripts/biome-plugin-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 70,
+          "additions": 76,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -298,7 +298,7 @@
           "path": "biome-plugins/object-null-guard.grit",
           "status": "A",
           "oldPath": null,
-          "additions": 18,
+          "additions": 24,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -467,6 +467,42 @@
       "subject": "🔀 [Merge]: #1545 main を取り込み、pre-push と README の判定表の一覧の衝突を解消する",
       "body": "- main の仮引数の上限の判定表（check-max-params-cases.mjs）と、このブランチの Biome のプラグインの判定表を両方残す\n- 本数を合わせる: pre-push の検査 45 本・判定表 33 本・検出器・フックの判定表 20 本・cases-report.sh を読む判定表 28 本\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RDcEnYfyZ52mKaNHW",
       "files": []
+    },
+    {
+      "sha": "d76b09313f85d0c07f4f57aa08787deae65c0c0e",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T05:05:58Z",
+      "subject": "🐛 [Bug Fix]: #1545 配列まで外す判定の間に別の条件が挟まっても、同じ論理式なら報告しない",
+      "body": "- object-null-guard.grit の除外を、直後の `!Array.isArray(v)` だけでなく、同じ論理式（&& / ||）の中で同じ値に掛かる配列判定まで広げる\n- 関数呼び出し・関数の中で閉じた判定は、外側の配列判定と別の式なので除外しない（`until` で打ち切る）\n- 判定表に、条件を挟む肯定・否定・括弧の pass 3 件と、別の値・呼び出しの中・論理和の deny 3 件を足す\n\n`typeof v === \"object\" && v !== null && \"key\" in v && !Array.isArray(v)` は配列を外す述語なのに、\n除外が `$guard && !Array.isArray(v)` の形だけに一致していたため報告していた（PR #1546 のレビュー指摘）。\n`contains` だけで外すと、`g(<判定>, 1) && !Array.isArray(v)` のように呼び出しの中で閉じた判定まで外れる。\n再生: pr-1256 のマージ前の head（1705b3d733）で 4 か所すべてを引き続き報告し、main では 0 件。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RDcEnYfyZ52mKaNHW",
+      "files": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 0,
+          "patch": "@@ -62,6 +62,12 @@ pass|`ObjectEx.isObject` の定義そのもの|src/utils/ObjectEx.ts|export cons\n pass|`ObjectEx.isObject` を通している|src/libs/ipc/index.ts|import { ObjectEx } from \"@/utils/ObjectEx\";\\nexport const f = (v: unknown) => ObjectEx.isObject(v);\\n\n pass|配列まで外す判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === \"object\" && v !== null && !Array.isArray(v);\\n\n pass|配列まで外す否定の判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== \"object\" || v === null || Array.isArray(v);\\n\n+pass|配列まで外す判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === \"object\" && v !== null && \"key\" in v && !Array.isArray(v);\\n\n+pass|配列まで外す否定の判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== \"object\" || v === null || !(\"key\" in v) || Array.isArray(v);\\n\n+pass|括弧でくくった論理式の外で配列まで外す|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === \"object\" && v !== null && \"key\" in v) && !Array.isArray(v);\\n\n+deny|間に条件を挟んだ配列判定が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === \"object\" && v !== null && \"key\" in v && !Array.isArray(w);\\n\n+deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/libs/ipc/index.ts|declare function g(x: boolean, y: number): boolean;\\nexport const f = (v: unknown) => g(typeof v === \"object\" && v !== null, 1) && !Array.isArray(v);\\n\n+deny|配列判定が論理和でつながっている(配列を外していない)|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === \"object\" && v !== null) || !Array.isArray(v);\\n\n pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === \"object\" && w !== null;\\n\n miss|順序を入れ替えた `v !== null && typeof v === \"object\"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === \"object\";\\n\n CASES",
+          "patchLines": 13,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "biome-plugins/object-null-guard.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 9,
+          "patch": "@@ -1,18 +1,24 @@\n // `null` でないオブジェクトかの判定を、`ObjectEx.isObject` を通さずに書き写した箇所を報告する。\n-// 配列まで外す判定（`&& !Array.isArray(...)`）は別の述語なので見ない。\n+// 同じ論理式の中で同じ値の配列まで外す判定（`&& !Array.isArray(...)` / `|| Array.isArray(...)`）は\n+// 別の述語なので見ない。間に別の条件が挟まっても同じ論理式なら外すが、関数呼び出し・関数の中で閉じた\n+// 判定は外側の配列判定と別の式なので外さない。\n language js\n \n or {\n-  `typeof $value === \"object\" && $value !== null`,\n-  `typeof $value !== \"object\" || $value === null`\n-} as $guard where {\n-  not $filename <: r\".*src/utils/ObjectEx\\.ts\",\n-  not $guard <: within or {\n-    `$guard && !Array.isArray($value)`,\n-    `$guard || Array.isArray($value)`\n+  `typeof $value === \"object\" && $value !== null` as $guard where {\n+    not $guard <: within `$left && !Array.isArray($value)` where {\n+      $left <: contains $guard until or { `$_($_)`, `() => $_` }\n+    }\n   },\n+  `typeof $value !== \"object\" || $value === null` as $guard where {\n+    not $guard <: within `$left || Array.isArray($value)` where {\n+      $left <: contains $guard until or { `$_($_)`, `() => $_` }\n+    }\n+  }\n+} as $hit where {\n+  not $filename <: r\".*src/utils/ObjectEx\\.ts\",\n   register_diagnostic(\n-    span=$guard,\n+    span=$hit,\n     message=\"`null` でないオブジェクトかの判定は `ObjectEx.isObject`（src/utils/ObjectEx.ts）を通してください（判例 utils-form）。\"\n   )\n }",
+          "patchLines": 34,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
