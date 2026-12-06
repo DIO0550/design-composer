@@ -82,6 +82,10 @@ test("空の配列はフィールドとして現れない", () => {
   expect(Json.nonEmptyField("children", [])).toEqual({});
 });
 
+test("未設定の値はキーごとフィールドとして現れない", () => {
+  expect(Json.nonEmptyField("props", undefined)).toStrictEqual({});
+});
+
 test("中身のある値はフィールドとして現れる", () => {
   expect(Json.nonEmptyField("props", { gap: "md" })).toEqual({
     props: { gap: "md" },
