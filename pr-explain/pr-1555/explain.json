@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "pr": 1555,
+  "sha": "dbdefecfccb6d1c37d4e73b2cd7048b2744e7f7f",
+  "issue": 1550,
+  "overview": {
+    "title": "名前の付いていない複合条件を検査する",
+    "lead": "分岐で直接組み合わせた条件を検出し、名前付きの判定へ導きます。アプリの分岐や評価の順番は変えません。",
+    "before": [
+      {
+        "text": "判定部に条件を直接書いても、命名規約の目視に頼っていました。"
+      }
+    ],
+    "after": [
+      {
+        "text": "条件を直接組み合わせると演算子の位置に診断が出ます。",
+        "message": "rule-check"
+      },
+      {
+        "text": "単独条件や命名済みの条件は通り、アプリの動作は同じです。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "拒否する条件の境界",
+        "text": "括弧や否定は透かして見ますが、単独比較に使う値の作り方までは止めません。",
+        "go": {
+          "kind": "file",
+          "path": ".github/scripts/lib/compound-if-violations.mjs"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "check",
+      "label": "構文検査",
+      "role": "仮引数と分岐条件を同じ構文走査で検査します。",
+      "review": [
+        "複合条件と値のフォールバックが混同されないことを確認する。"
+      ]
+    },
+    {
+      "id": "preserve",
+      "label": "分岐の維持",
+      "role": "条件式を同じ位置で名前付き変数へ移し、短絡評価を維持します。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/scripts/run-lint.mjs",
+      "name": "検査の入口",
+      "role": "従来の lint が成功したときだけ TypeScript の構文検査へ進みます。",
+      "feature": "check"
+    },
+    {
+      "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "name": "共通の構文走査",
+      "role": "対象のソースを読み、構文エラーと規則違反を位置付きで報告します。",
+      "feature": "check"
+    },
+    {
+      "path": ".github/scripts/lib/compound-if-violations.mjs",
+      "name": "複合条件の検出",
+      "role": "判定式の根で論理積・論理和を調べます。",
+      "feature": "check"
+    },
+    {
+      "path": ".github/scripts/check-compound-if-cases.mjs",
+      "name": "判定表",
+      "role": "拒否する例と許す例をコマンドの終了状態で確かめます。",
+      "feature": "check"
+    },
+    {
+      "path": "src/utils/Option.ts",
+      "name": "値の比較",
+      "role": "両方に値があるときだけ渡された比較関数を呼びます。",
+      "feature": "preserve"
+    }
+  ],
+  "actors": [
+    {
+      "id": "contributor",
+      "label": "開発者",
+      "role": "lint を実行して診断を受け取ります。",
+      "icon": "person"
+    }
+  ],
+  "messages": [
+    {
+      "id": "request",
+      "from": "contributor",
+      "to": ".github/scripts/run-lint.mjs",
+      "kind": "cmd",
+      "name": "検査を実行",
+      "code": "pnpm run lint",
+      "via": "exec"
+    },
+    {
+      "id": "scan",
+      "from": ".github/scripts/run-lint.mjs",
+      "to": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "kind": "cmd",
+      "name": "両規則を実行",
+      "code": "runTypeScriptSyntaxCheck([reportMaxParamsViolation, reportCompoundIfViolation], MaxParamsFailureLabel)",
+      "status": "added",
+      "via": "call"
+    },
+    {
+      "id": "rule-check",
+      "from": ".github/scripts/lib/typescript-syntax-check.mjs",
+      "to": ".github/scripts/lib/compound-if-violations.mjs",
+      "kind": "qry",
+      "name": "判定式を確認",
+      "code": "rule(node, report)",
+      "status": "added",
+      "via": "call"
+    }
+  ],
+  "flows": [
+    {
+      "id": "lint-flow",
+      "label": "複合条件を検査する",
+      "gist": "lint の終了状態と診断で、どこに名前が必要かを知らせます。",
+      "steps": [
+        "request",
+        "scan",
+        "rule-check"
+      ],
+      "beforeSteps": [
+        "request"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2
+        },
+        {
+          "status": "added",
+          "afterStep": 3
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "boxes": [
+      {
+        "id": "runner",
+        "name": "main",
+        "role": "lint の実行を取りまとめる入口。",
+        "module": ".github/scripts/run-lint.mjs",
+        "status": "changed",
+        "was": "仮引数検査のコマンドを読み込みました。",
+        "now": "両規則を共通走査へ渡します。"
+      },
+      {
+        "id": "walk",
+        "name": "runTypeScriptSyntaxCheck",
+        "role": "規則ごとに構文を再解析せずに照会します。",
+        "module": ".github/scripts/lib/typescript-syntax-check.mjs",
+        "status": "added",
+        "now": "2つの規則を一度の走査で実行します。"
+      },
+      {
+        "id": "compound",
+        "name": "reportCompoundIfViolation",
+        "role": "直接の論理式だけを違反にします。",
+        "module": ".github/scripts/lib/compound-if-violations.mjs",
+        "status": "added",
+        "now": "判定部の演算子に診断を出します。"
+      }
+    ],
+    "edges": [
+      {
+        "id": "run-scan",
+        "from": "runner",
+        "to": "walk",
+        "code": "runTypeScriptSyntaxCheck(...)",
+        "status": "added",
+        "now": "走査へ2つの規則を渡します。"
+      },
+      {
+        "id": "call-rule",
+        "from": "walk",
+        "to": "compound",
+        "code": "rule(node, report)",
+        "status": "added",
+        "now": "構文の部品ごとに検査します。"
+      }
+    ]
+  },
+  "impact": {
+    "title": "条件名を確認できる範囲",
+    "lead": "レビューで見つけていた命名の抜けを開発時に止めます。",
+    "changed": {
+      "before": [
+        {
+          "text": "条件の直書きは、読み手が規約と照らして指摘する必要がありました。"
+        }
+      ],
+      "after": [
+        {
+          "text": "分岐の判定を直接組み合わせると、検査が失敗し位置を表示します。"
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1550,
+          "text": "直書きした複合条件を対象とする今回の対応です。"
+        }
+      ],
+      "primers": [
+        "syntax"
+      ]
+    },
+    "kept": [
+      {
+        "text": "比較前に空の場合の値を選ぶだけなら検査は通ります。"
+      },
+      {
+        "text": "値の片方でも不在なら比較関数は呼ばれません。",
+        "tests": [
+          "skip-compare"
+        ]
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "syntax",
+      "kind": "language",
+      "category": "TypeScript 構文",
+      "label": "構文木で式の根を見る",
+      "gist": "構文木はソースを式や文の入れ子として表します。演算子を文字列検索せず、分岐の判定を作る式の最上位で識別できます。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "括弧や否定などを剥がしたあと、根が `&&` または `||` のときだけ拒否します。比較が根なら、その左辺で値を選ぶ `||` は別の仕事なので許可します。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/compound-if-violations.mjs",
+          "lineRange": {
+            "start": 14,
+            "end": 38
+          },
+          "text": "ラッパーを外して演算子を確かめます。"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "option-equals",
+      "label": "比較関数の短絡",
+      "file": "src/utils/__tests__/Option.equals.test.ts"
+    }
+  ],
+  "tests": [
+    {
+      "id": "skip-compare",
+      "suite": "option-equals",
+      "name": "equals は $missingSide に値がないとき比較関数を呼ばない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "戻り値だけでは、値がないとき誤って比較関数を呼ぶ退行を見逃します。",
+      "given": "左だけ、右だけ、左右の両方が不在の3通り。",
+      "when": "呼ばれると例外になる比較関数を渡して値を比べる。",
+      "then": "比較関数が呼ばれず、例外が発生しない。",
+      "commit": "120bbfed71927e6774646962047a8ed913a707d2",
+      "excerpt": {
+        "path": "src/utils/__tests__/Option.equals.test.ts",
+        "start": 4,
+        "end": 17,
+        "emphasis": [
+          {
+            "start": 7,
+            "end": 7
+          }
+        ],
+        "text": "test.each([\n  { missingSide: \"左\", left: Option.none, right: Option.some(\"a\") },\n  { missingSide: \"右\", left: Option.some(\"a\"), right: Option.none },\n  { missingSide: \"両方\", left: Option.none, right: Option.none },\n])(\"equals は $missingSide に値がないとき比較関数を呼ばない\", ({\n  left,\n  right,\n}) => {\n  expect(() =>\n    Option.equals(left, right, () => {\n      throw new Error(\"片方に値がないため比較できません\");\n    }),\n  ).not.toThrow();\n});"
+      },
+      "targets": [
+        "src/utils/Option.ts"
+      ]
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "0d2bac5d7a2e53c96b9b22865686b2bf83d4cffc",
+      "phase": "prep",
+      "role": "片側が不在のときに守る短絡評価を先に固定します。",
+      "why": "戻り値が同じでも不要な比較は起き得ます。"
+    },
+    {
+      "sha": "9981658132a1794c524463b6e5fef19836776504",
+      "phase": "core",
+      "role": "分岐条件の検査を既存 lint とつなぎます。",
+      "why": "構文を一度解析すれば判定の根と演算子を調べられます。",
+      "flows": [
+        "lint-flow"
+      ]
+    },
+    {
+      "sha": "74a79c03fbd4e869a12ecaef6a89dbc663dbcea8",
+      "phase": "revise",
+      "role": "単体検査の初期版 Node 互換と条件名を整えます。",
+      "why": "単体コマンドから呼んだ場合も診断と失敗を返す必要があります。"
+    },
+    {
+      "sha": "120bbfed71927e6774646962047a8ed913a707d2",
+      "phase": "fin",
+      "role": "両方が不在の場合も比較関数の未呼び出しを固定します。",
+      "why": "故意に実装を壊すと、その場合だけ前のテストが見逃しました。"
+    },
+    {
+      "sha": "dbdefecfccb6d1c37d4e73b2cd7048b2744e7f7f",
+      "phase": "revise",
+      "role": "規則は値を返さず、違反を報告する形にします。",
+      "why": "検査対象外の構文を特別な戻り値で表さず、診断がある場合だけ位置を通知します。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "comparison",
+      "kind": "yesno",
+      "title": "単独比較の範囲",
+      "prompt": "`if ((label || fallback) === expected)` は、このルールで拒否されるか。",
+      "holds": false,
+      "why": "判定の根は比較です。左辺のフォールバックは値の選択であり、このルールの対象ではありません。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/lib/compound-if-violations.mjs"
+        }
+      ]
+    }
+  ]
+}
