@@ -4,7 +4,7 @@
   "headBranch": "refactor/1550-named-if-conditions",
   "baseBranch": "main",
   "mergeBase": "d0e963733900482f67d759898b3bd529e3ea8f82",
-  "head": "120bbfed71927e6774646962047a8ed913a707d2",
+  "head": "dbdefecfccb6d1c37d4e73b2cd7048b2744e7f7f",
   "groups": [
     {
       "label": "domains / unit",
@@ -3480,7 +3480,7 @@
           "path": ".github/scripts/lib/max-params-violations.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 23,
+          "additions": 22,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -4101,6 +4101,66 @@
           "deletions": 0,
           "patch": "@@ -4,6 +4,7 @@ import { Option } from \"../Option\";\n test.each([\n   { missingSide: \"左\", left: Option.none, right: Option.some(\"a\") },\n   { missingSide: \"右\", left: Option.some(\"a\"), right: Option.none },\n+  { missingSide: \"両方\", left: Option.none, right: Option.none },\n ])(\"equals は $missingSide に値がないとき比較関数を呼ばない\", ({\n   left,\n   right,",
           "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "dbdefecfccb6d1c37d4e73b2cd7048b2744e7f7f",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-06T11:20:50+09:00",
+      "subject": "♻️ [Refactoring]: #1550 構文規則は違反だけを報告する",
+      "body": "- 違反を返す規則を、診断の報告だけを行う規則へ置き換える\n\n背景:\n新しい規則の戻り値が undefined で不在を表しており、命名検査の\n実装自体が規約の不在表現に沿っていなかった。\n\n採用理由:\n構文規則は検出位置とメッセージを報告するだけにする。判定しない\n構文のための戻り値や、ハーネスからアプリへの依存が不要になる。",
+      "files": [
+        {
+          "path": ".github/scripts/check-max-params.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,4 +1,4 @@\n-import { MaxParamsFailureLabel, maxParamsViolation } from \"./lib/max-params-violations.mjs\";\n+import { MaxParamsFailureLabel, reportMaxParamsViolation } from \"./lib/max-params-violations.mjs\";\n import { runTypeScriptSyntaxCheck } from \"./lib/typescript-syntax-check.mjs\";\n \n-process.exitCode = runTypeScriptSyntaxCheck([maxParamsViolation], MaxParamsFailureLabel);\n+process.exitCode = runTypeScriptSyntaxCheck([reportMaxParamsViolation], MaxParamsFailureLabel);",
+          "patchLines": 7,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/compound-if-violations.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 6,
+          "patch": "@@ -22,18 +22,18 @@ function unwrapCondition(expression) {\n   return expression;\n }\n \n-export function compoundIfViolation(node) {\n+export function reportCompoundIfViolation(node, report) {\n   if (!ts.isIfStatement(node)) {\n-    return undefined;\n+    return;\n   }\n   const condition = unwrapCondition(node.expression);\n   if (!ts.isBinaryExpression(condition)) {\n-    return undefined;\n+    return;\n   }\n   const operator = condition.operatorToken;\n   const isCompound =\n     operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;\n-  return isCompound\n-    ? { node: operator, message: \"if の複合条件には名前を付けてください。\" }\n-    : undefined;\n+  if (isCompound) {\n+    report(operator, \"if の複合条件には名前を付けてください。\");\n+  }\n }",
+          "patchLines": 25,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/max-params-violations.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 5,
+          "patch": "@@ -9,15 +9,14 @@ function firstExcessParameter(parameters) {\n   return parameters[MaxParams + Number(startsWithThis)];\n }\n \n-export function maxParamsViolation(node) {\n+export function reportMaxParamsViolation(node, report) {\n   const isSignature =\n     ts.isFunctionLike(node) && !ts.isIndexSignatureDeclaration(node) && !ts.isJSDocFunctionType(node);\n   if (!isSignature) {\n-    return undefined;\n+    return;\n   }\n   const excess = firstExcessParameter(node.parameters);\n-  if (excess === undefined) {\n-    return undefined;\n+  if (excess !== undefined) {\n+    report(excess, `仮引数は最大 ${MaxParams} つまでです。`);\n   }\n-  return { node: excess, message: `仮引数は最大 ${MaxParams} つまでです。` };\n }",
+          "patchLines": 20,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -27,12 +27,12 @@ function syntaxError(diagnostic) {\n \n function diagnosticsFor(source, rules) {\n   const diagnostics = [];\n+  const report = (location, message) => {\n+    diagnostics.push(diagnosticAt(source, location.getStart(source), message));\n+  };\n   function visit(node) {\n     for (const rule of rules) {\n-      const violation = rule(node);\n-      if (violation !== undefined) {\n-        diagnostics.push(diagnosticAt(source, violation.node.getStart(source), violation.message));\n-      }\n+      rule(node, report);\n     }\n     ts.forEachChild(node, visit);\n   }",
+          "patchLines": 17,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -22,10 +22,10 @@ async function main(args) {\n     return;\n   }\n   const { runTypeScriptSyntaxCheck } = await import(\"./lib/typescript-syntax-check.mjs\");\n-  const { MaxParamsFailureLabel, maxParamsViolation } = await import(\"./lib/max-params-violations.mjs\");\n-  const { compoundIfViolation } = await import(\"./lib/compound-if-violations.mjs\");\n+  const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import(\"./lib/max-params-violations.mjs\");\n+  const { reportCompoundIfViolation } = await import(\"./lib/compound-if-violations.mjs\");\n   process.exitCode = runTypeScriptSyntaxCheck(\n-    [maxParamsViolation, compoundIfViolation],\n+    [reportMaxParamsViolation, reportCompoundIfViolation],\n     MaxParamsFailureLabel,\n   );\n }",
+          "patchLines": 14,
           "truncated": false
         }
       ]
