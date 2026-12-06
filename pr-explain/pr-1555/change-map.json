@@ -3,8 +3,8 @@
   "pr": 1555,
   "headBranch": "refactor/1550-named-if-conditions",
   "baseBranch": "main",
-  "mergeBase": "d0e963733900482f67d759898b3bd529e3ea8f82",
-  "head": "f759afbf0ba59d9b948bc037d852fb0c0da614e1",
+  "mergeBase": "814848bc34b5b9c5dda1d66bfcfeecdf1b96a0ba",
+  "head": "e94e485e06eba32758b07d8d279da404379012ed",
   "groups": [
     {
       "label": "domains / dcmp",
@@ -803,6 +803,14 @@
           "changed": false
         },
         {
+          "path": ".claude/hooks/pre-push-doc-comments.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
           "path": ".github/scripts/build-frontend-report.mjs",
           "changed": false
         },
@@ -827,17 +835,17 @@
           "changed": false
         },
         {
-          "path": ".github/scripts/check-compound-if-cases.mjs",
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 172,
+          "additions": 220,
           "deletions": 0,
           "changed": true,
           "target": null
-        },
-        {
-          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
-          "changed": false
         },
         {
           "path": ".github/scripts/check-max-params-cases.mjs",
@@ -869,17 +877,17 @@
           "changed": false
         },
         {
-          "path": ".github/scripts/lib/compound-if-violations.mjs",
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 54,
+          "additions": 60,
           "deletions": 0,
           "changed": true,
           "target": null
-        },
-        {
-          "path": ".github/scripts/lib/detector-precondition.sh",
-          "changed": false
         },
         {
           "path": ".github/scripts/lib/max-params-violations.mjs",
@@ -995,6 +1003,15 @@
         {
           "path": "harness/records/count.sh",
           "changed": false
+        },
+        {
+          "path": "rules/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
         },
         {
           "path": "rules/naming.md",
@@ -1850,12 +1867,131 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "c620d0569c1e655898a78d9aecff5a82cc26d4fa",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-06T15:39:01+09:00",
+      "subject": "♻️ [Refactoring]: #1550 else if を条件の長さによらず拒否する",
+      "body": "- 既存の構文走査で直接の親と else 節を照合する\n- else if の連鎖は各節の if の位置に1件報告する\n- 通常の else と if の論理演算子上限を保つ\n\n採用理由:\n依頼者の規約では else if 自体を使わない。同じ AST 走査で構文を識別し、\nコメントや改行を挟む場合も、普通の else の中の if と区別する。",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -96,7 +96,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |\n | `block-protected-branch-edit.sh` | **無し**（ブランチ保護未設定） |\n \n-`src/` の TypeScript の仮引数の上限と、`if` / `else if` に直書きした複合条件は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこの検査を実行しない。\n+`src/` の TypeScript の仮引数の上限・`if` の複合条件の上限・`else if` の禁止は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこの検査を実行しない。\n \n 各フックが発火する環境でも残る主な穴:\n \n@@ -126,7 +126,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 33 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-compound-if-cases.mjs`・`oxlint-config-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 33 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "status": "R",
+          "oldPath": ".github/scripts/check-compound-if-cases.mjs",
+          "additions": 61,
+          "deletions": 13,
+          "patch": "@@ -9,9 +9,10 @@ import { fileURLToPath } from \"node:url\";\n const LintRunner = fileURLToPath(new URL(\"./run-lint.mjs\", import.meta.url));\n const SelectedPath = \"oxlint input.ts\";\n const CompoundMessage = \"if に直書きする && / || は合計 1 個までです。条件に名前を付けてください。\";\n+const ElseIfMessage = \"else if は使わないでください。\";\n \n function lintFixture(context, sources) {\n-  const root = mkdtempSync(join(tmpdir(), \"compound-if-cases-\"));\n+  const root = mkdtempSync(join(tmpdir(), \"if-statement-cases-\"));\n   context.after(() => rmSync(root, { recursive: true, force: true }));\n   writeFileSync(join(root, SelectedPath), \"export const selected = true;\");\n   for (const [path, source] of Object.entries(sources)) {\n@@ -28,17 +29,19 @@ function lintFixture(context, sources) {\n   return result;\n }\n \n-function assertCompoundLocations(result, locations) {\n+function assertDiagnostics(result, diagnostics) {\n   assert.equal(result.status, 1, result.stderr);\n-  assert.deepEqual(result.stderr.trim().split(\"\\n\"), locations.map((location) => `${location}: ${CompoundMessage}`));\n+  assert.deepEqual(result.stderr.trim().split(\"\\n\"), diagnostics);\n }\n \n-test(\"if・else if と else 内の if は 2 個目の演算子を指して各 1 件で止まる\", (context) => {\n+function assertCompoundLocations(result, locations) {\n+  assertDiagnostics(result, locations.map((location) => `${location}: ${CompoundMessage}`));\n+}\n+\n+test(\"if と else ブロック内の if は 2 個目の演算子を指して各 1 件で止まる\", (context) => {\n   const source = [\n     \"if (a && b && c) {\",\n     \"  work();\",\n-    \"} else if (d || e || f) {\",\n-    \"  retry();\",\n     \"} else {\",\n     \"  if (\",\n     \"    g || h\",\n@@ -49,7 +52,47 @@ test(\"if・else if と else 内の if は 2 個目の演算子を指して各 1\n     \"}\",\n   ].join(\"\\n\");\n   const result = lintFixture(context, { \"src/branches.ts\": source });\n-  assertCompoundLocations(result, [\"src/branches.ts:1:12\", \"src/branches.ts:3:19\", \"src/branches.ts:8:5\"]);\n+  assertCompoundLocations(result, [\"src/branches.ts:1:12\", \"src/branches.ts:6:5\"]);\n+});\n+\n+test(\"else if の連鎖は条件の演算子の数にかかわらず、各 if の位置で 1 件ずつ止まる\", (context) => {\n+  const source = [\n+    \"if (a) {} else if (b) {}\",\n+    \"else if (c && d) {}\",\n+    \"else if (e || f || g) {\",\n+    \"  if (g && h && i) {}\",\n+    \"}\",\n+  ].join(\"\\n\");\n+  const result = lintFixture(context, { \"src/chain.ts\": source });\n+  assertDiagnostics(result, [\n+    `src/chain.ts:1:16: ${ElseIfMessage}`,\n+    `src/chain.ts:2:6: ${ElseIfMessage}`,\n+    `src/chain.ts:3:6: ${ElseIfMessage}`,\n+    `src/chain.ts:4:14: ${CompoundMessage}`,\n+  ]);\n+});\n+\n+test(\"else と if がコメントや改行で離れていても if の位置で止まる\", (context) => {\n+  const source = [\n+    \"if (active) {}\",\n+    \"else /* 次の候補 */\",\n+    \"  // 別の判定へ\",\n+    \"  if (ready) {}\",\n+  ].join(\"\\n\");\n+  const result = lintFixture(context, { \"src/commented.ts\": source });\n+  assertDiagnostics(result, [`src/commented.ts:4:3: ${ElseIfMessage}`]);\n+});\n+\n+test(\"else ブロック、then の中、同じ階層にある独立した if は通る\", (context) => {\n+  const source = [\n+    \"if (a) { if (b) {} } else { if (c && d) {} }\",\n+    \"if (a) if (b || c) {}\",\n+    \"if (e) {}\",\n+    \"if (f) {} else { work(); }\",\n+  ].join(\"\\n\");\n+  const result = lintFixture(context, { \"src/independent.ts\": source });\n+  assert.equal(result.status, 0, result.stderr);\n+  assert.equal(result.stderr, \"\");\n });\n \n test(\"左右の括弧や優先順位にかかわらず、混在する演算子をソース順で数える\", (context) => {\n@@ -94,7 +137,7 @@ test(\"単独条件・名前付きの条件・直接の演算子 1 個までは\n     \"if (a && b) {}\",\n     \"if (a || b) {}\",\n     \"if ((a && b)) {}\",\n-    \"if (!(a || b)) {} else if (c && d) {}\",\n+    \"if (!(a || b)) {}\",\n   ].join(\"\\n\");\n   const result = lintFixture(context, { \"src/single.ts\": source });\n   assert.equal(result.status, 0, result.stderr);\n@@ -135,7 +178,7 @@ test(\"4 種類の拡張子とテスト配下を調べ、src 外と TypeScript \n     \"src/syntax.ts\",\n     \"src/view.tsx\",\n   ];\n-  const source = \"if (a && b && c) {}\";\n+  const source = \"if (a && b && c) {} else if (ready) {}\";\n   const sources = Object.fromEntries(paths.map((path) => [path, source]));\n   const result = lintFixture(context, {\n     ...sources,\n@@ -145,21 +188,25 @@ test(\"4 種類の拡張子とテスト配下を調べ、src 外と TypeScript \n     \"src/outside.mjs\": source,\n     \"src/outside.cjs\": source,\n   });\n-  assertCompoundLocations(result, paths.map((path) => `${path}:1:12`));\n+  assertDiagnostics(result, paths.flatMap((path) => [\n+    `${path}:1:12: ${CompoundMessage}`,\n+    `${path}:1:26: ${ElseIfMessage}`,\n+  ]));\n });\n \n-test(\"不正な TypeScript は複合条件の違反とは別の終了コードになる\", (context) => {\n+test(\"不正な TypeScript は if 文の違反とは別の終了コードになる\", (context) => {\n   const result = lintFixture(context, { \"src/broken.ts\": \"export function broken(\" });\n   assert.equal(result.status, 2, result.stderr);\n   assert.match(result.stderr, /^src\\/broken\\.ts:1:\\d+: 構文エラー TS\\d+:/);\n   assert.ok(!result.stderr.includes(CompoundMessage));\n+  assert.ok(!result.stderr.includes(ElseIfMessage));\n });\n \n-test(\"lint は oxlint に指定ファイルと JSON 指定を渡し、両方の構文違反を報告する\", (context) => {\n+test(\"lint は oxlint に指定ファイルと JSON 指定を渡し、仮引数と if 文の違反を報告する\", (context) => {\n   const result = lintFixture(context, {\n     \".oxlintrc.json\": JSON.stringify({ rules: { curly: [\"error\", \"all\"] } }),\n     \"unselected.js\": \"if (ready) work();\",\n-    \"src/mixed.ts\": \"function use(a, b, c, d) { if (a && b || c) {} }\",\n+    \"src/mixed.ts\": \"function use(a, b, c, d) { if (a && b || c) {} else if (ready) {} }\",\n   });\n   assert.equal(result.status, 1, result.stderr);\n   const report = JSON.parse(result.stdout);\n@@ -168,5 +215,6 @@ test(\"lint は oxlint に指定ファイルと JSON 指定を渡し、両方の\n   assert.deepEqual(result.stderr.trim().split(\"\\n\"), [\n     \"src/mixed.ts:1:23: 仮引数は最大 3 つまでです。\",\n     `src/mixed.ts:1:39: ${CompoundMessage}`,\n+    `src/mixed.ts:1:53: ${ElseIfMessage}`,\n   ]);\n });",
+          "patchLines": 141,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "status": "R",
+          "oldPath": ".github/scripts/lib/compound-if-violations.mjs",
+          "additions": 7,
+          "deletions": 1,
+          "patch": "@@ -40,10 +40,16 @@ function forEachLogicalOperator(expression, visit) {\n   forEachLogicalOperator(condition.right, visit);\n }\n \n-export function reportCompoundIfViolation(node, report) {\n+export function reportIfStatementViolation(node, report, parent) {\n   if (!ts.isIfStatement(node)) {\n     return;\n   }\n+  const isElseIf =\n+    parent !== undefined && ts.isIfStatement(parent) && parent.elseStatement === node;\n+  if (isElseIf) {\n+    report(node, \"else if は使わないでください。\");\n+    return;\n+  }\n   let operatorCount = 0;\n   forEachLogicalOperator(node.expression, (operator) => {\n     operatorCount += 1;",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -30,11 +30,11 @@ function diagnosticsFor(source, rules) {\n   const report = (location, message) => {\n     diagnostics.push(diagnosticAt(source, location.getStart(source), message));\n   };\n-  function visit(node) {\n+  function visit(node, parent) {\n     for (const rule of rules) {\n-      rule(node, report);\n+      rule(node, report, parent);\n     }\n-    ts.forEachChild(node, visit);\n+    ts.forEachChild(node, (child) => visit(child, node));\n   }\n   visit(source);\n   return diagnostics;",
+          "patchLines": 15,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -23,9 +23,9 @@ async function main(args) {\n   }\n   const { runTypeScriptSyntaxCheck } = await import(\"./lib/typescript-syntax-check.mjs\");\n   const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import(\"./lib/max-params-violations.mjs\");\n-  const { reportCompoundIfViolation } = await import(\"./lib/compound-if-violations.mjs\");\n+  const { reportIfStatementViolation } = await import(\"./lib/if-statement-violations.mjs\");\n   process.exitCode = runTypeScriptSyntaxCheck(\n-    [reportMaxParamsViolation, reportCompoundIfViolation],\n+    [reportMaxParamsViolation, reportIfStatementViolation],\n     MaxParamsFailureLabel,\n   );\n }",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -53,8 +53,8 @@ jobs:\n       - name: 仮引数の上限の判定表\n         run: node .github/scripts/check-max-params-cases.mjs\n \n-      - name: if の複合条件の判定表\n-        run: node .github/scripts/check-compound-if-cases.mjs\n+      - name: if 文の判定表\n+        run: node .github/scripts/check-if-statement-cases.mjs\n \n       # 実物の oxlint を node_modules から呼ぶので、依存を入れない rules-check ではなくここに置く\n       # (.claude/hooks/README.md「判定表をどの層へ置くか」)。",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -23,7 +23,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | --- | --- | --- |\n | 型・lint・規約検査（9 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n | 差分ベース検査と判定表（3 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.github/scripts/check-added-cases.sh` |\n-| 検出器・フックの判定表（20 本） | 仮引数の上限 / if の複合条件 / oxlint の設定 / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-compound-if-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n+| 検出器・フックの判定表（20 本） | 仮引数の上限 / if 文（複合条件の上限・`else if` 禁止） / oxlint の設定 / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n@@ -42,7 +42,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n-- **仮引数の上限と if の複合条件は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n+- **仮引数の上限と if 文の検査は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n - **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 33 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n@@ -51,7 +51,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n | ないもの | 飛ぶ検査 |\n | --- | --- |\n-| `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・if の複合条件・oxlint の設定の判定表 |\n+| `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・if 文・oxlint の設定の判定表 |\n | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -25,7 +25,7 @@ run_check \"typecheck\" pnpm run typecheck\n run_check \"lint\" pnpm run lint\n run_check \"biome\" pnpm exec biome check\n run_check \"仮引数の上限の判定表\" node .github/scripts/check-max-params-cases.mjs\n-run_check \"if の複合条件の判定表\" node .github/scripts/check-compound-if-cases.mjs\n+run_check \"if 文の判定表\" node .github/scripts/check-if-statement-cases.mjs\n # .oxlintrc.json の判定表。node_modules の oxlint を呼ぶので、ここに置く。\n run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-cases.sh\n resume_checks",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "rules/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -82,7 +82,7 @@ boolean や `Option` の組み合わせで矛盾した状態が作れるなら\n - ドメインの型はすべて `Readonly` / イミュータブルにする\n - `features/` 層にドメイン知識を書かない（帰属先は `rules/architecture.md`）\n - `class` は使用しない\n-- ブロックのネストは **3 段まで**（lint の `max-depth` で強制）\n+- ブロックのネストは **3 段まで**（lint の `max-depth` で強制）。TypeScript の `else if` は使わない（`src/` は lint で強制）\n - **同じ処理が 2 箇所に現れたら共通化する**（実装・テストとも）\n - 長い配列の結合をインラインのスプレッドで書かず、中身に名前を付けた変数へ入れてから結合する\n ",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "e94e485e06eba32758b07d8d279da404379012ed",
+      "merge": true,
+      "author": "DIO0550",
+      "date": "2026-12-06T15:39:14+09:00",
+      "subject": "🔀 [Merge]: #1550 main の lint 配線を取り込む",
+      "body": "- if 文と Biome プラグイン両方の判定表を CI と pre-push に残す\n- 統合後の検査一覧と件数を実際の配線に合わせる\n\n採用理由:\n双方が同じ検査一覧と呼び出し箇所を変更しているため、\nどちらの検査も落とさず統合する。",
+      "files": []
     }
   ],
   "dependencies": [
     {
+      "from": ".claude/hooks/lib/missing-doc-comments.py",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
       "from": ".claude/hooks/lib/named-path-cases.sh",
       "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": "rules/coding.md",
       "status": "kept"
     },
     {
@@ -1864,12 +2000,17 @@
       "status": "kept"
     },
     {
+      "from": ".claude/hooks/pre-push-doc-comments.sh",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
       "from": ".github/scripts/build-pr-change-map-cases.sh",
       "to": "src/domains/dcmp/node/index.ts",
       "status": "kept"
     },
     {
-      "from": ".github/scripts/check-compound-if-cases.mjs",
+      "from": ".github/scripts/check-if-statement-cases.mjs",
       "to": ".oxlintrc.json",
       "status": "added"
     },
@@ -2000,6 +2141,11 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/build-frontend-report.mjs",
       "status": "kept"
     },
@@ -2030,13 +2176,13 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
-      "to": ".github/scripts/check-compound-if-cases.mjs",
-      "status": "added"
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
     },
     {
       "from": ".github/workflows/frontend.yml",
-      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
-      "status": "kept"
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "added"
     },
     {
       "from": ".github/workflows/frontend.yml",
@@ -2245,6 +2391,11 @@
     },
     {
       "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
       "to": ".github/scripts/build-pr-change-map-cases.sh",
       "status": "kept"
     },
@@ -2270,7 +2421,7 @@
     },
     {
       "from": "harness/githooks/pre-push",
-      "to": ".github/scripts/check-compound-if-cases.mjs",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
       "status": "added"
     },
     {
