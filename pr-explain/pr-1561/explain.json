@@ -1,11 +1,11 @@
 {
   "version": 1,
   "pr": 1561,
-  "sha": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+  "sha": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
   "issue": 1556,
   "overview": {
     "title": "差分からフェーズ 6 のレビューエージェントを選ぶ CLI",
-    "lead": "`implementation-flow` フェーズ 6 で呼ぶレビューエージェントを、`bash .github/scripts/select-reviewers.sh` の 1 コマンドで出せるようにした。SKILL.md の呼ぶ条件の表は人が読む規範として残し、CLI の同じ綴りの表との一致を判定表 `select-reviewers-cases.sh`（75 ケース）が pre-push と CI で照合する。",
+    "lead": "`implementation-flow` フェーズ 6 で呼ぶレビューエージェントを、`bash .github/scripts/select-reviewers.sh` の 1 コマンドで出せるようにした。SKILL.md の呼ぶ条件の表は人が読む規範として残し、CLI の同じ綴りの表との一致を判定表 `select-reviewers-cases.sh`（81 ケース）が pre-push と CI で照合する。",
     "before": [
       {
         "text": "フェーズ 6 を進めるセッションは、SKILL.md のコマンド塊（`git merge-base` → 変更一覧 → `grep -ciE` の件数）を写して走らせ、件数を表と目で突き合わせていた",
@@ -34,6 +34,10 @@
       },
       {
         "text": "未追跡の入れ子リポジトリ（worktree）やシンボリックリンクがあっても止まらない（中身なし / リンク先のパス文字列として扱う）",
+        "message": "untracked"
+      },
+      {
+        "text": "未追跡ファイルの中身はリダイレクトで開き、ファイルごとに改行を足して本文へつなぐ（`-` という名前でも標準入力を読まず、ファイル境界で語がつながらない）",
         "message": "untracked"
       },
       {
@@ -85,7 +89,7 @@
       },
       {
         "title": "選定の判定表",
-        "text": "一時リポジトリを 75 回作り、照合とパス・語・差分の範囲・失敗時を確かめる（約 3 秒）",
+        "text": "81 ケースで、照合とパス・語・差分の範囲・失敗時を一時リポジトリの中で確かめる",
         "go": {
           "kind": "module",
           "path": ".github/scripts/select-reviewers-cases.sh"
@@ -176,9 +180,9 @@
     {
       "path": ".github/scripts/select-reviewers-cases.sh",
       "name": "選定の判定表",
-      "role": "表の照合と、一時リポジトリで差分の形ごとに CLI を走らせる 75 ケース",
+      "role": "表の照合と、一時リポジトリで差分の形ごとに CLI を走らせる 81 ケース",
       "feature": "table-sync",
-      "change": "新しく作った（64 件から 75 件へ追加のみ）",
+      "change": "新しく作った（64 件から 81 件へ追加のみ）",
       "icon": "scan"
     },
     {
@@ -540,7 +544,7 @@
           "status": "added",
           "afterStep": 5,
           "afterText": "差分の形ごとに走らせ、呼ぶ / 呼ばない / 止まるを確かめる",
-          "change": "75 ケースで約 3 秒",
+          "change": "81 ケース",
           "afterCost": "heavy"
         }
       ],
@@ -678,7 +682,7 @@
         "role": "未追跡のパス 1 つの中身を本文へ足す",
         "module": ".github/scripts/select-reviewers.sh",
         "status": "added",
-        "now": "リンクはリンク先のパス文字列、ディレクトリは何も足さず、通常ファイルだけ `cat` する"
+        "now": "リンクはリンク先のパス文字列、ディレクトリは何も足さず、通常ファイルだけ `cat <\"$1\"` で足して末尾に改行を足す"
       },
       {
         "id": "run-check",
@@ -693,7 +697,7 @@
         "role": "照合のケースと、一時リポジトリで CLI を走らせるケースを並べる",
         "module": ".github/scripts/select-reviewers-cases.sh",
         "status": "added",
-        "now": "75 ケースを `report` で 1 行ずつ出し、最後に `exit \"$cases_failed\"`"
+        "now": "81 ケースを `report` で 1 行ずつ出し、最後に `exit \"$cases_failed\"`"
       },
       {
         "id": "skill-conditions",
@@ -1492,6 +1496,73 @@
           "text": "出力順の約束を doc から外した"
         }
       ]
+    },
+    {
+      "sha": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
+      "phase": "revise",
+      "role": "未追跡ファイルの読み取りが標準入力やファイル境界をまたがないようにする",
+      "why": "PR への Devin のレビュー指摘 2 件（どちらも一時リポジトリで再現）。`-` という名前の未追跡ファイルがあると `cat -- \"$1\"` が標準入力（外側のループが読む未追跡一覧）を食い、exit 0 のまま ui-reviewer などが黙って欠ける。改行で終わらない未追跡ファイルの末尾と次のファイルの先頭がつながると、どちらにも無い語が成立する。本文を逐次照合する性能の指摘は、CLI を呼ぶのが 1〜2 回で失敗経路が 2 通りに分かれるため見送った。",
+      "flows": [
+        "phase6"
+      ],
+      "review": [
+        "`cat <\"$1\"` の失敗が `|| return 1` で止める側に残っていること",
+        "既存の「一覧を出す」2 ケースを書き換えず、同じ準備で出力の中身まで見る 4 ケースを別に足していること"
+      ],
+      "before": [
+        {
+          "text": "`-` という名前の未追跡ファイルがあると、後に続く未追跡ファイルの語を取りこぼしていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "未追跡ファイルはリダイレクトで開き、ファイルごとに改行を足して本文へつなぐ",
+          "message": "untracked"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 130,
+          "end": 132,
+          "text": "引数でなくリダイレクトで開く。失敗は `|| return 1` で止める。末尾の改行で次のファイルと語がつながらない"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 532,
+          "end": 542,
+          "text": "`-` の名前と、改行なしの境界（`UI` と ` 案のとおり`）の 2 ケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 544,
+          "end": 562,
+          "text": "既存の「一覧を出す」ケースは終了コードしか見ていなかったので、同じ準備で第 1 段・第 2 段の中身を確かめる"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 121,
+          "end": 132,
+          "feature": "diff-range",
+          "text": "未追跡ファイルの中身を標準入力やファイル境界をまたがずに足す"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 532,
+          "end": 542,
+          "feature": "diff-range",
+          "text": "`-` の名前とファイル境界のケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 544,
+          "end": 562,
+          "feature": "stop-on-failure",
+          "text": "入れ子リポジトリ・リンク切れで一覧の中身まで確かめるケース"
+        }
+      ]
     }
   ],
   "suites": [
@@ -2169,6 +2240,107 @@
       "covers": [
         "merge-base"
       ]
+    },
+    {
+      "id": "t-dash-name",
+      "suite": "select-cases",
+      "name": "`-` という名前の未追跡ファイルがあっても、後続の未追跡ファイルの UI 案で ui-reviewer を呼ぶ",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`cat -- \"$1\"` は `-` を標準入力と読み、外側のループが読む未追跡一覧の残りを食う。exit 0 のまま後続ファイルの語が黙って抜ける（Devin の指摘）",
+      "given": "`-` と、`UI 案のとおり` を書いた `docs/new.md` を未追跡で置いたリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: ui-reviewer` の行がある",
+      "commit": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 532,
+        "end": 536,
+        "text": "repo=\"$(new_repo)\"\nput_file \"$repo\" - 'x'\nput_file \"$repo\" docs/new.md 'UI 案のとおり'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict ui-reviewer)\" '`-` という名前の未追跡ファイルがあっても、後続の未追跡ファイルの UI 案で ui-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-boundary",
+      "suite": "select-cases",
+      "name": "改行で終わらない未追跡ファイルの末尾と次のファイルの先頭で語がつながっても ui-reviewer を呼ばない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "未追跡ファイルをそのままつなぐと、`UI` で終わるファイルと ` 案のとおり` で始まるファイルから、どちらにも無い語 `UI 案` ができる",
+      "given": "改行なしの `UI` だけの `docs/a.md` と、` 案のとおり` の `docs/b.md` を未追跡で置いたリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: ui-reviewer` の行が無い",
+      "commit": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 538,
+        "end": 542,
+        "text": "repo=\"$(new_repo)\"\nprintf '%s' 'UI' >\"$repo/docs/a.md\"\nput_file \"$repo\" docs/b.md ' 案のとおり'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict ui-reviewer)\" '改行で終わらない未追跡ファイルの末尾と次のファイルの先頭で語がつながっても ui-reviewer を呼ばない'"
+      },
+      "values": {
+        "columns": [
+          "未追跡ファイル",
+          "つないだ本文",
+          "ui-reviewer"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`UI` + ` 案のとおり`（改行を足す）",
+              "`UI` ↵ ` 案のとおり`",
+              "呼ばない"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`UI 案のとおり`",
+              "`UI 案のとおり`",
+              "呼ぶ"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-nested-list",
+      "suite": "select-cases",
+      "name": "未追跡の入れ子リポジトリがあっても、第 1 段に solution-reviewer を出す",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "既存のケースは exit 0 しか見ず、一覧を出し忘れても list と読んでいた。同じ準備で出力の中身まで見る（リンク切れと第 2 段の組を合わせて 4 ケース）",
+      "given": "作業ツリーに `git init` した `nested/` があるリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: solution-reviewer` の行がある（別ケースで `第 2 段: 無し` も確かめる）",
+      "commit": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 544,
+        "end": 557,
+        "text": "# 控えた CLI の結果が、語もパスも当たらない差分の一覧（第 1 段に常に呼ぶ solution-reviewer、第 2 段に 無し）を\n# 出しているかを報告する。exit 0 だけでは、一覧を出し忘れても list と読むため。\n#\n# $1 ケースの前提（「〜があっても、」まで）\nreport_default_list() {\n  report call \"$(stage_one_verdict solution-reviewer)\" \"${1}第 1 段に solution-reviewer を出す\"\n  report 無し \"$(stage_two_verdict)\" \"${1}第 2 段は 無し\"\n}\n\nrepo=\"$(new_repo)\"\ngit init -q \"$repo/nested\"\ncommit_file \"$repo/nested\" inner.md '# inner'\nrun_selection \"$repo\"\nreport_default_list '未追跡の入れ子リポジトリがあっても、'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
     }
   ],
   "impact": {
@@ -2419,7 +2591,8 @@
         "tests": [
           "t-nested",
           "t-dangling",
-          "t-link-outside"
+          "t-link-outside",
+          "t-nested-list"
         ],
         "primers": [
           "fail-stop"
@@ -2461,6 +2634,13 @@
         "tests": [
           "t-uncommitted-body",
           "t-subdir"
+        ]
+      },
+      {
+        "text": "まだ追跡していないファイルの名前や中身の終わり方に関わらず、ほかのファイルの語を取りこぼさず、ファイルをまたいだ語も作らない",
+        "tests": [
+          "t-dash-name",
+          "t-boundary"
         ]
       },
       {
@@ -2697,8 +2877,8 @@
         {
           "path": ".github/scripts/select-reviewers.sh",
           "lineRange": {
-            "start": 169,
-            "end": 172
+            "start": 172,
+            "end": 175
           },
           "text": "一覧を 1 件ずつ配列へ読む",
           "shas": [
@@ -2767,8 +2947,8 @@
         {
           "path": ".github/scripts/select-reviewers.sh",
           "lineRange": {
-            "start": 136,
-            "end": 136
+            "start": 139,
+            "end": 139
           },
           "text": "本文の `git diff --no-renames --no-ext-diff --no-textconv`",
           "shas": [
@@ -2938,7 +3118,7 @@
         },
         {
           "kind": "caution",
-          "text": "未追跡のパスがディレクトリ（入れ子のリポジトリ・worktree）やシンボリックリンクのとき、`cat` は失敗する。これを止める側に入れると、worktree を置いただけで止まる。ディレクトリは何も足さず、リンクはリンク先のパス文字列を足して、git の差分と同じ形にしている。"
+          "text": "未追跡のパスがディレクトリ（入れ子のリポジトリ・worktree）やシンボリックリンクのとき、`cat` は失敗する。これを止める側に入れると、worktree を置いただけで止まる。ディレクトリは何も足さず、リンクはリンク先のパス文字列を足して、git の差分と同じ形にしている。通常ファイルは `cat <\"$1\"` で開き（引数で渡すと `-` という名前を標準入力と読み、外側のループが読む一覧を食う）、末尾に改行を足して次のファイルと語がつながらないようにしている。"
         },
         {
           "kind": "rule",
@@ -2946,7 +3126,7 @@
         },
         {
           "kind": "history",
-          "text": "d70645a で `cat` の失敗も止める側に入れた結果、328fe44 で未追跡の worktree とリンク切れで止まる回帰を直した。over-guard-reviewer が「前の周で止める範囲を広く取りすぎた」と申告した。"
+          "text": "d70645a で `cat` の失敗も止める側に入れた結果、328fe44 で未追跡の worktree とリンク切れで止まる回帰を直した。over-guard-reviewer が「前の周で止める範囲を広く取りすぎた」と申告した。44cc4e8 で Devin の指摘から `-` の名前とファイル境界の 2 件を直した。"
         }
       ],
       "occurrences": [
@@ -2954,7 +3134,7 @@
           "path": ".github/scripts/select-reviewers.sh",
           "lineRange": {
             "start": 119,
-            "end": 145
+            "end": 148
           },
           "text": "`append_untracked_content` から `write_diff_inputs` まで",
           "shas": [
@@ -2964,13 +3144,24 @@
         {
           "path": ".github/scripts/select-reviewers.sh",
           "lineRange": {
-            "start": 154,
-            "end": 167
+            "start": 157,
+            "end": 170
           },
           "text": "一時ディレクトリを作り、`write_diff_inputs` の失敗で止める",
           "shas": [
             "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
             "328fe443684d9db53406a3f52bde9ebf1622226c"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 130,
+            "end": 132
+          },
+          "text": "`cat <\"$1\"` と末尾の改行",
+          "shas": [
+            "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06"
           ]
         }
       ],
@@ -2983,7 +3174,10 @@
         "t-ls-files-fail",
         "t-nested",
         "t-dangling",
-        "t-link-outside"
+        "t-link-outside",
+        "t-dash-name",
+        "t-boundary",
+        "t-nested-list"
       ],
       "flows": [
         "phase6"
