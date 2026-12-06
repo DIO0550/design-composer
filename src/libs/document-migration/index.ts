@@ -126,9 +126,10 @@ function migrateUpTo(
   steps: MigrationSteps,
 ): Result<JsonRecord, DocumentMigrationError> {
   const fileVersion = readFormatVersion(document);
-  const canSkipMigration =
-    !Option.isSome(fileVersion) || fileVersion.value.major >= appVersion.major;
-  if (canSkipMigration) {
+  if (
+    !Option.isSome(fileVersion) ||
+    fileVersion.value.major >= appVersion.major
+  ) {
     return Result.ok(document);
   }
 

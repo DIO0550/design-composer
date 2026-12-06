@@ -215,9 +215,7 @@ function followPropEdits(node: Node, resize: AxisResize): readonly PropEdit[] {
   const props = resolved.value;
   const placement = Placement.absoluteFromProps(props);
   const constraint = Constraint.fromProps(props, resize.axis);
-  const cannotFollowResize =
-    !Option.isSome(placement) || !Option.isSome(constraint);
-  if (cannotFollowResize) {
+  if (!Option.isSome(placement) || !Option.isSome(constraint)) {
     return [];
   }
   const offsetEdit = Placement.followPropEdit(
@@ -751,9 +749,7 @@ function nodePositionPropEdits(
   position: Option<Offset>,
 ): readonly PropEdit[] {
   const current = DesignDocument.childPlacementOf(document, name);
-  const lacksPositionComparison =
-    !Option.isSome(position) || !Option.isSome(current);
-  if (lacksPositionComparison) {
+  if (!Option.isSome(position) || !Option.isSome(current)) {
     return [];
   }
   const stayedAt = Placement.offset(current.value.placement);

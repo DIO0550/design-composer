@@ -613,8 +613,7 @@ export const Json = {
    *   空のオブジェクト（空文字・`0`・`false` は空とみなさず出す）
    */
   nonEmptyField(key: string, value: JsonValue | undefined): JsonObject {
-    const isOmittedField = value === undefined || isEmpty(value);
-    if (isOmittedField) {
+    if (value === undefined || isEmpty(value)) {
       return {};
     }
     return { [key]: value };

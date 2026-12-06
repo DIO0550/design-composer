@@ -1,5 +1,7 @@
 import ts from "typescript";
 
+const MaxInlineOperators = 1;
+
 function wrapsCondition(expression) {
   return (
     ts.isParenthesizedExpression(expression) ||
@@ -22,18 +24,31 @@ function unwrapCondition(expression) {
   return expression;
 }
 
-export function reportCompoundIfViolation(node, report) {
-  if (!ts.isIfStatement(node)) {
-    return;
-  }
-  const condition = unwrapCondition(node.expression);
+function forEachLogicalOperator(expression, visit) {
+  const condition = unwrapCondition(expression);
   if (!ts.isBinaryExpression(condition)) {
     return;
   }
   const operator = condition.operatorToken;
-  const isCompound =
+  const isLogical =
     operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;
-  if (isCompound) {
-    report(operator, "if の複合条件には名前を付けてください。");
+  if (!isLogical) {
+    return;
   }
+  forEachLogicalOperator(condition.left, visit);
+  visit(operator);
+  forEachLogicalOperator(condition.right, visit);
+}
+
+export function reportCompoundIfViolation(node, report) {
+  if (!ts.isIfStatement(node)) {
+    return;
+  }
+  let operatorCount = 0;
+  forEachLogicalOperator(node.expression, (operator) => {
+    operatorCount += 1;
+    if (operatorCount === MaxInlineOperators + 1) {
+      report(operator, `if に直書きする && / || は合計 ${MaxInlineOperators} 個までです。条件に名前を付けてください。`);
+    }
+  });
 }

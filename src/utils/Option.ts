@@ -129,8 +129,7 @@ export const Option = {
     other: Option<T>,
     equalsValue: (value: T, otherValue: T) => boolean,
   ): boolean {
-    const bothHaveValue = option[SomeTag] && other[SomeTag];
-    if (bothHaveValue) {
+    if (option[SomeTag] && other[SomeTag]) {
       return equalsValue(option.value, other.value);
     }
     return option[SomeTag] === other[SomeTag];

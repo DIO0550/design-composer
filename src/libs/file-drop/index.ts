@@ -29,9 +29,7 @@ function toDroppedPaths(payload: unknown): Option<readonly FilePath[]> {
     return Option.none;
   }
   const { paths } = payload;
-  const hasInvalidPaths =
-    !Array.isArray(paths) || !paths.every((p) => typeof p === "string");
-  if (hasInvalidPaths) {
+  if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
     return Option.none;
   }
   const filePaths = paths.flatMap((path) => {

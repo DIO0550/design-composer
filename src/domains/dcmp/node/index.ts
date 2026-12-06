@@ -578,9 +578,7 @@ export const Node = {
     root: T,
   ): T {
     const refOwnProps = Node.refOwnPropsOf(node);
-    const canReuseRoot =
-      root.props === undefined && Object.keys(refOwnProps).length === 0;
-    if (canReuseRoot) {
+    if (root.props === undefined && Object.keys(refOwnProps).length === 0) {
       return root;
     }
     const cleared = Props.apply(
