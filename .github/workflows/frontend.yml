@@ -53,8 +53,8 @@ jobs:
       - name: 仮引数の上限の判定表
         run: node .github/scripts/check-max-params-cases.mjs
 
-      - name: if の複合条件の判定表
-        run: node .github/scripts/check-compound-if-cases.mjs
+      - name: if 文の判定表
+        run: node .github/scripts/check-if-statement-cases.mjs
 
       # 実物の oxlint を node_modules から呼ぶので、依存を入れない rules-check ではなくここに置く
       # (.claude/hooks/README.md「判定表をどの層へ置くか」)。

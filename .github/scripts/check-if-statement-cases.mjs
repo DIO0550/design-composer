@@ -9,9 +9,10 @@ import { fileURLToPath } from "node:url";
 const LintRunner = fileURLToPath(new URL("./run-lint.mjs", import.meta.url));
 const SelectedPath = "oxlint input.ts";
 const CompoundMessage = "if に直書きする && / || は合計 1 個までです。条件に名前を付けてください。";
+const ElseIfMessage = "else if は使わないでください。";
 
 function lintFixture(context, sources) {
-  const root = mkdtempSync(join(tmpdir(), "compound-if-cases-"));
+  const root = mkdtempSync(join(tmpdir(), "if-statement-cases-"));
   context.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(join(root, SelectedPath), "export const selected = true;");
   for (const [path, source] of Object.entries(sources)) {
@@ -28,17 +29,19 @@ function lintFixture(context, sources) {
   return result;
 }
 
-function assertCompoundLocations(result, locations) {
+function assertDiagnostics(result, diagnostics) {
   assert.equal(result.status, 1, result.stderr);
-  assert.deepEqual(result.stderr.trim().split("\n"), locations.map((location) => `${location}: ${CompoundMessage}`));
+  assert.deepEqual(result.stderr.trim().split("\n"), diagnostics);
 }
 
-test("if・else if と else 内の if は 2 個目の演算子を指して各 1 件で止まる", (context) => {
+function assertCompoundLocations(result, locations) {
+  assertDiagnostics(result, locations.map((location) => `${location}: ${CompoundMessage}`));
+}
+
+test("if と else ブロック内の if は 2 個目の演算子を指して各 1 件で止まる", (context) => {
   const source = [
     "if (a && b && c) {",
     "  work();",
-    "} else if (d || e || f) {",
-    "  retry();",
     "} else {",
     "  if (",
     "    g || h",
@@ -49,7 +52,47 @@ test("if・else if と else 内の if は 2 個目の演算子を指して各 1 
     "}",
   ].join("\n");
   const result = lintFixture(context, { "src/branches.ts": source });
-  assertCompoundLocations(result, ["src/branches.ts:1:12", "src/branches.ts:3:19", "src/branches.ts:8:5"]);
+  assertCompoundLocations(result, ["src/branches.ts:1:12", "src/branches.ts:6:5"]);
+});
+
+test("else if の連鎖は条件の演算子の数にかかわらず、各 if の位置で 1 件ずつ止まる", (context) => {
+  const source = [
+    "if (a) {} else if (b) {}",
+    "else if (c && d) {}",
+    "else if (e || f || g) {",
+    "  if (g && h && i) {}",
+    "}",
+  ].join("\n");
+  const result = lintFixture(context, { "src/chain.ts": source });
+  assertDiagnostics(result, [
+    `src/chain.ts:1:16: ${ElseIfMessage}`,
+    `src/chain.ts:2:6: ${ElseIfMessage}`,
+    `src/chain.ts:3:6: ${ElseIfMessage}`,
+    `src/chain.ts:4:14: ${CompoundMessage}`,
+  ]);
+});
+
+test("else と if がコメントや改行で離れていても if の位置で止まる", (context) => {
+  const source = [
+    "if (active) {}",
+    "else /* 次の候補 */",
+    "  // 別の判定へ",
+    "  if (ready) {}",
+  ].join("\n");
+  const result = lintFixture(context, { "src/commented.ts": source });
+  assertDiagnostics(result, [`src/commented.ts:4:3: ${ElseIfMessage}`]);
+});
+
+test("else ブロック、then の中、同じ階層にある独立した if は通る", (context) => {
+  const source = [
+    "if (a) { if (b) {} } else { if (c && d) {} }",
+    "if (a) if (b || c) {}",
+    "if (e) {}",
+    "if (f) {} else { work(); }",
+  ].join("\n");
+  const result = lintFixture(context, { "src/independent.ts": source });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
 });
 
 test("左右の括弧や優先順位にかかわらず、混在する演算子をソース順で数える", (context) => {
@@ -94,7 +137,7 @@ test("単独条件・名前付きの条件・直接の演算子 1 個までは�
     "if (a && b) {}",
     "if (a || b) {}",
     "if ((a && b)) {}",
-    "if (!(a || b)) {} else if (c && d) {}",
+    "if (!(a || b)) {}",
   ].join("\n");
   const result = lintFixture(context, { "src/single.ts": source });
   assert.equal(result.status, 0, result.stderr);
@@ -135,7 +178,7 @@ test("4 種類の拡張子とテスト配下を調べ、src 外と TypeScript �
     "src/syntax.ts",
     "src/view.tsx",
   ];
-  const source = "if (a && b && c) {}";
+  const source = "if (a && b && c) {} else if (ready) {}";
   const sources = Object.fromEntries(paths.map((path) => [path, source]));
   const result = lintFixture(context, {
     ...sources,
@@ -145,21 +188,25 @@ test("4 種類の拡張子とテスト配下を調べ、src 外と TypeScript �
     "src/outside.mjs": source,
     "src/outside.cjs": source,
   });
-  assertCompoundLocations(result, paths.map((path) => `${path}:1:12`));
+  assertDiagnostics(result, paths.flatMap((path) => [
+    `${path}:1:12: ${CompoundMessage}`,
+    `${path}:1:26: ${ElseIfMessage}`,
+  ]));
 });
 
-test("不正な TypeScript は複合条件の違反とは別の終了コードになる", (context) => {
+test("不正な TypeScript は if 文の違反とは別の終了コードになる", (context) => {
   const result = lintFixture(context, { "src/broken.ts": "export function broken(" });
   assert.equal(result.status, 2, result.stderr);
   assert.match(result.stderr, /^src\/broken\.ts:1:\d+: 構文エラー TS\d+:/);
   assert.ok(!result.stderr.includes(CompoundMessage));
+  assert.ok(!result.stderr.includes(ElseIfMessage));
 });
 
-test("lint は oxlint に指定ファイルと JSON 指定を渡し、両方の構文違反を報告する", (context) => {
+test("lint は oxlint に指定ファイルと JSON 指定を渡し、仮引数と if 文の違反を報告する", (context) => {
   const result = lintFixture(context, {
     ".oxlintrc.json": JSON.stringify({ rules: { curly: ["error", "all"] } }),
     "unselected.js": "if (ready) work();",
-    "src/mixed.ts": "function use(a, b, c, d) { if (a && b || c) {} }",
+    "src/mixed.ts": "function use(a, b, c, d) { if (a && b || c) {} else if (ready) {} }",
   });
   assert.equal(result.status, 1, result.stderr);
   const report = JSON.parse(result.stdout);
@@ -168,5 +215,6 @@ test("lint は oxlint に指定ファイルと JSON 指定を渡し、両方の�
   assert.deepEqual(result.stderr.trim().split("\n"), [
     "src/mixed.ts:1:23: 仮引数は最大 3 つまでです。",
     `src/mixed.ts:1:39: ${CompoundMessage}`,
+    `src/mixed.ts:1:53: ${ElseIfMessage}`,
   ]);
 });

@@ -30,11 +30,11 @@ function diagnosticsFor(source, rules) {
   const report = (location, message) => {
     diagnostics.push(diagnosticAt(source, location.getStart(source), message));
   };
-  function visit(node) {
+  function visit(node, parent) {
     for (const rule of rules) {
-      rule(node, report);
+      rule(node, report, parent);
     }
-    ts.forEachChild(node, visit);
+    ts.forEachChild(node, (child) => visit(child, node));
   }
   visit(source);
   return diagnostics;

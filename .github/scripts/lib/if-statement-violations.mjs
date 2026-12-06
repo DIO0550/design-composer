@@ -40,8 +40,14 @@ function forEachLogicalOperator(expression, visit) {
   forEachLogicalOperator(condition.right, visit);
 }
 
-export function reportCompoundIfViolation(node, report) {
+export function reportIfStatementViolation(node, report, parent) {
   if (!ts.isIfStatement(node)) {
+    return;
+  }
+  const isElseIf =
+    parent !== undefined && ts.isIfStatement(parent) && parent.elseStatement === node;
+  if (isElseIf) {
+    report(node, "else if は使わないでください。");
     return;
   }
   let operatorCount = 0;

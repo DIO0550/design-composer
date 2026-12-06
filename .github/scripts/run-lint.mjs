@@ -23,9 +23,9 @@ async function main(args) {
   }
   const { runTypeScriptSyntaxCheck } = await import("./lib/typescript-syntax-check.mjs");
   const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import("./lib/max-params-violations.mjs");
-  const { reportCompoundIfViolation } = await import("./lib/compound-if-violations.mjs");
+  const { reportIfStatementViolation } = await import("./lib/if-statement-violations.mjs");
   process.exitCode = runTypeScriptSyntaxCheck(
-    [reportMaxParamsViolation, reportCompoundIfViolation],
+    [reportMaxParamsViolation, reportIfStatementViolation],
     MaxParamsFailureLabel,
   );
 }

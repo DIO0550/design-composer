@@ -25,7 +25,7 @@ run_check "typecheck" pnpm run typecheck
 run_check "lint" pnpm run lint
 run_check "biome" pnpm exec biome check
 run_check "仮引数の上限の判定表" node .github/scripts/check-max-params-cases.mjs
-run_check "if の複合条件の判定表" node .github/scripts/check-compound-if-cases.mjs
+run_check "if 文の判定表" node .github/scripts/check-if-statement-cases.mjs
 # .oxlintrc.json の判定表。node_modules の oxlint を呼ぶので、ここに置く。
 run_check "oxlint の設定の判定表" bash .github/scripts/oxlint-config-cases.sh
 resume_checks
