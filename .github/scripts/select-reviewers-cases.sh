@@ -529,4 +529,36 @@ commit_file "$repo" src/base.ts 'export const base = 2;'
 PATH="$(new_failing_git_dir ls-files):$PATH" run_selection "$repo"
 report stop "$(run_verdict)" '未追跡ファイルの一覧の取得に失敗したら一覧を出さず 0 以外で終わる'
 
+repo="$(new_repo)"
+put_file "$repo" - 'x'
+put_file "$repo" docs/new.md 'UI 案のとおり'
+run_selection "$repo"
+report call "$(stage_one_verdict ui-reviewer)" '`-` という名前の未追跡ファイルがあっても、後続の未追跡ファイルの UI 案で ui-reviewer を呼ぶ'
+
+repo="$(new_repo)"
+printf '%s' 'UI' >"$repo/docs/a.md"
+put_file "$repo" docs/b.md ' 案のとおり'
+run_selection "$repo"
+report skip "$(stage_one_verdict ui-reviewer)" '改行で終わらない未追跡ファイルの末尾と次のファイルの先頭で語がつながっても ui-reviewer を呼ばない'
+
+# 控えた CLI の結果が、語もパスも当たらない差分の一覧（第 1 段に常に呼ぶ solution-reviewer、第 2 段に 無し）を
+# 出しているかを報告する。exit 0 だけでは、一覧を出し忘れても list と読むため。
+#
+# $1 ケースの前提（「〜があっても、」まで）
+report_default_list() {
+  report call "$(stage_one_verdict solution-reviewer)" "${1}第 1 段に solution-reviewer を出す"
+  report 無し "$(stage_two_verdict)" "${1}第 2 段は 無し"
+}
+
+repo="$(new_repo)"
+git init -q "$repo/nested"
+commit_file "$repo/nested" inner.md '# inner'
+run_selection "$repo"
+report_default_list '未追跡の入れ子リポジトリがあっても、'
+
+repo="$(new_repo)"
+ln -s missing-target "$repo/docs/dangling"
+run_selection "$repo"
+report_default_list 'リンク切れの未追跡シンボリックリンクがあっても、'
+
 exit "$cases_failed"
