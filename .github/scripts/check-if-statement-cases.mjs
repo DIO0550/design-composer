@@ -11,6 +11,10 @@ const SelectedPath = "oxlint input.ts";
 const CompoundMessage = "if に直書きする && / || は合計 1 個までです。条件に名前を付けてください。";
 const ElseIfMessage = "else if は使わないでください。";
 
+function logicalChain(operatorCount) {
+  return Array.from({ length: operatorCount + 1 }, () => "ready").join(" && ");
+}
+
 function lintFixture(context, sources) {
   const root = mkdtempSync(join(tmpdir(), "if-statement-cases-"));
   context.after(() => rmSync(root, { recursive: true, force: true }));
@@ -104,6 +108,22 @@ test("左右の括弧や優先順位にかかわらず、混在する演算子�
   ].join("\n");
   const result = lintFixture(context, { "src/grouped.ts": source });
   assertCompoundLocations(result, ["src/grouped.ts:1:14", "src/grouped.ts:2:13", "src/grouped.ts:3:12", "src/grouped.ts:4:14"]);
+});
+
+test("&& が 1800 個ある変数の初期化式は検査エラーにならない", (context) => {
+  const result = lintFixture(context, { "src/deep-initializer.ts": `const selected = ${logicalChain(1800)};` });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+});
+
+test("&& が 12500 個ある if も 2 個目の演算子だけを指す", (context) => {
+  const result = lintFixture(context, { "src/deep-if.ts": `if (${logicalChain(12500)}) {}` });
+  assertCompoundLocations(result, ["src/deep-if.ts:1:20"]);
+});
+
+test("非 null アサーションが 12500 個重なる if も 2 個目の演算子だけを指す", (context) => {
+  const result = lintFixture(context, { "src/deep-wrapper.ts": `if ((a && b && c)${"!".repeat(12500)}) {}` });
+  assertCompoundLocations(result, ["src/deep-wrapper.ts:1:13"]);
 });
 
 test("括弧・否定・型だけのラッパーで囲んでも複合条件は止まる", (context) => {

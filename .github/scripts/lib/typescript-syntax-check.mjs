@@ -30,13 +30,22 @@ function diagnosticsFor(source, rules) {
   const report = (location, message) => {
     diagnostics.push(diagnosticAt(source, location.getStart(source), message));
   };
-  function visit(node, parent) {
+  const pending = [{ node: source, parent: undefined }];
+  const children = [];
+  const collectChild = (child) => {
+    children.push(child);
+  };
+  while (pending.length > 0) {
+    const { node, parent } = pending.pop();
     for (const rule of rules) {
       rule(node, report, parent);
     }
-    ts.forEachChild(node, (child) => visit(child, node));
+    ts.forEachChild(node, collectChild);
+    for (let index = children.length - 1; index >= 0; index -= 1) {
+      pending.push({ node: children[index], parent: node });
+    }
+    children.length = 0;
   }
-  visit(source);
   return diagnostics;
 }
 

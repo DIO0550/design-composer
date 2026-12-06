@@ -14,30 +14,46 @@ function wrapsCondition(expression) {
 }
 
 function unwrapCondition(expression) {
-  if (wrapsCondition(expression)) {
-    return unwrapCondition(expression.expression);
+  let condition = expression;
+  while (true) {
+    if (wrapsCondition(condition)) {
+      condition = condition.expression;
+      continue;
+    }
+    const isNegation = ts.isPrefixUnaryExpression(condition) && condition.operator === ts.SyntaxKind.ExclamationToken;
+    if (!isNegation) {
+      return condition;
+    }
+    condition = condition.operand;
   }
-  const isNegation = ts.isPrefixUnaryExpression(expression) && expression.operator === ts.SyntaxKind.ExclamationToken;
-  if (isNegation) {
-    return unwrapCondition(expression.operand);
-  }
-  return expression;
 }
 
-function forEachLogicalOperator(expression, visit) {
-  const condition = unwrapCondition(expression);
-  if (!ts.isBinaryExpression(condition)) {
-    return;
+function isLogicalJoin(operator) {
+  return operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;
+}
+
+function reportExcessLogicalJoin(expression, report) {
+  const pending = [expression];
+  let operatorCount = 0;
+  while (pending.length > 0) {
+    const node = pending.pop();
+    if (isLogicalJoin(node)) {
+      operatorCount += 1;
+      if (operatorCount === MaxInlineOperators + 1) {
+        report(node, `if に直書きする && / || は合計 ${MaxInlineOperators} 個までです。条件に名前を付けてください。`);
+        return;
+      }
+      continue;
+    }
+    const condition = unwrapCondition(node);
+    if (!ts.isBinaryExpression(condition)) {
+      continue;
+    }
+    const operator = condition.operatorToken;
+    if (isLogicalJoin(operator)) {
+      pending.push(condition.right, operator, condition.left);
+    }
   }
-  const operator = condition.operatorToken;
-  const isLogical =
-    operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;
-  if (!isLogical) {
-    return;
-  }
-  forEachLogicalOperator(condition.left, visit);
-  visit(operator);
-  forEachLogicalOperator(condition.right, visit);
 }
 
 export function reportIfStatementViolation(node, report, parent) {
@@ -50,11 +66,5 @@ export function reportIfStatementViolation(node, report, parent) {
     report(node, "else if は使わないでください。");
     return;
   }
-  let operatorCount = 0;
-  forEachLogicalOperator(node.expression, (operator) => {
-    operatorCount += 1;
-    if (operatorCount === MaxInlineOperators + 1) {
-      report(operator, `if に直書きする && / || は合計 ${MaxInlineOperators} 個までです。条件に名前を付けてください。`);
-    }
-  });
+  reportExcessLogicalJoin(node.expression, report);
 }
