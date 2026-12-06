@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1562,
+      "title": "♻️ [Refactoring]: #1550 if の組んだ条件を関数とガード分割へ置き換え、lint で止める"
+    },
+    {
       "pr": 1561,
       "title": "✨ [New Feature]: #1556 フェーズ 6 のレビューエージェントを差分から選ぶ CLI を足す"
     },
