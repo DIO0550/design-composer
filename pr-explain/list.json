@@ -3,7 +3,7 @@
   "pages": [
     {
       "pr": 1555,
-      "title": "♻️ [Refactoring]: #1550 if の論理演算子を1つまで許可する"
+      "title": "♻️ [Refactoring]: #1550 if の複合条件と else if を lint で検査する"
     },
     {
       "pr": 1554,
