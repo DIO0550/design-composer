@@ -1,0 +1,3249 @@
+{
+  "version": 1,
+  "pr": 1561,
+  "sha": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+  "issue": 1556,
+  "overview": {
+    "title": "差分からフェーズ 6 のレビューエージェントを選ぶ CLI",
+    "lead": "`implementation-flow` フェーズ 6 で呼ぶレビューエージェントを、`bash .github/scripts/select-reviewers.sh` の 1 コマンドで出せるようにした。SKILL.md の呼ぶ条件の表は人が読む規範として残し、CLI の同じ綴りの表との一致を判定表 `select-reviewers-cases.sh`（75 ケース）が pre-push と CI で照合する。",
+    "before": [
+      {
+        "text": "フェーズ 6 を進めるセッションは、SKILL.md のコマンド塊（`git merge-base` → 変更一覧 → `grep -ciE` の件数）を写して走らせ、件数を表と目で突き合わせていた",
+        "message": "hand-extract"
+      },
+      {
+        "text": "`origin/main` が無いと `git diff \"\"` がエラーを出しつつ、変更一覧は空・語の件数は 0 と出ていた",
+        "message": "hand-extract"
+      },
+      {
+        "text": "SKILL.md の表を直しても、その表を機械で確かめるものは無かった"
+      }
+    ],
+    "after": [
+      {
+        "text": "`select-reviewers.sh` が `第 1 段: <エージェント>` の行と `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行を出す",
+        "message": "run-select"
+      },
+      {
+        "text": "見る範囲は `origin/main` との共通祖先から作業ツリーまで（コミット前の変更・未追跡ファイルを含む）。語は大文字・小文字を区別しない",
+        "message": "diff-body"
+      },
+      {
+        "text": "共通祖先・差分・本文のどれかを取れないと、一覧を出さず標準エラーに理由を出して exit 1 で終わる",
+        "message": "merge-base"
+      },
+      {
+        "text": "未追跡の入れ子リポジトリ（worktree）やシンボリックリンクがあっても止まらない（中身なし / リンク先のパス文字列として扱う）",
+        "message": "untracked"
+      },
+      {
+        "text": "SKILL.md の表と CLI の `reviewer_conditions` / `executed_code_paths` が食い違うと、push 前検査と CI の判定表が落ちる",
+        "message": "cases-read-skill"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "表の読み取り規則",
+        "text": "判定表は SKILL.md の表を「、または」でパスと語に分け、「2 段目」で段 2、「（」以降を捨てて読む。表の書き方を変えると件数か条件の不一致で落ちる",
+        "go": {
+          "kind": "callBox",
+          "id": "skill-conditions"
+        }
+      },
+      {
+        "title": "パス条件の 4 規則",
+        "text": "`/` 終わりは前方一致、`*` を含むと同じディレクトリでファイル名だけ glob、`.` 始まりで `/` を含まないと拡張子、それ以外は完全一致",
+        "go": {
+          "kind": "callBox",
+          "id": "path-matches"
+        }
+      },
+      {
+        "title": "失敗時の停止",
+        "text": "取得に失敗したまま `第 2 段: 無し` と exit 0 で出すと、正当に対象外のときと見分けられず test-reviewer を飛ばす",
+        "go": {
+          "kind": "feature",
+          "id": "stop-on-failure"
+        }
+      },
+      {
+        "title": "未追跡のディレクトリとリンク",
+        "text": "止める範囲を広げた修正が worktree で止まる回帰を生み、git と同じ扱いへ戻した箇所",
+        "go": {
+          "kind": "callBox",
+          "id": "append-untracked"
+        }
+      },
+      {
+        "title": "抽出コマンド塊の削除",
+        "text": "セッションが写して走らせていた手順が CLI の 1 回の呼び出しに置き換わった",
+        "go": {
+          "kind": "stepChange",
+          "flow": "phase6",
+          "stepChange": 2
+        }
+      },
+      {
+        "title": "選定の判定表",
+        "text": "一時リポジトリを 75 回作り、照合とパス・語・差分の範囲・失敗時を確かめる（約 3 秒）",
+        "go": {
+          "kind": "module",
+          "path": ".github/scripts/select-reviewers-cases.sh"
+        }
+      },
+      {
+        "title": "古い基準",
+        "text": "CLI は `origin/main` を fetch しない。追跡ブランチが古いと古い共通祖先を基準にする（置き換え前と同じ。このセッションでも一度踏んだ）",
+        "go": {
+          "kind": "message",
+          "id": "merge-base"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "select",
+      "label": "選定",
+      "role": "変更パスと差分の本文を呼ぶ条件に当て、第 1 段の一覧と第 2 段の要否を出す",
+      "review": [
+        "パス条件の 4 規則が SKILL.md の表の書き方（`src/` は前方一致、`.tsx` は拡張子、`harness/records/*.sh` は直下だけ）と合っているか",
+        "`常に` / `実行されるコード` の綴りを特別扱いする分岐が、表の綴りと一致しているか"
+      ]
+    },
+    {
+      "id": "diff-range",
+      "label": "差分の範囲",
+      "role": "共通祖先から作業ツリーまでの変更パスと本文を、未追跡ファイルを含めて取り出す",
+      "review": [
+        "`--no-renames` / `-z` / `--no-ext-diff --no-textconv` / ルートへの cd のそれぞれに、外すと落ちるケースがあるか",
+        "未追跡の通常ファイル・ディレクトリ・シンボリックリンクの扱いが git の差分の扱いと揃っているか"
+      ]
+    },
+    {
+      "id": "stop-on-failure",
+      "label": "失敗時の停止",
+      "role": "取得に失敗したら一覧を出さず標準エラーに理由を出して exit 1 で終わる",
+      "review": [
+        "失敗を「当たらない」と取り違える経路（パイプの途中・`grep` の exit 2）が残っていないか",
+        "止める範囲が本当の I/O 失敗だけに絞られているか（未追跡の worktree で止まらないか）"
+      ]
+    },
+    {
+      "id": "table-sync",
+      "label": "表の照合",
+      "role": "SKILL.md の表と CLI の条件表を判定表が読み比べ、食い違いを落とす",
+      "review": [
+        "照合が両側 11 件・6 件ちょうどを求め、取り出しが壊れて 0 件どうしで通る形を防いでいるか"
+      ]
+    },
+    {
+      "id": "wiring",
+      "label": "手順と配線",
+      "role": "フェーズ 6 の手順の置き換えと、判定表の pre-push・CI への配線と本数の数え直し",
+      "review": [
+        "SKILL.md の段落が、CLI の doc を正として範囲・失敗条件を重ねて書いていないか",
+        "README の本数（46 / 34 / 29）が実物と合っているか。#1555 と後に入る側で数え直しが要る"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "選定 CLI と判定表、フェーズ 6 の手順、push 前検査と CI の配線"
+    },
+    {
+      "layer": "src-tauri",
+      "role": "判定表がケースの入力に書いたパスを地図が依存として拾ったもの。このファイルは変わっていない"
+    },
+    {
+      "layer": "docs",
+      "role": "判定表がケースの入力に書いたパスを地図が依存として拾ったもの。このファイルは変わっていない"
+    },
+    {
+      "layer": "その他",
+      "role": "判定表がケースの入力に書いたパスを地図が依存として拾ったもの。どれも変わっていない"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/scripts/select-reviewers.sh",
+      "name": "選定 CLI",
+      "role": "差分から第 1 段のエージェント一覧と第 2 段の要否を出す",
+      "feature": "select",
+      "change": "新しく作った（骨組み → 実装 → 失敗時の停止 → 未追跡の扱い）"
+    },
+    {
+      "path": ".github/scripts/select-reviewers-cases.sh",
+      "name": "選定の判定表",
+      "role": "表の照合と、一時リポジトリで差分の形ごとに CLI を走らせる 75 ケース",
+      "feature": "table-sync",
+      "change": "新しく作った（64 件から 75 件へ追加のみ）",
+      "icon": "scan"
+    },
+    {
+      "path": ".claude/skills/implementation-flow/SKILL.md",
+      "name": "フェーズ 6 の手順",
+      "role": "呼ぶ条件の表（人が読む規範）と、CLI の呼び出し方・出力の読み方",
+      "feature": "wiring",
+      "change": "抽出コマンド塊を CLI の呼び出しと同期の案内に置き換えた"
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "push 前検査",
+      "role": "push の前に判定表と検査を 1 本ずつ走らせる",
+      "feature": "wiring",
+      "change": "VRT の比較元の判定表の隣に 1 本足した（46 本）"
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "CI の規約検査",
+      "role": "`rules-check` ジョブで判定表を走らせる",
+      "feature": "wiring",
+      "change": "`rules-check` に 1 ステップ足した"
+    },
+    {
+      "path": ".claude/hooks/lib/cases-report.sh",
+      "name": "判定表の報告部品",
+      "role": "`report` で期待と実際を ok / NG の 1 行で出し、`cases_failed` を立てる",
+      "feature": "table-sync"
+    },
+    {
+      "path": "harness/githooks/README.md",
+      "name": "push 前検査の一覧",
+      "role": "pre-push が呼ぶ検査の表と本数",
+      "feature": "wiring",
+      "change": "46 本・判定表 34 本に数え直し、カテゴリを 1 行足した",
+      "graph": false
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "name": "フックの説明",
+      "role": "共有部品の使い手の本数と、スキルとフックの関わり",
+      "feature": "wiring",
+      "change": "`cases-report.sh` の使い手 29 本・判定表 34 本・pre-push 46 本に数え直した",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "session",
+      "label": "フェーズ 6 を進めるセッション",
+      "role": "差分から呼ぶエージェントを決め、並列に起動する"
+    },
+    {
+      "id": "git",
+      "label": "git リポジトリ",
+      "role": "共通祖先・変更パス・差分の本文・未追跡ファイルの一覧を返す",
+      "icon": "store"
+    },
+    {
+      "id": "reviewers",
+      "label": "レビューエージェント",
+      "role": "第 1 段は観点別に並列、第 2 段は test-reviewer が単独でミューテーションを行う",
+      "icon": "scan"
+    },
+    {
+      "id": "temp-repo",
+      "label": "一時リポジトリ",
+      "role": "判定表がケースごとに作る、main と feat ブランチと `origin/main` を持つ使い捨てのリポジトリ",
+      "icon": "store",
+      "status": "added"
+    }
+  ],
+  "messages": [
+    {
+      "id": "read-phase6",
+      "from": "session",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "kind": "qry",
+      "name": "フェーズ 6 の振り分け方を読む",
+      "code": "implementation-flow SKILL.md「フェーズ 6」",
+      "via": "file",
+      "returns": "呼ぶ条件の表と CLI の呼び出し方",
+      "status": "changed"
+    },
+    {
+      "id": "hand-extract",
+      "from": "session",
+      "to": "git",
+      "kind": "qry",
+      "name": "抽出コマンドで変更と語の件数を数える",
+      "code": "base=$(git merge-base origin/main HEAD); diff_text | grep -ciE 'innerhtml|url\\('",
+      "via": "exec",
+      "returns": "変更パスの一覧と語ごとの件数",
+      "status": "removed"
+    },
+    {
+      "id": "run-select",
+      "from": "session",
+      "to": ".github/scripts/select-reviewers.sh",
+      "kind": "qry",
+      "name": "選定 CLI を走らせる",
+      "code": "bash .github/scripts/select-reviewers.sh",
+      "via": "exec",
+      "returns": "`第 1 段: <エージェント>` の行と `第 2 段: test-reviewer|無し` の 1 行（失敗時は一覧なしで exit 1）",
+      "status": "added"
+    },
+    {
+      "id": "merge-base",
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "git",
+      "kind": "qry",
+      "name": "共通祖先を取る",
+      "code": "git merge-base origin/main HEAD",
+      "via": "exec",
+      "returns": "基準のコミット",
+      "status": "added"
+    },
+    {
+      "id": "untracked",
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "git",
+      "kind": "qry",
+      "name": "未追跡ファイルの一覧を取る",
+      "code": "git ls-files --others --exclude-standard -z",
+      "via": "exec",
+      "returns": "NUL 区切りの未追跡パス（無視したものを除く）",
+      "status": "added"
+    },
+    {
+      "id": "changed-paths",
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "git",
+      "kind": "qry",
+      "name": "変更パスの一覧を取る",
+      "code": "git diff --no-renames --name-only -z \"$base\"",
+      "via": "exec",
+      "returns": "NUL 区切りの変更パス（移したファイルは旧パスと新パスの両方）",
+      "status": "added"
+    },
+    {
+      "id": "diff-body",
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "git",
+      "kind": "qry",
+      "name": "差分の本文を取る",
+      "code": "git diff --no-renames --no-ext-diff --no-textconv \"$base\"",
+      "via": "exec",
+      "returns": "文脈行・消した行を含む素の差分",
+      "status": "added"
+    },
+    {
+      "id": "launch-first",
+      "from": "session",
+      "to": "reviewers",
+      "kind": "cmd",
+      "name": "第 1 段のエージェントを並列に起動する",
+      "code": "第 1 段の一覧のエージェントを同時に起動",
+      "via": "call",
+      "payload": "PR 全体の差分"
+    },
+    {
+      "id": "launch-second",
+      "from": "session",
+      "to": "reviewers",
+      "kind": "cmd",
+      "name": "第 2 段の test-reviewer を起動する",
+      "code": "test-reviewer を単独・フォアグラウンドで起動",
+      "via": "call",
+      "payload": "PR 全体の累積差分"
+    },
+    {
+      "id": "prepush-run",
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "kind": "cmd",
+      "name": "選定の判定表を走らせる",
+      "code": "run_check \"レビューエージェントの選定の判定表\" bash .github/scripts/select-reviewers-cases.sh",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "ci-run",
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "kind": "cmd",
+      "name": "CI で選定の判定表を走らせる",
+      "code": "run: bash .github/scripts/select-reviewers-cases.sh",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "cases-read-skill",
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "kind": "qry",
+      "name": "手順書の表から呼ぶ条件を読む",
+      "code": "grep -E '^\\| `[a-z-]+-reviewer` \\|' \"$skill\"",
+      "via": "file",
+      "returns": "`エージェント|段|パス|語` の 11 行と実行されるコードの 6 綴り",
+      "status": "added"
+    },
+    {
+      "id": "cases-read-cli",
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".github/scripts/select-reviewers.sh",
+      "kind": "qry",
+      "name": "CLI の条件表を読む",
+      "code": "sed -n '/<<.*REVIEWER_CONDITIONS/,/^[[:space:]]*REVIEWER_CONDITIONS$/p' \"$cli\"",
+      "via": "file",
+      "returns": "ヒアドキュメントの 11 行と `executed_code_paths` の中身",
+      "status": "added"
+    },
+    {
+      "id": "cases-make-repo",
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "temp-repo",
+      "kind": "cmd",
+      "name": "一時リポジトリを作る",
+      "code": "repo=\"$(new_repo)\"",
+      "via": "exec",
+      "payload": "既定のファイルとケースのファイル",
+      "status": "added"
+    },
+    {
+      "id": "cases-run",
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".github/scripts/select-reviewers.sh",
+      "kind": "qry",
+      "name": "一時リポジトリの中で CLI を走らせる",
+      "code": "selection_output=\"$(cd \"$1/${2:-.}\" && bash \"$cli\" 2>/dev/null)\"",
+      "via": "exec",
+      "returns": "標準出力と終了コード（`stage_one_verdict` などが call / skip / stop に読み替える）",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "phase6",
+      "label": "フェーズ 6 でレビューエージェントを振り分けるとき",
+      "gist": "コマンド塊を写して件数を目で突き合わせる手順が、CLI の 1 回の呼び出しに置き換わった",
+      "text": "実装の検証（フェーズ 6）の初回に、差分から呼ぶエージェントを決めて並列に起動する。第 2 段の要否は、第 1 段が収束してから CLI を走らせ直した出力で読む。",
+      "steps": [
+        "read-phase6",
+        "run-select",
+        "merge-base",
+        "untracked",
+        "changed-paths",
+        "diff-body",
+        "launch-first",
+        "launch-second"
+      ],
+      "beforeSteps": [
+        "read-phase6",
+        "hand-extract",
+        "launch-first",
+        "launch-second"
+      ],
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "コマンド塊を読んで写す",
+          "afterText": "CLI の呼び出しと出力の読み方を読む",
+          "change": "SKILL.md の 5 行のコマンド塊が 1 段落の案内に変わった。呼ぶ条件の表はそのまま"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 2,
+          "change": "セッションが `merge-base` から `grep -ciE` までを組み立てて走らせる手順が無くなった"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "1 コマンドで一覧と要否を得る",
+          "change": "この PR で足した CLI"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "取れなければ一覧を出さず exit 1",
+          "change": "置き換え前は失敗しても空の一覧と件数 0 が出ていた"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "一時ファイルへ書いてから終了コードを確かめる",
+          "change": "`ls-files | xargs cat` のパイプで失敗が見えない形をやめた"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "`--no-renames` と `-z` で旧パス・非 ASCII 名も拾う",
+          "change": "置き換え前は rename 検出ありで、移したファイルの旧パスを拾えなかった"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "利用者の diff 設定に左右されない本文に語を当てる",
+          "change": "`--no-ext-diff --no-textconv` を付けた",
+          "afterCost": "heavy"
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 7,
+          "afterText": "`第 1 段:` の行のエージェントを起動する"
+        },
+        {
+          "beforeStep": 4,
+          "afterStep": 8,
+          "afterText": "`第 2 段: test-reviewer` のときだけ起動する"
+        }
+      ],
+      "measure": {
+        "what": "セッションが組み立てて走らせるコマンド",
+        "before": "5 行のコマンド塊（共通祖先・変更一覧・本文・語 2 つの件数）",
+        "after": "1 行（`bash .github/scripts/select-reviewers.sh`）"
+      }
+    },
+    {
+      "id": "prepush",
+      "label": "push 前に選定の判定表が走るとき",
+      "gist": "push 前検査と CI が、表の照合と CLI の振る舞いを毎回確かめるようになった",
+      "text": "表または CLI の片方だけを直すと照合のケースが落ち、CLI の当てはめを壊すと一時リポジトリのケースが落ちる。CI の `rules-check` も同じ判定表を走らせる。",
+      "steps": [
+        "prepush-run",
+        "cases-read-skill",
+        "cases-read-cli",
+        "cases-make-repo",
+        "cases-run"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "VRT の比較元の判定表の隣で、飛ばさない区間に置く",
+          "change": "bash と git だけで走るので python3 の有無で飛ばない"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "11 行と 6 綴りちょうどを取り出す",
+          "change": "0 件どうしで通る形を防ぐ"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "エージェントごとに `段|パス|語` を突き合わせる",
+          "change": "食い違えば `NG expected=… got=…`"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "git 設定を切り離した使い捨てのリポジトリを作る",
+          "change": "`GIT_CONFIG_GLOBAL=/dev/null` と存在しない `XDG_CONFIG_HOME` で利用者の設定を読まない"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "差分の形ごとに走らせ、呼ぶ / 呼ばない / 止まるを確かめる",
+          "change": "75 ケースで約 3 秒",
+          "afterCost": "heavy"
+        }
+      ],
+      "measure": {
+        "what": "pre-push が呼ぶ検査",
+        "before": "45 本（判定表 33 本）",
+        "after": "46 本（判定表 34 本）"
+      }
+    }
+  ],
+  "calls": {
+    "gist": "フェーズ 6 の段落が呼ぶものを、抽出コマンド塊から `select-reviewers.sh` 1 本に替え、判定表が CLI と SKILL.md の表の両方を読む",
+    "text": "変更前は SKILL.md の段落にコマンド塊があり、セッションがそれを写して走らせていた。変更後は段落が CLI を呼ばせ、CLI は `write_diff_inputs` で一時ファイルを書いてから `reviewer_conditions` の行ごとに `condition_matches` で当てる。判定表は SKILL.md の表と CLI のヒアドキュメントを読み比べ、一時リポジトリの中で CLI を走らせる。",
+    "review": [
+      "`write_diff_inputs` の 3 関数のどれが失敗しても `if ! write_diff_inputs` で止まるか",
+      "`any_word_matches` が `grep` の exit 2 を「当たらない」と取り違えず止まるか"
+    ],
+    "boxes": [
+      {
+        "id": "phase6-para",
+        "name": "フェーズ 6 の当てはめの段落",
+        "role": "パスと語の当てはめ方をセッションに案内する",
+        "module": ".claude/skills/implementation-flow/SKILL.md",
+        "status": "changed",
+        "was": "コマンド塊を写して走らせ、件数が 0 なら当たらないと読ませていた",
+        "now": "CLI を呼ばせ、`第 1 段:` / `第 2 段:` の読み方と、表を変えるときの同期先を案内する"
+      },
+      {
+        "id": "extract-block",
+        "name": "抽出コマンド塊",
+        "role": "共通祖先・変更一覧・本文・語の件数を出すコマンド",
+        "module": ".claude/skills/implementation-flow/SKILL.md",
+        "status": "removed",
+        "was": "`git merge-base` → `git diff --name-only` + `ls-files` → `grep -ciE` の 5 行"
+      },
+      {
+        "id": "cli-main",
+        "name": "select-reviewers.sh 本体",
+        "role": "ルートへ移り、共通祖先を取り、一時ファイルを書いて判定し、一覧を出す",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "すべて判定してから `printf` で一覧を出す。途中で止まったら何も出さない"
+      },
+      {
+        "id": "executed-code-paths",
+        "name": "executed_code_paths",
+        "role": "「実行されるコード」が指す 6 つのパス条件",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "SKILL.md の段落と同じ綴りで持つ"
+      },
+      {
+        "id": "reviewer-conditions",
+        "name": "reviewer_conditions",
+        "role": "11 エージェントの呼ぶ条件を `エージェント|段|パス|語` で出す",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "ヒアドキュメント `REVIEWER_CONDITIONS` で SKILL.md の表と同じ綴りを持つ。実行時に SKILL.md は読まない"
+      },
+      {
+        "id": "condition-matches",
+        "name": "condition_matches",
+        "role": "1 行の呼ぶ条件に差分が当たるか",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`常に` なら即当たり、`実行されるコード` は `executed_code_paths` に置き換え、パス → 語の順に見る"
+      },
+      {
+        "id": "any-path-matches",
+        "name": "any_path_matches",
+        "role": "変更パスのどれかがパス条件のどれかに当たるか",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "パス条件 × 変更パスの二重ループで最初の一致で返す"
+      },
+      {
+        "id": "path-matches",
+        "name": "path_matches",
+        "role": "変更パス 1 つがパス条件 1 つに当たるか",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`case` で 4 規則（前方一致・同ディレクトリの glob・拡張子・完全一致）に振り分ける"
+      },
+      {
+        "id": "glob-same-dir",
+        "name": "glob_matches_in_same_dir",
+        "role": "ディレクトリ部分が一致し、ファイル名だけが glob に当たるか",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`harness/records/*.sh` が `harness/records/a/b.sh` に当たらないようにする（d70645a で `file_name_glob_matches` から改名）"
+      },
+      {
+        "id": "any-word-matches",
+        "name": "any_word_matches",
+        "role": "差分の本文が `/` 区切りの語のどれかを含むか",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`grep -qiF` の 0 は当たり、1 は次の語、それ以外は一覧を出さず exit 1"
+      },
+      {
+        "id": "write-diff-inputs",
+        "name": "write_diff_inputs",
+        "role": "判定に使う 3 つの一時ファイルを書く",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "未追跡の一覧 → 変更パス → 本文の順に `&&` でつなぐ"
+      },
+      {
+        "id": "write-untracked",
+        "name": "write_untracked_list",
+        "role": "未追跡ファイルの一覧を NUL 区切りで書く",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`git ls-files --others --exclude-standard -z` の出力をファイルへ書く"
+      },
+      {
+        "id": "write-paths",
+        "name": "write_changed_paths",
+        "role": "変更パスの一覧を NUL 区切りで書く",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`git diff --no-renames --name-only -z` と未追跡の一覧をつなぐ"
+      },
+      {
+        "id": "write-body",
+        "name": "write_diff_text",
+        "role": "語を当てる本文を書く",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "`git diff --no-renames --no-ext-diff --no-textconv` に未追跡の中身を足す"
+      },
+      {
+        "id": "append-untracked",
+        "name": "append_untracked_content",
+        "role": "未追跡のパス 1 つの中身を本文へ足す",
+        "module": ".github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "リンクはリンク先のパス文字列、ディレクトリは何も足さず、通常ファイルだけ `cat` する"
+      },
+      {
+        "id": "run-check",
+        "name": "run_check",
+        "role": "pre-push の検査 1 本を走らせて結果を数える",
+        "module": "harness/githooks/pre-push",
+        "now": "既存の関数。この PR で呼ぶ検査が 1 本増えた"
+      },
+      {
+        "id": "cases-main",
+        "name": "select-reviewers-cases.sh 本体",
+        "role": "照合のケースと、一時リポジトリで CLI を走らせるケースを並べる",
+        "module": ".github/scripts/select-reviewers-cases.sh",
+        "status": "added",
+        "now": "75 ケースを `report` で 1 行ずつ出し、最後に `exit \"$cases_failed\"`"
+      },
+      {
+        "id": "skill-conditions",
+        "name": "skill_conditions",
+        "role": "SKILL.md の表を `エージェント|段|パス|語` に直す",
+        "module": ".github/scripts/select-reviewers-cases.sh",
+        "status": "added",
+        "now": "「、または」でパスと語を分け、「2 段目」で段 2、backtick 語が無ければ「（」と「。」の前を綴りのまま置く"
+      },
+      {
+        "id": "cli-conditions",
+        "name": "cli_conditions",
+        "role": "CLI のヒアドキュメントの中身を取り出す",
+        "module": ".github/scripts/select-reviewers-cases.sh",
+        "status": "added",
+        "now": "CLI を実行せず `sed` でソースから読む"
+      },
+      {
+        "id": "run-selection",
+        "name": "run_selection",
+        "role": "一時リポジトリの中で CLI を走らせて出力と終了コードを控える",
+        "module": ".github/scripts/select-reviewers-cases.sh",
+        "status": "added",
+        "now": "サブディレクトリを指定すればそこから走らせる"
+      },
+      {
+        "id": "failing-git",
+        "name": "new_failing_git_dir",
+        "role": "指定した形の git だけを失敗させるスタブを置く",
+        "module": ".github/scripts/select-reviewers-cases.sh",
+        "status": "added",
+        "now": "`all` / `body` / `name-only` / `ls-files` の 4 形（後の 2 つは aaa8bfd で追加）"
+      },
+      {
+        "id": "report",
+        "name": "report",
+        "role": "期待と実際を ok / NG の 1 行で出す",
+        "module": ".claude/hooks/lib/cases-report.sh",
+        "now": "既存の共通部品。変更なし"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-para-cli",
+        "from": "phase6-para",
+        "to": "cli-main",
+        "code": "bash .github/scripts/select-reviewers.sh",
+        "status": "added",
+        "now": "セッションに CLI を 1 回走らせる"
+      },
+      {
+        "id": "e-para-extract",
+        "from": "phase6-para",
+        "to": "extract-block",
+        "code": "base=$(git merge-base origin/main HEAD)",
+        "status": "removed",
+        "was": "コマンド塊をそのまま写して走らせていた"
+      },
+      {
+        "id": "e-main-inputs",
+        "from": "cli-main",
+        "to": "write-diff-inputs",
+        "code": "if ! write_diff_inputs; then",
+        "status": "added",
+        "now": "失敗したら理由を出して exit 1"
+      },
+      {
+        "id": "e-inputs-untracked",
+        "from": "write-diff-inputs",
+        "to": "write-untracked",
+        "code": "write_untracked_list &&",
+        "status": "added",
+        "now": "最初に未追跡の一覧を書く（後の 2 つが読む）"
+      },
+      {
+        "id": "e-inputs-paths",
+        "from": "write-diff-inputs",
+        "to": "write-paths",
+        "code": "write_changed_paths &&",
+        "status": "added",
+        "now": "差分のパスと未追跡の一覧をつなぐ"
+      },
+      {
+        "id": "e-inputs-body",
+        "from": "write-diff-inputs",
+        "to": "write-body",
+        "code": "write_diff_text",
+        "status": "added",
+        "now": "本文を書く"
+      },
+      {
+        "id": "e-body-append",
+        "from": "write-body",
+        "to": "append-untracked",
+        "code": "append_untracked_content \"$path\" || return 1",
+        "status": "added",
+        "now": "未追跡のパスを 1 つずつ足す"
+      },
+      {
+        "id": "e-main-conditions",
+        "from": "cli-main",
+        "to": "reviewer-conditions",
+        "code": "done < <(reviewer_conditions)",
+        "status": "added",
+        "now": "11 行を順に読む"
+      },
+      {
+        "id": "e-main-match",
+        "from": "cli-main",
+        "to": "condition-matches",
+        "code": "condition_matches \"$paths\" \"$words\" || continue",
+        "status": "added",
+        "now": "当たった段 1 は配列へ、段 2 は `second_stage` へ"
+      },
+      {
+        "id": "e-match-executed",
+        "from": "condition-matches",
+        "to": "executed-code-paths",
+        "code": "paths=\"$executed_code_paths\"",
+        "status": "added",
+        "now": "`実行されるコード` の綴りを 6 つのパス条件に置き換える"
+      },
+      {
+        "id": "e-match-paths",
+        "from": "condition-matches",
+        "to": "any-path-matches",
+        "code": "any_path_matches \"$paths\" && return 0",
+        "status": "added",
+        "now": "パスで当たれば語は見ない"
+      },
+      {
+        "id": "e-match-words",
+        "from": "condition-matches",
+        "to": "any-word-matches",
+        "code": "any_word_matches \"$2\"",
+        "status": "added",
+        "now": "パスで当たらなければ語を見る"
+      },
+      {
+        "id": "e-anypath-path",
+        "from": "any-path-matches",
+        "to": "path-matches",
+        "code": "path_matches \"$path\" \"$pattern\" && return 0",
+        "status": "added",
+        "now": "1 組ずつ当てる"
+      },
+      {
+        "id": "e-path-glob",
+        "from": "path-matches",
+        "to": "glob-same-dir",
+        "code": "*'*'*) glob_matches_in_same_dir \"$1\" \"$2\" ;;",
+        "status": "added",
+        "now": "`*` を含む条件だけをここへ渡す"
+      },
+      {
+        "id": "e-prepush-cases",
+        "from": "run-check",
+        "to": "cases-main",
+        "code": "run_check \"レビューエージェントの選定の判定表\" bash .github/scripts/select-reviewers-cases.sh",
+        "status": "added",
+        "now": "push 前に毎回走らせる"
+      },
+      {
+        "id": "e-cases-skill",
+        "from": "cases-main",
+        "to": "skill-conditions",
+        "code": "skill_table=\"$(skill_conditions)\"",
+        "status": "added",
+        "now": "SKILL.md 側の 11 行を取る"
+      },
+      {
+        "id": "e-cases-cli",
+        "from": "cases-main",
+        "to": "cli-conditions",
+        "code": "cli_table=\"$(cli_conditions)\"",
+        "status": "added",
+        "now": "CLI 側の 11 行を取る"
+      },
+      {
+        "id": "e-cases-run",
+        "from": "cases-main",
+        "to": "run-selection",
+        "code": "run_selection \"$repo\"",
+        "status": "added",
+        "now": "ケースごとに作った一時リポジトリで走らせる"
+      },
+      {
+        "id": "e-run-cli",
+        "from": "run-selection",
+        "to": "cli-main",
+        "code": "bash \"$cli\" 2>/dev/null",
+        "status": "added",
+        "now": "標準出力と終了コードだけを控える"
+      },
+      {
+        "id": "e-cases-failing",
+        "from": "cases-main",
+        "to": "failing-git",
+        "code": "PATH=\"$(new_failing_git_dir body):$PATH\" run_selection \"$repo\"",
+        "status": "added",
+        "now": "git の一部だけを失敗させて止まるかを見る"
+      },
+      {
+        "id": "e-cases-report",
+        "from": "cases-main",
+        "to": "report",
+        "code": "report call \"$(stage_one_verdict security-reviewer)\" '…'",
+        "status": "added",
+        "now": "ケースごとに 1 回呼ぶ"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "phase": "prep",
+      "role": "判定表 64 件と、何も出さない骨組みを先に置く",
+      "why": "flow:feature の第 1 工程として、CLI より先に落ちる判定表で仕様を固定した（RED 49 件・骨組みで通る対照 15 件）。この時点では pre-push の「レビューエージェントの選定の判定表」だけが落ちる。",
+      "flows": [
+        "prepush"
+      ],
+      "review": [
+        "一時リポジトリの git 設定を `GIT_CONFIG_GLOBAL=/dev/null` と存在しない `XDG_CONFIG_HOME` で切り離していること（`GIT_CONFIG_GLOBAL` だけだと global ignore が読まれ、未追跡のケースが環境で変わる）",
+        "照合が SKILL.md 側・CLI 側とも 11 件・6 件ちょうどを求め、取り出しが壊れて 0 件どうしで通らないこと",
+        "pre-push の新しい行が `resume_checks` の後（飛ばさない区間）にあること"
+      ],
+      "before": [
+        {
+          "text": "SKILL.md の表を機械で確かめるものは無かった"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表が SKILL.md の表と CLI の表を照合する（骨組みの CLI では照合も挙動も落ちる）",
+          "message": "cases-read-skill"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 25,
+          "end": 30,
+          "text": "利用者の git 設定と global ignore を切り離す。計画検証の第 2 周で、`XDG_CONFIG_HOME` を向け替えないと `$HOME/.config/git/ignore` が読まれると実測した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 39,
+          "end": 59,
+          "text": "SKILL.md の表の読み取り規則。「、または」「2 段目」「（」という表の書き方に依存する"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 108,
+          "end": 111,
+          "text": "件数ちょうどを求める 4 ケース。取り出しが 0 件になっても照合が素通りしないため"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 145,
+          "end": 166,
+          "text": "`new_repo` は渡したファイルを main にコミットしてから `feat` を切る。移動のケースは移す元をここで base に置く"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 1,
+          "end": 10,
+          "text": "doc と `exit 0` だけの骨組み。何も出さないので call を期待するケースが落ちる"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 94,
+          "end": 96,
+          "text": "VRT の比較元の判定表の隣。bash と git だけで走るので飛ばさない"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 32,
+          "end": 122,
+          "feature": "table-sync",
+          "text": "SKILL.md の表と CLI の表を取り出して照合する"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 222,
+          "end": 428,
+          "feature": "select",
+          "text": "パス条件・語・第 2 段のケースを置いた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 429,
+          "end": 437,
+          "feature": "diff-range",
+          "text": "分岐後に main 側だけが変えたものを数えないケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 439,
+          "end": 443,
+          "feature": "stop-on-failure",
+          "text": "`origin/main` が無いと止まるケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 1,
+          "end": 10,
+          "feature": "select",
+          "text": "出力の形だけを doc に書いた骨組み"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 94,
+          "end": 96,
+          "feature": "wiring",
+          "text": "pre-push に判定表を配線した"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 274,
+          "end": 276,
+          "feature": "wiring",
+          "text": "CI の `rules-check` に判定表を配線した"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 20,
+          "end": 47,
+          "feature": "wiring",
+          "text": "pre-push の本数を 46 本・判定表を 34 本に数え直した"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 61,
+          "end": 285,
+          "feature": "wiring",
+          "text": "共有部品の使い手と判定表・pre-push の本数を数え直した"
+        }
+      ]
+    },
+    {
+      "sha": "1f42239f0f048ba7177c51ef7eba54a01778f3e5",
+      "phase": "core",
+      "role": "条件表と当てはめを実装し、判定表を通す",
+      "why": "第 1 工程の 64 件を通す第 2 工程。`--no-renames` と `-z` は、rename 検出ありだと移したファイルの旧パスと中身の語が消え、`-z` なしだと非 ASCII 名がクォートされて拡張子の判定から漏れることを計画検証で実測したため。",
+      "flows": [
+        "phase6"
+      ],
+      "review": [
+        "パス条件の `case` の並び（`*/` → `*'*'*` → `*/*` → `.*` → `*`）で、`.claude/settings.json` が拡張子扱いにならず完全一致になること",
+        "ルートへ cd してから `ls-files --others` を取り、サブディレクトリから走らせても未追跡を全部拾うこと"
+      ],
+      "before": [
+        {
+          "text": "CLI は何も出さず exit 0 で終わる骨組みだった"
+        }
+      ],
+      "after": [
+        {
+          "text": "差分を条件表に当てて `第 1 段:` と `第 2 段:` を出す",
+          "message": "run-select"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 18,
+          "end": 32,
+          "text": "SKILL.md の表と同じ綴りの条件表。パスは空白区切り、語は `/` 区切り"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 49,
+          "end": 57,
+          "text": "パス条件の 4 規則。`*/*` を `.*` より先に置き、`/` を含む `.claude/settings.json` を拡張子として扱わない"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 97,
+          "end": 97,
+          "text": "サブディレクトリからだと `ls-files --others` がその下しか出さないため、ルートへ移る"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 104,
+          "end": 110,
+          "text": "変更パスは `--no-renames` と `-z` で読む。この時点ではプロセス置換の中の失敗が見えない（d70645a で直す）"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 113,
+          "end": 118,
+          "text": "本文を変数でなくファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 12,
+          "end": 95,
+          "feature": "select",
+          "text": "条件表とパス・語の当てはめを実装した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 97,
+          "end": 98,
+          "feature": "diff-range",
+          "text": "作業ツリーのルートへ移る"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 99,
+          "end": 102,
+          "feature": "stop-on-failure",
+          "text": "共通祖先が取れなければ一覧を出さず exit 1"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 104,
+          "end": 118,
+          "feature": "diff-range",
+          "text": "変更パスと本文を、未追跡ファイルを含めて取る"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 120,
+          "end": 129,
+          "feature": "select",
+          "text": "第 1 段の行と第 2 段の 1 行を出す"
+        }
+      ]
+    },
+    {
+      "sha": "4605bdde7bef184c8c609c43108b5f73e716de68",
+      "phase": "core",
+      "role": "フェーズ 6 の抽出コマンド塊を CLI の呼び出しに置き換える",
+      "why": "Issue の完了条件「条件の表は人が読む規範として残る」に従い、表は変えず手続きだけを CLI へ移した。CLI が件数を出さないので「件数が 0 なら」の文は消した。",
+      "flows": [
+        "phase6"
+      ],
+      "review": [
+        "第 2 段の要否を、第 1 段が収束してから走らせ直した出力で読むと書いてあること"
+      ],
+      "before": [
+        {
+          "text": "SKILL.md にコマンド塊があり、セッションが写して走らせていた",
+          "message": "hand-extract"
+        }
+      ],
+      "after": [
+        {
+          "text": "SKILL.md は CLI の呼び出しと出力の読み方を書く",
+          "message": "read-phase6"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "side": "old",
+          "start": 278,
+          "end": 286,
+          "text": "消したコマンド塊。`merge-base` が失敗しても空の一覧と件数 0 が出る形だった"
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 278,
+          "end": 284,
+          "text": "この時点では範囲・大文字小文字・失敗時を箇条で重ねて書いていた（d70645a で CLI の doc を正とする 1 段落にまとめる）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 278,
+          "end": 284,
+          "feature": "wiring",
+          "text": "コマンド塊を CLI の呼び出しと読み方に置き換えた"
+        }
+      ]
+    },
+    {
+      "sha": "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
+      "phase": "revise",
+      "role": "差分を取れないときに一覧を出さず止める",
+      "why": "フェーズ 6 第 1 周の採用 7 件への対応。差分の取得に失敗しても `第 2 段: 無し` と exit 0 で出ると、正当に対象外のときと見分けがつかず test-reviewer を飛ばす（over-guard が再現）。`diff.external` や textconv があると本文に語が出ず、security / ui が黙って外れる（harness が再現）。",
+      "flows": [
+        "phase6"
+      ],
+      "review": [
+        "`grep -qiF` の終了コード 2 を「当たらない」と扱わず exit 1 で止めること",
+        "第 1 段の行を配列にためて最後に出し、途中で止まったときに一部だけ出ないこと",
+        "判定表は追加 3 ケースだけで、第 1 工程のケースを書き換えていないこと"
+      ],
+      "before": [
+        {
+          "text": "`git diff` や `ls-files` が失敗しても、当たらなかったものとして一覧を出していた"
+        }
+      ],
+      "after": [
+        {
+          "text": "取得に失敗したら一覧を出さず標準エラーに理由を出して exit 1",
+          "message": "merge-base"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 18,
+          "end": 19,
+          "text": "表を SKILL.md から実行時に読まない理由（Why not）。読むと表の書き換えが「実行されるコード」に当たらず test-reviewer が呼ばれなくなる"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 83,
+          "end": 88,
+          "text": "`grep` は 0 = 見つかった、1 = 無い、2 = エラー。2 を「無い」と混ぜない"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 122,
+          "end": 129,
+          "text": "複合条件の `if`。328fe44 で関数に分けて `if ! write_diff_inputs` にする"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 127,
+          "end": 127,
+          "text": "`--no-ext-diff --no-textconv` で利用者の diff 設定が本文を差し替えないようにした"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 139,
+          "end": 150,
+          "text": "すべて判定してから出す"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 445,
+          "end": 462,
+          "text": "`git diff` を失敗させるスタブ。`body` は `--name-only` を含まない呼び出しだけを落とす"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 8,
+          "end": 9,
+          "feature": "stop-on-failure",
+          "text": "doc に失敗時の振る舞いを足した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 18,
+          "end": 19,
+          "feature": "table-sync",
+          "text": "表を実行時に読まない理由を残した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 36,
+          "end": 54,
+          "feature": "select",
+          "text": "`file_name_glob_matches` を `glob_matches_in_same_dir` に改名した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 75,
+          "end": 91,
+          "feature": "stop-on-failure",
+          "text": "`grep` のエラーで止める"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 112,
+          "end": 120,
+          "feature": "stop-on-failure",
+          "text": "一時ディレクトリを作れなければ止める"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 121,
+          "end": 129,
+          "feature": "diff-range",
+          "text": "本文の `git diff` に `--no-ext-diff --no-textconv` を付けた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 130,
+          "end": 151,
+          "feature": "stop-on-failure",
+          "text": "取得に失敗したら止め、一覧はすべて判定してから出す"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 445,
+          "end": 472,
+          "feature": "stop-on-failure",
+          "text": "差分の取得失敗・本文だけの失敗のケースを足した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 474,
+          "end": 480,
+          "feature": "diff-range",
+          "text": "`diff.external` を入れても語で呼ぶケースを足した"
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "start": 278,
+          "end": 280,
+          "feature": "wiring",
+          "text": "CLI の doc を正とする 1 段落にまとめ、同期先に `executed_code_paths` も挙げた"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 29,
+          "end": 29,
+          "feature": "wiring",
+          "text": "カテゴリ名を対象で名付け直した"
+        }
+      ]
+    },
+    {
+      "sha": "328fe443684d9db53406a3f52bde9ebf1622226c",
+      "phase": "revise",
+      "role": "未追跡のディレクトリやリンクがあっても止まらないようにする",
+      "why": "前の修正で `cat` の失敗も止める側に入れた結果、未追跡の worktree やリンク切れのリンクがあるだけで一覧を出さず止まる回帰が出た（修正前は exit 0）。`.claude/worktrees/` は無視されていないので実際に起きうる。git が差分で扱う形（gitlink は中身なし、リンクはリンク先のパス）に揃え、本当の I/O 失敗だけを止める側に残した。",
+      "flows": [
+        "phase6"
+      ],
+      "review": [
+        "未追跡の一覧を先にファイルへ書き、`ls-files | xargs cat` のパイプで `ls-files` の失敗が見えない形が無くなったこと",
+        "`--no-textconv` を固定するケースが `diff.external` のケースと別にあること（片方だけ外しても通ってしまうと実測した）"
+      ],
+      "before": [
+        {
+          "text": "未追跡の入れ子リポジトリやリンク切れのリンクがあると、一覧を出さずに止まっていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "ディレクトリは中身なし、リンクはリンク先のパス文字列として本文に足し、一覧を出す",
+          "message": "untracked"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 106,
+          "end": 117,
+          "text": "未追跡の一覧を先に書き、変更パスはその一覧をつなぐ"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 119,
+          "end": 130,
+          "text": "リンクはリンク先を読まず、ディレクトリは何も足さない"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 142,
+          "end": 145,
+          "text": "3 つの書き込みを 1 つの名前にまとめ、`if` の条件を単独にした"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "side": "old",
+          "start": 121,
+          "end": 129,
+          "text": "消した複合条件の `if` と `xargs cat` のパイプ"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 9,
+          "end": 10,
+          "feature": "stop-on-failure",
+          "text": "doc の失敗条件を全経路に広げた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 106,
+          "end": 117,
+          "feature": "diff-range",
+          "text": "未追跡の一覧と変更パスを関数に分けた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 119,
+          "end": 130,
+          "feature": "stop-on-failure",
+          "text": "未追跡のディレクトリとリンクで止まらないようにした"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 132,
+          "end": 145,
+          "feature": "diff-range",
+          "text": "本文を書く関数とまとめ役の関数を置いた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 160,
+          "end": 167,
+          "feature": "stop-on-failure",
+          "text": "`if ! write_diff_inputs` で止める"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 482,
+          "end": 487,
+          "feature": "diff-range",
+          "text": "textconv で語を消す設定でも呼ぶケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 489,
+          "end": 498,
+          "feature": "stop-on-failure",
+          "text": "入れ子リポジトリ・リンク切れでも一覧を出すケース"
+        }
+      ]
+    },
+    {
+      "sha": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+      "phase": "revise",
+      "role": "ミューテーションで見つかった判定表の穴をケースで埋める",
+      "why": "第 2 段の test-reviewer が約 40 か所を壊し、5 つの判断が判定表で守られていないことを実測した。既存行の書き換えは第 1 工程のテストを変えることになるため、境界を通る入力のケースを別に足した。出力の順序は並列起動で意味を持たないので、ケースを足す代わりに doc から「（表の順）」を外した。",
+      "review": [
+        "追加した 5 ケースが、それぞれ対応するミューテーションで NG、復元後に ok になること（コミット本文で実測を申告）",
+        "スタブの `name-only` / `ls-files` の形が、他の git 呼び出しを本物へ渡していること"
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 456,
+          "end": 461,
+          "text": "`case \"$1:\\$1\"` で、スタブを作るときの形と実行時の git サブコマンドを組にして振り分ける"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 504,
+          "end": 507,
+          "text": "前方一致を部分一致に壊しても落ちなかった穴（既存の反証 `src-tauri/main.rs` は境界を通らない）"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 514,
+          "end": 520,
+          "text": "リンク先のパス文字列には語を含めず、リンク先の中身にだけ語を置く。リンク先を読む形に壊すと落ちる"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 7,
+          "end": 7,
+          "text": "「（表の順）」を外した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 447,
+          "end": 461,
+          "feature": "stop-on-failure",
+          "text": "スタブに `name-only` / `ls-files` の形を足した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 504,
+          "end": 507,
+          "feature": "select",
+          "text": "前方一致の境界のケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 509,
+          "end": 520,
+          "feature": "diff-range",
+          "text": "コミット前の本文と、リンク先を読まないケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 522,
+          "end": 530,
+          "feature": "stop-on-failure",
+          "text": "変更パス・未追跡の一覧だけの失敗で止まるケース"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 7,
+          "end": 7,
+          "feature": "select",
+          "text": "出力順の約束を doc から外した"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "select-cases",
+      "label": "選定の判定表",
+      "file": ".github/scripts/select-reviewers-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-count-cli",
+      "suite": "select-cases",
+      "name": "CLI の表から 11 エージェントの呼ぶ条件を取り出せる",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "取り出しが壊れて 0 件になると、エージェントごとの照合が 1 件も走らず素通りする",
+      "given": "CLI のヒアドキュメント `REVIEWER_CONDITIONS`",
+      "when": "`cli_conditions` で中身を取り出して行を数える",
+      "then": "ちょうど 11 行",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 103,
+        "end": 111,
+        "emphasis": [
+          {
+            "start": 109,
+            "end": 109
+          }
+        ],
+        "text": "skill_table=\"$(skill_conditions)\"\ncli_table=\"$(cli_conditions)\"\nskill_paths=\"$(squeeze_spaces \"$(skill_executed_paths)\")\"\ncli_paths=\"$(squeeze_spaces \"$(cli_executed_paths)\")\"\n\nreport 11 \"$(grep -c . <<<\"$skill_table\")\" 'SKILL.md の表から 11 エージェントの呼ぶ条件を取り出せる'\nreport 11 \"$(grep -c . <<<\"$cli_table\")\" 'CLI の表から 11 エージェントの呼ぶ条件を取り出せる'\nreport 6 \"$(word_count \"$skill_paths\")\" 'SKILL.md から実行されるコードのパスを 6 件取り出せる'\nreport 6 \"$(word_count \"$cli_paths\")\" 'CLI から実行されるコードのパスを 6 件取り出せる'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh",
+        ".github/scripts/select-reviewers-cases.sh"
+      ],
+      "covers": [
+        "cases-read-cli"
+      ]
+    },
+    {
+      "id": "t-sync-security",
+      "suite": "select-cases",
+      "name": "security-reviewer の呼ぶ条件が SKILL.md の表と CLI の表で一致する",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "表か CLI の片方だけを直すと、手順書と実際の振り分けが黙って食い違う",
+      "given": "SKILL.md の表と CLI の条件表",
+      "when": "両方を `段|パス|語` に直してエージェントごとに比べる",
+      "then": "`1|src/libs/ … harness/githooks/|innerHTML/url(` で一致する",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 113,
+        "end": 122,
+        "text": "agents=\"$(printf '%s\\n%s\\n' \"$skill_table\" \"$cli_table\" | cut -d '|' -f 1 | awk 'NF && !seen[$0]++')\"\ncases_before=$cases_reported\nwhile IFS= read -r agent; do\n  [ -n \"$agent\" ] || continue\n  report \"$(condition_of \"$skill_table\" \"$agent\")\" \"$(condition_of \"$cli_table\" \"$agent\")\" \\\n    \"$agent の呼ぶ条件が SKILL.md の表と CLI の表で一致する\"\ndone <<<\"$agents\"\nreport_cases_ran agents \"$cases_before\"\n\nreport \"${skill_paths:-無し}\" \"${cli_paths:-無し}\" '実行されるコードのパスが SKILL.md と CLI で一致する'"
+      },
+      "values": {
+        "columns": [
+          "片方だけを直したもの",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "直さない",
+              "ok"
+            ]
+          },
+          {
+            "cells": [
+              "SKILL.md の表にパスを 1 つ足す",
+              "NG（CLI 側が古い）"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`reviewer_conditions` の語を消す",
+              "NG（SKILL.md 側と違う）"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh",
+        ".claude/skills/implementation-flow/SKILL.md"
+      ],
+      "covers": [
+        "cases-read-skill",
+        "cases-read-cli"
+      ]
+    },
+    {
+      "id": "t-empty-always",
+      "suite": "select-cases",
+      "name": "差分が空でも solution-reviewer を呼ぶ",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "「常に」の 4 エージェントは差分の中身に関わらず呼ぶ",
+      "given": "main と同じ `feat` ブランチ（差分なし）",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: solution-reviewer` の行がある",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 222,
+        "end": 228,
+        "text": "repo=\"$(new_repo)\"\nrun_selection \"$repo\"\nfor agent in solution-reviewer duplication-reviewer comment-reviewer naming-reviewer; do\n  report call \"$(stage_one_verdict \"$agent\")\" \"差分が空でも $agent を呼ぶ\"\ndone\nreport 無し \"$(stage_two_verdict)\" '差分が空なら第 2 段は 無し'\nreport skip \"$(stage_one_verdict structure-reviewer)\" '差分が空なら structure-reviewer を呼ばない'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "run-select"
+      ]
+    },
+    {
+      "id": "t-tauri-prefix",
+      "suite": "select-cases",
+      "name": "src-tauri/src/main.rs だけの変更では structure-reviewer を呼ばない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`src/` は前方一致で、途中に `src/` を含むパスには当たらない。前方一致を部分一致に壊しても落ちなかった穴を test-reviewer が見つけた",
+      "given": "`src-tauri/src/main.rs` だけをコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: structure-reviewer` の行が無い",
+      "commit": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 504,
+        "end": 507,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" src-tauri/src/main.rs 'fn main() {}'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict structure-reviewer)\" 'src-tauri/src/main.rs だけの変更では structure-reviewer を呼ばない'"
+      },
+      "values": {
+        "columns": [
+          "変更パス",
+          "条件 `src/`",
+          "当たるか"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`src/base.ts`",
+              "前方一致",
+              "当たる"
+            ]
+          },
+          {
+            "cells": [
+              "`src-tauri/main.rs`",
+              "前方一致",
+              "当たらない（部分一致でも当たらない）"
+            ]
+          },
+          {
+            "cells": [
+              "`src-tauri/src/main.rs`",
+              "前方一致",
+              "当たらない（部分一致なら当たる）"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "changed-paths"
+      ]
+    },
+    {
+      "id": "t-glob-depth",
+      "suite": "select-cases",
+      "name": "harness/records/a/b.sh だけの変更では over-guard-reviewer を呼ばない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "`harness/records/*.sh` は直下だけを指す。パス全体を glob に当てると `*` が `/` をまたぐ",
+      "given": "`harness/records/a/b.sh` だけをコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: over-guard-reviewer` の行が無い",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 302,
+        "end": 310,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" harness/records/x.sh 'echo x'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict over-guard-reviewer)\" 'harness/records/ 直下の .sh を変えると over-guard-reviewer を呼ぶ'\n\nrepo=\"$(new_repo)\"\ncommit_file \"$repo\" harness/records/a/b.sh 'echo x'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict over-guard-reviewer)\" 'harness/records/a/b.sh だけの変更では over-guard-reviewer を呼ばない'"
+      },
+      "values": {
+        "columns": [
+          "変更パス",
+          "over-guard-reviewer"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`harness/records/x.sh`",
+              "呼ぶ"
+            ]
+          },
+          {
+            "cells": [
+              "`harness/records/a/b.sh`",
+              "呼ばない"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ]
+    },
+    {
+      "id": "t-settings-exact",
+      "suite": "select-cases",
+      "name": "src/.claude/settings.json だけの変更では security-reviewer を呼ばない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "`.claude/settings.json` は `.` で始まるが `/` を含むので拡張子ではなく完全一致で当てる",
+      "given": "`src/.claude/settings.json` だけをコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行が無い",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 271,
+        "end": 274,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" src/.claude/settings.json '{}'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict security-reviewer)\" 'src/.claude/settings.json だけの変更では security-reviewer を呼ばない'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ]
+    },
+    {
+      "id": "t-stage2",
+      "suite": "select-cases",
+      "name": "src/ を変えると第 2 段は test-reviewer",
+      "techniques": [
+        "equivalence",
+        "state"
+      ],
+      "why": "実行されるコードを変えたら第 2 段でミューテーションを行う。`第 2 段:` の行が 2 行以上なら several として落とす",
+      "given": "`src/base.ts` を変えてコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 2 段:` の行がちょうど 1 行で `test-reviewer`",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 322,
+        "end": 325,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" src/base.ts 'export const base = 2;'\nrun_selection \"$repo\"\nreport test-reviewer \"$(stage_two_verdict)\" 'src/ を変えると第 2 段は test-reviewer'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "run-select"
+      ]
+    },
+    {
+      "id": "t-vite",
+      "suite": "select-cases",
+      "name": "vite.config.ts だけの変更なら第 2 段は 無し",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "設定ファイルは「実行されるコード」に入らない（壊すと落ちるのがビルドそのもの）",
+      "given": "`vite.config.ts` だけをコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 2 段: 無し`",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 342,
+        "end": 345,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" vite.config.ts 'export default {};'\nrun_selection \"$repo\"\nreport 無し \"$(stage_two_verdict)\" 'vite.config.ts だけの変更なら第 2 段は 無し'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ]
+    },
+    {
+      "id": "t-context",
+      "suite": "select-cases",
+      "name": "変えた行の文脈行にだけ innerHTML があっても security-reviewer を呼ぶ",
+      "techniques": [
+        "regression"
+      ],
+      "why": "置き換え前のコマンドは `git diff` の文脈行も含めて `grep` していた。振る舞いを保つことを固定する（判断基準の変更はスコープ外）",
+      "given": "`el.innerHTML = x` の 2 行上だけを変えたファイル",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行がある",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 382,
+        "end": 385,
+        "text": "repo=\"$(new_repo docs/w8.md $'1\\n2\\n3\\n4\\n5\\n6\\nel.innerHTML = x\\n8\\n9')\"\ncommit_file \"$repo\" docs/w8.md $'1\\n2\\n3\\n4\\nfive\\n6\\nel.innerHTML = x\\n8\\n9'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict security-reviewer)\" '変えた行の文脈行にだけ innerHTML があっても security-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "diff-body"
+      ]
+    },
+    {
+      "id": "t-move-words",
+      "suite": "select-cases",
+      "name": "中身を変えずに docs/ へ移したファイルにある innerHTML でも security-reviewer を呼ぶ",
+      "techniques": [
+        "regression"
+      ],
+      "why": "rename 検出ありだと移動は 100% 類似の 1 行になり、中身の語が本文に出ない。`--no-renames` を外すと落ちる",
+      "given": "base に置いた `src/w9.ts` を `git mv` で `docs/` へ移してコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行がある",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 387,
+        "end": 391,
+        "text": "repo=\"$(new_repo src/w9.ts 'el.innerHTML = x;')\"\ngit -C \"$repo\" mv src/w9.ts docs/w9.ts\ngit -C \"$repo\" commit -q -m move\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict security-reviewer)\" '中身を変えずに docs/ へ移したファイルにある innerHTML でも security-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "diff-body"
+      ]
+    },
+    {
+      "id": "t-nonascii",
+      "suite": "select-cases",
+      "name": "非 ASCII の名前の .tsx をコミットしても ui-reviewer を呼ぶ",
+      "techniques": [
+        "regression"
+      ],
+      "why": "`-z` なしの `--name-only` は非 ASCII 名を `\"src/\\347…\"` とクォートし、末尾が `.tsx\"` になって拡張子の判定から漏れる",
+      "given": "`src/画面.tsx` をコミットしたブランチ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: ui-reviewer` の行がある",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 419,
+        "end": 422,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" 'src/画面.tsx' 'export const Screen = 1;'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict ui-reviewer)\" '非 ASCII の名前の .tsx をコミットしても ui-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "changed-paths"
+      ]
+    },
+    {
+      "id": "t-subdir",
+      "suite": "select-cases",
+      "name": "src/ から走らせても、ルートの docs/ の未追跡ファイルで harness-reviewer を呼ぶ",
+      "techniques": [
+        "state"
+      ],
+      "why": "`ls-files --others` はサブディレクトリから呼ぶとその下しか出さない。ルートへの cd を外すと落ちる",
+      "given": "ルートの `docs/new.md` を未追跡で置いたリポジトリ",
+      "when": "`src/` へ移ってから CLI を走らせる",
+      "then": "`第 1 段: harness-reviewer` の行がある",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 424,
+        "end": 427,
+        "text": "repo=\"$(new_repo)\"\nput_file \"$repo\" docs/new.md '# new'\nrun_selection \"$repo\" src\nreport call \"$(stage_one_verdict harness-reviewer)\" 'src/ から走らせても、ルートの docs/ の未追跡ファイルで harness-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-main-side",
+      "suite": "select-cases",
+      "name": "分岐の後で main 側だけが変えた src/ では structure-reviewer を呼ばない",
+      "techniques": [
+        "state"
+      ],
+      "why": "基準は `origin/main` の先端ではなく共通祖先。先端と比べると main 側の変更まで自分の差分に見える",
+      "given": "分岐後に main 側で `src/base.ts`、feat 側で `docs/base.md` を変えたリポジトリ",
+      "when": "feat で CLI を走らせる",
+      "then": "`第 1 段: structure-reviewer` の行が無い",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 429,
+        "end": 437,
+        "text": "# main 側の変更を origin/main へ進め、feat 側にも別のコミットを置いて分岐させる。\nrepo=\"$(new_repo)\"\ngit -C \"$repo\" checkout -q main\ncommit_file \"$repo\" src/base.ts 'export const base = 2;'\ngit -C \"$repo\" update-ref refs/remotes/origin/main HEAD\ngit -C \"$repo\" checkout -q feat\ncommit_file \"$repo\" docs/base.md '# base 2'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict structure-reviewer)\" '分岐の後で main 側だけが変えた src/ では structure-reviewer を呼ばない'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-no-origin",
+      "suite": "select-cases",
+      "name": "origin/main が無いと一覧を出さず 0 以外で終わる",
+      "techniques": [
+        "error"
+      ],
+      "why": "基準が取れないまま一覧を出すと、空の差分として `第 2 段: 無し` が出てしまう",
+      "given": "`refs/remotes/origin/main` を消したリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "標準出力が空で終了コードが 0 以外（stop）",
+      "commit": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 439,
+        "end": 443,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" src/base.ts 'export const base = 2;'\ngit -C \"$repo\" update-ref -d refs/remotes/origin/main\nrun_selection \"$repo\"\nreport stop \"$(run_verdict)\" 'origin/main が無いと一覧を出さず 0 以外で終わる'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-body-fail",
+      "suite": "select-cases",
+      "name": "差分の本文の取得だけに失敗しても一覧を出さず 0 以外で終わる",
+      "techniques": [
+        "error"
+      ],
+      "why": "本文が取れずに語が当たらないと、security / ui が黙って外れる",
+      "given": "`--name-only` を含まない `git diff` だけを失敗させるスタブ",
+      "when": "スタブを PATH の先頭に置いて CLI を走らせる",
+      "then": "標準出力が空で終了コードが 0 以外（stop）",
+      "commit": "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 445,
+        "end": 476,
+        "emphasis": [
+          {
+            "start": 458,
+            "end": 458
+          },
+          {
+            "start": 475,
+            "end": 475
+          }
+        ],
+        "text": "# `git diff` を失敗させるスタブを置いたディレクトリを作り、そのパスを標準出力へ返す。それ以外の git は本物へ渡す。\n#\n# $1 失敗させる git の形（`all` なら `git diff` すべて、`body` なら `--name-only` を含まない `git diff` だけ、\n#    `name-only` なら `--name-only` を含む `git diff` だけ、`ls-files` なら `git ls-files` だけ）\nnew_failing_git_dir() {\n  local dir real_git\n  dir=\"$(mktemp -d \"$work/stub-XXXXXX\")\"\n  real_git=\"$(command -v git)\"\n  cat >\"$dir/git\" <<STUB\n#!/usr/bin/env bash\nargs=\" \\$* \"\ncase \"$1:\\$1\" in\n  all:diff) exit 128 ;;\n  body:diff) [[ \"\\$args\" == *' --name-only '* ]] || exit 128 ;;\n  name-only:diff) [[ \"\\$args\" == *' --name-only '* ]] && exit 128 ;;\n  ls-files:ls-files) exit 128 ;;\nesac\nexec \"$real_git\" \"\\$@\"\nSTUB\n  chmod +x \"$dir/git\"\n  printf '%s' \"$dir\"\n}\n\nrepo=\"$(new_repo)\"\ncommit_file \"$repo\" src/base.ts 'export const base = 2;'\nPATH=\"$(new_failing_git_dir all):$PATH\" run_selection \"$repo\"\nreport stop \"$(run_verdict)\" '差分の取得に失敗したら一覧を出さず 0 以外で終わる'\n\nrepo=\"$(new_repo)\"\ncommit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\nPATH=\"$(new_failing_git_dir body):$PATH\" run_selection \"$repo\"\nreport stop \"$(run_verdict)\" '差分の本文の取得だけに失敗しても一覧を出さず 0 以外で終わる'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "diff-body"
+      ]
+    },
+    {
+      "id": "t-ls-files-fail",
+      "suite": "select-cases",
+      "name": "未追跡ファイルの一覧の取得に失敗したら一覧を出さず 0 以外で終わる",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "`ls-files` 単独の失敗を握りつぶしても落ちなかった穴を test-reviewer が見つけた",
+      "given": "`git ls-files` だけを失敗させるスタブ",
+      "when": "スタブを PATH の先頭に置いて CLI を走らせる",
+      "then": "標準出力が空で終了コードが 0 以外（stop）",
+      "commit": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 527,
+        "end": 530,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" src/base.ts 'export const base = 2;'\nPATH=\"$(new_failing_git_dir ls-files):$PATH\" run_selection \"$repo\"\nreport stop \"$(run_verdict)\" '未追跡ファイルの一覧の取得に失敗したら一覧を出さず 0 以外で終わる'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-ext-diff",
+      "suite": "select-cases",
+      "name": "ローカル設定に diff.external を入れても、足した行の innerHTML で security-reviewer を呼ぶ",
+      "techniques": [
+        "regression"
+      ],
+      "why": "外部 diff が本文を差し替えると語が出ない。`--no-ext-diff` を外すと落ちる",
+      "given": "何も出さない外部 diff を `diff.external` に設定したリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行がある",
+      "commit": "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 478,
+        "end": 484,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\nput_file \"$work\" external-diff.sh 'exit 0'\nchmod +x \"$work/external-diff.sh\"\ngit -C \"$repo\" config diff.external \"$work/external-diff.sh\"\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict security-reviewer)\" 'ローカル設定に diff.external を入れても、足した行の innerHTML で security-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "diff-body"
+      ]
+    },
+    {
+      "id": "t-textconv",
+      "suite": "select-cases",
+      "name": ".git/info/attributes と diff.<driver>.textconv で語を消す設定を入れても、足した行の innerHTML で security-reviewer を呼ぶ",
+      "techniques": [
+        "regression"
+      ],
+      "why": "`--no-textconv` だけを外したときに落ちるケース。`diff.external` のケースでは兼ねられないと実測した",
+      "given": "`*.md` に `innerHTML` を消す textconv を設定したリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行がある",
+      "commit": "328fe443684d9db53406a3f52bde9ebf1622226c",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 486,
+        "end": 491,
+        "text": "repo=\"$(new_repo)\"\ncommit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\nprintf '%s\\n' '*.md diff=strip' >\"$repo/.git/info/attributes\"\ngit -C \"$repo\" config diff.strip.textconv 'sed s/innerHTML//g'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict security-reviewer)\" '.git/info/attributes と diff.<driver>.textconv で語を消す設定を入れても、足した行の innerHTML で security-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "diff-body"
+      ]
+    },
+    {
+      "id": "t-nested",
+      "suite": "select-cases",
+      "name": "未追跡の入れ子リポジトリがあっても一覧を出す",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "d70645a で `cat` の失敗も止めた結果、未追跡の worktree があるだけで止まる回帰が出た",
+      "given": "作業ツリーに `git init` した `nested/` があるリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "終了コード 0 で一覧を出す（list）",
+      "commit": "328fe443684d9db53406a3f52bde9ebf1622226c",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 493,
+        "end": 497,
+        "text": "repo=\"$(new_repo)\"\ngit init -q \"$repo/nested\"\ncommit_file \"$repo/nested\" inner.md '# inner'\nrun_selection \"$repo\"\nreport list \"$(run_verdict)\" '未追跡の入れ子リポジトリがあっても一覧を出す'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-dangling",
+      "suite": "select-cases",
+      "name": "リンク切れの未追跡シンボリックリンクがあっても一覧を出す",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "リンク切れを `cat` すると失敗する。リンクはリンク先のパス文字列として扱う",
+      "given": "存在しない先を指す `docs/dangling` を置いたリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "終了コード 0 で一覧を出す（list）",
+      "commit": "328fe443684d9db53406a3f52bde9ebf1622226c",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 499,
+        "end": 502,
+        "text": "repo=\"$(new_repo)\"\nln -s missing-target \"$repo/docs/dangling\"\nrun_selection \"$repo\"\nreport list \"$(run_verdict)\" 'リンク切れの未追跡シンボリックリンクがあっても一覧を出す'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-link-outside",
+      "suite": "select-cases",
+      "name": "リポジトリ外の innerHTML を含むファイルを指す未追跡シンボリックリンクだけでは security-reviewer を呼ばない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "git はリンクの差分にリンク先のパスだけを出す。リンク先を読む形に壊しても落ちなかった穴",
+      "given": "リポジトリ外の語を含むファイルを指す未追跡リンク",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行が無い",
+      "commit": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 514,
+        "end": 520,
+        "text": "# リンク先のパス文字列には語を含めず、リンク先の中身にだけ語を置く。\nrepo=\"$(new_repo)\"\noutside=\"$(mktemp -d \"$work/outside-XXXXXX\")\"\nput_file \"$outside\" target.txt 'el.innerHTML = x'\nln -s \"$outside/target.txt\" \"$repo/docs/linked\"\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict security-reviewer)\" 'リポジトリ外の innerHTML を含むファイルを指す未追跡シンボリックリンクだけでは security-reviewer を呼ばない'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "untracked"
+      ]
+    },
+    {
+      "id": "t-uncommitted-body",
+      "suite": "select-cases",
+      "name": "コミットしていない追跡ファイルの innerHTML で security-reviewer を呼ぶ",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "本文の範囲を `$base` から作業ツリーまでではなくコミット済みに壊しても落ちなかった穴",
+      "given": "追跡中の `docs/base.md` に語を足し、コミットしていない作業ツリー",
+      "when": "CLI を走らせる",
+      "then": "`第 1 段: security-reviewer` の行がある",
+      "commit": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 509,
+        "end": 512,
+        "text": "repo=\"$(new_repo)\"\nput_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict security-reviewer)\" 'コミットしていない追跡ファイルの innerHTML で security-reviewer を呼ぶ'"
+      },
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "diff-body"
+      ]
+    },
+    {
+      "id": "t-fetch",
+      "suite": "select-cases",
+      "name": "古い origin/main の追跡ブランチを基準にしない",
+      "techniques": [
+        "state"
+      ],
+      "why": "CLI は fetch しないため、追跡ブランチが古いと古い共通祖先を基準にする。置き換え前のコマンドと同じ振る舞いで、今回は見送った",
+      "given": "リモートの main が進んだが手元の `origin/main` が古いリポジトリ",
+      "when": "CLI を走らせる",
+      "then": "（未実装）最新の main との共通祖先を基準にする",
+      "todo": true,
+      "targets": [
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "フェーズ 6 の振り分けが 1 コマンドで出る",
+    "lead": "使う人（実装の検証を進めるセッション）から見て、呼ぶレビューエージェントを決める手間と、決められないときの知らせ方が変わりました。",
+    "changed": {
+      "before": [
+        {
+          "text": "差分を調べるコマンドを手順書から写して組み立て、出た件数を呼ぶ条件の表と目で突き合わせていた",
+          "message": "hand-extract"
+        }
+      ],
+      "after": [
+        {
+          "text": "コマンドを 1 つ走らせると、第 1 段で同時に起動するエージェントが 1 行ずつ出る",
+          "message": "run-select"
+        },
+        {
+          "text": "最後の 1 行で、第 2 段のテストの検証役を呼ぶか呼ばないかが出る",
+          "message": "run-select"
+        },
+        {
+          "text": "呼ぶ条件の表は手順書に残り、表と選び方が食い違うと push 前検査が落ちる",
+          "message": "cases-read-skill"
+        }
+      ],
+      "text": "第 2 段の要否は、第 1 段の指摘を直し終えてから走らせ直した出力で読みます。",
+      "specs": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "locator": "「フェーズ 6」の呼ぶ条件の表の下、パスと語の当てはめの段落",
+          "text": "差分を調べるコマンドの塊を消し、選定のコマンドの呼び出し方と出力の読み方、表を変えるときの同期先を書いた",
+          "shas": [
+            "4605bdde7bef184c8c609c43108b5f73e716de68",
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1474,
+          "text": "スキルの手続きを 4 つのコマンドにする親。これはその 1 つ目"
+        },
+        {
+          "issue": 1560,
+          "text": "判定表の書き方の整理と、低い指摘 3 件を申し送った先"
+        }
+      ],
+      "primers": [
+        "twin-tables",
+        "path-rules"
+      ]
+    },
+    "tables": [
+      {
+        "label": "変えた場所ごとの呼ばれ方",
+        "gist": "第 1 段の常に呼ぶ 4 つ（方式・重複・コメント・命名）に、変えた場所で足されるものと、第 2 段の要否。",
+        "text": "どれも置き換え前の表と同じ判断で、変わったのは自分で数えずに済むことです。",
+        "rowHeads": [
+          {
+            "id": "app",
+            "label": "アプリのソースを変えた"
+          },
+          {
+            "id": "app-screen",
+            "label": "画面の部品のファイルを変えた"
+          },
+          {
+            "id": "native",
+            "label": "デスクトップ側のソースを変えた"
+          },
+          {
+            "id": "harness",
+            "label": "ハーネスのスクリプトを変えた"
+          },
+          {
+            "id": "docs",
+            "label": "仕様書だけを変えた"
+          },
+          {
+            "id": "build",
+            "label": "ビルドの設定だけを変えた",
+            "note": "「実行されるコード」に入らない"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "first",
+            "label": "第 1 段で足されるもの"
+          },
+          {
+            "id": "second",
+            "label": "第 2 段"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "app",
+            "columnHead": "first",
+            "result": "構造・性能・過剰な防御"
+          },
+          {
+            "rowHead": "app",
+            "columnHead": "second",
+            "result": "テストの検証役を呼ぶ",
+            "tests": [
+              "t-stage2"
+            ]
+          },
+          {
+            "rowHead": "app-screen",
+            "columnHead": "first",
+            "result": "構造・性能・過剰な防御・UI 案との対応",
+            "tests": [
+              "t-nonascii"
+            ]
+          },
+          {
+            "rowHead": "app-screen",
+            "columnHead": "second",
+            "result": "テストの検証役を呼ぶ"
+          },
+          {
+            "rowHead": "native",
+            "columnHead": "first",
+            "result": "性能・過剰な防御・セキュリティ（構造は呼ばない）",
+            "tests": [
+              "t-tauri-prefix"
+            ]
+          },
+          {
+            "rowHead": "native",
+            "columnHead": "second",
+            "result": "テストの検証役を呼ぶ"
+          },
+          {
+            "rowHead": "harness",
+            "columnHead": "first",
+            "result": "過剰な防御・セキュリティ・規約とハーネス",
+            "tests": [
+              "t-glob-depth"
+            ]
+          },
+          {
+            "rowHead": "harness",
+            "columnHead": "second",
+            "result": "テストの検証役を呼ぶ"
+          },
+          {
+            "rowHead": "docs",
+            "columnHead": "first",
+            "result": "規約とハーネス（画面の仕様書なら UI 案との対応も）"
+          },
+          {
+            "rowHead": "docs",
+            "columnHead": "second",
+            "result": "呼ばない"
+          },
+          {
+            "rowHead": "build",
+            "columnHead": "first",
+            "result": "足されない（常に呼ぶ 4 つだけ）"
+          },
+          {
+            "rowHead": "build",
+            "columnHead": "second",
+            "result": "呼ばない",
+            "tests": [
+              "t-vite"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "差分を取れないときの出力",
+        "gist": "選び方を決められないときは、何も選ばずに止まるようになった。",
+        "rowHeads": [
+          {
+            "id": "no-base",
+            "label": "比べる元のブランチが手元に無い"
+          },
+          {
+            "id": "no-diff",
+            "label": "差分や未追跡の一覧を読めない"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "list",
+            "label": "出る一覧"
+          },
+          {
+            "id": "end",
+            "label": "終わり方"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "no-base",
+            "columnHead": "list",
+            "result": "何も出ない",
+            "was": "変更の一覧は空、語の件数は 0 と出ていた",
+            "tests": [
+              "t-no-origin"
+            ]
+          },
+          {
+            "rowHead": "no-base",
+            "columnHead": "end",
+            "result": "止めた理由を出して失敗として終わる",
+            "was": "エラーの文は出るが、件数は 0 として読めた",
+            "tests": [
+              "t-no-origin"
+            ]
+          },
+          {
+            "rowHead": "no-diff",
+            "columnHead": "list",
+            "result": "何も出ない",
+            "tests": [
+              "t-body-fail",
+              "t-ls-files-fail"
+            ]
+          },
+          {
+            "rowHead": "no-diff",
+            "columnHead": "end",
+            "result": "止めた理由を出して失敗として終わる",
+            "tests": [
+              "t-body-fail",
+              "t-ls-files-fail"
+            ]
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "作業ツリーに入れ子のリポジトリやリンクがあるとき",
+        "before": [],
+        "after": [
+          {
+            "text": "止まらずに一覧が出る。入れ子の中身とリンク先の中身は語を探す対象に入らない",
+            "message": "untracked"
+          }
+        ],
+        "text": "作業用の worktree を置いたままでも振り分けられます。",
+        "tests": [
+          "t-nested",
+          "t-dangling",
+          "t-link-outside"
+        ],
+        "primers": [
+          "fail-stop"
+        ]
+      },
+      {
+        "label": "差分の見せ方を自分で設定しているとき",
+        "before": [],
+        "after": [
+          {
+            "text": "外部の差分表示や変換の設定があっても、足した行の語で呼ぶエージェントが決まる",
+            "message": "diff-body"
+          }
+        ],
+        "tests": [
+          "t-ext-diff",
+          "t-textconv"
+        ],
+        "primers": [
+          "git-diff-flags"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "語は大文字・小文字を区別せず、変えた行の前後の文脈や消した行にも当たる",
+        "tests": [
+          "t-context"
+        ]
+      },
+      {
+        "text": "移したファイルは元の場所と移した先の両方で判断する",
+        "tests": [
+          "t-move-words"
+        ]
+      },
+      {
+        "text": "コミット前の変更と、まだ追跡していないファイルも見る",
+        "tests": [
+          "t-uncommitted-body",
+          "t-subdir"
+        ]
+      },
+      {
+        "text": "比べる元のブランチを自動では取り直さない。手元のものが古いと古い基準で選ぶ",
+        "tests": [
+          "t-fetch"
+        ]
+      },
+      {
+        "text": "呼ぶ条件の表の中身（11 のエージェントとその条件）は変えていない",
+        "tests": [
+          "t-sync-security"
+        ]
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": ".claude/skills/implementation-flow/SKILL.md",
+        "locator": "「フェーズ 6」の呼ぶ条件の表",
+        "text": "11 のエージェントの呼ぶ条件と、第 1 段・第 2 段の区別は変えていない"
+      },
+      {
+        "path": ".claude/skills/implementation-flow/SKILL.md",
+        "locator": "「フェーズ 6」の「実行されるコード」の段落",
+        "text": "6 つの場所と、設定ファイルを外す理由は変えていない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "exit-status",
+      "category": "bash · 終了コード",
+      "label": "`set -uo pipefail` と `grep` の終了コード",
+      "gist": "シェルではコマンドの成否を[[終了コード|exit-status]]（0 が成功、それ以外が失敗）で受け取る。`set` の設定と `grep` の 3 通りの値で、「見つからない」と「読めない」を分ける。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`set -u` は未定義の変数を読むとエラーにし、`set -o pipefail` は[[パイプ|pipe]]の途中のコマンドが失敗したときにパイプ全体を失敗にする。`set -e`（失敗で即終了）は付けていないので、失敗を拾いたい箇所は `if !` や `|| return 1` で個別に確かめる。"
+        },
+        {
+          "kind": "text",
+          "text": "`grep` は見つかれば 0、見つからなければ 1、ファイルを読めないなどのエラーなら 2 を返す。`-q` は何も出力せず終了コードだけを返し、`-i` は大文字・小文字を区別せず、`-F` はパターンを正規表現でなく文字列として扱う（`url(` の `(` をそのまま探せる）。"
+        },
+        {
+          "kind": "declaration",
+          "code": "grep -qiF -- \"$word\" \"$diff_text\"\nstatus=$?"
+        },
+        {
+          "kind": "caution",
+          "text": "`grep … && return 0` だけだと 1 と 2 がどちらも「当たらない」になる。ここでは `$?` を変数に取り、2 以上なら一覧を出さずに止める。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 11,
+            "end": 11
+          },
+          "text": "冒頭の `set -uo pipefail`",
+          "shas": [
+            "1f42239f0f048ba7177c51ef7eba54a01778f3e5"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 80,
+            "end": 92
+          },
+          "text": "`any_word_matches` が 0 / 1 / それ以外を分ける",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "fail-stop"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "heredoc-quoted",
+      "category": "bash · ヒアドキュメント",
+      "label": "`<<'REVIEWER_CONDITIONS'`",
+      "gist": "スクリプトの中に複数行の文字列をそのまま書くための構文（[[ヒアドキュメント|heredoc]]）。区切り語を引用符で囲むと、中の `$` や `$(…)` を[[展開|expansion]]せず文字のまま渡す。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`cat <<'区切り語'` の次の行から、行頭に区切り語だけが書かれた行の手前までが `cat` の標準入力になる。`reviewer_conditions` はこれで 11 行の表をそのまま出力し、呼び出し側が `while IFS='|' read -r …` で 1 行ずつ読む。"
+        },
+        {
+          "kind": "declaration",
+          "code": "cat <<'REVIEWER_CONDITIONS'\nsolution-reviewer|1|常に|\n…\nREVIEWER_CONDITIONS"
+        },
+        {
+          "kind": "caution",
+          "text": "区切り語を引用符で囲まないと、`$` や `$(…)` を含む行が変数やコマンドとして[[展開|expansion]]される。囲んだ形なら、表にどんな綴りを足しても文字どおりに渡る。"
+        },
+        {
+          "kind": "memo",
+          "text": "判定表はこの表を実行せずに読む。`sed` で区切り語の行から閉じの行までを切り出し、先頭と末尾の行を落とす。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 21,
+            "end": 35
+          },
+          "text": "`reviewer_conditions` の表",
+          "shas": [
+            "1f42239f0f048ba7177c51ef7eba54a01778f3e5"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 68,
+            "end": 72
+          },
+          "text": "`cli_conditions` がソースから表を切り出す",
+          "shas": [
+            "333ff5ffed66e473361030baa3e50fb7fcf1805a"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "twin-tables"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "case-glob",
+      "category": "bash · パターン照合",
+      "label": "`case` と `[[ == ]]` のパターン",
+      "gist": "文字列が[[グロブ|glob]]の形に当たるかを、正規表現を使わずに確かめる構文。`case` は上から順に最初に当たった枝だけを実行する。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`case \"$2\" in */) … ;; *'*'*) … ;; esac` は、`$2` を各枝のパターンに上から当てる。`*/` は「`/` で終わる」、`*'*'*` は「文字としての `*` を含む」（引用符の中の `*` はパターンでなく文字）を表す。"
+        },
+        {
+          "kind": "text",
+          "text": "`[[ \"$1\" == \"$2\"* ]]` は、右辺の引用符で囲んだ部分を文字のまま、囲まない `*` をパターンとして扱う。`$2` で始まるか（前方一致）を見る書き方になる。"
+        },
+        {
+          "kind": "caution",
+          "text": "グロブの `*` は `/` もまたいで任意の文字列に当たる。`harness/records/*.sh` をパス全体に当てると `harness/records/a/b.sh` まで当たるので、ディレクトリ部分は別に完全一致で比べる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 52,
+            "end": 60
+          },
+          "text": "`path_matches` の 5 つの枝",
+          "shas": [
+            "1f42239f0f048ba7177c51ef7eba54a01778f3e5"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 42,
+            "end": 45
+          },
+          "text": "`glob_matches_in_same_dir` がディレクトリとファイル名を分けて比べる",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "path-rules"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "nul-read",
+      "category": "bash · git",
+      "label": "`-z` と `read -r -d ''`",
+      "gist": "ファイル名に空白・改行・非 ASCII 文字があっても 1 件ずつ取り出すため、区切りを改行ではなく [[NUL|nul]] にする書き方。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "git の `--name-only` や `ls-files` は、既定では非 ASCII 名を `\"src/\\347\\224\\273…\"` のように引用符付きでエスケープして出す。`-z` を付けると名前をそのまま出し、1 件ごとに NUL で区切る。"
+        },
+        {
+          "kind": "declaration",
+          "code": "while IFS= read -r -d '' path; do\n  changed_paths+=(\"$path\")\ndone <\"$path_list\""
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "-d ''",
+              "type": "区切り文字",
+              "text": "空文字を渡すと NUL を 1 件の終わりとして読む"
+            },
+            {
+              "name": "-r",
+              "type": "フラグ",
+              "text": "`\\` をエスケープとして扱わず、文字のまま読む"
+            },
+            {
+              "name": "IFS=",
+              "type": "環境変数",
+              "text": "前後の空白を削らないよう、この `read` の間だけ区切りを空にする"
+            }
+          ]
+        },
+        {
+          "kind": "caution",
+          "text": "[[コマンド置換|command-substitution]]（`$(…)`）は NUL を値に持てず、警告を出して落とす。NUL を含む一覧や未追跡のバイナリの中身は、変数でなく一時ファイルへ書いてから読む。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 106,
+            "end": 117
+          },
+          "text": "未追跡と変更パスの一覧を `-z` で書く",
+          "shas": [
+            "328fe443684d9db53406a3f52bde9ebf1622226c"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 169,
+            "end": 172
+          },
+          "text": "一覧を 1 件ずつ配列へ読む",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "git-diff-flags"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "git-diff-flags",
+      "category": "git · diff",
+      "label": "`--no-renames` / `--no-ext-diff` / `--no-textconv`",
+      "gist": "`git diff` が人のために加える見せ方（[[名前の変更の検出|rename]]・利用者の外部 diff・テキスト変換）を切り、どの環境でも同じ素の差分を得るためのオプション。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`git diff <コミット>` はそのコミットから作業ツリーまで（コミット前の変更を含む）を比べる。基準は `git merge-base origin/main HEAD`（2 つのブランチが分かれた共通祖先）で、`origin/main` の先端と比べると main 側の変更まで自分の差分に見える。"
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "--no-renames",
+              "type": "フラグ",
+              "text": "移動を「削除 + 追加」として出す。付けないと中身が同じ移動は旧パスも中身も出ず、`src/` から移したことや中の語を拾えない"
+            },
+            {
+              "name": "--no-ext-diff",
+              "type": "フラグ",
+              "text": "設定 `diff.external` の外部 diff を使わない。外部 diff は本文を好きな形に差し替えられる"
+            },
+            {
+              "name": "--no-textconv",
+              "type": "フラグ",
+              "text": "属性 `diff=<driver>` と `diff.<driver>.textconv` による本文の変換を使わない"
+            },
+            {
+              "name": "-z",
+              "type": "フラグ",
+              "text": "`--name-only` の名前をクォートせず NUL で区切る",
+              "note": "パスの一覧だけに付ける"
+            }
+          ]
+        },
+        {
+          "kind": "caution",
+          "text": "`--no-ext-diff` と `--no-textconv` は別の仕組みを切る。片方のケースだけだと、もう片方を外しても判定表が通ってしまうと実測したので、ケースを 2 つ置いている。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 114,
+            "end": 114
+          },
+          "text": "変更パスの `git diff --no-renames --name-only -z`",
+          "shas": [
+            "1f42239f0f048ba7177c51ef7eba54a01778f3e5"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 136,
+            "end": 136
+          },
+          "text": "本文の `git diff --no-renames --no-ext-diff --no-textconv`",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "nul-read"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "twin-tables",
+      "category": "harness · 選定",
+      "label": "呼ぶ条件の表の二重持ちと照合",
+      "gist": "呼ぶ条件を SKILL.md の表（人が読む規範）と CLI の `reviewer_conditions`（実行する表）に同じ綴りで持ち、判定表が両方を読み比べる。CLI 側は [[ヒアドキュメント|heredoc]] で文字どおりに持つ。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "判定表の `skill_conditions` は SKILL.md の表の行を `エージェント|段|パス|語` に直し、`cli_conditions` は CLI のソースから同じ形の行を切り出す。エージェントごとに `condition_of` で取り出して `report` で比べ、実行されるコードの 6 綴りも比べる。"
+        },
+        {
+          "kind": "rule",
+          "text": "フェーズ 6 の表か「実行されるコード」の段落を変えるときは、同じ変更で `reviewer_conditions` / `executed_code_paths` も直す。"
+        },
+        {
+          "kind": "spec",
+          "text": "`implementation-flow` SKILL.md フェーズ 6 の「パスと語の当てはめ」の段落が同期先を案内する。"
+        },
+        {
+          "kind": "history",
+          "text": "CLI が実行時に SKILL.md の表を読む案は却下した。表の書き換えが「実行されるコード」に当たらず test-reviewer が呼ばれなくなり、人向けの言い回しが構文になるため。SKILL.md から表を消す案は Issue の完了条件に反するため却下した。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-reviewers-cases.sh",
+            "start": 103,
+            "end": 122,
+            "emphasis": [
+              {
+                "start": 108,
+                "end": 111
+              }
+            ],
+            "text": "skill_table=\"$(skill_conditions)\"\ncli_table=\"$(cli_conditions)\"\nskill_paths=\"$(squeeze_spaces \"$(skill_executed_paths)\")\"\ncli_paths=\"$(squeeze_spaces \"$(cli_executed_paths)\")\"\n\nreport 11 \"$(grep -c . <<<\"$skill_table\")\" 'SKILL.md の表から 11 エージェントの呼ぶ条件を取り出せる'\nreport 11 \"$(grep -c . <<<\"$cli_table\")\" 'CLI の表から 11 エージェントの呼ぶ条件を取り出せる'\nreport 6 \"$(word_count \"$skill_paths\")\" 'SKILL.md から実行されるコードのパスを 6 件取り出せる'\nreport 6 \"$(word_count \"$cli_paths\")\" 'CLI から実行されるコードのパスを 6 件取り出せる'\n\nagents=\"$(printf '%s\\n%s\\n' \"$skill_table\" \"$cli_table\" | cut -d '|' -f 1 | awk 'NF && !seen[$0]++')\"\ncases_before=$cases_reported\nwhile IFS= read -r agent; do\n  [ -n \"$agent\" ] || continue\n  report \"$(condition_of \"$skill_table\" \"$agent\")\" \"$(condition_of \"$cli_table\" \"$agent\")\" \\\n    \"$agent の呼ぶ条件が SKILL.md の表と CLI の表で一致する\"\ndone <<<\"$agents\"\nreport_cases_ran agents \"$cases_before\"\n\nreport \"${skill_paths:-無し}\" \"${cli_paths:-無し}\" '実行されるコードのパスが SKILL.md と CLI で一致する'"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 13,
+            "end": 35
+          },
+          "text": "CLI 側の `executed_code_paths` と `reviewer_conditions`",
+          "shas": [
+            "1f42239f0f048ba7177c51ef7eba54a01778f3e5",
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 39,
+            "end": 66
+          },
+          "text": "SKILL.md 側を読む `skill_conditions` と `skill_executed_paths`",
+          "shas": [
+            "333ff5ffed66e473361030baa3e50fb7fcf1805a"
+          ]
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "lineRange": {
+            "start": 262,
+            "end": 278
+          },
+          "text": "人が読む表と同期の案内",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "heredoc-quoted",
+        "cases-table"
+      ],
+      "tests": [
+        "t-count-cli",
+        "t-sync-security"
+      ],
+      "flows": [
+        "prepush"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "path-rules",
+      "category": "harness · 選定",
+      "label": "パス条件の 4 規則",
+      "gist": "SKILL.md の表に書かれたパスの綴りを、形で 4 通りに読み分ける。判定は [[グロブ|glob]] で行う。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`/` で終わる（`src/`）はルートからの前方一致、`*` を含む（`harness/records/*.sh`）は同じディレクトリでファイル名だけの glob、`.` で始まり `/` を含まない（`.tsx`）は拡張子、それ以外（`package.json`・`.claude/settings.json`）は完全一致。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-reviewers.sh",
+            "start": 37,
+            "end": 60,
+            "text": "# 変更パスがパス条件と同じディレクトリにあり、ファイル名部分で glob に当たるか。\n# パス全体を glob に当てると `*` が `/` をまたぎ、`harness/records/a/b.sh` まで当たる。\n#\n# $1 変更パス\n# $2 `*` を含むパス条件\nglob_matches_in_same_dir() {\n  [ \"${1%/*}\" = \"${2%/*}\" ] || return 1\n  [[ \"${1##*/}\" == ${2##*/} ]]\n}\n\n# 変更パス 1 つがパス条件 1 つに当たるか。`/` で終わる条件はルートからの前方一致、`*` を含む条件は\n# ファイル名部分だけの glob、`.` で始まり `/` を含まない条件は拡張子、それ以外は完全一致で当てる。\n#\n# $1 変更パス\n# $2 パス条件\npath_matches() {\n  case \"$2\" in\n    */) [[ \"$1\" == \"$2\"* ]] ;;\n    *'*'*) glob_matches_in_same_dir \"$1\" \"$2\" ;;\n    */*) [ \"$1\" = \"$2\" ] ;;\n    .*) [[ \"$1\" == *\"$2\" ]] ;;\n    *) [ \"$1\" = \"$2\" ] ;;\n  esac\n}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "表に新しい形の綴りを足すときは、この 4 つのどれに当たるかを確かめ、当たらなければ規則と判定表のケースを足す。"
+        },
+        {
+          "kind": "history",
+          "text": "計画 v1 は「`.` 始まりは拡張子」「他はルートからの glob」だった。`.claude/settings.json` が拡張子扱いになり、`*` が `/` をまたぐと計画検証で指摘されて今の 4 規則にした。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 37,
+            "end": 60
+          },
+          "text": "`glob_matches_in_same_dir` と `path_matches`",
+          "shas": [
+            "1f42239f0f048ba7177c51ef7eba54a01778f3e5",
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "case-glob"
+      ],
+      "tests": [
+        "t-tauri-prefix",
+        "t-glob-depth",
+        "t-settings-exact"
+      ],
+      "flows": [
+        "phase6"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "fail-stop",
+      "category": "harness · 選定",
+      "label": "失敗を「当たらない」と取り違えない",
+      "gist": "差分を取れなかったことを「条件に当たらない」と読むと `第 2 段: 無し` が出て test-reviewer を飛ばす。取得結果を一時ファイルへ書いてから[[終了コード|exit-status]]を確かめ、失敗なら一覧を出さずに止める。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`write_diff_inputs` は未追跡の一覧・変更パス・本文の 3 つを `&&` でつないで書き、どれかが失敗すれば `if ! write_diff_inputs` で止める。判定は全部終えてから一覧を出すので、途中で止まっても一部だけが出ることはない。"
+        },
+        {
+          "kind": "caution",
+          "text": "未追跡のパスがディレクトリ（入れ子のリポジトリ・worktree）やシンボリックリンクのとき、`cat` は失敗する。これを止める側に入れると、worktree を置いただけで止まる。ディレクトリは何も足さず、リンクはリンク先のパス文字列を足して、git の差分と同じ形にしている。"
+        },
+        {
+          "kind": "rule",
+          "text": "止めるのは本当に読めなかったときだけにする。git が差分で中身を辿らない形は、止めずに git と同じ扱いにする。"
+        },
+        {
+          "kind": "history",
+          "text": "d70645a で `cat` の失敗も止める側に入れた結果、328fe44 で未追跡の worktree とリンク切れで止まる回帰を直した。over-guard-reviewer が「前の周で止める範囲を広く取りすぎた」と申告した。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 119,
+            "end": 145
+          },
+          "text": "`append_untracked_content` から `write_diff_inputs` まで",
+          "shas": [
+            "328fe443684d9db53406a3f52bde9ebf1622226c"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 154,
+            "end": 167
+          },
+          "text": "一時ディレクトリを作り、`write_diff_inputs` の失敗で止める",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
+            "328fe443684d9db53406a3f52bde9ebf1622226c"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "exit-status"
+      ],
+      "tests": [
+        "t-no-origin",
+        "t-body-fail",
+        "t-ls-files-fail",
+        "t-nested",
+        "t-dangling",
+        "t-link-outside"
+      ],
+      "flows": [
+        "phase6"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "cases-table",
+      "category": "harness · 判定表",
+      "label": "判定表と一時リポジトリ",
+      "gist": "判定表（`*-cases.sh`）は、ケースごとに期待と実際を `report` に渡して ok / NG の 1 行を出し、1 件でも NG なら 0 以外で終わる。この判定表はケースごとに一時リポジトリを作って CLI を走らせる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`new_repo` は main に既定のファイルをコミットし、`origin/main` をそこへ向けてから `feat` を切る。`run_selection` が CLI を走らせ、`stage_one_verdict`（call / skip / broken）・`stage_two_verdict`（値 / missing / several / broken）・`run_verdict`（stop / list / broken）が出力を期待と比べられる語に直す。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-reviewers-cases.sh",
+            "start": 145,
+            "end": 175,
+            "text": "# main に既定のファイルと渡したファイルをコミットし、`origin/main` をそこへ向けて、`feat` をチェックアウトした\n# 一時リポジトリを作り、そのパスを標準出力へ返す。既定のファイルは語を含まない `src/base.ts`・`docs/base.md` と、\n# `src/generated/` を無視する `.gitignore`。\n#\n# $@ `<パス> <中身>` の組（0 組以上）\nnew_repo() {\n  local dir\n  dir=\"$(mktemp -d \"$work/repo-XXXXXX\")\"\n  git init -q -b main \"$dir\"\n  put_file \"$dir\" src/base.ts 'export const base = 1;'\n  put_file \"$dir\" docs/base.md '# base'\n  put_file \"$dir\" .gitignore 'src/generated/'\n  while [ \"$#\" -ge 2 ]; do\n    put_file \"$dir\" \"$1\" \"$2\"\n    shift 2\n  done\n  git -C \"$dir\" add -A\n  git -C \"$dir\" commit -q -m base\n  git -C \"$dir\" update-ref refs/remotes/origin/main HEAD\n  git -C \"$dir\" checkout -q -b feat\n  printf '%s' \"$dir\"\n}\n\n# CLI を一時リポジトリの中で走らせ、標準出力を `selection_output`、終了コードを `selection_status` に控える。\n#\n# $1 リポジトリ\n# $2 走らせるサブディレクトリ（省けばリポジトリのルート）\nrun_selection() {\n  selection_output=\"$(cd \"$1/${2:-.}\" && bash \"$cli\" 2>/dev/null)\"\n  selection_status=$?\n}"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "git の失敗は `new_failing_git_dir` が PATH の先頭に置くスタブで起こす。指定した形の呼び出しだけを exit 128 にし、他は本物の git へ渡す。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "lineRange": {
+            "start": 115,
+            "end": 124
+          },
+          "text": "共通部品の `report`"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 145,
+            "end": 220
+          },
+          "text": "`new_repo` から `run_verdict` まで",
+          "shas": [
+            "333ff5ffed66e473361030baa3e50fb7fcf1805a"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 445,
+            "end": 466
+          },
+          "text": "失敗させる git のスタブ",
+          "shas": [
+            "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
+            "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "twin-tables"
+      ],
+      "tests": [
+        "t-empty-always",
+        "t-body-fail"
+      ],
+      "flows": [
+        "prepush"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "exit-status",
+      "label": "終了コード",
+      "text": "コマンドが終わるときに返す 0〜255 の数。0 が成功で、直前の値は `$?` で読める。"
+    },
+    {
+      "id": "pipe",
+      "label": "パイプ",
+      "text": "`a | b` と書き、`a` の標準出力を `b` の標準入力へつなぐ仕組み。既定ではパイプ全体の成否は最後のコマンドだけで決まる。"
+    },
+    {
+      "id": "heredoc",
+      "label": "ヒアドキュメント",
+      "text": "`<<区切り語` から区切り語だけの行までを、コマンドの標準入力として渡す書き方。複数行の文字列をスクリプトに埋め込める。"
+    },
+    {
+      "id": "expansion",
+      "label": "展開",
+      "text": "シェルがコマンドを実行する前に、`$変数` を値に、`*` をファイル名の一覧などに置き換えること。"
+    },
+    {
+      "id": "glob",
+      "label": "グロブ",
+      "text": "`*`（任意の文字列）や `?`（任意の 1 文字）を使った、ファイル名向けの簡単なパターン。正規表現とは別の書き方。"
+    },
+    {
+      "id": "nul",
+      "label": "NUL",
+      "text": "文字コード 0 の文字。ファイル名に使えないので、名前の区切りに使うと名前の中身と混ざらない。"
+    },
+    {
+      "id": "command-substitution",
+      "label": "コマンド置換",
+      "text": "`$(コマンド)` と書き、コマンドの標準出力を文字列としてその場に埋め込む仕組み。"
+    },
+    {
+      "id": "rename",
+      "label": "名前の変更の検出",
+      "text": "`git diff` が、消えたファイルと増えたファイルの中身が似ていれば「移動」としてまとめて出す機能。既定で有効。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "tauri-stage2",
+      "kind": "choice",
+      "title": "第 2 段の要否",
+      "prompt": "`src-tauri/src/main.rs` だけを変えたブランチで CLI を走らせたとき、最後の行はどれですか。",
+      "options": [
+        "`第 2 段: test-reviewer`",
+        "`第 2 段: 無し`",
+        "第 2 段の行は出ない",
+        "`第 2 段: performance-reviewer`"
+      ],
+      "answer": 1,
+      "why": "`src-tauri/` は「実行されるコード」の 1 つなので第 2 段は test-reviewer。`第 2 段:` の行は当たっても当たらなくても必ず 1 行出る。なお `src/` は前方一致なので structure-reviewer は呼ばれない。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "condition-matches"
+        },
+        {
+          "kind": "feature",
+          "id": "select"
+        }
+      ]
+    },
+    {
+      "id": "glob-depth",
+      "kind": "choice",
+      "title": "パス条件の 4 規則",
+      "prompt": "パス条件 `harness/records/*.sh` に当たる変更パスはどれですか。",
+      "options": [
+        "harness/records/a/b.sh",
+        "harness/records/x.sh",
+        "harness/records/x.md",
+        "src/harness/records/x.sh"
+      ],
+      "answer": 2,
+      "why": "`*` を含む条件はディレクトリ部分を完全一致で比べ、ファイル名だけを glob に当てる。`a/b.sh` はディレクトリが違い、`.md` はファイル名が当たらず、`src/…` はディレクトリが違う。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "glob-same-dir"
+        }
+      ]
+    },
+    {
+      "id": "read-at-runtime",
+      "kind": "yesno",
+      "title": "表を実行時に読む案",
+      "prompt": "CLI は走るたびに SKILL.md の表を読んで、呼ぶ条件を決めている。",
+      "holds": false,
+      "why": "CLI は同じ綴りの表をヒアドキュメントで自分で持ち、SKILL.md は読まない。読むようにすると表の書き換えが「実行されるコード」の変更に当たらず test-reviewer が呼ばれなくなるため。食い違いは判定表が照合して落とす。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "reviewer-conditions"
+        },
+        {
+          "kind": "message",
+          "id": "cases-read-cli"
+        }
+      ]
+    },
+    {
+      "id": "diff-failure",
+      "kind": "yesno",
+      "title": "取得の失敗",
+      "prompt": "差分の本文を取る `git diff` が失敗しても、CLI は `第 2 段: 無し` を出して exit 0 で終わる。",
+      "holds": false,
+      "why": "d70645a 以降は、取得に失敗すると一覧を出さず標準エラーに理由を出して exit 1 で終わる。`第 2 段: 無し` と exit 0 では、正当に対象外のときと見分けがつかないため。",
+      "go": [
+        {
+          "kind": "feature",
+          "id": "stop-on-failure"
+        },
+        {
+          "kind": "callEdge",
+          "id": "e-main-inputs"
+        }
+      ]
+    },
+    {
+      "id": "context-words",
+      "kind": "yesno",
+      "title": "文脈行の語",
+      "prompt": "変えた行の前後に出る文脈行にだけ `innerHTML` があるときも、security-reviewer を呼ぶ。",
+      "holds": true,
+      "why": "語は `git diff` の本文全体（文脈行・消した行を含む）に当てる。置き換え前のコマンドと同じ振る舞いで、追加・削除行に絞るのは判断基準の変更なのでスコープ外として見送った。",
+      "go": [
+        {
+          "kind": "message",
+          "id": "diff-body"
+        }
+      ]
+    },
+    {
+      "id": "no-renames",
+      "kind": "choice",
+      "title": "名前の変更の検出",
+      "prompt": "差分を取る `git diff` に `--no-renames` を付けている理由はどれですか。",
+      "options": [
+        "出力を速くするため",
+        "移したファイルの旧パスと中身の語を拾うため",
+        "非 ASCII のファイル名をクォートさせないため",
+        "利用者の外部 diff を使わないため"
+      ],
+      "answer": 2,
+      "why": "rename 検出ありだと、`src/` から移したファイルは移動先だけが出て、中身が同じなら本文に語も出ない。非 ASCII 名は `-z`、外部 diff は `--no-ext-diff` の役目。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "write-body"
+        },
+        {
+          "kind": "message",
+          "id": "changed-paths"
+        }
+      ]
+    },
+    {
+      "id": "cli-order",
+      "kind": "order",
+      "title": "CLI の処理の順",
+      "prompt": "`select-reviewers.sh` の処理を、実行される順に並べてください。",
+      "items": [
+        "作業ツリーのルートへ移る",
+        "origin/main との共通祖先を取る",
+        "未追跡ファイルの一覧を書く",
+        "変更パスの一覧を書く",
+        "差分の本文を書く",
+        "すべての条件を判定してから一覧を出す"
+      ],
+      "why": "ルートへ移らないと未追跡を取りこぼす。変更パスと本文はどちらも未追跡の一覧を読むので先に書く。一覧は最後にまとめて出し、途中で止まったときに一部だけが出ないようにしている。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "phase6"
+        },
+        {
+          "kind": "callBox",
+          "id": "write-diff-inputs"
+        }
+      ]
+    }
+  ]
+}
