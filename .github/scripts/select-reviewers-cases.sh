@@ -444,17 +444,21 @@ report stop "$(run_verdict)" 'origin/main が無いと一覧を出さず 0 以�
 
 # `git diff` を失敗させるスタブを置いたディレクトリを作り、そのパスを標準出力へ返す。それ以外の git は本物へ渡す。
 #
-# $1 失敗させる `git diff` の形（`all` ならすべて、`body` なら `--name-only` を含まないものだけ）
+# $1 失敗させる git の形（`all` なら `git diff` すべて、`body` なら `--name-only` を含まない `git diff` だけ、
+#    `name-only` なら `--name-only` を含む `git diff` だけ、`ls-files` なら `git ls-files` だけ）
 new_failing_git_dir() {
   local dir real_git
   dir="$(mktemp -d "$work/stub-XXXXXX")"
   real_git="$(command -v git)"
   cat >"$dir/git" <<STUB
 #!/usr/bin/env bash
-if [ "\$1" = diff ]; then
-  [ "$1" = all ] && exit 128
-  [[ " \$* " == *' --name-only '* ]] || exit 128
-fi
+args=" \$* "
+case "$1:\$1" in
+  all:diff) exit 128 ;;
+  body:diff) [[ "\$args" == *' --name-only '* ]] || exit 128 ;;
+  name-only:diff) [[ "\$args" == *' --name-only '* ]] && exit 128 ;;
+  ls-files:ls-files) exit 128 ;;
+esac
 exec "$real_git" "\$@"
 STUB
   chmod +x "$dir/git"
@@ -496,5 +500,33 @@ repo="$(new_repo)"
 ln -s missing-target "$repo/docs/dangling"
 run_selection "$repo"
 report list "$(run_verdict)" 'リンク切れの未追跡シンボリックリンクがあっても一覧を出す'
+
+repo="$(new_repo)"
+commit_file "$repo" src-tauri/src/main.rs 'fn main() {}'
+run_selection "$repo"
+report skip "$(stage_one_verdict structure-reviewer)" 'src-tauri/src/main.rs だけの変更では structure-reviewer を呼ばない'
+
+repo="$(new_repo)"
+put_file "$repo" docs/base.md $'# base\nel.innerHTML = x'
+run_selection "$repo"
+report call "$(stage_one_verdict security-reviewer)" 'コミットしていない追跡ファイルの innerHTML で security-reviewer を呼ぶ'
+
+# リンク先のパス文字列には語を含めず、リンク先の中身にだけ語を置く。
+repo="$(new_repo)"
+outside="$(mktemp -d "$work/outside-XXXXXX")"
+put_file "$outside" target.txt 'el.innerHTML = x'
+ln -s "$outside/target.txt" "$repo/docs/linked"
+run_selection "$repo"
+report skip "$(stage_one_verdict security-reviewer)" 'リポジトリ外の innerHTML を含むファイルを指す未追跡シンボリックリンクだけでは security-reviewer を呼ばない'
+
+repo="$(new_repo)"
+commit_file "$repo" src/base.ts 'export const base = 2;'
+PATH="$(new_failing_git_dir name-only):$PATH" run_selection "$repo"
+report stop "$(run_verdict)" '変更パスの一覧の取得だけに失敗しても一覧を出さず 0 以外で終わる'
+
+repo="$(new_repo)"
+commit_file "$repo" src/base.ts 'export const base = 2;'
+PATH="$(new_failing_git_dir ls-files):$PATH" run_selection "$repo"
+report stop "$(run_verdict)" '未追跡ファイルの一覧の取得に失敗したら一覧を出さず 0 以外で終わる'
 
 exit "$cases_failed"
