@@ -22,10 +22,10 @@ async function main(args) {
     return;
   }
   const { runTypeScriptSyntaxCheck } = await import("./lib/typescript-syntax-check.mjs");
-  const { MaxParamsFailureLabel, maxParamsViolation } = await import("./lib/max-params-violations.mjs");
-  const { compoundIfViolation } = await import("./lib/compound-if-violations.mjs");
+  const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import("./lib/max-params-violations.mjs");
+  const { reportCompoundIfViolation } = await import("./lib/compound-if-violations.mjs");
   process.exitCode = runTypeScriptSyntaxCheck(
-    [maxParamsViolation, compoundIfViolation],
+    [reportMaxParamsViolation, reportCompoundIfViolation],
     MaxParamsFailureLabel,
   );
 }

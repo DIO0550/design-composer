@@ -27,12 +27,12 @@ function syntaxError(diagnostic) {
 
 function diagnosticsFor(source, rules) {
   const diagnostics = [];
+  const report = (location, message) => {
+    diagnostics.push(diagnosticAt(source, location.getStart(source), message));
+  };
   function visit(node) {
     for (const rule of rules) {
-      const violation = rule(node);
-      if (violation !== undefined) {
-        diagnostics.push(diagnosticAt(source, violation.node.getStart(source), violation.message));
-      }
+      rule(node, report);
     }
     ts.forEachChild(node, visit);
   }

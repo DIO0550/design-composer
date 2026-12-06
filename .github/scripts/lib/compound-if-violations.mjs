@@ -22,18 +22,18 @@ function unwrapCondition(expression) {
   return expression;
 }
 
-export function compoundIfViolation(node) {
+export function reportCompoundIfViolation(node, report) {
   if (!ts.isIfStatement(node)) {
-    return undefined;
+    return;
   }
   const condition = unwrapCondition(node.expression);
   if (!ts.isBinaryExpression(condition)) {
-    return undefined;
+    return;
   }
   const operator = condition.operatorToken;
   const isCompound =
     operator.kind === ts.SyntaxKind.AmpersandAmpersandToken || operator.kind === ts.SyntaxKind.BarBarToken;
-  return isCompound
-    ? { node: operator, message: "if の複合条件には名前を付けてください。" }
-    : undefined;
+  if (isCompound) {
+    report(operator, "if の複合条件には名前を付けてください。");
+  }
 }

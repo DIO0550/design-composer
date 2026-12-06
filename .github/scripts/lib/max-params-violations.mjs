@@ -9,15 +9,14 @@ function firstExcessParameter(parameters) {
   return parameters[MaxParams + Number(startsWithThis)];
 }
 
-export function maxParamsViolation(node) {
+export function reportMaxParamsViolation(node, report) {
   const isSignature =
     ts.isFunctionLike(node) && !ts.isIndexSignatureDeclaration(node) && !ts.isJSDocFunctionType(node);
   if (!isSignature) {
-    return undefined;
+    return;
   }
   const excess = firstExcessParameter(node.parameters);
-  if (excess === undefined) {
-    return undefined;
+  if (excess !== undefined) {
+    report(excess, `仮引数は最大 ${MaxParams} つまでです。`);
   }
-  return { node: excess, message: `仮引数は最大 ${MaxParams} つまでです。` };
 }
