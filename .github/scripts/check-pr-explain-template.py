@@ -81,7 +81,7 @@ Policy = {
 
 # 色を付けない拡張子。ここにも `LanguageByExtension` にも無い拡張子が追跡ファイルに現れたら違反にする
 # (`.rs` が表に無いまま Rust の差分が無彩色で出ていた)。
-NotHighlighted = frozenset({"md", "png", "svg", "ico", "icns", "lock", "toml", "awk"})
+NotHighlighted = frozenset({"md", "png", "svg", "ico", "icns", "lock", "toml", "awk", "grit"})
 
 LanguageTable = re.compile(r"const LanguageByExtension = \{([^}]*)\}")
 TableKey = re.compile(r"(\w+)\s*:")
