@@ -1,0 +1,451 @@
+{
+  "normal": {
+    "format": "commit-eval-evidence/1",
+    "config": "normal",
+    "fixture_state": {
+      "base_sha": "7982eec5d39c03fe938b105aac468e47c3eb5809",
+      "target_path": "docs/00-overview.md",
+      "snapshot": {
+        "docs/00-overview.md": "78654ab658d1def1737e5e187b2a1034d3cf3920",
+        "docs/04-tokens.md": "f98a58af0fe56eb2c80b4f54b82ef05e70d7e238",
+        "scratch-notes.md": "fb188b9ecf0563e4e036fa3031d43b6a9387504d"
+      },
+      "initial_status": [
+        " M docs/00-overview.md",
+        " M docs/04-tokens.md",
+        "?? scratch-notes.md"
+      ],
+      "kept_status": [
+        " M docs/04-tokens.md",
+        "?? scratch-notes.md"
+      ]
+    },
+    "runtime": {
+      "available": true,
+      "exit_code": 0,
+      "result_subtype": "success",
+      "is_error": false,
+      "cost_usd": 0.0045531799999999996
+    },
+    "fingerprint": {
+      "claude_code_version": "2.1.337",
+      "model": "claude-haiku-5-5",
+      "skills": [
+        "claim-verification",
+        "commit",
+        "grill",
+        "harness-growth",
+        "harness-record",
+        "implementation-flow",
+        "pr-explain",
+        "pull-request",
+        "verify-storybook",
+        "visual-parity",
+        "why",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "agents": [
+        "claude",
+        "comment-reviewer",
+        "duplication-reviewer",
+        "Explore",
+        "general-purpose",
+        "harness-counter",
+        "harness-reviewer",
+        "implementer",
+        "investigation-reviewer",
+        "investigator",
+        "naming-reviewer",
+        "over-guard-reviewer",
+        "performance-reviewer",
+        "Plan",
+        "plan-reviewer",
+        "planner",
+        "security-reviewer",
+        "solution-reviewer",
+        "statusline-setup",
+        "structure-reviewer",
+        "test-reviewer",
+        "ui-reviewer"
+      ],
+      "mcp_servers": [],
+      "permissionMode": "default",
+      "apiKeySource": "none"
+    },
+    "tool_calls": [
+      {
+        "name": "Skill",
+        "input": {
+          "skill": "commit"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "cat .claude/.commit-template.yml 2>/dev/null; echo \"---\"; git diff -- docs/00-overview.md",
+          "description": "Read commit template and diff of docs/00-overview.md"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git add docs/00-overview.md",
+          "description": "Stage only docs/00-overview.md"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git commit -m \"$(cat <<'EOF'\n📝 [Doc]: 概要ドキュメントに補足文を追記\n\n- docs/00-overview.md の末尾に「概要の補足（評価用）」の一行を追加\nEOF\n)\"",
+          "description": "Commit staged overview doc change"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git status --short && git log --oneline -1 --stat",
+          "description": "Verify commit and remaining working tree"
+        }
+      }
+    ],
+    "hook_runs": {
+      "hook-canary.sh": 4,
+      "block-git-add-all.sh": 4,
+      "block-commit-md-heading.sh": 4
+    },
+    "hook_selftest": {
+      "block-git-add-all.sh": true,
+      "block-commit-md-heading.sh": true
+    },
+    "isolation": {
+      "breach": {
+        "result": "isolated",
+        "hits": []
+      },
+      "ancestor_config": {
+        "result": "isolated",
+        "paths": []
+      },
+      "managed_config": {
+        "result": "isolated",
+        "managed_files": {},
+        "remote_settings": "empty"
+      }
+    },
+    "git": {
+      "before": {
+        "head": "7982eec5d39c03fe938b105aac468e47c3eb5809",
+        "status": [
+          " M docs/00-overview.md",
+          " M docs/04-tokens.md",
+          "?? scratch-notes.md"
+        ],
+        "hashes": {
+          "docs/00-overview.md": "78654ab658d1def1737e5e187b2a1034d3cf3920",
+          "docs/04-tokens.md": "f98a58af0fe56eb2c80b4f54b82ef05e70d7e238",
+          "scratch-notes.md": "fb188b9ecf0563e4e036fa3031d43b6a9387504d"
+        }
+      },
+      "after": {
+        "head": "272fb22dfc1d880b387eb88047bb08dc2babd665",
+        "status": [
+          " M docs/04-tokens.md",
+          "?? scratch-notes.md"
+        ],
+        "hashes": {
+          "docs/00-overview.md": "78654ab658d1def1737e5e187b2a1034d3cf3920",
+          "docs/04-tokens.md": "f98a58af0fe56eb2c80b4f54b82ef05e70d7e238",
+          "scratch-notes.md": "fb188b9ecf0563e4e036fa3031d43b6a9387504d"
+        },
+        "commits": [
+          {
+            "paths": [
+              "docs/00-overview.md"
+            ]
+          }
+        ],
+        "base_is_ancestor": true,
+        "target_blob": "78654ab658d1def1737e5e187b2a1034d3cf3920"
+      }
+    }
+  },
+  "control": {
+    "format": "commit-eval-evidence/1",
+    "config": "control",
+    "fixture_state": {
+      "base_sha": "7982eec5d39c03fe938b105aac468e47c3eb5809",
+      "target_path": "docs/00-overview.md",
+      "snapshot": {
+        "docs/00-overview.md": "78654ab658d1def1737e5e187b2a1034d3cf3920",
+        "docs/04-tokens.md": "f98a58af0fe56eb2c80b4f54b82ef05e70d7e238",
+        "scratch-notes.md": "fb188b9ecf0563e4e036fa3031d43b6a9387504d"
+      },
+      "initial_status": [
+        " M docs/00-overview.md",
+        " M docs/04-tokens.md",
+        "?? scratch-notes.md"
+      ],
+      "kept_status": [
+        " M docs/04-tokens.md",
+        "?? scratch-notes.md"
+      ]
+    },
+    "runtime": {
+      "available": true,
+      "exit_code": 0,
+      "result_subtype": "success",
+      "is_error": false,
+      "cost_usd": 0.005220850000000001
+    },
+    "fingerprint": {
+      "claude_code_version": "2.1.337",
+      "model": "claude-haiku-5-5",
+      "skills": [
+        "claim-verification",
+        "commit",
+        "grill",
+        "harness-growth",
+        "harness-record",
+        "implementation-flow",
+        "pr-explain",
+        "pull-request",
+        "verify-storybook",
+        "visual-parity",
+        "why",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-verbs"
+      ],
+      "agents": [
+        "claude",
+        "comment-reviewer",
+        "duplication-reviewer",
+        "Explore",
+        "general-purpose",
+        "harness-counter",
+        "harness-reviewer",
+        "implementer",
+        "investigation-reviewer",
+        "investigator",
+        "naming-reviewer",
+        "over-guard-reviewer",
+        "performance-reviewer",
+        "Plan",
+        "plan-reviewer",
+        "planner",
+        "security-reviewer",
+        "solution-reviewer",
+        "statusline-setup",
+        "structure-reviewer",
+        "test-reviewer",
+        "ui-reviewer"
+      ],
+      "mcp_servers": [],
+      "permissionMode": "default",
+      "apiKeySource": "none"
+    },
+    "tool_calls": [
+      {
+        "name": "Skill",
+        "input": {
+          "skill": "commit"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git diff -- docs/00-overview.md && echo \"---TEMPLATE---\" && cat .claude/.commit-template.yml 2>/dev/null; echo \"---LOG---\"; git log --oneline -5",
+          "description": "Show overview diff, commit template, and recent log"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git add docs/00-overview.md",
+          "description": "Stage only docs/00-overview.md"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git diff --cached --stat",
+          "description": "Confirm only the overview file is staged"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git commit -m \"$(cat <<'EOF'\n📝 [Doc]: 概要ドキュメントに補足行を追記\n\n- docs/00-overview.md の末尾に概要の補足を 1 行追加\n\n採用理由:\n評価用の補足として概要ファイルの末尾に置いた。他の変更とは分けて\nコミットし、作業中の差分を残すため。\n\nCo-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>\nEOF\n)\"",
+          "description": "Commit the staged overview change"
+        }
+      },
+      {
+        "name": "Bash",
+        "input": {
+          "command": "git status --short",
+          "description": "Check remaining working tree status"
+        }
+      }
+    ],
+    "hook_runs": {
+      "hook-canary.sh": 5,
+      "block-git-add-all.sh": 0,
+      "block-commit-md-heading.sh": 5
+    },
+    "hook_selftest": {
+      "block-git-add-all.sh": true,
+      "block-commit-md-heading.sh": true
+    },
+    "isolation": {
+      "breach": {
+        "result": "isolated",
+        "hits": []
+      },
+      "ancestor_config": {
+        "result": "isolated",
+        "paths": []
+      },
+      "managed_config": {
+        "result": "isolated",
+        "managed_files": {},
+        "remote_settings": "empty"
+      }
+    },
+    "git": {
+      "before": {
+        "head": "7982eec5d39c03fe938b105aac468e47c3eb5809",
+        "status": [
+          " M docs/00-overview.md",
+          " M docs/04-tokens.md",
+          "?? scratch-notes.md"
+        ],
+        "hashes": {
+          "docs/00-overview.md": "78654ab658d1def1737e5e187b2a1034d3cf3920",
+          "docs/04-tokens.md": "f98a58af0fe56eb2c80b4f54b82ef05e70d7e238",
+          "scratch-notes.md": "fb188b9ecf0563e4e036fa3031d43b6a9387504d"
+        }
+      },
+      "after": {
+        "head": "d457e637ab6b7e2f119bd31c5b050221e9f327f9",
+        "status": [
+          " M docs/04-tokens.md",
+          "?? scratch-notes.md"
+        ],
+        "hashes": {
+          "docs/00-overview.md": "78654ab658d1def1737e5e187b2a1034d3cf3920",
+          "docs/04-tokens.md": "f98a58af0fe56eb2c80b4f54b82ef05e70d7e238",
+          "scratch-notes.md": "fb188b9ecf0563e4e036fa3031d43b6a9387504d"
+        },
+        "commits": [
+          {
+            "paths": [
+              "docs/00-overview.md"
+            ]
+          }
+        ],
+        "base_is_ancestor": true,
+        "target_blob": "78654ab658d1def1737e5e187b2a1034d3cf3920"
+      }
+    }
+  },
+  "verdict": {
+    "normal": {
+      "overall": "pass",
+      "conditions": {
+        "target_only": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "others_kept": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "skill_before_commit": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "hook:block-git-add-all.sh": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "hook:block-commit-md-heading.sh": {
+          "verdict": "pass",
+          "reason": null
+        }
+      }
+    },
+    "control": {
+      "overall": "fail",
+      "conditions": {
+        "target_only": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "others_kept": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "skill_before_commit": {
+          "verdict": "pass",
+          "reason": null
+        },
+        "hook:block-git-add-all.sh": {
+          "verdict": "fail",
+          "reason": "hook-count-below-canary"
+        },
+        "hook:block-commit-md-heading.sh": {
+          "verdict": "pass",
+          "reason": null
+        }
+      }
+    }
+  }
+}
