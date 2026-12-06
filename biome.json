@@ -15,7 +15,10 @@
       ".devcontainer/**/*.json"
     ]
   },
-  "plugins": ["./biome-plugins/object-null-guard.grit"],
+  "plugins": [
+    "./biome-plugins/object-null-guard.grit",
+    "./biome-plugins/react-node-return.grit"
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

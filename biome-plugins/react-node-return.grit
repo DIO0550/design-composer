@@ -1,0 +1,4 @@
+// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。骨組み: まだ何も報告しない。
+language js
+
+`__react_node_return_skeleton__`
