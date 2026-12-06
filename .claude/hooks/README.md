@@ -207,7 +207,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 
 ### 判定表・全体検査（推奨）
 
-まず `pre-push` で層 2 対象の全 43 本（判定表 31 本を含む）を一括確認する。
+まず `pre-push` で[層 2 の検査と判定表](../../harness/githooks/README.md#何が走るか)を一括確認する。
 
 ```bash
 PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo "exit=$?"

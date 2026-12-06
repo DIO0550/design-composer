@@ -172,9 +172,9 @@ function toDocumentChanged(payload: unknown): Option<DocumentChanged> {
     return Option.none;
   }
   const { path, content } = payload;
-  const isInvalidChangeNotice =
+  const hasNonStringChangeFields =
     typeof path !== "string" || typeof content !== "string";
-  if (isInvalidChangeNotice) {
+  if (hasNonStringChangeFields) {
     return Option.none;
   }
   return Option.map(FilePath.create(path), (filePath) => ({

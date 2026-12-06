@@ -523,8 +523,8 @@ function combinedGrip(
   width: Option<AxisGrab>,
   height: Option<AxisGrab>,
 ): Option<ResizeGrip> {
-  const hasBothGrips = Option.isSome(width) && Option.isSome(height);
-  if (hasBothGrips) {
+  const hasGrabsForBothAxes = Option.isSome(width) && Option.isSome(height);
+  if (hasGrabsForBothAxes) {
     return Option.some({
       kind: "both",
       width: width.value,
