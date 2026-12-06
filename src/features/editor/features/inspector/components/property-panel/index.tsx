@@ -90,6 +90,7 @@ function PropertyPanelTitle({
       </h2>
     );
   }
+
   const single = DocumentSelection.singleSelection(selection);
   return Option.isSome(single) ? (
     <SelectionTitle selection={single.value} />

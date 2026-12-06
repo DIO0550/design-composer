@@ -96,6 +96,6 @@ test("配列の要素の位置は、配列の位置に添字を角括弧で続�
   expect(Json.elementPath("artboards", 2)).toBe("artboards[2]");
 });
 
-test("オブジェクトは JSON のオブジェクトとして判定される", () => {
+test("オブジェクトは読み込んだ直後のオブジェクトとして判定される", () => {
   expect(Json.isRecord({ gap: "md" })).toBe(true);
 });

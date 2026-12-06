@@ -103,9 +103,11 @@ export const ReorderDrag = {
     if (drag.kind !== "dragging") {
       return Option.none;
     }
+
     if (drag.toIndex !== index) {
       return Option.none;
     }
+
     return Option.some(drag.toIndex < drag.fromIndex ? "before" : "after");
   },
 } as const;

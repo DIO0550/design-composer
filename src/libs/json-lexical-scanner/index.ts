@@ -219,13 +219,14 @@ function scanString(text: string, position: number): StringScanOutcome {
  * @returns 数値の次の位置。JSON の数値として読めなければ失敗
  */
 function scanNumber(text: string, position: number): ScanOutcome {
-  const length = NumberPattern.exec(text.slice(position))?.[0].length ?? 0;
-  if (length === 0) {
+  const match = NumberPattern.exec(text.slice(position));
+  if (match === null) {
     return fail(position, [
       { kind: "syntax-error", message: "invalid number", position },
     ]);
   }
-  return ok(position + length);
+
+  return ok(position + match[0].length);
 }
 
 /**

@@ -891,10 +891,12 @@ export const SelectionControls = {
     if (Option.isSome(multipleCount)) {
       return Option.some({ kind: "multiple", count: multipleCount.value });
     }
+
     const selected = DocumentSelection.singleName(selection);
     if (!Option.isSome(selected)) {
       return Option.none;
     }
+
     const document = selection.document;
     const name = selected.value;
     const artboard = DesignDocument.findArtboard(document, name);
@@ -908,6 +910,7 @@ export const SelectionControls = {
         ),
       });
     }
+
     return Option.map(DesignDocument.findNode(document, name), (node) =>
       nodeControls(document, node),
     );

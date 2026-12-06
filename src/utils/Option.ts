@@ -132,9 +132,11 @@ export const Option = {
     if (!option[SomeTag]) {
       return !other[SomeTag];
     }
+
     if (!other[SomeTag]) {
       return false;
     }
+
     return equalsValue(option.value, other.value);
   },
 

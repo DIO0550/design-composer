@@ -4,10 +4,14 @@ import ts from "typescript";
 
 const TypeScriptExtensions = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
+function isTypeScriptSourceFile(entry) {
+  return entry.isFile() && TypeScriptExtensions.has(extname(entry.name));
+}
+
 function sourcePaths() {
   const entries = readdirSync(resolve("src"), { recursive: true, withFileTypes: true });
   return entries
-    .filter((entry) => entry.isFile() && TypeScriptExtensions.has(extname(entry.name)))
+    .filter(isTypeScriptSourceFile)
     .map((entry) => join(entry.parentPath, entry.name))
     .sort();
 }
@@ -30,19 +34,19 @@ function diagnosticsFor(source, rules) {
   const report = (location, message) => {
     diagnostics.push(diagnosticAt(source, location.getStart(source), message));
   };
-  const pending = [{ node: source, parent: undefined }];
+  const pending = [source];
   const children = [];
   const collectChild = (child) => {
     children.push(child);
   };
   while (pending.length > 0) {
-    const { node, parent } = pending.pop();
+    const node = pending.pop();
     for (const rule of rules) {
-      rule(node, report, parent);
+      rule(node, report);
     }
     ts.forEachChild(node, collectChild);
     for (let index = children.length - 1; index >= 0; index -= 1) {
-      pending.push({ node: children[index], parent: node });
+      pending.push(children[index]);
     }
     children.length = 0;
   }
@@ -55,10 +59,9 @@ export function runTypeScriptSyntaxCheck(rules, failureLabel) {
     if (rootNames.length === 0) {
       throw new Error("src に検査対象の TypeScript ファイルがありません。");
     }
-    const program = ts.createProgram({
-      rootNames,
-      options: { noResolve: true, noLib: true, types: [], target: ts.ScriptTarget.Latest, jsx: ts.JsxEmit.Preserve },
-    });
+    const options = { noResolve: true, noLib: true, types: [], target: ts.ScriptTarget.Latest, jsx: ts.JsxEmit.Preserve };
+    // 規則が node.parent から外側の構文を辿るため、型検査を通さずに親の参照を張らせる。
+    const program = ts.createProgram({ rootNames, options, host: ts.createCompilerHost(options, true) });
     const sources = rootNames.map((path) => {
       const source = program.getSourceFile(path);
       if (source === undefined) {

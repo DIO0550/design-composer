@@ -203,9 +203,11 @@ export function useNodeResize(
     if (!Option.isSome(bounds)) {
       return false;
     }
+
     if (!Option.isSome(rotated)) {
       return false;
     }
+
     const grabbed = NodeResize.grabAt(
       params.resizable,
       rotated.value,
@@ -214,6 +216,7 @@ export function useNodeResize(
     if (!Option.isSome(grabbed)) {
       return false;
     }
+
     continuitySequence.restart();
     dispatch({
       type: "grab",

@@ -45,6 +45,7 @@
 | `{hasChildren && isExpanded ? <NodeList /> : null}` | `const showsChildren = hasChildren && isExpanded;` を経由する |
 | `if (key === e.key && ctrl === e.ctrlKey && shift === e.shiftKey)` | 条件ごとに変数へ分け、最後に連言にする |
 
+`rules/naming.md`「条件を組んだ式に名前を付ける」が求める、条件が 2 つ以上要る理由のコメントは、
 「子を持たない行は畳めないので `isExpanded` が常に true になり、それだけでは空の `<ul>` が出る」
 のように、片方を削れない理由を書く。
 

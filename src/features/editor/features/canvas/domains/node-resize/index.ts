@@ -526,9 +526,11 @@ function combinedGrip(
   if (!Option.isSome(width)) {
     return Option.map(height, ResizeGrip.create);
   }
+
   if (!Option.isSome(height)) {
     return Option.some(ResizeGrip.create(width.value));
   }
+
   return Option.some({
     kind: "both",
     width: width.value,

@@ -176,9 +176,11 @@ export const CanvasView = {
     if (!CanvasBounds.hasArea(drawn)) {
       return view;
     }
+
     if (!CanvasBounds.hasArea(viewport)) {
       return view;
     }
+
     const content = paddedDocumentBounds(view, drawn);
     const scale = clampScale(
       Math.min(

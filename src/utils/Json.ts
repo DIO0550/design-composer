@@ -1,4 +1,5 @@
 import { ArrayEx } from "@/utils/ArrayEx";
+import { ObjectEx } from "@/utils/ObjectEx";
 import { Option } from "@/utils/Option";
 import { RecordEx } from "@/utils/RecordEx";
 import { Result } from "@/utils/Result";
@@ -590,7 +591,7 @@ export const Json = {
    * @returns オブジェクトなら true
    */
   isRecord(value: unknown): value is JsonRecord {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
+    return ObjectEx.isObject(value) && !Array.isArray(value);
   },
 
   /**
@@ -616,9 +617,11 @@ export const Json = {
     if (value === undefined) {
       return {};
     }
+
     if (isEmpty(value)) {
       return {};
     }
+
     return { [key]: value };
   },
 } as const;

@@ -2,6 +2,7 @@ import ts from "typescript";
 
 const MaxParams = 3;
 export const MaxParamsFailureLabel = "仮引数の検査に失敗しました";
+export const MaxParamsMessage = `仮引数は最大 ${MaxParams} つまでです。`;
 
 function firstExcessParameter(parameters) {
   const first = parameters[0];
@@ -17,6 +18,6 @@ export function reportMaxParamsViolation(node, report) {
   }
   const excess = firstExcessParameter(node.parameters);
   if (excess !== undefined) {
-    report(excess, `仮引数は最大 ${MaxParams} つまでです。`);
+    report(excess, MaxParamsMessage);
   }
 }

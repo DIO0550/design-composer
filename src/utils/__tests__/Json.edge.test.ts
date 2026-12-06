@@ -128,7 +128,7 @@ test("値の位置は入れ子をたどった形で示される", () => {
   ]);
 });
 
-test("配列・null・文字列は JSON のオブジェクトとして判定されない", () => {
+test("配列・null・文字列は読み込んだ直後のオブジェクトとして判定されない", () => {
   expect([[], null, "card"].map((value) => Json.isRecord(value))).toEqual([
     false,
     false,

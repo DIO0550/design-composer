@@ -55,8 +55,7 @@ type NodeMarks = Readonly<{
 }>;
 
 /**
- * Text の行に出す文言。空の文言では引用符だけが残るので出さない
- * （UI 案でも文言を持たない Text の行には補助情報が無い）。
+ * Text の行に出す文言。空の文言では引用符だけが残るので出さない。
  *
  * @param node 文言を読む対象の Text ノード
  * @returns 文言を持つなら `some`。未設定と空文字なら `none`
@@ -66,9 +65,11 @@ function contentNote(node: PrimitiveNode): Option<NodeNote> {
   if (content === undefined) {
     return Option.none;
   }
+
   if (content === "") {
     return Option.none;
   }
+
   return Option.some({ kind: "content", text: String(content) });
 }
 
