@@ -1,0 +1,1226 @@
+{
+  "version": 2,
+  "pr": 1561,
+  "headBranch": "claude/magical-cannon-plexdw",
+  "baseBranch": "main",
+  "mergeBase": "814848bc34b5b9c5dda1d66bfcfeecdf1b96a0ba",
+  "head": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+  "groups": [
+    {
+      "label": "src-tauri",
+      "files": [
+        {
+          "path": "src-tauri/src/main.rs",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "docs",
+      "files": [
+        {
+          "path": "docs/06-ui.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/settings.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 532,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 186,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".gitignore",
+          "changed": false
+        },
+        {
+          "path": "package.json",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "333ff5ffed66e473361030baa3e50fb7fcf1805a",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T08:12:47Z",
+      "subject": "🧪 [Tests]: #1556 レビューエージェント選定 CLI の判定表と骨組みを置く",
+      "body": "- .github/scripts/select-reviewers-cases.sh を新設し、64 件のケース（RED 49・\n  骨組みで通る対照 15）で選定の仕様を固定\n- SKILL.md フェーズ 6 の表と CLI の条件表の一致を照合し、両側 11 件・\n  実行されるコード 6 件ちょうどを求める\n- .github/scripts/select-reviewers.sh は doc と exit 0 だけの骨組み\n- 判定表を pre-push（VRT 判定表の隣）と frontend.yml の rules-check に配線し、\n  両 README の本数を数え直した\n\n背景:\nimplementation-flow フェーズ 6 では、変更パスと語の件数を出すコマンド塊を\n毎回組み立てて表と目視で突き合わせていた。#1474 を 4 件に分けた 1 件目として、\n選定を 1 コマンドの CLI にし、判定を判定表で固定する。\n\n採用理由:\nflow:feature の第 1 工程として、実装より先に落ちる判定表を置く。\n一時リポジトリは GIT_CONFIG_GLOBAL=/dev/null と XDG_CONFIG_HOME を存在しない\nディレクトリへ向けて切り離す。GIT_CONFIG_GLOBAL だけでは\n$HOME/.config/git/ignore が読まれ、未追跡ファイルのケースが実行環境で\n変わることを計画検証で実測したため。\npre-push では skip_following_checks の区間の外に置き、bash と git だけで\n常に走るようにした。\n\n代替案:\n- 一時リポジトリ用 git ラッパーを cases-fixtures.sh に共有する案は、\n  env の export で足り、スコープ外の判定表を巻き込むので見送った\n- 照合を 0 件どうしで通す形は、取り出しが壊れても通るので件数ちょうどを求めた\n- 置き場所を .claude/hooks/lib/ や harness/ にする案は、前者がフック部品の置き場、\n  後者が「実行されるコード」外で CLI の変更に test-reviewer が呼ばれなくなるため却下\n\n影響とトレードオフ:\nこの時点では判定表が 49 件 NG で pre-push が落ちる（第 2 工程で通す）。\nopen の #1555 も pre-push と README の本数を上げているため、後に入る側で\n数え直しが要る。\n\n参考:\n- 計画と検証の経緯: https://github.com/DIO0550/design-composer/issues/1556\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -58,7 +58,7 @@\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 28 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 29 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 10 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（18 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n@@ -126,7 +126,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 33 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 34 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -211,7 +211,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 45 本（判定表 33 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 46 本（判定表 34 本を含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"\n@@ -282,7 +282,7 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts\n \n | スキル | 内容 | フックとの関わり |\n | --- | --- | --- |\n-| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `track-verification-agent-activity.sh` |\n+| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `track-verification-agent-activity.sh` / `select-reviewers-cases.sh`（`select-reviewers.sh` の判定表） |\n | `.claude/skills/commit/` | コミットメッセージと分割 | `block-git-add-all.sh` / `block-commit-md-heading.sh` |\n | `.claude/skills/pull-request/` | PR 作成と本文テンプレート | — |\n | `.claude/skills/harness-record/` | マージ後の評価記録 | `post-merge-review.sh`（入口）/ `record-firings.sh`（発火ログ） |",
+          "patchLines": 36,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 445,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,445 @@\n+#!/usr/bin/env bash\n+#\n+# `select-reviewers.sh` の判定表。呼ぶ条件が `implementation-flow` の SKILL.md の表と一致するかを照合し、\n+# 手元に一時リポジトリを作って差分の形ごとに走らせ、第 1 段・第 2 段の一覧と終了コードを確かめる。\n+#\n+# 使い方: bash .github/scripts/select-reviewers-cases.sh\n+# 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。\n+#\n+# 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)。bash と git だけで走る。\n+set -uo pipefail\n+\n+scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+repo_root=\"$(cd \"$scripts_dir/../..\" && pwd)\"\n+cli=\"$scripts_dir/select-reviewers.sh\"\n+skill=\"$repo_root/.claude/skills/implementation-flow/SKILL.md\"\n+\n+source \"$repo_root/.claude/hooks/lib/cases-report.sh\"\n+\n+# git フックの中から呼ばれても、一時リポジトリではなく呼び出し元のリポジトリを読まないようにする。\n+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\n+\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+\n+# 利用者の git 設定（insteadOf 等）が判定に混ざらないよう切り離す。\n+# GIT_CONFIG_GLOBAL=/dev/null でも global ignore は $XDG_CONFIG_HOME/git/ignore（未設定なら\n+# $HOME/.config/git/ignore）から読まれ、未追跡ファイルのケースが環境で変わるため、存在しない場所へ向ける。\n+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 XDG_CONFIG_HOME=\"$work/xdg\"\n+export GIT_AUTHOR_NAME=cases GIT_AUTHOR_EMAIL=cases@example.invalid\n+export GIT_COMMITTER_NAME=cases GIT_COMMITTER_EMAIL=cases@example.invalid\n+\n+# 文字列の中の backtick で囲んだ語を、1 行 1 つ出す。\n+#\n+# $1 文字列\n+backtick_words() {\n+  grep -oE '`[^`]+`' <<<\"$1\" | tr -d '`'\n+}\n+\n+# SKILL.md フェーズ 6 の表の呼ぶ条件を、`エージェント|段|パス|語` の 1 行 1 エージェントで表の順に出す。\n+# 段は「2 段目」を含めば 2、それ以外は 1。パスは「、または」より前の backtick 語を空白でつなぎ、backtick 語が\n+# 無ければ「常に」「実行されるコード」を綴りのまま置く。語は「、または」より後の backtick 語を `/` でつなぐ。\n+skill_conditions() {\n+  local agent condition stage before after paths words\n+  while IFS='|' read -r _ agent _ condition _; do\n+    agent=\"$(backtick_words \"$agent\")\"\n+    stage=1\n+    [[ \"$condition\" == *\"2 段目\"* ]] && stage=2\n+    before=\"${condition%%、または*}\"\n+    after=\"\"\n+    [[ \"$condition\" == *\"、または\"* ]] && after=\"${condition#*、または}\"\n+    paths=\"$(backtick_words \"$before\" | paste -sd ' ' -)\"\n+    if [ -z \"$paths\" ]; then\n+      paths=\"${before%%（*}\"\n+      paths=\"$(squeeze_spaces \"${paths%%。*}\")\"\n+    fi\n+    words=\"$(backtick_words \"$after\" | paste -sd '/' -)\"\n+    printf '%s|%s|%s|%s\\n' \"$agent\" \"$stage\" \"$paths\" \"$words\"\n+  done < <(grep -E '^\\| `[a-z-]+-reviewer` \\|' \"$skill\")\n+}\n+\n+# SKILL.md の「実行されるコード」が指すパスを、空白でつないだ 1 行で出す。\n+skill_executed_paths() {\n+  local line\n+  line=\"$(grep -m 1 '^「実行されるコード」は' \"$skill\")\"\n+  backtick_words \"${line%%を指す*}\" | paste -sd ' ' -\n+}\n+\n+# CLI のヒアドキュメント `REVIEWER_CONDITIONS` の中身を、行頭の空白を除いて 1 行ずつ出す。\n+cli_conditions() {\n+  sed -n '/<<.*REVIEWER_CONDITIONS/,/^[[:space:]]*REVIEWER_CONDITIONS$/p' \"$cli\" | sed '1d;$d' |\n+    sed -E 's/^[[:space:]]+//' | grep -v '^$'\n+}\n+\n+# CLI の `executed_code_paths='…'` の中身を出す。\n+cli_executed_paths() {\n+  sed -nE \"s/^[[:space:]]*executed_code_paths='([^']*)'\\$/\\1/p\" \"$cli\" | head -n 1\n+}\n+\n+# 空白の連なりを 1 つにし、前後の空白を落とす（`*` を展開しない）。\n+#\n+# $1 文字列\n+squeeze_spaces() {\n+  awk '{ $1 = $1; print }' <<<\"$1\"\n+}\n+\n+# 空白区切りの語の数を出す。\n+#\n+# $1 文字列\n+word_count() {\n+  awk '{ n += NF } END { print n + 0 }' <<<\"$1\"\n+}\n+\n+# 条件の一覧から、エージェントの `段|パス|語` を出す。無ければ `無し`。\n+#\n+# $1 条件の一覧（`エージェント|段|パス|語` の 1 行 1 エージェント）\n+# $2 エージェント\n+condition_of() {\n+  local found\n+  found=\"$(awk -F '|' -v agent=\"$2\" '$1 == agent { sub(/^[^|]*\\|/, \"\"); print; exit }' <<<\"$1\")\"\n+  printf '%s' \"${found:-無し}\"\n+}\n+\n+skill_table=\"$(skill_conditions)\"\n+cli_table=\"$(cli_conditions)\"\n+skill_paths=\"$(squeeze_spaces \"$(skill_executed_paths)\")\"\n+cli_paths=\"$(squeeze_spaces \"$(cli_executed_paths)\")\"\n+\n+report 11 \"$(grep -c . <<<\"$skill_table\")\" 'SKILL.md の表から 11 エージェントの呼ぶ条件を取り出せる'\n+report 11 \"$(grep -c . <<<\"$cli_table\")\" 'CLI の表から 11 エージェントの呼ぶ条件を取り出せる'\n+report 6 \"$(word_count \"$skill_paths\")\" 'SKILL.md から実行されるコードのパスを 6 件取り出せる'\n+report 6 \"$(word_count \"$cli_paths\")\" 'CLI から実行されるコードのパスを 6 件取り出せる'\n+\n+agents=\"$(printf '%s\\n%s\\n' \"$skill_table\" \"$cli_table\" | cut -d '|' -f 1 | awk 'NF && !seen[$0]++')\"\n+cases_before=$cases_reported\n+while IFS= read -r agent; do\n+  [ -n \"$agent\" ] || continue\n+  report \"$(condition_of \"$skill_table\" \"$agent\")\" \"$(condition_of \"$cli_table\" \"$agent\")\" \\\n+    \"$agent の呼ぶ条件が SKILL.md の表と CLI の表で一致する\"\n+done <<<\"$agents\"\n+report_cases_ran agents \"$cases_before\"\n+\n+report \"${skill_paths:-無し}\" \"${cli_paths:-無し}\" '実行されるコードのパスが SKILL.md と CLI で一致する'\n+\n+# ファイルを書く（コミットしない）。\n+#\n+# $1 リポジトリ\n+# $2 リポジトリからのパス\n+# $3 中身\n+put_file() {\n+  mkdir -p \"$(dirname \"$1/$2\")\"\n+  printf '%s\\n' \"$3\" >\"$1/$2\"\n+}\n+\n+# ファイルを書いてコミットする。\n+#\n+# $1 リポジトリ\n+# $2 リポジトリからのパス\n+# $3 中身\n+commit_file() {\n+  put_file \"$1\" \"$2\" \"$3\"\n+  git -C \"$1\" add -- \"$2\"\n+  git -C \"$1\" commit -q -m \"$2\"\n+}\n+\n+# main に既定のファイルと渡したファイルをコミットし、`origin/main` をそこへ向けて、`feat` をチェックアウトした\n+# 一時リポジトリを作り、そのパスを標準出力へ返す。既定のファイルは語を含まない `src/base.ts`・`docs/base.md` と、\n+# `src/generated/` を無視する `.gitignore`。\n+#\n+# $@ `<パス> <中身>` の組（0 組以上）\n+new_repo() {\n+  local dir\n+  dir=\"$(mktemp -d \"$work/repo-XXXXXX\")\"\n+  git init -q -b main \"$dir\"\n+  put_file \"$dir\" src/base.ts 'export const base = 1;'\n+  put_file \"$dir\" docs/base.md '# base'\n+  put_file \"$dir\" .gitignore 'src/generated/'\n+  while [ \"$#\" -ge 2 ]; do\n+    put_file \"$dir\" \"$1\" \"$2\"\n+    shift 2\n+  done\n+  git -C \"$dir\" add -A\n+  git -C \"$dir\" commit -q -m base\n+  git -C \"$dir\" update-ref refs/remotes/origin/main HEAD\n+  git -C \"$dir\" checkout -q -b feat\n+  printf '%s' \"$dir\"\n+}\n+\n+# CLI を一時リポジトリの中で走らせ、標準出力を `selection_output`、終了コードを `selection_status` に控える。\n+#\n+# $1 リポジトリ\n+# $2 走らせるサブディレクトリ（省けばリポジトリのルート）\n+run_selection() {\n+  selection_output=\"$(cd \"$1/${2:-.}\" && bash \"$cli\" 2>/dev/null)\"\n+  selection_status=$?\n+}\n+\n+# 控えた CLI の結果から、第 1 段でエージェントを呼ぶか（call / skip / broken）を出す。\n+#\n+# $1 エージェント\n+stage_one_verdict() {\n+  if [ \"$selection_status\" -ne 0 ]; then\n+    echo broken\n+    return 0\n+  fi\n+  if grep -qxF -- \"第 1 段: $1\" <<<\"$selection_output\"; then\n+    echo call\n+    return 0\n+  fi\n+  echo skip\n+}\n+\n+# 控えた CLI の結果から、第 2 段の値を出す。exit 0 以外は broken、`第 2 段: ` の行が無ければ missing、\n+# 2 行以上なら several、1 行ならその値。\n+stage_two_verdict() {\n+  local lines count\n+  if [ \"$selection_status\" -ne 0 ]; then\n+    echo broken\n+    return 0\n+  fi\n+  lines=\"$(grep '^第 2 段: ' <<<\"$selection_output\")\"\n+  count=\"$(grep -c . <<<\"$lines\")\"\n+  case \"$count\" in\n+    0) echo missing ;;\n+    1) printf '%s\\n' \"${lines#第 2 段: }\" ;;\n+    *) echo several ;;\n+  esac\n+}\n+\n+# 控えた CLI の結果から、一覧を出さずに止まったか（stop / list / broken）を出す。\n+run_verdict() {\n+  if [ \"$selection_status\" -ne 0 ] && [ -z \"$selection_output\" ]; then\n+    echo stop\n+    return 0\n+  fi\n+  if [ \"$selection_status\" -eq 0 ]; then\n+    echo list\n+    return 0\n+  fi\n+  echo broken\n+}\n+\n+repo=\"$(new_repo)\"\n+run_selection \"$repo\"\n+for agent in solution-reviewer duplication-reviewer comment-reviewer naming-reviewer; do\n+  report call \"$(stage_one_verdict \"$agent\")\" \"差分が空でも $agent を呼ぶ\"\n+done\n+report 無し \"$(stage_two_verdict)\" '差分が空なら第 2 段は 無し'\n+report skip \"$(stage_one_verdict structure-reviewer)\" '差分が空なら structure-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict structure-reviewer)\" 'src/ のファイルを変えると structure-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src-tauri/main.rs 'fn main() {}'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict structure-reviewer)\" 'src-tauri/ だけの変更では structure-reviewer を呼ばない'\n+report call \"$(stage_one_verdict performance-reviewer)\" 'src-tauri/ を変えると performance-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" AGENTS.md '# agents'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict harness-reviewer)\" 'AGENTS.md を変えると harness-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" .claude/skills/x/SKILL.md '# skill'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict harness-reviewer)\" '.claude/skills/ を変えると harness-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict harness-reviewer)\" 'src/ だけの変更では harness-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" package.json '{}'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" 'package.json を変えると security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" .claude/settings.json '{}'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '.claude/settings.json を変えると security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" .claude/skills/x/SKILL.md '# skill'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict security-reviewer)\" '.claude/skills/ だけの変更では security-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/.claude/settings.json '{}'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict security-reviewer)\" 'src/.claude/settings.json だけの変更では security-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/App.tsx 'export const App = 1;'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict ui-reviewer)\" '.tsx を変えると ui-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo docs/06-ui.md '# ui')\"\n+commit_file \"$repo\" docs/06-ui.md '# ui 2'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict ui-reviewer)\" 'docs/06-ui.md を変えると ui-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict ui-reviewer)\" '語の無い .ts だけの変更では ui-reviewer を呼ばない'\n+\n+repo=\"$(new_repo src/moved.ts 'export const moved = 1;')\"\n+git -C \"$repo\" mv src/moved.ts docs/moved.ts\n+git -C \"$repo\" commit -q -m move\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict structure-reviewer)\" 'src/ から docs/ へ移したファイルでも structure-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" .github/scripts/x.sh 'echo x'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict over-guard-reviewer)\" '.github/scripts/ を変えると over-guard-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" harness/records/x.sh 'echo x'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict over-guard-reviewer)\" 'harness/records/ 直下の .sh を変えると over-guard-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" harness/records/a/b.sh 'echo x'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict over-guard-reviewer)\" 'harness/records/a/b.sh だけの変更では over-guard-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" .github/workflows/x.yml 'name: x'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict over-guard-reviewer)\" '.github/workflows/ だけの変更では over-guard-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" harness/records/x.md '# x'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict over-guard-reviewer)\" 'harness/records/ の .md だけの変更では over-guard-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+run_selection \"$repo\"\n+report test-reviewer \"$(stage_two_verdict)\" 'src/ を変えると第 2 段は test-reviewer'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" .claude/hooks/x.sh 'echo x'\n+run_selection \"$repo\"\n+report test-reviewer \"$(stage_two_verdict)\" '.claude/hooks/ を変えると第 2 段は test-reviewer'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict test-reviewer)\" 'src/ を変えても test-reviewer を第 1 段に出さない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md '# base 2'\n+run_selection \"$repo\"\n+report 無し \"$(stage_two_verdict)\" 'docs/ だけの変更なら第 2 段は 無し'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" vite.config.ts 'export default {};'\n+run_selection \"$repo\"\n+report 無し \"$(stage_two_verdict)\" 'vite.config.ts だけの変更なら第 2 段は 無し'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '足した行の innerHTML で security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\ndangerouslySetInnerHTML'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" 'dangerouslySetInnerHTML で security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nbackground: URL(a.png)'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '大文字の URL( で security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nthe url is here'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict security-reviewer)\" '括弧の無い url だけでは security-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nUI 案のとおり'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict ui-reviewer)\" '語 UI 案 で ui-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nsee design composer.html'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict ui-reviewer)\" '小文字の design composer.html で ui-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo docs/w7.md $'# w7\\nel.innerHTML = x')\"\n+commit_file \"$repo\" docs/w7.md '# w7'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '消した行の innerHTML でも security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo docs/w8.md $'1\\n2\\n3\\n4\\n5\\n6\\nel.innerHTML = x\\n8\\n9')\"\n+commit_file \"$repo\" docs/w8.md $'1\\n2\\n3\\n4\\nfive\\n6\\nel.innerHTML = x\\n8\\n9'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '変えた行の文脈行にだけ innerHTML があっても security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo src/w9.ts 'el.innerHTML = x;')\"\n+git -C \"$repo\" mv src/w9.ts docs/w9.ts\n+git -C \"$repo\" commit -q -m move\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '中身を変えずに docs/ へ移したファイルにある innerHTML でも security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+put_file \"$repo\" src/new.ts 'export const added = 1;'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict structure-reviewer)\" '未追跡の src/ のファイルで structure-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+put_file \"$repo\" docs/new.md 'el.innerHTML = x'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '未追跡ファイルの中の innerHTML で security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+put_file \"$repo\" src/generated/x.ts 'export const generated = 1;'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict structure-reviewer)\" '.gitignore で無視した src/generated/ のファイルでは structure-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+put_file \"$repo\" src/base.ts 'export const base = 2;'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict structure-reviewer)\" 'コミットしていない src/ の変更で structure-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+git -C \"$repo\" rm -q src/base.ts\n+git -C \"$repo\" commit -q -m remove\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict structure-reviewer)\" 'src/ のファイルを消しただけでも structure-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" 'src/画面.tsx' 'export const Screen = 1;'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict ui-reviewer)\" '非 ASCII の名前の .tsx をコミットしても ui-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+put_file \"$repo\" docs/new.md '# new'\n+run_selection \"$repo\" src\n+report call \"$(stage_one_verdict harness-reviewer)\" 'src/ から走らせても、ルートの docs/ の未追跡ファイルで harness-reviewer を呼ぶ'\n+\n+# main 側の変更を origin/main へ進め、feat 側にも別のコミットを置いて分岐させる。\n+repo=\"$(new_repo)\"\n+git -C \"$repo\" checkout -q main\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+git -C \"$repo\" update-ref refs/remotes/origin/main HEAD\n+git -C \"$repo\" checkout -q feat\n+commit_file \"$repo\" docs/base.md '# base 2'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict structure-reviewer)\" '分岐の後で main 側だけが変えた src/ では structure-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+git -C \"$repo\" update-ref -d refs/remotes/origin/main\n+run_selection \"$repo\"\n+report stop \"$(run_verdict)\" 'origin/main が無いと一覧を出さず 0 以外で終わる'\n+\n+exit \"$cases_failed\"",
+          "patchLines": 446,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,10 @@\n+#!/usr/bin/env bash\n+#\n+# `implementation-flow` フェーズ 6 で呼ぶレビューエージェントを、`origin/main` との共通祖先からの差分\n+# （コミット前の変更と未追跡ファイルを含む）から選んで出す。\n+#\n+# 使い方: bash .github/scripts/select-reviewers.sh\n+# 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、\n+# `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。\n+# `origin/main` が無いと一覧を出さず exit 1 で終わる。\n+exit 0",
+          "patchLines": 11,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -271,6 +271,9 @@ jobs:\n       - name: VRT の比較元の取得の判定表\n         run: bash .github/scripts/fetch-visual-baseline-cases.sh\n \n+      - name: レビューエージェントの選定の判定表\n+        run: bash .github/scripts/select-reviewers-cases.sh\n+\n       # PR の解説ページ(pr-explain.yml・pr-explain-list.yml とセッションの pr-explain スキル)が使う 5 本の判定表。\n       - name: 変更の地図の判定表\n         run: bash .github/scripts/build-pr-change-map-cases.sh",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 3,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 45 本）\n+### `pre-push` が呼ぶ検査一覧（計 46 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -26,6 +26,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | 検出器・フックの判定表（20 本） | 仮引数の上限 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n+| スキルが呼ぶ CLI の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n | PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n@@ -40,10 +41,10 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n - **検査本体は `.claude/hooks/lib/` と共有する。** Claude Code のフックは同じスクリプトを走らせる即時フィードバック版とし、二重管理を避ける\n - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ\n-- **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n+- **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 33 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 34 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n ",
+          "patchLines": 30,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -91,6 +91,9 @@ resume_checks\n # VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。\n run_check \"VRT の比較元の取得の判定表\" bash .github/scripts/fetch-visual-baseline-cases.sh\n \n+# implementation-flow フェーズ 6 のレビューエージェントの選定の判定表。bash と git だけで走るので飛ばさない。\n+run_check \"レビューエージェントの選定の判定表\" bash .github/scripts/select-reviewers-cases.sh\n+\n # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。\n run_check \"行数のラチェット\" bash harness/records/count.sh --ratchet\n ",
+          "patchLines": 10,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "1f42239f0f048ba7177c51ef7eba54a01778f3e5",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T08:21:46Z",
+      "subject": "✨ [New Feature]: #1556 差分からフェーズ 6 のレビューエージェントを選ぶ CLI を実装",
+      "body": "- select-reviewers.sh に SKILL.md の表と同じ綴りの条件表 reviewer_conditions と\n  executed_code_paths を持たせ、origin/main との共通祖先から作業ツリーまでの差分\n  （未追跡を含む）に当てて「第 1 段: <エージェント>」と「第 2 段: test-reviewer|無し」を出す\n- パス条件は / 終わり＝前方一致、. 始まりで / を含まない＝拡張子、* を含む＝\n  ディレクトリ完全一致＋ファイル名 glob、それ以外＝完全一致\n- 語は grep -qiF、origin/main が無ければ一覧を出さず exit 1\n\n背景:\n第 1 工程で固定した判定表（64 件）を通す第 2 工程。\n\n採用理由:\ngit diff は --no-renames と -z で読む。rename 検出を残すと src/ から移した\nファイルの旧パスも中身の語も消え、-z が無いと非 ASCII 名がクォートされて\n拡張子の判定から漏れることを計画検証で実測したため。\nルートへ cd してから ls-files --others を取る。サブディレクトリからだと\nその下の未追跡しか出ないため。\n文脈行の語にも当てるのは現行の抽出コマンドと同じ振る舞いを保つため。\n\n代替案:\n- SKILL.md の表を実行時に読む案は、振る舞いの定義が文書へ移り、表の書き換えが\n  「実行されるコード」に当たらず test-reviewer が呼ばれなくなるので却下\n- python3 で書く案は、pre-push の python3 区間に入り python3 の無い環境で\n  判定表が飛ぶので却下\n- 当たったパスや語（根拠）も出す案は、ゴールが一覧と要否だけなので見送った\n\n影響とトレードオフ:\n条件表は SKILL.md と CLI の 2 か所に持つ。食い違いは判定表の照合が落とし、\n両側 11 件・6 件ちょうどを求めるので表の行の消失も検知する。\n\n参考:\n- https://github.com/DIO0550/design-composer/issues/1556\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 120,
+          "deletions": 1,
+          "patch": "@@ -7,4 +7,123 @@\n # 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、\n # `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。\n # `origin/main` が無いと一覧を出さず exit 1 で終わる。\n-exit 0\n+set -uo pipefail\n+\n+# SKILL.md の「実行されるコード」が指すパス。書き方は `reviewer_conditions` のパス条件と同じ。\n+executed_code_paths='src/ src-tauri/ .claude/hooks/ .github/scripts/ harness/githooks/ harness/records/*.sh'\n+\n+# SKILL.md フェーズ 6 の表の呼ぶ条件を、`エージェント|段|パス|語` の 1 行 1 エージェントで表の順に出す。\n+# パスは空白区切りで、`常に` / `実行されるコード` を綴りのまま置く。語は `/` 区切り。\n+# 表と食い違うと `select-reviewers-cases.sh` が落ちる。\n+reviewer_conditions() {\n+  cat <<'REVIEWER_CONDITIONS'\n+solution-reviewer|1|常に|\n+duplication-reviewer|1|常に|\n+comment-reviewer|1|常に|\n+naming-reviewer|1|常に|\n+structure-reviewer|1|src/|\n+performance-reviewer|1|src/ src-tauri/|\n+over-guard-reviewer|1|実行されるコード|\n+ui-reviewer|1|.tsx docs/06-ui.md|UI 案/Design Composer.html\n+security-reviewer|1|src/libs/ src/domains/compiled/ src-tauri/ package.json pnpm-lock.yaml .github/ .claude/hooks/ .claude/agents/ .claude/settings.json harness/githooks/|innerHTML/url(\n+harness-reviewer|1|AGENTS.md rules/ docs/ .claude/ .github/ harness/|\n+test-reviewer|2|実行されるコード|\n+REVIEWER_CONDITIONS\n+}\n+\n+# 変更パスがディレクトリ部分で完全一致し、ファイル名部分で glob に当たるか。\n+# パス全体を glob に当てると `*` が `/` をまたぎ、`harness/records/a/b.sh` まで当たる。\n+#\n+# $1 変更パス\n+# $2 `*` を含むパス条件\n+file_name_glob_matches() {\n+  [ \"${1%/*}\" = \"${2%/*}\" ] || return 1\n+  [[ \"${1##*/}\" == ${2##*/} ]]\n+}\n+\n+# 変更パス 1 つがパス条件 1 つに当たるか。`/` で終わる条件はルートからの前方一致、`*` を含む条件は\n+# ファイル名部分だけの glob、`.` で始まり `/` を含まない条件は拡張子、それ以外は完全一致で当てる。\n+#\n+# $1 変更パス\n+# $2 パス条件\n+path_matches() {\n+  case \"$2\" in\n+    */) [[ \"$1\" == \"$2\"* ]] ;;\n+    *'*'*) file_name_glob_matches \"$1\" \"$2\" ;;\n+    */*) [ \"$1\" = \"$2\" ] ;;\n+    .*) [[ \"$1\" == *\"$2\" ]] ;;\n+    *) [ \"$1\" = \"$2\" ] ;;\n+  esac\n+}\n+\n+# 変更パスのどれかが、空白区切りのパス条件のどれかに当たるか。\n+#\n+# $1 空白区切りのパス条件\n+any_path_matches() {\n+  local patterns pattern path\n+  read -ra patterns <<<\"$1\"\n+  for pattern in \"${patterns[@]}\"; do\n+    for path in \"${changed_paths[@]}\"; do\n+      path_matches \"$path\" \"$pattern\" && return 0\n+    done\n+  done\n+  return 1\n+}\n+\n+# 差分の本文が、`/` 区切りの語のどれかを大文字・小文字を区別せずに含むか。\n+#\n+# $1 `/` 区切りの語\n+any_word_matches() {\n+  local words word\n+  IFS='/' read -ra words <<<\"$1\"\n+  for word in \"${words[@]}\"; do\n+    grep -qiF -- \"$word\" \"$diff_text\" && return 0\n+  done\n+  return 1\n+}\n+\n+# 1 行の呼ぶ条件に差分が当たるか。\n+#\n+# $1 空白区切りのパス条件\n+# $2 `/` 区切りの語\n+condition_matches() {\n+  local paths=\"$1\"\n+  [ \"$paths\" = 常に ] && return 0\n+  [ \"$paths\" = 実行されるコード ] && paths=\"$executed_code_paths\"\n+  any_path_matches \"$paths\" && return 0\n+  any_word_matches \"$2\"\n+}\n+\n+cd \"$(git rev-parse --show-toplevel)\" || exit 1\n+\n+if ! base=\"$(git merge-base origin/main HEAD)\"; then\n+  echo 'select-reviewers: origin/main との共通祖先が取れないため、一覧を出さずに止める' >&2\n+  exit 1\n+fi\n+\n+changed_paths=()\n+while IFS= read -r -d '' path; do\n+  changed_paths+=(\"$path\")\n+done < <(\n+  git diff --no-renames --name-only -z \"$base\"\n+  git ls-files --others --exclude-standard -z\n+)\n+\n+# 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。\n+diff_text=\"$(mktemp)\"\n+trap 'rm -f \"$diff_text\"' EXIT\n+{\n+  git diff --no-renames \"$base\"\n+  git ls-files --others --exclude-standard -z | xargs -0 -r cat --\n+} >\"$diff_text\"\n+\n+second_stage=無し\n+while IFS='|' read -r agent stage paths words; do\n+  condition_matches \"$paths\" \"$words\" || continue\n+  if [ \"$stage\" = 2 ]; then\n+    second_stage=\"$agent\"\n+    continue\n+  fi\n+  printf '第 1 段: %s\\n' \"$agent\"\n+done < <(reviewer_conditions)\n+printf '第 2 段: %s\\n' \"$second_stage\"",
+          "patchLines": 125,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "4605bdde7bef184c8c609c43108b5f73e716de68",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T08:21:54Z",
+      "subject": "📝 [Doc]: #1556 フェーズ 6 の抽出コマンド塊を select-reviewers.sh の呼び出しに置き換える",
+      "body": "- implementation-flow/SKILL.md フェーズ 6 の merge-base・ls-files・grep -ciE の\n  コマンド塊を消し、select-reviewers.sh の呼び出しと出力の読み方に置き換えた\n- 呼ぶ条件の表は人が読む規範として残し、表を変えるときは CLI の\n  reviewer_conditions も直す（判定表が食い違いを落とす）と添えた\n\n背景:\nエージェントが毎回コマンドを組み立て、件数を表と目視で突き合わせていた。\n\n採用理由:\nIssue の完了条件「条件の表は人が読む規範として残る」に従い、表は変えず\n手続きだけを CLI へ移した。CLI が件数を出さなくなるので「件数が 0 なら」の文は消した。\n\n代替案:\n- 表を消して CLI だけを定義にする案は、完了条件に反するので却下\n- harness-growth/SKILL.md に「CLI も直す」と足す案は、照合が落とすうえ\n  同ファイルが growth_skill_cap（88 行）に達しているので見送った\n\n影響とトレードオフ:\n第 2 段の要否は第 1 段の収束後に走らせ直した出力で読む、と明記した。\n常時ロードの行数（618/618）は変わらない。\n\n参考:\n- https://github.com/DIO0550/design-composer/issues/1556\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 8,
+          "patch": "@@ -275,15 +275,13 @@ Issue: #<番号>\n \n 「実行されるコード」は `src/` `src-tauri/` `.claude/hooks/` `.github/scripts/` `harness/githooks/` と `harness/records/*.sh` を指す。設定ファイル（`.storybook/` `vite.config.ts` `.github/workflows/`）は、壊したときに落ちるのが vitest や判定表ではなくビルド・CI そのものになるため対象外とする。\n \n-パスと語は次のコマンドで抽出する。コミット前の新規ファイルも含め、語は大文字・小文字を区別しない（`dangerouslySetInnerHTML` も `innerHTML` として拾う）。件数が 0 ならその語の条件には当たらない。\n+パスと語の当てはめは `bash .github/scripts/select-reviewers.sh` で行う。\n \n-```bash\n-base=$(git merge-base origin/main HEAD)\n-{ git diff --name-only \"$base\"; git ls-files --others --exclude-standard; } | sort -u\n-diff_text() { git diff \"$base\"; git ls-files --others --exclude-standard -z | xargs -0 cat; }\n-diff_text | grep -ciE 'innerhtml|url\\('              # security-reviewer の語\n-diff_text | grep -ciE 'UI 案|Design Composer\\.html'   # ui-reviewer の語\n-```\n+- 見る範囲は `origin/main` との共通祖先から作業ツリーまでの差分で、コミット前の新規ファイルを含む\n+- 語は大文字・小文字を区別しない（`dangerouslySetInnerHTML` も `innerHTML` として拾う）\n+- `第 1 段:` の行が初回に並列起動するエージェント、`第 2 段:` の行が `test-reviewer` の要否（`無し` なら対象外）。第 2 段の要否は、第 1 段が収束してから走らせ直した出力で読む\n+- `origin/main` が無いと一覧を出さずに失敗する\n+- 上の表を変えるときは、同じ変更を `select-reviewers.sh` の `reviewer_conditions` にも入れる（食い違うと `select-reviewers-cases.sh` が落ちる）\n \n - **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る\n - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う",
+          "patchLines": 22,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d70645a43ab9b429e234a6ef0a5aba385d7ec452",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T08:34:47Z",
+      "subject": "🐛 [Bug Fix]: #1556 差分を取れないときに選定 CLI が一覧を出さず止まるようにする",
+      "body": "- git diff / ls-files / cat / mktemp の失敗と grep の exit 2 を検査し、\n  merge-base の失敗と同じく一覧を出さずに理由を標準エラーへ出して exit 1\n- 本文を取る git diff に --no-ext-diff --no-textconv を付けた\n- file_name_glob_matches を glob_matches_in_same_dir に改名し、\n  reviewer_conditions に SKILL.md を実行時に読まない理由を添えた\n- SKILL.md の CLI の箇条を、範囲と失敗時は CLI の doc を参照する 1 段落にまとめ、\n  同期の対象に executed_code_paths も挙げた\n- githooks/README のカテゴリ名を対象で名付け直した\n- 判定表に 3 ケースを追加（差分の取得失敗 / 本文の取得だけ失敗 / diff.external）\n\n背景:\nフェーズ 6 第 1 周で over-guard / harness / naming / duplication / comment の\n各レビューエージェントが挙げた指摘のうち採用した 7 件への対応。\n\n採用理由:\n差分の取得に失敗しても「第 2 段: 無し」と exit 0 で出ると、正当に対象外の\nときと見分けがつかず test-reviewer を飛ばしてしまう（再現済み）。\ndiff.external や textconv がある環境では本文に語が出ず、security / ui の\nレビューが黙って外れる（再現済み）。\n第 1 段の行は配列にためて最後に出し、途中で止まったときに一部だけ出る形を避けた。\n\n代替案:\n- 判定表の run_verdict の複合条件・命名、判定の重複の整理は、第 1 工程の\n  テストを書き換えない規則（feature.md フェーズ 6）に当たるため #1560 へ申し送った\n- 表を SKILL.md だけに持つ案は計画で却下済みのため、理由をコードに残すに留めた\n\n影響とトレードオフ:\n出力の形と既存 64 ケースの判定は変えていない。追加 3 ケースは修正前の CLI で\nNG になることを確認した。第 1 工程の判定表は追加のみ（削除 0 行）。\n\n参考:\n- 採否: https://github.com/DIO0550/design-composer/issues/1556#issuecomment-7454389932\n- 申し送り: https://github.com/DIO0550/design-composer/issues/1560\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 6,
+          "patch": "@@ -275,13 +275,9 @@ Issue: #<番号>\n \n 「実行されるコード」は `src/` `src-tauri/` `.claude/hooks/` `.github/scripts/` `harness/githooks/` と `harness/records/*.sh` を指す。設定ファイル（`.storybook/` `vite.config.ts` `.github/workflows/`）は、壊したときに落ちるのが vitest や判定表ではなくビルド・CI そのものになるため対象外とする。\n \n-パスと語の当てはめは `bash .github/scripts/select-reviewers.sh` で行う。\n+パスと語の当てはめは `bash .github/scripts/select-reviewers.sh` で行う（範囲と失敗時の振る舞いは冒頭の doc を参照）。`第 1 段:` の行が初回に並列起動するエージェント、`第 2 段:` の行が `test-reviewer` の要否（`無し` なら対象外）で、第 2 段は第 1 段が収束してから走らせ直した出力で読む。上の表または「実行されるコード」の段落を変えるときは、`reviewer_conditions` / `executed_code_paths` も直す（食い違うと `select-reviewers-cases.sh` が落ちる）。\n \n-- 見る範囲は `origin/main` との共通祖先から作業ツリーまでの差分で、コミット前の新規ファイルを含む\n-- 語は大文字・小文字を区別しない（`dangerouslySetInnerHTML` も `innerHTML` として拾う）\n-- `第 1 段:` の行が初回に並列起動するエージェント、`第 2 段:` の行が `test-reviewer` の要否（`無し` なら対象外）。第 2 段の要否は、第 1 段が収束してから走らせ直した出力で読む\n-- `origin/main` が無いと一覧を出さずに失敗する\n-- 上の表を変えるときは、同じ変更を `select-reviewers.sh` の `reviewer_conditions` にも入れる（食い違うと `select-reviewers-cases.sh` が落ちる）\n+周回の扱いと、その背景は次のとおり。\n \n - **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る\n - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 0,
+          "patch": "@@ -442,4 +442,41 @@ git -C \"$repo\" update-ref -d refs/remotes/origin/main\n run_selection \"$repo\"\n report stop \"$(run_verdict)\" 'origin/main が無いと一覧を出さず 0 以外で終わる'\n \n+# `git diff` を失敗させるスタブを置いたディレクトリを作り、そのパスを標準出力へ返す。それ以外の git は本物へ渡す。\n+#\n+# $1 失敗させる `git diff` の形（`all` ならすべて、`body` なら `--name-only` を含まないものだけ）\n+new_failing_git_dir() {\n+  local dir real_git\n+  dir=\"$(mktemp -d \"$work/stub-XXXXXX\")\"\n+  real_git=\"$(command -v git)\"\n+  cat >\"$dir/git\" <<STUB\n+#!/usr/bin/env bash\n+if [ \"\\$1\" = diff ]; then\n+  [ \"$1\" = all ] && exit 128\n+  [[ \" \\$* \" == *' --name-only '* ]] || exit 128\n+fi\n+exec \"$real_git\" \"\\$@\"\n+STUB\n+  chmod +x \"$dir/git\"\n+  printf '%s' \"$dir\"\n+}\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+PATH=\"$(new_failing_git_dir all):$PATH\" run_selection \"$repo\"\n+report stop \"$(run_verdict)\" '差分の取得に失敗したら一覧を出さず 0 以外で終わる'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\n+PATH=\"$(new_failing_git_dir body):$PATH\" run_selection \"$repo\"\n+report stop \"$(run_verdict)\" '差分の本文の取得だけに失敗しても一覧を出さず 0 以外で終わる'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\n+put_file \"$work\" external-diff.sh 'exit 0'\n+chmod +x \"$work/external-diff.sh\"\n+git -C \"$repo\" config diff.external \"$work/external-diff.sh\"\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" 'ローカル設定に diff.external を入れても、足した行の innerHTML で security-reviewer を呼ぶ'\n+\n exit \"$cases_failed\"",
+          "patchLines": 42,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 43,
+          "deletions": 21,
+          "patch": "@@ -5,8 +5,8 @@\n #\n # 使い方: bash .github/scripts/select-reviewers.sh\n # 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、\n-# `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。\n-# `origin/main` が無いと一覧を出さず exit 1 で終わる。\n+# `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。語は大文字・小文字を区別せずに当てる。\n+# `origin/main` が無い、または差分を取れないと、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。\n set -uo pipefail\n \n # SKILL.md の「実行されるコード」が指すパス。書き方は `reviewer_conditions` のパス条件と同じ。\n@@ -15,6 +15,8 @@ executed_code_paths='src/ src-tauri/ .claude/hooks/ .github/scripts/ harness/git\n # SKILL.md フェーズ 6 の表の呼ぶ条件を、`エージェント|段|パス|語` の 1 行 1 エージェントで表の順に出す。\n # パスは空白区切りで、`常に` / `実行されるコード` を綴りのまま置く。語は `/` 区切り。\n # 表と食い違うと `select-reviewers-cases.sh` が落ちる。\n+# 実行時に SKILL.md の表を読まないのは、読むと表の書き換えが「実行されるコード」の変更に当たらず\n+# test-reviewer が呼ばれなくなり、人向けの言い回しが構文になるため。\n reviewer_conditions() {\n   cat <<'REVIEWER_CONDITIONS'\n solution-reviewer|1|常に|\n@@ -31,12 +33,12 @@ test-reviewer|2|実行されるコード|\n REVIEWER_CONDITIONS\n }\n \n-# 変更パスがディレクトリ部分で完全一致し、ファイル名部分で glob に当たるか。\n+# 変更パスがパス条件と同じディレクトリにあり、ファイル名部分で glob に当たるか。\n # パス全体を glob に当てると `*` が `/` をまたぎ、`harness/records/a/b.sh` まで当たる。\n #\n # $1 変更パス\n # $2 `*` を含むパス条件\n-file_name_glob_matches() {\n+glob_matches_in_same_dir() {\n   [ \"${1%/*}\" = \"${2%/*}\" ] || return 1\n   [[ \"${1##*/}\" == ${2##*/} ]]\n }\n@@ -49,7 +51,7 @@ file_name_glob_matches() {\n path_matches() {\n   case \"$2\" in\n     */) [[ \"$1\" == \"$2\"* ]] ;;\n-    *'*'*) file_name_glob_matches \"$1\" \"$2\" ;;\n+    *'*'*) glob_matches_in_same_dir \"$1\" \"$2\" ;;\n     */*) [ \"$1\" = \"$2\" ] ;;\n     .*) [[ \"$1\" == *\"$2\" ]] ;;\n     *) [ \"$1\" = \"$2\" ] ;;\n@@ -70,14 +72,20 @@ any_path_matches() {\n   return 1\n }\n \n-# 差分の本文が、`/` 区切りの語のどれかを大文字・小文字を区別せずに含むか。\n+# 差分の本文が、`/` 区切りの語のどれかを大文字・小文字を区別せずに含むか。本文を読めなければ、\n+# 標準エラーへ理由を出して exit 1 で終わる。\n #\n # $1 `/` 区切りの語\n any_word_matches() {\n-  local words word\n+  local words word status\n   IFS='/' read -ra words <<<\"$1\"\n   for word in \"${words[@]}\"; do\n-    grep -qiF -- \"$word\" \"$diff_text\" && return 0\n+    grep -qiF -- \"$word\" \"$diff_text\"\n+    status=$?\n+    [ \"$status\" -eq 0 ] && return 0\n+    [ \"$status\" -eq 1 ] && continue\n+    echo 'select-reviewers: 差分の本文を読めないため、一覧を出さずに止める' >&2\n+    exit 1\n   done\n   return 1\n }\n@@ -101,22 +109,35 @@ if ! base=\"$(git merge-base origin/main HEAD)\"; then\n   exit 1\n fi\n \n+# 失敗を「当たらない」と取り違えないよう、一時ファイルへ書いてから終了コードを確かめる。\n+if ! scratch=\"$(mktemp -d)\"; then\n+  echo 'select-reviewers: 一時ディレクトリを作れないため、一覧を出さずに止める' >&2\n+  exit 1\n+fi\n+trap 'rm -rf \"$scratch\"' EXIT\n+path_list=\"$scratch/paths\"\n+# 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。\n+diff_text=\"$scratch/diff\"\n+# 利用者の diff.external や textconv が本文を差し替えると、語が当たらなくなるため切る。\n+if ! {\n+  git diff --no-renames --name-only -z \"$base\" &&\n+    git ls-files --others --exclude-standard -z\n+} >\"$path_list\" ||\n+  ! {\n+    git diff --no-renames --no-ext-diff --no-textconv \"$base\" &&\n+      git ls-files --others --exclude-standard -z | xargs -0 -r cat --\n+  } >\"$diff_text\"; then\n+  echo 'select-reviewers: 差分を取れないため、一覧を出さずに止める' >&2\n+  exit 1\n+fi\n+\n changed_paths=()\n while IFS= read -r -d '' path; do\n   changed_paths+=(\"$path\")\n-done < <(\n-  git diff --no-renames --name-only -z \"$base\"\n-  git ls-files --others --exclude-standard -z\n-)\n-\n-# 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。\n-diff_text=\"$(mktemp)\"\n-trap 'rm -f \"$diff_text\"' EXIT\n-{\n-  git diff --no-renames \"$base\"\n-  git ls-files --others --exclude-standard -z | xargs -0 -r cat --\n-} >\"$diff_text\"\n+done <\"$path_list\"\n \n+# 途中で止まったときに一覧の一部だけが出ないよう、すべて判定してから出す。\n+first_stage=()\n second_stage=無し\n while IFS='|' read -r agent stage paths words; do\n   condition_matches \"$paths\" \"$words\" || continue\n@@ -124,6 +145,7 @@ while IFS='|' read -r agent stage paths words; do\n     second_stage=\"$agent\"\n     continue\n   fi\n-  printf '第 1 段: %s\\n' \"$agent\"\n+  first_stage+=(\"$agent\")\n done < <(reviewer_conditions)\n+printf '第 1 段: %s\\n' \"${first_stage[@]}\"\n printf '第 2 段: %s\\n' \"$second_stage\"",
+          "patchLines": 125,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -26,7 +26,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | 検出器・フックの判定表（20 本） | 仮引数の上限 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n-| スキルが呼ぶ CLI の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n+| レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n | PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "328fe443684d9db53406a3f52bde9ebf1622226c",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T08:45:18Z",
+      "subject": "🐛 [Bug Fix]: #1556 未追跡のディレクトリやリンクがあっても選定 CLI が止まらないようにする",
+      "body": "- 差分の取得を write_untracked_list / write_changed_paths / write_diff_text と\n  まとめ役の write_diff_inputs に分け、if の条件を関数名だけにした\n- 未追跡ファイルの一覧を先に一時ファイルへ書いて終了コードを確かめ、\n  ls-files | xargs cat のパイプで ls-files の失敗が見えない形をなくした\n- 未追跡の中身は通常ファイルだけ読み、ディレクトリ（入れ子リポジトリ・worktree）は\n  中身なし、シンボリックリンクはリンク先のパス文字列として本文に足す\n- 冒頭 doc の失敗条件を実装の失敗経路すべてを覆う 1 文に広げた\n- 判定表に 3 ケースを追加（textconv / 入れ子リポジトリ / リンク切れのリンク）\n\n背景:\nフェーズ 6 第 2 周で、前周の修正（cat の失敗も止める側に入れた）の副作用として、\n未追跡の worktree やリンク切れのリンクがあるだけで一覧を出さず止まる回帰が\n見つかった（修正前は exit 0）。.claude/worktrees/ は無視されていないので実際に起きうる。\n\n採用理由:\ngit 自身が差分で扱う形（gitlink は中身を持たない、シンボリックリンクはリンク先の\nパス）に揃え、本当の I/O 失敗だけを止める側に残した。\n差分取得の複合条件は、修正で新しく入った CLI 本体の式なので関数に分けて名前を付けた。\n\n代替案:\n- 未追跡のディレクトリを再帰的に読む案は、入れ子リポジトリの中身は親の差分に\n  入らないため git の扱いと食い違うので採らなかった\n- --no-textconv の固定を diff.external のケースで兼ねる案は、片方だけ外しても\n  通ってしまうことを実測したので別ケースにした\n\n影響とトレードオフ:\n出力の形と既存ケースの判定は変えていない。追加ケースは d70645a の CLI に戻すと\n入れ子リポジトリとリンク切れの 2 件が、--no-textconv だけ外すと textconv の 1 件が\nNG になることを確認した。第 1 工程の判定表は追加のみ（削除 0 行）。\n\n参考:\n- 採否: https://github.com/DIO0550/design-composer/issues/1556#issuecomment-7454532189\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 0,
+          "patch": "@@ -479,4 +479,22 @@ git -C \"$repo\" config diff.external \"$work/external-diff.sh\"\n run_selection \"$repo\"\n report call \"$(stage_one_verdict security-reviewer)\" 'ローカル設定に diff.external を入れても、足した行の innerHTML で security-reviewer を呼ぶ'\n \n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\n+printf '%s\\n' '*.md diff=strip' >\"$repo/.git/info/attributes\"\n+git -C \"$repo\" config diff.strip.textconv 'sed s/innerHTML//g'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" '.git/info/attributes と diff.<driver>.textconv で語を消す設定を入れても、足した行の innerHTML で security-reviewer を呼ぶ'\n+\n+repo=\"$(new_repo)\"\n+git init -q \"$repo/nested\"\n+commit_file \"$repo/nested\" inner.md '# inner'\n+run_selection \"$repo\"\n+report list \"$(run_verdict)\" '未追跡の入れ子リポジトリがあっても一覧を出す'\n+\n+repo=\"$(new_repo)\"\n+ln -s missing-target \"$repo/docs/dangling\"\n+run_selection \"$repo\"\n+report list \"$(run_verdict)\" 'リンク切れの未追跡シンボリックリンクがあっても一覧を出す'\n+\n exit \"$cases_failed\"",
+          "patchLines": 23,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 45,
+          "deletions": 10,
+          "patch": "@@ -6,7 +6,8 @@\n # 使い方: bash .github/scripts/select-reviewers.sh\n # 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、\n # `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。語は大文字・小文字を区別せずに当てる。\n-# `origin/main` が無い、または差分を取れないと、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。\n+# 作業ツリーのルートの特定・一時ディレクトリの作成・`origin/main` との共通祖先・差分の取得・本文の読み取りの\n+# どれかに失敗すると、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。\n set -uo pipefail\n \n # SKILL.md の「実行されるコード」が指すパス。書き方は `reviewer_conditions` のパス条件と同じ。\n@@ -102,6 +103,47 @@ condition_matches() {\n   any_word_matches \"$2\"\n }\n \n+# 未追跡ファイルの一覧を NUL 区切りで `untracked_list` へ書く。\n+write_untracked_list() {\n+  git ls-files --others --exclude-standard -z >\"$untracked_list\"\n+}\n+\n+# 変更パスの一覧（`base` からの差分と未追跡ファイル）を NUL 区切りで `path_list` へ書く。\n+write_changed_paths() {\n+  {\n+    git diff --no-renames --name-only -z \"$base\" &&\n+      cat -- \"$untracked_list\"\n+  } >\"$path_list\"\n+}\n+\n+# 未追跡のパス 1 つの中身を `diff_text` へ足す。シンボリックリンクはリンク先を読まずリンク先のパス文字列を、\n+# ディレクトリ（入れ子のリポジトリ・worktree）は何も足さない。どちらも git が差分で中身を辿らない形に合わせる。\n+#\n+# $1 未追跡のパス\n+append_untracked_content() {\n+  if [ -L \"$1\" ]; then\n+    readlink -- \"$1\" >>\"$diff_text\"\n+    return\n+  fi\n+  [ -d \"$1\" ] && return 0\n+  cat -- \"$1\" >>\"$diff_text\"\n+}\n+\n+# 語を当てる本文（`base` からの差分と未追跡ファイルの中身）を `diff_text` へ書く。\n+# 利用者の diff.external や textconv が本文を差し替えると、語が当たらなくなるため切る。\n+write_diff_text() {\n+  local path\n+  git diff --no-renames --no-ext-diff --no-textconv \"$base\" >\"$diff_text\" || return 1\n+  while IFS= read -r -d '' path; do\n+    append_untracked_content \"$path\" || return 1\n+  done <\"$untracked_list\"\n+}\n+\n+# 判定に使う一時ファイル（未追跡ファイルの一覧・変更パスの一覧・差分の本文）をすべて書く。\n+write_diff_inputs() {\n+  write_untracked_list && write_changed_paths && write_diff_text\n+}\n+\n cd \"$(git rev-parse --show-toplevel)\" || exit 1\n \n if ! base=\"$(git merge-base origin/main HEAD)\"; then\n@@ -118,15 +160,8 @@ trap 'rm -rf \"$scratch\"' EXIT\n path_list=\"$scratch/paths\"\n # 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。\n diff_text=\"$scratch/diff\"\n-# 利用者の diff.external や textconv が本文を差し替えると、語が当たらなくなるため切る。\n-if ! {\n-  git diff --no-renames --name-only -z \"$base\" &&\n-    git ls-files --others --exclude-standard -z\n-} >\"$path_list\" ||\n-  ! {\n-    git diff --no-renames --no-ext-diff --no-textconv \"$base\" &&\n-      git ls-files --others --exclude-standard -z | xargs -0 -r cat --\n-  } >\"$diff_text\"; then\n+untracked_list=\"$scratch/untracked\"\n+if ! write_diff_inputs; then\n   echo 'select-reviewers: 差分を取れないため、一覧を出さずに止める' >&2\n   exit 1\n fi",
+          "patchLines": 76,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "aaa8bfd8e6744790349f89b0ffeb0f35b9eb13c5",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T09:02:02Z",
+      "subject": "🧪 [Tests]: #1556 ミューテーションで見つかった選定 CLI の判定表の穴を埋める",
+      "body": "- src-tauri/src/main.rs だけの変更で structure-reviewer を呼ばないケース（前方一致）\n- コミットしていない追跡ファイルの innerHTML で security-reviewer を呼ぶケース\n- リポジトリ外を指す未追跡シンボリックリンクだけでは security-reviewer を呼ばないケース\n- 変更パス一覧・未追跡一覧の取得だけが失敗したときに一覧を出さず止まる 2 ケースと、\n  そのための new_failing_git_dir の name-only / ls-files の形\n- select-reviewers.sh 冒頭 doc から「（表の順）」を外した\n\n背景:\nフェーズ 6 第 2 段の test-reviewer が約 40 か所を壊し、5 つの判断が判定表で\n守られていないことを実測した。\n\n採用理由:\n前方一致の反証は既存ケースのパスを直せば済むが、第 1 工程のテストを書き換えない\n規則（feature.md フェーズ 6）があるため、境界を通る入力のケースを別に足した。\n出力の順序は並列起動の一覧で意味を持たないので、順序を固定するケースを足す代わりに\ndoc の約束を外した。\n\n代替案:\n- 未追跡ファイルの読み取り失敗と grep の exit 2 のケースは、root で走る環境では\n  読めないファイルを作れず再現が難しいため見送った\n\n影響とトレードオフ:\n追加 5 ケースは、それぞれ対応するミューテーションで NG、復元後に ok になることを確認した。\n第 1 工程の判定表は追加のみ（削除 0 行）。\n\n参考:\n- 採否: https://github.com/DIO0550/design-composer/issues/1556#issuecomment-7454735333\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 5,
+          "patch": "@@ -444,17 +444,21 @@ report stop \"$(run_verdict)\" 'origin/main が無いと一覧を出さず 0 以\n \n # `git diff` を失敗させるスタブを置いたディレクトリを作り、そのパスを標準出力へ返す。それ以外の git は本物へ渡す。\n #\n-# $1 失敗させる `git diff` の形（`all` ならすべて、`body` なら `--name-only` を含まないものだけ）\n+# $1 失敗させる git の形（`all` なら `git diff` すべて、`body` なら `--name-only` を含まない `git diff` だけ、\n+#    `name-only` なら `--name-only` を含む `git diff` だけ、`ls-files` なら `git ls-files` だけ）\n new_failing_git_dir() {\n   local dir real_git\n   dir=\"$(mktemp -d \"$work/stub-XXXXXX\")\"\n   real_git=\"$(command -v git)\"\n   cat >\"$dir/git\" <<STUB\n #!/usr/bin/env bash\n-if [ \"\\$1\" = diff ]; then\n-  [ \"$1\" = all ] && exit 128\n-  [[ \" \\$* \" == *' --name-only '* ]] || exit 128\n-fi\n+args=\" \\$* \"\n+case \"$1:\\$1\" in\n+  all:diff) exit 128 ;;\n+  body:diff) [[ \"\\$args\" == *' --name-only '* ]] || exit 128 ;;\n+  name-only:diff) [[ \"\\$args\" == *' --name-only '* ]] && exit 128 ;;\n+  ls-files:ls-files) exit 128 ;;\n+esac\n exec \"$real_git\" \"\\$@\"\n STUB\n   chmod +x \"$dir/git\"\n@@ -497,4 +501,32 @@ ln -s missing-target \"$repo/docs/dangling\"\n run_selection \"$repo\"\n report list \"$(run_verdict)\" 'リンク切れの未追跡シンボリックリンクがあっても一覧を出す'\n \n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src-tauri/src/main.rs 'fn main() {}'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict structure-reviewer)\" 'src-tauri/src/main.rs だけの変更では structure-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+put_file \"$repo\" docs/base.md $'# base\\nel.innerHTML = x'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict security-reviewer)\" 'コミットしていない追跡ファイルの innerHTML で security-reviewer を呼ぶ'\n+\n+# リンク先のパス文字列には語を含めず、リンク先の中身にだけ語を置く。\n+repo=\"$(new_repo)\"\n+outside=\"$(mktemp -d \"$work/outside-XXXXXX\")\"\n+put_file \"$outside\" target.txt 'el.innerHTML = x'\n+ln -s \"$outside/target.txt\" \"$repo/docs/linked\"\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict security-reviewer)\" 'リポジトリ外の innerHTML を含むファイルを指す未追跡シンボリックリンクだけでは security-reviewer を呼ばない'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+PATH=\"$(new_failing_git_dir name-only):$PATH\" run_selection \"$repo\"\n+report stop \"$(run_verdict)\" '変更パスの一覧の取得だけに失敗しても一覧を出さず 0 以外で終わる'\n+\n+repo=\"$(new_repo)\"\n+commit_file \"$repo\" src/base.ts 'export const base = 2;'\n+PATH=\"$(new_failing_git_dir ls-files):$PATH\" run_selection \"$repo\"\n+report stop \"$(run_verdict)\" '未追跡ファイルの一覧の取得に失敗したら一覧を出さず 0 以外で終わる'\n+\n exit \"$cases_failed\"",
+          "patchLines": 60,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n # （コミット前の変更と未追跡ファイルを含む）から選んで出す。\n #\n # 使い方: bash .github/scripts/select-reviewers.sh\n-# 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、\n+# 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつと、\n # `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。語は大文字・小文字を区別せずに当てる。\n # 作業ツリーのルートの特定・一時ディレクトリの作成・`origin/main` との共通祖先・差分の取得・本文の読み取りの\n # どれかに失敗すると、一覧を出さず標準エラーへ理由を出して exit 1 で終わる。",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/settings.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".github/scripts/select-reviewers.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".gitignore",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "AGENTS.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "docs/06-ui.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "package.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "src-tauri/src/main.rs",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "vite.config.ts",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": ".claude/settings.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "AGENTS.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "docs/06-ui.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "package.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "pnpm-lock.yaml",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
