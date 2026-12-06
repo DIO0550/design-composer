@@ -7,4 +7,123 @@
 # 出力: 第 1 段で呼ぶエージェントを `第 1 段: <エージェント>` の 1 行ずつ（表の順）と、
 # `第 2 段: test-reviewer` か `第 2 段: 無し` の 1 行。
 # `origin/main` が無いと一覧を出さず exit 1 で終わる。
-exit 0
+set -uo pipefail
+
+# SKILL.md の「実行されるコード」が指すパス。書き方は `reviewer_conditions` のパス条件と同じ。
+executed_code_paths='src/ src-tauri/ .claude/hooks/ .github/scripts/ harness/githooks/ harness/records/*.sh'
+
+# SKILL.md フェーズ 6 の表の呼ぶ条件を、`エージェント|段|パス|語` の 1 行 1 エージェントで表の順に出す。
+# パスは空白区切りで、`常に` / `実行されるコード` を綴りのまま置く。語は `/` 区切り。
+# 表と食い違うと `select-reviewers-cases.sh` が落ちる。
+reviewer_conditions() {
+  cat <<'REVIEWER_CONDITIONS'
+solution-reviewer|1|常に|
+duplication-reviewer|1|常に|
+comment-reviewer|1|常に|
+naming-reviewer|1|常に|
+structure-reviewer|1|src/|
+performance-reviewer|1|src/ src-tauri/|
+over-guard-reviewer|1|実行されるコード|
+ui-reviewer|1|.tsx docs/06-ui.md|UI 案/Design Composer.html
+security-reviewer|1|src/libs/ src/domains/compiled/ src-tauri/ package.json pnpm-lock.yaml .github/ .claude/hooks/ .claude/agents/ .claude/settings.json harness/githooks/|innerHTML/url(
+harness-reviewer|1|AGENTS.md rules/ docs/ .claude/ .github/ harness/|
+test-reviewer|2|実行されるコード|
+REVIEWER_CONDITIONS
+}
+
+# 変更パスがディレクトリ部分で完全一致し、ファイル名部分で glob に当たるか。
+# パス全体を glob に当てると `*` が `/` をまたぎ、`harness/records/a/b.sh` まで当たる。
+#
+# $1 変更パス
+# $2 `*` を含むパス条件
+file_name_glob_matches() {
+  [ "${1%/*}" = "${2%/*}" ] || return 1
+  [[ "${1##*/}" == ${2##*/} ]]
+}
+
+# 変更パス 1 つがパス条件 1 つに当たるか。`/` で終わる条件はルートからの前方一致、`*` を含む条件は
+# ファイル名部分だけの glob、`.` で始まり `/` を含まない条件は拡張子、それ以外は完全一致で当てる。
+#
+# $1 変更パス
+# $2 パス条件
+path_matches() {
+  case "$2" in
+    */) [[ "$1" == "$2"* ]] ;;
+    *'*'*) file_name_glob_matches "$1" "$2" ;;
+    */*) [ "$1" = "$2" ] ;;
+    .*) [[ "$1" == *"$2" ]] ;;
+    *) [ "$1" = "$2" ] ;;
+  esac
+}
+
+# 変更パスのどれかが、空白区切りのパス条件のどれかに当たるか。
+#
+# $1 空白区切りのパス条件
+any_path_matches() {
+  local patterns pattern path
+  read -ra patterns <<<"$1"
+  for pattern in "${patterns[@]}"; do
+    for path in "${changed_paths[@]}"; do
+      path_matches "$path" "$pattern" && return 0
+    done
+  done
+  return 1
+}
+
+# 差分の本文が、`/` 区切りの語のどれかを大文字・小文字を区別せずに含むか。
+#
+# $1 `/` 区切りの語
+any_word_matches() {
+  local words word
+  IFS='/' read -ra words <<<"$1"
+  for word in "${words[@]}"; do
+    grep -qiF -- "$word" "$diff_text" && return 0
+  done
+  return 1
+}
+
+# 1 行の呼ぶ条件に差分が当たるか。
+#
+# $1 空白区切りのパス条件
+# $2 `/` 区切りの語
+condition_matches() {
+  local paths="$1"
+  [ "$paths" = 常に ] && return 0
+  [ "$paths" = 実行されるコード ] && paths="$executed_code_paths"
+  any_path_matches "$paths" && return 0
+  any_word_matches "$2"
+}
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! base="$(git merge-base origin/main HEAD)"; then
+  echo 'select-reviewers: origin/main との共通祖先が取れないため、一覧を出さずに止める' >&2
+  exit 1
+fi
+
+changed_paths=()
+while IFS= read -r -d '' path; do
+  changed_paths+=("$path")
+done < <(
+  git diff --no-renames --name-only -z "$base"
+  git ls-files --others --exclude-standard -z
+)
+
+# 語を当てる本文。変数に入れずファイルにするのは、未追跡のバイナリの NUL でコマンド置換が警告を出すため。
+diff_text="$(mktemp)"
+trap 'rm -f "$diff_text"' EXIT
+{
+  git diff --no-renames "$base"
+  git ls-files --others --exclude-standard -z | xargs -0 -r cat --
+} >"$diff_text"
+
+second_stage=無し
+while IFS='|' read -r agent stage paths words; do
+  condition_matches "$paths" "$words" || continue
+  if [ "$stage" = 2 ]; then
+    second_stage="$agent"
+    continue
+  fi
+  printf '第 1 段: %s\n' "$agent"
+done < <(reviewer_conditions)
+printf '第 2 段: %s\n' "$second_stage"
