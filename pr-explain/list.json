@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1569,
+      "title": "🔧 [Config]: #1568 pnpm にサプライチェーン対策の設定を足す"
+    },
+    {
       "pr": 1567,
       "title": "📝 [Doc]: PR #1562 の振り返りを harness/records に記録する"
     },
