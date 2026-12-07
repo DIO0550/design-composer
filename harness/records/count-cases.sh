@@ -13,7 +13,7 @@
 # `.claude/hooks/lib/cases-report.sh` の冒頭にある。
 #
 # 合成側が語彙表(`.claude/skills/harness-record/templates/record.md`)に載っている綴りを使うのは、
-# `count.sh` の畳み方と読み分けがその綴りで固定されていて、架空の分類・出どころでは亜種が
+# `count.sh` の畳み方と読み分けがその綴りで固定されていて、架空の分類・出どころ・採否では亜種が
 # 畳まれず、読み分けも踏めないため。
 set -uo pipefail
 
@@ -271,7 +271,7 @@ while IFS='|' read -r expected label source; do
 done <<< "$source_cases"
 report_cases_ran source_cases "$cases_before"
 
-# 分類の行が `pending` に入り、出どころの行で 1 件として確定する。記録が崩れていても
+# 分類の行でブロックが始まり、出どころと採否を揃えて次の境界(見出し・分類・対策済・ファイル末尾)で 1 件として確定する。記録が崩れていても
 # 数えすぎないための境界なので、崩れた形を置いて見る。
 printf '\n%s\n' "分類と出どころの対応"
 build_tree 0 0
@@ -555,5 +555,302 @@ for number in $(seq 2 10); do append_line "$number" '- 発火: 無し'; done
 report "harness-growth" \
   "$(under_heading '発火 0 のスキル' | paste -sd' ' -)" \
   "発火 0 のスキルにはスキルだけが出て、定義のあるエージェント(alpha-reviewer)は出ない"
+
+# 対照の naming が再発 1 件として表に残ることを確認したうえで、comment の扱いを返す。
+# comment の行が無いことを「除外」と読むため、対照が無いと「何も数えない」実装でも通る。
+comment_counted_with_control() {
+  run_count | awk '
+    $5 == "naming" && $1 == 1 { has_control = 1 }
+    $5 == "comment" {
+      counted = ($1 == 1) ? "再発" : (($2 == 1) ? "内部" : "どちらでもない")
+    }
+    END {
+      if (!has_control) { print "対照欠落"; exit }
+      print (counted != "") ? counted : "除外"
+    }
+  '
+}
+
+# 採否の読み分け(count.sh の is_excluded_disposition)。表は末尾番兵付きの `期待|ケース名|採否の行|`。
+# 既存の `source_cases` 等と違い末尾に `|` を置くのは、末尾空白を含むケースの空白がエディタや整形で欠落するのを防ぐため。
+disposition_cases='
+再発|採否 `採用` は再発に数える|- 採否: `採用`|
+再発|バッククォート無しの 採否 採用 は再発に数える|- 採否: 採用|
+再発|採否 `申し送り` は再発に数える|- 採否: `申し送り`|
+再発|バッククォート無しの 採否 申し送り は再発に数える|- 採否: 申し送り|
+除外|採否 `不採用` の外部指摘は除外する|- 採否: `不採用`|
+除外|バッククォート無しの 採否 不採用 の外部指摘は除外する|- 採否: 不採用|
+除外|採否 `誤検知` の外部指摘は除外する|- 採否: `誤検知`|
+除外|バッククォート無しの 採否 誤検知 の外部指摘は除外する|- 採否: 誤検知|
+除外|コロン後の複数空白と末尾空白を含む `不採用` は除外する|- 採否:   `不採用`   |
+除外|コロン直後に空白が無く末尾空白を含む 誤検知 は除外する|- 採否:誤検知  |
+再発|右バッククォート欠けの `不採用 は除外せず再発に数える|- 採否: `不採用|
+再発|左バッククォート欠けの 不採用` は除外せず再発に数える|- 採否: 不採用`|
+再発|括弧補足が続く `不採用`（オーナー判断） は除外せず再発に数える|- 採否: `不採用`（オーナー判断）|
+再発|未知の採否値 `保留` は除外せず再発に数える|- 採否: `保留`|
+再発|空の採否行は除外せず再発に数える|- 採否: |
+'
+
+printf '\n%s\n' "採否の読み分け"
+cases_before=$cases_reported
+while IFS='|' read -r expected label line _; do
+  [ -n "$expected" ] || continue
+  build_tree 0 0
+  write_finding 10 naming-a "レビュー（人）"
+  write_finding 10 comment-alpha "レビュー（人）"
+  append_line 10 "$line"
+  report "$expected" "$(comment_counted_with_control)" "$label"
+done <<< "$disposition_cases"
+report_cases_ran disposition_cases "$cases_before"
+
+# 採否省略(旧記録)・人以外の外部出どころ・ブロック内の行順と重複・境界の扱い。
+printf '\n%s\n' "採否の境界とブロックの扱い"
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+report "再発" "$(comment_counted_with_control)" \
+  '採否の行が無い旧記録の外部指摘は再発に数える'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（bot）"
+append_line 10 '- 採否: `不採用`'
+report "除外" "$(comment_counted_with_control)" \
+  'レビュー（bot） の `不採用` は除外する'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "CI"
+append_line 10 '- 採否: `誤検知`'
+report "除外" "$(comment_counted_with_control)" \
+  'CI の `誤検知` は除外する'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+append_line 10 '- 分類: `comment-alpha`'
+append_line 10 '- 採否: `不採用`'
+append_line 10 '- 出どころ: `レビュー（人）`'
+report "除外" "$(comment_counted_with_control)" \
+  '採否の行が出どころの行より先にあっても外部 `不採用` は除外する'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 対象: 例'
+append_line 10 '- 内容: 確認'
+append_line 10 ''
+append_line 10 '- 採否: `誤検知`'
+report "除外" "$(comment_counted_with_control)" \
+  '出どころと採否の間に他の行や空行があっても外部 `誤検知` は除外する'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '  - 採否: `採用`'
+append_line 10 '- 採否: `不採用`'
+report "除外" "$(comment_counted_with_control)" \
+  '字下げされた採否の行は無視され、後続の行頭の `不採用` が効く'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `採用`'
+append_line 10 '- 採否: `不採用`'
+report "再発" "$(comment_counted_with_control)" \
+  '同じ指摘に採否が 2 行あり先頭が `採用` なら再発に数える'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+append_line 10 '### 2. 孤立採否の後ろの指摘'
+append_line 10 '- 採否: `不採用`'
+write_finding 10 comment-alpha "レビュー（人）"
+report "再発" "$(comment_counted_with_control)" \
+  '分類の行より前にある孤立した採否の行は次の指摘を除外しない'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `不採用`'
+append_line 10 '- 採否: `採用`'
+report "除外" "$(comment_counted_with_control)" \
+  '同じ指摘に採否が 2 行あり先頭が `不採用` なら除外する'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+append_line 10 '- 分類: `comment-alpha`'
+append_line 10 '- 出どころ: `レビュー（人）`'
+append_line 10 '- 出どころ: `レビュー（plan-reviewer）`'
+report "再発" "$(comment_counted_with_control)" \
+  '同じ指摘に出どころが 2 行あり先頭が外部なら再発に数える'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 分類: `comment-beta`'
+report "再発=1 内部=0 通算=1 以降=1 起点=未介入" "$(comment_row)" \
+  '正常な指摘の直後に出どころの無い分類の行があっても前の出どころを引き継がない'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 分類: なし'
+append_line 10 '- 採否: `不採用`'
+report "再発" "$(comment_counted_with_control)" \
+  'バッククォート無しの分類行が直前の指摘を閉じ、後続の `不採用` を混ぜない'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '### 2. 次の見出し'
+append_line 10 '- 採否: `不採用`'
+report "再発" "$(comment_counted_with_control)" \
+  '`### ` 見出しをまたいだ孤立採否は直前の指摘を除外しない'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '## 手戻り'
+append_line 10 '- 採否: `不採用`'
+report "再発" "$(comment_counted_with_control)" \
+  '`## ` 見出しをまたいだ孤立採否は直前の指摘を除外しない'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+write_intervention 10 comment hook
+append_line 10 '- 採否: `不採用`'
+write_finding 20 comment-alpha "レビュー（人）"
+report "再発=1 内部=0 通算=2 以降=1 起点=pr-10（層=hook）" "$(comment_row)" \
+  '対策済の行をまたいだ孤立採否は直前の指摘を除外しない'
+
+build_tree 0 0
+append_line 10 '- 分類: `comment-alpha`'
+append_line 20 '- 出どころ: `レビュー（人）`'
+write_finding 20 naming-a "レビュー（人）"
+report "naming" "$(tag_set)" \
+  '前の記録の未完の分類は次の記録の孤立した出どころと結びつけない'
+
+build_tree 0 0
+write_intervention 10 comment hook
+write_finding 10 comment-alpha "レビュー（人）"
+open_record 20
+report "再発=0 内部=0 通算=1 以降=1 起点=pr-10（層=hook）" "$(comment_row)" \
+  '記録末尾の指摘は対策済のある自身の記録番号で確定し、次の記録番号へずれない'
+
+# 既定の表・--shrink・--list での採否除外と非除外。
+printf '\n%s\n' "採否と各モードの集計"
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `不採用`'
+write_finding 10 naming-a "レビュー（人）"
+report "naming" "$(tag_set)" \
+  '外部の `不採用` しか持たない分類は既定の表に出ない'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `不採用`'
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `誤検知`'
+write_intervention 20 comment hook
+write_finding 30 comment-alpha "レビュー（人）"
+append_line 30 '- 採否: `採用`'
+report "再発=1 内部=0 通算=1 以降=1 起点=pr-20（層=hook）" "$(comment_row)" \
+  '窓より前の外部 `不採用`・`誤検知` は通算にも数えない'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `採用`'
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `申し送り`'
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `不採用`'
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `誤検知`'
+write_finding 10 comment-alpha "レビュー（人）"
+report "再発=3 内部=0 通算=3 以降=1 起点=未介入" "$(comment_row)" \
+  '同じ記録に全採否と省略が並ぶとき、`採用`・`申し送り`・省略の 3 件だけを数える'
+
+build_tree 0 0
+write_intervention 10 comment-alpha hook
+write_finding 20 comment-alpha "レビュー（人）"
+append_line 20 '- 採否: `採用`'
+write_finding 30 comment-beta "レビュー（人）"
+append_line 30 '- 採否: `不採用`'
+report "再発=1 内部=0 通算=1 以降=2 起点=pr-10（層=hook）" "$(comment_row)" \
+  '未介入の別亜種が外部 `不採用` のみのとき、分類の起点は `未介入` に戻らない'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（plan-reviewer）"
+append_line 10 '- 採否: `不採用`'
+write_finding 10 comment-alpha "フック"
+append_line 10 '- 採否: `誤検知`'
+report "再発=0 内部=2 通算=0 以降=1 起点=未介入" "$(comment_row)" \
+  '内部指摘は `不採用`・`誤検知` でも内部の件数から除外しない'
+
+build_tree 0 0
+open_records 11
+write_intervention 1 comment hook
+write_finding 2 comment-alpha "レビュー（人）"
+append_line 2 '- 採否: `不採用`'
+write_finding 3 comment-alpha "レビュー（人）"
+append_line 3 '- 採否: `誤検知`'
+report "comment" "$(under_heading '判例へ落とす候補' | awk '{print $1}' | paste -sd' ' -)" \
+  '以降 10 本以上で外部指摘が `不採用`・`誤検知` のみの分類は判例へ落とす候補に出る'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 採否: `採用`'
+write_finding 20 comment-alpha "レビュー（人）"
+append_line 20 '- 採否: `申し送り`'
+write_finding 30 comment-alpha "レビュー（人）"
+append_line 30 '- 採否: `不採用`'
+write_finding 40 comment-alpha "レビュー（人）"
+append_line 40 '- 採否: `誤検知`'
+write_finding 50 comment-alpha "レビュー（人）"
+report "pr-10/pr-20/pr-50" "$(listed_column comment 番号)" \
+  '`--list` は外部の `不採用`・`誤検知` を除き、`採用`・`申し送り`・省略を出す'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（comment-reviewer）"
+append_line 10 '- 採否: `不採用`'
+write_finding 20 comment-alpha "レビュー（comment-reviewer）"
+append_line 20 '- 採否: `誤検知`'
+write_finding 30 comment-alpha "レビュー（人）"
+append_line 30 '- 採否: `不採用`'
+write_finding 40 comment-alpha "レビュー（人）"
+append_line 40 '- 採否: `採用`'
+report "pr-40/pr-10/pr-20" "$(listed_column comment 番号)" \
+  '`--list` は内部指摘の `不採用`・`誤検知` を残して外部 `採用` の後ろに出す'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+# open_record は見出しを自動挿入するため、空ファイルを先に置いて見出しの無い記録を作る。
+: > "$work/harness/records/pr-20.md"
+write_finding 20 comment-alpha "レビュー（人）"
+report "pr-10 の記録/" "$(listed_column comment 見出し)" \
+  '`--list` で前の記録の見出しが見出しの無い次の記録へ漏れない'
+
+build_tree 0 0
+append_line 10 '### 1. 最初の指摘'
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '### 2. 次の指摘'
+write_finding 10 comment-alpha "レビュー（人）"
+report "1. 最初の指摘/2. 次の指摘" "$(listed_column comment 見出し)" \
+  '`--list` で同じ記録の複数 `###` に計上指摘が並ぶとき、各指摘が自身の見出しを保持する'
+
+build_reviewer_tree 10
+write_finding 1 comment-alpha "レビュー（alpha-reviewer）"
+append_line 1 '- 採否: `不採用`'
+write_finding 2 comment-alpha "レビュー（alpha-reviewer）"
+append_line 2 '- 採否: `誤検知`'
+report "2 本 2 件 最後=pr-2 以降=8 1.0 件/本" "$(reviewer_row alpha-reviewer)" \
+  '`--shrink` 節 3-1 は `不採用`・`誤検知` のレビューエージェント指摘も除外しない'
+
+build_reviewer_tree 10
+append_line 1 '### 1. 未完の分類'
+append_line 1 '- 分類: `comment-alpha`'
+append_line 1 '### 2. 孤立した出どころ'
+append_line 1 '- 出どころ: `レビュー（alpha-reviewer）`'
+write_finding 2 comment-alpha "レビュー（alpha-reviewer）"
+report "1 本 1 件 最後=pr-2 以降=8 1.0 件/本" "$(reviewer_row alpha-reviewer)" \
+  '`--shrink` 節 3-1 は `### ` をまたいだ未完の分類と孤立した出どころを数えない'
 
 exit "$cases_failed"
