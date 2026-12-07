@@ -3,8 +3,8 @@
   "pr": 1561,
   "headBranch": "claude/magical-cannon-plexdw",
   "baseBranch": "main",
-  "mergeBase": "814848bc34b5b9c5dda1d66bfcfeecdf1b96a0ba",
-  "head": "44cc4e8c32b87cd603e50e6f0728db2aacf9fb06",
+  "mergeBase": "b3398eaa7c3a6a43b9ba53dff4f0bdd6d31d8bf3",
+  "head": "fd1f698df9ee533ce73b708f4c99cfee569fdd96",
   "groups": [
     {
       "label": "src-tauri",
@@ -187,6 +187,10 @@
         },
         {
           "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
           "changed": false
         },
         {
@@ -695,6 +699,15 @@
           ]
         }
       ]
+    },
+    {
+      "sha": "fd1f698df9ee533ce73b708f4c99cfee569fdd96",
+      "merge": true,
+      "author": "Claude",
+      "date": "2026-12-07T12:14:04Z",
+      "subject": "🔀 [Merge]: #1556 main を取り込み、README の検査本数の競合を解消する",
+      "body": "- origin/main（b3398ea）を取り込んだ。main 側の #1550 で if 文の判定表\n  check-if-statement-cases.mjs が pre-push・CI・両 README に足されていた\n- .claude/hooks/README.md と harness/githooks/README.md の競合は、main 側の\n  if 文の判定表の記載と、このブランチのレビューエージェントの選定の判定表の記載を両方残した\n- 検査の本数を数え直し、run_check 47 本・判定表 35 本にした\n\n背景:\nPR #1561 が main とコンフリクトしたため、依頼を受けて解消した。\n\n採用理由:\n両側とも「45→46 本」「33→34 本」と同じ書き換えをしていたため、git はその行を\n競合にせず 46 / 34 のまま自動マージしていた。実際は両側で 1 本ずつ増えているので、\nマージ後の pre-push を grep -c で数え直して 47 / 35 に直した。\n\n代替案:\n- rebase で main に載せ直す案は、push 済みのブランチの履歴を書き換えるため採らなかった\n\n影響とトレードオフ:\npre-push の通過数 47 と数え直した本数が一致することを確認した。判定表 81 ケース、\npre-push、vitest（6158 tests）はすべて通過。cases-report.sh を使う判定表は\nif 文の判定表が .mjs のため 29 本のまま。\n\n参考:\n- https://github.com/DIO0550/design-composer/pull/1561\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2MemwyPe7DozHG5t95",
+      "files": []
     }
   ],
   "dependencies": [
@@ -955,6 +968,11 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/check-max-params-cases.mjs",
       "status": "kept"
     },
@@ -1186,6 +1204,11 @@
     {
       "from": "harness/githooks/pre-push",
       "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
       "status": "kept"
     },
     {
