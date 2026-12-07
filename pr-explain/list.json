@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1567,
+      "title": "📝 [Doc]: PR #1562 の振り返りを harness/records に記録する"
+    },
+    {
       "pr": 1564,
       "title": "📝 [Doc]: #1563 harness に出口の行き先を確かめる判例を足して窓を閉じる"
     },
