@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "pr": 1569,
+  "headBranch": "claude/pnpm-supply-chain-1568",
+  "baseBranch": "main",
+  "mergeBase": "b3398eaa7c3a6a43b9ba53dff4f0bdd6d31d8bf3",
+  "head": "175243ca2e175c399c54ce42f4541a4533efe042",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/post-edit-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-typecheck.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/set-hooks-path.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "biome.json",
+          "changed": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "175243ca2e175c399c54ce42f4541a4533efe042",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-07T12:37:45Z",
+      "subject": "🔧 [Config]: #1568 pnpm にサプライチェーン対策の設定を足す",
+      "body": "- pnpm-workspace.yaml に trustPolicy: no-downgrade / blockExoticSubdeps /\n  strictDepBuilds / saveExact / engineStrict を足す\n- インストールスクリプトの許可を package.json の\n  pnpm.onlyBuiltDependencies から pnpm-workspace.yaml の allowBuilds へ移す\n- allowBuilds に esbuild: false を足し、これまで黙って無視していた\n  esbuild の postinstall を実行しないことを明示する\n\n背景:\nこれまでの対策は minimumReleaseAge だけで、信頼の根拠が弱くなった版、\n依存の依存が指す git / tarball の取得元、許可していないインストール\nスクリプトを持つ依存は、警告だけか何も出ずに入っていた。pnpm 10.33.0 の\n既定では blockExoticSubdeps と strictDepBuilds は false、trustPolicy は\n未設定で検査しない。\n\n採用理由:\nどの設定も pnpm 10.33.0 にあり、pnpm-workspace.yaml から読まれることを\n配布物（dist/pnpm.cjs）で確かめた。allowBuilds は onlyBuiltDependencies /\nignoredBuiltDependencies へ読み替えられるので、許可と不許可を 1 か所で\n書ける。onlyBuiltDependencies は pnpm 11 で allowBuilds に置き換わるため、\n先に寄せておく。\n\n代替案:\n- pnpm 本体を 11 以降へ上げて既定値で有効にする: 版上げは Issue の\n  「必ず聞く」に当たり、CI と devcontainer の版合わせも要るため今回は\n  しない\n- esbuild を true にして postinstall を実行する: 実行しなくても\n  プラットフォーム別バイナリは optionalDependencies で入り、型検査と\n  テストが通る。許可する対象を増やさない側を選んだ\n\n影響とトレードオフ:\n- strictDepBuilds により、スクリプトを持つ依存を足すたびに allowBuilds\n  へ true / false を書かないと install が失敗する。手間は増えるが、\n  知らないスクリプトが黙って入らない\n- trustPolicy と blockExoticSubdeps は版を解決するとき（pnpm add /\n  update）に効く。CI の --frozen-lockfile での振る舞いは変えない\n- odiff-bin 4.5.0 はインストールスクリプトを持たないので、odiff-bin:\n  true は今は何もしない。移す前と同じ状態を保つために残した\n\n参考:\n- https://pnpm.io/supply-chain-security\n- DIO0550/harness-arcade の workspace/pnpm-workspace.yaml",
+      "files": [
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 5,
+          "patch": "@@ -51,10 +51,5 @@\n     \"typescript\": \"~5.8.3\",\n     \"vite\": \"^8.0.5\",\n     \"vitest\": \"^4.1.4\"\n-  },\n-  \"pnpm\": {\n-    \"onlyBuiltDependencies\": [\n-      \"odiff-bin\"\n-    ]\n   }\n }",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": "pnpm-workspace.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 0,
+          "patch": "@@ -8,6 +8,31 @@ packages:\n # （pnpm add / update）にだけ効くので、CI の --frozen-lockfile は素通りする。\n minimumReleaseAge: 10080\n \n+# 前の版より信頼の根拠（Trusted Publishing・provenance）が弱い版は入れない。\n+# 乗っ取ったアカウントから手元で publish された版を止める。\n+trustPolicy: no-downgrade\n+\n+# 依存の依存が git リポジトリや tarball の URL を指すのを拒否する（pnpm 10 の既定は false）。\n+blockExoticSubdeps: true\n+\n+# 依存のインストールスクリプト（postinstall など）は、allowBuilds で true にしたものだけ実行する。\n+# true とも false とも決めていないスクリプトを持つ依存が入ったら、黙って無視せず install を失敗させる\n+# （pnpm 10 の既定は false で、警告を出して無視する）。\n+strictDepBuilds: true\n+allowBuilds:\n+  # package.json の pnpm.onlyBuiltDependencies から移した。4.5.0 はインストールスクリプトを持たず、\n+  # バイナリは optionalDependencies の @odiff/* から入る\n+  odiff-bin: true\n+  # postinstall は、optionalDependencies で入るプラットフォーム別バイナリ（@esbuild/*）を確かめ、\n+  # 無ければ npm から取りに行く処理。これまでも実行していなかったので、実行しないことを明示する\n+  esbuild: false\n+\n+# package.json に ^ を付けず、入った版をそのまま書く\n+saveExact: true\n+\n+# 依存の engines と合わない Node.js では install しない\n+engineStrict: true\n+\n supportedArchitectures:\n   os:\n     - linux",
+          "patchLines": 32,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/post-edit-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-typecheck.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-tauri-version-match.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/run-lint.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "harness/githooks/set-hooks-path.sh",
+      "status": "kept"
+    }
+  ]
+}
