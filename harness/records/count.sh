@@ -1,28 +1,30 @@
 #!/usr/bin/env bash
 #
-# 分類ごとに「窓が開いてから、人・bot・CI へ届いた指摘の数」を数える。
+# 分類ごとに「窓が開いてから、人・bot・CI へ届いた指摘（不採用・誤検知を除く）の数」を数える。
 # harness-growth スキル(.claude/skills/harness-growth/SKILL.md)の入力。
 #
-# 読むのは記録の次の 4 種類の行:
+# 読むのは記録の次の 5 種類の行:
 #   - 分類: `<分類>`                        … 指摘 1 件
-#   - 出どころ: `<出どころ>`                … 直前の「分類」の指摘を誰が見つけたか
+#   - 出どころ: `<出どころ>`                … 同じ指摘ブロックの「分類」を誰が見つけたか
 #                                            (--shrink 節 3 はレビューエージェントごとにも数える)
+#   - 採否: `<採否>`                        … 指摘の採否(`不採用`・`誤検知` の外部指摘を再発・通算・
+#                                            --list から除外。省略時は数える)
 #   - 対策済: `<分類>` 層=<層> at pr-<番号>  … その回に介入したこと(窓を閉じる)
 #   - 発火: `<装置>` N回                     … その回に発火した装置(--shrink 節 3 だけが読む)
 #
 # 使い方:
 #   count.sh                 分類ごとの再発・内部・通算・以降・起点を出す
 #   count.sh --shrink        縮める側の数字を出す(行数のラチェット・判例へ落とす候補・装置の退役候補)
-#   count.sh --list <分類>   その分類の、窓が開いてからの指摘を 1 件 1 行で出す
+#   count.sh --list <分類>   その分類の、窓が開いてからの指摘を 1 件 1 行で出す(不採用・誤検知の外部指摘を除く)
 #   count.sh --ratchet       常時ロードと harness-growth スキルの行数を予算と突き合わせる。
 #                            ずれていれば exit 1(git hooks と CI が呼ぶ)
 #
 # 出力の列:
-#   再発  窓が開いてからの記録で、出どころが人・bot・CI だった件数。分岐はこれで決める。
+#   再発  窓が開いてからの記録で、出どころが人・bot・CI だった件数(`不採用`・`誤検知` を除き、`採用`・`申し送り` と省略時は数える)。分岐はこれで決める。
 #         サブエージェントの指摘を混ぜないのは、観点を足すほど指摘が増えて再発に見える
 #         (数えているのが成果ではなく検証エージェントの饒舌さになる)ため
-#   内部  同じ期間で、出どころがサブエージェント・フック・自己修正だった件数。参考値
-#   通算  全記録での、再発と同じ種類の件数
+#   内部  同じ期間で、出どころがサブエージェント・フック・自己修正だった件数(採否で除外しない)。参考値
+#   通算  全記録での、再発と同じ種類の件数(不採用・誤検知の外部指摘を除く)
 #   以降  その分類でいちばん古い窓が開いてからの記録の本数
 #   起点  その分類でいちばん古い、まだ開いている窓(その介入の層と PR 番号)。
 #         未介入の綴りが 1 つでもあれば「未介入」
@@ -100,13 +102,39 @@ awk_common='
     t = fold_tag(s)
     return (closed_at[t] + 0 > closed_at[s] + 0) ? closed_layer[t] : closed_layer[s]
   }
-  # 指摘 1 件の門。分類の行なら綴りを控えて空文字を返し、出どころの行なら、未消費の分類の行が
-  # あればその綴りを返して控えを消す。それ以外の行は空文字
-  function spelling_of_finding(line,    spelling) {
-    if (line ~ /^- 分類: `/) { pending = spelling_of(line); return "" }
-    if (line !~ /^- 出どころ:/) return ""
-    spelling = pending; pending = ""
-    return spelling
+  # 採否の行が除外対象(`不採用` / `誤検知`)か。
+  # 先例の reached_outside(`? の左右独立)は計上側へ倒すが、この関数は除外側へ倒すため
+  # 左右対称のバッククォートを要求し、片側欠けの誤記で再発を誤除外しないようにする。
+  function is_excluded_disposition(line) {
+    return (line ~ /^- 採否: *(`(不採用|誤検知)`|不採用|誤検知) *$/)
+  }
+  # 指摘ブロックを閉じる境界行か。
+  function is_finding_boundary(line) {
+    return (line ~ /^## / || line ~ /^### / || line ~ /^- 分類:/ || line ~ /^- 対策済: `/)
+  }
+  function reset_finding() {
+    block_spelling = ""
+    block_source_line = ""
+    block_disposition_line = ""
+  }
+  # 指摘ブロック内の行を取り込む。同一ブロック内の `- 出どころ:` / `- 採否:` は先頭行を優先する。
+  function read_finding_line(line) {
+    if (line ~ /^- 分類: `/) { block_spelling = spelling_of(line); return }
+    if (line ~ /^- 出どころ:/) {
+      if (block_source_line == "") block_source_line = line
+      return
+    }
+    if (line ~ /^- 採否:/) {
+      if (block_disposition_line == "") block_disposition_line = line
+    }
+  }
+  # 現在のブロックで分類と出どころの両方が揃い、1 件の指摘として成立しているか。
+  function has_complete_finding() {
+    return (block_spelling != "" && block_source_line != "")
+  }
+  # 現在のブロックが、集計から除外する外部指摘(`不採用` / `誤検知`)か。
+  function is_excluded_external_finding() {
+    return (reached_outside(block_source_line) && is_excluded_disposition(block_disposition_line))
   }
   # 出どころの行の値。接頭辞 `- 出どころ: ` とバッククォートを外す
   function source_of(line) {
@@ -119,16 +147,19 @@ awk_common='
 # 既定の表と --shrink の両方が読むので、数え方をここ 1 箇所に持つ。
 summary_rows() {
   awk "$awk_common"'
-    FNR == 1 { number = record_number(FILENAME); records[number] = 1 }
-    { spelling = spelling_of_finding($0) }
-    spelling != "" {
-      if (reached_outside($0)) outside[spelling, number]++
-      else inside[spelling, number]++
-      spellings[spelling] = 1
-      next
+    function flush_finding() {
+      if (!has_complete_finding()) return
+      if (is_excluded_external_finding()) return
+      if (reached_outside(block_source_line)) outside[block_spelling, number]++
+      else inside[block_spelling, number]++
+      spellings[block_spelling] = 1
     }
+    FNR == 1 { flush_finding(); reset_finding(); number = record_number(FILENAME); records[number] = 1 }
+    is_finding_boundary($0) { flush_finding(); reset_finding() }
     /^- 対策済: `/ { close_window($0); next }
+    { read_finding_line($0) }
     END {
+      flush_finding()
       for (s in spellings) tags[fold_tag(s)] = 1
       for (tag in tags) {
         recurrence = internal = total = 0
@@ -154,21 +185,26 @@ summary_rows() {
 }
 
 # 指定した分類の、窓が開いてからの指摘を「pr-<番号>  <出どころ>  <見出し>」で返す。
+# 人・bot・CI 由来の `不採用`・`誤検知` は除外し、内部指摘は採否で除外しない。
 # 人・bot・CI 由来を先に出す。
 list_findings() {
   awk -v want="$1" "$awk_common"'
-    FNR == 1 { number = record_number(FILENAME) }
-    /^### / { heading = $0; sub(/^### /, "", heading) }
-    { spelling = spelling_of_finding($0) }
-    spelling != "" && fold_tag(spelling) == want {
+    function flush_finding() {
+      if (!has_complete_finding()) return
+      if (is_excluded_external_finding()) return
+      if (fold_tag(block_spelling) != want) return
       n++
-      finding_spelling[n] = spelling
+      finding_spelling[n] = block_spelling
       finding_number[n] = number
-      lines[n] = sprintf("%d\tpr-%d  %-36s  %s", !reached_outside($0), number, source_of($0), heading)
-      next
+      lines[n] = sprintf("%d\tpr-%d  %-36s  %s", !reached_outside(block_source_line), number, source_of(block_source_line), heading)
     }
+    FNR == 1 { flush_finding(); reset_finding(); number = record_number(FILENAME); heading = "" }
+    is_finding_boundary($0) { flush_finding(); reset_finding() }
+    /^### / { heading = $0; sub(/^### /, "", heading); next }
     /^- 対策済: `/ { close_window($0); next }
+    { read_finding_line($0) }
     END {
+      flush_finding()
       for (i = 1; i <= n; i++) {
         if (finding_number[i] > window_of(finding_spelling[i])) print lines[i]
       }
@@ -183,8 +219,9 @@ list_findings() {
 # 0 本の行の件/本・最後・以降を `-` にするのは、0 除算を避けて列を埋めるためで、守りではない。
 # 0 本の装置を候補にしないのは reviewer_table の候補条件 `$1 > 0` が守る。0 本の行は表に出ない
 # (名前だけを「まだ指摘を残していない」に出す)ので、`-` は表示には届かない。
-# 数えるのは門(spelling_of_finding)を通った出どころの行のうち、バッククォートを外して
-# `レビュー（<名前>-reviewer）` だけになる行。括弧の中に名前以外の語を持つ行
+# 数えるのはブロック状態機械(has_complete_finding)で確定した出どころの行のうち、バッククォートを外して
+# `レビュー（<名前>-reviewer）` だけになる行。内部レビューエージェントの活動量を測るため、
+# 採否が `不採用`・`誤検知` の指摘も除外しない。括弧の中に名前以外の語を持つ行
 # (`レビュー（implementation-reviewer のミューテーション実測）` 等。バッククォートを外した後の形)
 # は、語彙表に反する綴りでどの装置に按分するかを決められないので数えない。
 # 定義のある名前は出どころに現れなくても 0 本 0 件で返す。
@@ -204,22 +241,24 @@ reviewer_rows() {
       }
       printf "%d\t%s\t%s\t%d\t%s\t%s\t%s\n", records, kind, name, findings, per, last, after
     }
-    BEGIN {
-      n = split(defined, names, " ")
-      for (i = 1; i <= n; i++) is_defined[names[i]] = 1
-    }
-    FNR == 1 { number = record_number(FILENAME); all_records[number] = 1 }
-    { spelling = spelling_of_finding($0) }
-    spelling != "" {
-      name = source_of($0)
-      if (name !~ /^レビュー（[a-z0-9-]+-reviewer） *$/) next
+    function flush_finding(    name) {
+      if (!has_complete_finding()) return
+      name = source_of(block_source_line)
+      if (name !~ /^レビュー（[a-z0-9-]+-reviewer） *$/) return
       sub(/^レビュー（/, "", name); sub(/） *$/, "", name)
       findings_of[name]++
       if (!(seen[name, number]++)) records_of[name]++
       if (number > last_of[name] + 0) last_of[name] = number
-      next
     }
+    BEGIN {
+      n = split(defined, names, " ")
+      for (i = 1; i <= n; i++) is_defined[names[i]] = 1
+    }
+    FNR == 1 { flush_finding(); reset_finding(); number = record_number(FILENAME); all_records[number] = 1 }
+    is_finding_boundary($0) { flush_finding(); reset_finding() }
+    { read_finding_line($0) }
     END {
+      flush_finding()
       for (i = 1; i <= n; i++) row("defined", names[i])
       for (name in findings_of) if (!is_defined[name]) row("undefined", name)
     }
