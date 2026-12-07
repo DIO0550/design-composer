@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Node } from "../index";
+import { Node, type PrimitiveNode } from "../index";
 
 test("子孫にある参照ノードが行きがけ順ですべて集まる", () => {
   const refNodes = Node.collectRefNodes({
@@ -109,4 +109,26 @@ test("部品化の分割では、ロック以外の props と子は根に残る"
     props: { gap: "md" },
     children: [{ name: "card-title", type: "Text" }],
   });
+});
+
+test("インスタンス自身の値として持てる prop が 1 つも書かれていなければ、根は渡したノードそのものになる", () => {
+  const node = {
+    name: "card",
+    type: "Box",
+    props: { gap: "md" },
+    children: [{ name: "card-title", type: "Text" }],
+  };
+
+  expect(Node.splitRefOwnProps(node).root).toBe(node);
+});
+
+test("props を持たない部品の根でもインスタンス自身の値が当たる", () => {
+  const componentRoot: PrimitiveNode = { name: "card", type: "Box" };
+
+  const root = Node.applyRefOwnPropsToRoot(
+    { name: "submit", ref: "card", locking: "locked" },
+    componentRoot,
+  );
+
+  expect(root.props).toEqual({ locking: "locked" });
 });

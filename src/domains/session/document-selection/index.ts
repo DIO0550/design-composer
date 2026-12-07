@@ -89,16 +89,16 @@ export const DocumentSelection = {
   },
 
   /**
-   * いくつ選ばれているか。
+   * 2 つ以上選んでいるときの、その件数。
    *
-   * `isSelected` と同じく答えは選択だけで決まる（`SelectionState.count`）が、
-   * 対しか持っていない消費側（`SelectionControls.forSelection`）のために置く。
+   * `isSelected` と同じく答えは選択だけで決まる（`SelectionState.multipleCount`）が、
+   * 対しか持っていない消費側（`SelectionControls.forSelection`・右ペインの帯）のために置く。
    *
    * @param selection 件数の出どころになる選択
-   * @returns 選ばれているものの件数。未選択なら 0
+   * @returns 複数選択なら選ばれている件数。未選択と単一選択では `none`
    */
-  count(selection: DocumentSelection): number {
-    return SelectionState.count(selection.selected);
+  multipleCount(selection: DocumentSelection): Option<number> {
+    return SelectionState.multipleCount(selection.selected);
   },
 
   /**

@@ -80,6 +80,32 @@ test("文言を持たない Text の行には文言が出ない", () => {
   expect(screen.queryByText('""')).toBeNull();
 });
 
+test.each([
+  ["未設定", {}],
+  ["空文字", { content: "" }],
+] as const)("content が%sの Text の行には文言の補助情報が出ない", (_state, props) => {
+  renderTree(
+    DocumentSelection.fromNames(
+      DesignDocument.create({
+        artboards: [
+          {
+            name: "home",
+            width: 360,
+            height: 240,
+            children: [{ name: "caption", type: "Text", props }],
+          },
+        ],
+      }),
+      [],
+    ),
+  );
+
+  // 補助情報の文言は引用符で囲んで出る（対照は「文言を持つ Text の行には…」）
+  expect(
+    screen.getByRole("button", { name: "caption" }).textContent,
+  ).not.toContain('"');
+});
+
 test("部品インスタンスの行には部品インスタンスを表す型アイコンが出る", () => {
   renderTree(setupSelection());
 

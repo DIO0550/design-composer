@@ -36,6 +36,24 @@ test("enum の prop に values に含まれない値を設定すると enum-viol
   ]);
 });
 
+test("enum の prop に文字列でない値を設定すると enum-violation になる", () => {
+  const definition = {
+    domain: "enum",
+    values: ["row", "column"],
+    group: "layout",
+  } as const;
+
+  expect(
+    PropDefinition.collectErrors(
+      definition,
+      { name: "layout", value: 1 },
+      TokenSet.empty(),
+    ),
+  ).toEqual([
+    expect.objectContaining({ kind: "enum-violation", prop: "layout" }),
+  ]);
+});
+
 test("生リテラルの prop に literalType と一致する型の値を設定するとエラーにならない", () => {
   const definition = {
     domain: "literal",

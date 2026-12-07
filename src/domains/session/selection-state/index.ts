@@ -64,6 +64,18 @@ export const SelectionState = {
   },
 
   /**
+   * 2 つ以上選ばれているときの、その件数。`singleName` の対。
+   *
+   * @param selection 件数の出どころになる選択
+   * @returns 複数選択なら選ばれている件数。未選択と単一選択では `none`
+   */
+  multipleCount(selection: SelectionState): Option<number> {
+    return selection.kind === "multiple"
+      ? Option.some(SelectionState.count(selection))
+      : Option.none;
+  },
+
+  /**
    * 選ばれているものの名前すべて。
    *
    * @param selection 名前の出どころになる選択

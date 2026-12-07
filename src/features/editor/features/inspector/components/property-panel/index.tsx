@@ -81,15 +81,16 @@ function SelectionBody({
 function PropertyPanelTitle({
   selection,
 }: Readonly<{ selection: DocumentSelection }>): ReactElement | null {
-  const controls = SelectionControls.forSelection(selection);
+  const multipleCount = DocumentSelection.multipleCount(selection);
 
-  if (Option.isSome(controls) && controls.value.kind === "multiple") {
+  if (Option.isSome(multipleCount)) {
     return (
       <h2 className="min-w-0 flex-1 truncate font-semibold text-gray-900 text-sm">
-        {SelectionLabels.multiple(controls.value.count)}
+        {SelectionLabels.multiple(multipleCount.value)}
       </h2>
     );
   }
+
   const single = DocumentSelection.singleSelection(selection);
   return Option.isSome(single) ? (
     <SelectionTitle selection={single.value} />
@@ -151,10 +152,12 @@ function PropertyPanelBody({
  *
  * 呼び出し側が帯と本文それぞれの器に入れる。
  *
- * 帯と本文は**呼び出し側が同じ 1 つの `selection` を両方へ渡す前提**で、同じ純粋関数
- * （`SelectionControls.forSelection`）を通す（別々の選択を渡せば「帯は件数なのに本文はイン
- * スタンスの編集欄」が作れるので、器を着せる側で 1 つの値を作って配る）。入力欄はスキーマ
- * 定数の走査だけで決まるため、ここには prop 名で分岐するコードを置かない。
+ * 帯と本文は**呼び出し側が同じ 1 つの `selection` を両方へ渡す前提**で、帯は
+ * `DocumentSelection.multipleCount`、本文は `SelectionControls.forSelection` を通す。どちらも
+ * 「複数か」を `SelectionState.multipleCount` で決めるので、同じ選択なら食い違わない（別々の
+ * 選択を渡せば「帯は件数なのに本文はインスタンスの編集欄」が作れるので、器を着せる側で 1 つ
+ * の値を作って配る）。入力欄はスキーマ定数の走査だけで決まるため、ここには prop 名で分岐
+ * するコードを置かない。
  */
 export const PropertyPanel = {
   Title: PropertyPanelTitle,

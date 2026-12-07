@@ -58,3 +58,9 @@ test("重複を含む並びから作った選択の件数は、名前の種類�
 
   expect(SelectionState.count(selection)).toBe(2);
 });
+
+test("何も選ばれていないときは複数選択の件数を取り出せない", () => {
+  expect(Option.isSome(SelectionState.multipleCount(SelectionState.None))).toBe(
+    false,
+  );
+});

@@ -523,15 +523,19 @@ function combinedGrip(
   width: Option<AxisGrab>,
   height: Option<AxisGrab>,
 ): Option<ResizeGrip> {
-  // 名前を付けた変数にすると narrowing が効かないので、条件はここへ直に書く
-  if (Option.isSome(width) && Option.isSome(height)) {
-    return Option.some({
-      kind: "both",
-      width: width.value,
-      height: height.value,
-    });
+  if (!Option.isSome(width)) {
+    return Option.map(height, ResizeGrip.create);
   }
-  return Option.map(Option.or(width, height), ResizeGrip.create);
+
+  if (!Option.isSome(height)) {
+    return Option.some(ResizeGrip.create(width.value));
+  }
+
+  return Option.some({
+    kind: "both",
+    width: width.value,
+    height: height.value,
+  });
 }
 
 /**
