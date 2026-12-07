@@ -77,6 +77,20 @@ export const PropEdit = {
   },
 } as const;
 
+/**
+ * その値が prop の値（`PropValue`）になれるか。
+ *
+ * @param value 判定する値
+ * @returns 文字列・数値・真偽値なら `true`。それ以外（`null`・配列・オブジェクト等）なら `false`
+ */
+function isPropValue(value: unknown): value is PropValue {
+  return (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  );
+}
+
 /** prop の値の JSON 表現との相互変換。 */
 export const PropValue = {
   /**
@@ -89,11 +103,7 @@ export const PropValue = {
    */
   fromJson(cursor: JsonCursor): JsonDecoded<PropValue> {
     const value = cursor.value;
-    if (
-      typeof value === "string" ||
-      typeof value === "number" ||
-      typeof value === "boolean"
-    ) {
+    if (isPropValue(value)) {
       return Result.ok(value);
     }
     const actual = value === null ? "null" : typeof value;
@@ -283,6 +293,33 @@ function withRefOwnProps(node: RefNode, refOwnProps: RefOwnProps): RefNode {
     ...pickRefOwnProps(refOwnProps),
     ...(node.overrides !== undefined ? { overrides: node.overrides } : {}),
   };
+}
+
+/**
+ * インスタンス自身の値を 1 つも持たないか。未設定の prop はキーごと持たない（`RefOwnProps`）
+ * ので、キーの有無で決まる。
+ *
+ * @param refOwnProps インスタンス自身の値
+ * @returns キーが 1 つも無ければ `true`
+ */
+function hasNoRefOwnProps(refOwnProps: RefOwnProps): boolean {
+  return Object.keys(refOwnProps).length === 0;
+}
+
+/**
+ * 解除の焼き込みで、部品の根へ `props` を書かなくてよいか。根が `props` を持たず、当てる
+ * インスタンス自身の値も無いときで、焼き込んでも空の `props: {}` が書き足されるだけになる。
+ *
+ * @param root 部品の根を展開したもの
+ * @param refOwnProps インスタンス自身の値
+ * @returns 根が `props` を持たず、インスタンス自身の値も無ければ `true`。根が `props` を
+ *   持つなら、インスタンス自身の値として持てる prop を消す必要があるので `false`
+ */
+function hasNoPropsToWrite(
+  root: Readonly<{ props?: Props }>,
+  refOwnProps: RefOwnProps,
+): boolean {
+  return root.props === undefined && hasNoRefOwnProps(refOwnProps);
 }
 
 /** 名前を付け替えた兄弟の並びと、付け替え終えた時点で使われている名前。 */
@@ -578,7 +615,7 @@ export const Node = {
     root: T,
   ): T {
     const refOwnProps = Node.refOwnPropsOf(node);
-    if (root.props === undefined && Object.keys(refOwnProps).length === 0) {
+    if (hasNoPropsToWrite(root, refOwnProps)) {
       return root;
     }
     const cleared = Props.apply(
@@ -604,7 +641,7 @@ export const Node = {
   splitRefOwnProps(node: PrimitiveNode): RefOwnPropsSplit {
     const props = Node.propsOf(node);
     const refOwnProps = pickRefOwnProps(props);
-    if (Object.keys(refOwnProps).length === 0) {
+    if (hasNoRefOwnProps(refOwnProps)) {
       return { root: node, refOwnProps };
     }
     const rootProps = Props.apply(props, PropEdit.clear(RefOwnPropNames));

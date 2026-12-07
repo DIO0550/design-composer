@@ -47,3 +47,8 @@ test("true / false / null を値に持つ JSON ではエラーが検出されな
   );
   expect(errors).toEqual([]);
 });
+
+test("負の数を値に持つ JSON ではエラーが検出されない", () => {
+  const errors = JsonLexicalScanner.scan('{"a":-1}');
+  expect(errors).toEqual([]);
+});

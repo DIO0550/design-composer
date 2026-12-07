@@ -118,6 +118,12 @@ test("複数選んでいると見出しに選択数が出る", () => {
   expect(screen.getByRole("heading", { name: "2 selected" })).toBeDefined();
 });
 
+test("3 つ選んでいると見出しに選択数として 3 が出る", () => {
+  renderSelected("home-login", "home-signup", "home-body");
+
+  expect(screen.getByRole("heading", { name: "3 selected" })).toBeDefined();
+});
+
 test("複数選んでいると見出しに1つの名前は出ない", () => {
   renderSelected("home-login", "home-signup");
 

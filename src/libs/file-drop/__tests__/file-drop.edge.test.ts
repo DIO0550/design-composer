@@ -91,3 +91,19 @@ test("Tauri 自身が配るドロップの通知では配られない", async ()
 
   expect(received).toStrictEqual([]);
 });
+
+test("文字列でない要素を含むパスの並びは配られない", async () => {
+  const fake = createFileDropFake();
+  const received: (readonly string[])[] = [];
+  Result.unwrap(
+    await fake.drop.subscribeDropped((paths) => {
+      received.push(paths);
+    }),
+  );
+
+  fake.deliverUnknown({ paths: [Path, 42] });
+  // 配られる側を 1 件混ぜる。配る処理ごと壊れていても通る、を防ぐ。
+  fake.dropFiles([Path]);
+
+  expect(received).toStrictEqual([[Path]]);
+});

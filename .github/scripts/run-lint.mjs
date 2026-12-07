@@ -21,7 +21,13 @@ async function main(args) {
     process.exitCode = result.status ?? 1;
     return;
   }
-  await import("./check-max-params.mjs");
+  const { runTypeScriptSyntaxCheck } = await import("./lib/typescript-syntax-check.mjs");
+  const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import("./lib/max-params-violations.mjs");
+  const { reportIfStatementViolation } = await import("./lib/if-statement-violations.mjs");
+  process.exitCode = runTypeScriptSyntaxCheck(
+    [reportMaxParamsViolation, reportIfStatementViolation],
+    MaxParamsFailureLabel,
+  );
 }
 
 await main(process.argv.slice(2)).catch((error) => {

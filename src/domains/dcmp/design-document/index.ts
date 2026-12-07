@@ -215,9 +215,14 @@ function followPropEdits(node: Node, resize: AxisResize): readonly PropEdit[] {
   const props = resolved.value;
   const placement = Placement.absoluteFromProps(props);
   const constraint = Constraint.fromProps(props, resize.axis);
-  if (!Option.isSome(placement) || !Option.isSome(constraint)) {
+  if (!Option.isSome(placement)) {
     return [];
   }
+
+  if (!Option.isSome(constraint)) {
+    return [];
+  }
+
   const offsetEdit = Placement.followPropEdit(
     placement.value,
     constraint.value,
@@ -748,10 +753,15 @@ function nodePositionPropEdits(
   name: string,
   position: Option<Offset>,
 ): readonly PropEdit[] {
-  const current = DesignDocument.childPlacementOf(document, name);
-  if (!Option.isSome(position) || !Option.isSome(current)) {
+  if (!Option.isSome(position)) {
     return [];
   }
+
+  const current = DesignDocument.childPlacementOf(document, name);
+  if (!Option.isSome(current)) {
+    return [];
+  }
+
   const stayedAt = Placement.offset(current.value.placement);
   return Object.values(Axes).flatMap((axis) => {
     const moved = Offset.along(position.value, axis);

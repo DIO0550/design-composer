@@ -38,7 +38,7 @@ function shorthandRow(
     (candidate) =>
       candidate.kind === "shorthand" && candidate.shorthand.name === name,
   );
-  if (row === undefined || row.kind !== "shorthand") {
+  if (row?.kind !== "shorthand") {
     throw new Error(`${name} が束ねた行として出ていない`);
   }
   return row.shorthand;
