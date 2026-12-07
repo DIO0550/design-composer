@@ -4,11 +4,15 @@
   "headBranch": "claude/pnpm-supply-chain-1568",
   "baseBranch": "main",
   "mergeBase": "b3398eaa7c3a6a43b9ba53dff4f0bdd6d31d8bf3",
-  "head": "175243ca2e175c399c54ce42f4541a4533efe042",
+  "head": "37cda0fa22e9debda740ae19cc81666a7f9293bc",
   "groups": [
     {
       "label": "ハーネス",
       "files": [
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
         {
           "path": ".claude/hooks/post-edit-lint.sh",
           "changed": false
@@ -46,6 +50,15 @@
     {
       "label": "その他",
       "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
         {
           "path": "biome.json",
           "changed": false
@@ -106,9 +119,34 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "37cda0fa22e9debda740ae19cc81666a7f9293bc",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-07T13:16:13Z",
+      "subject": "📝 [Doc]: #1568 ERR_PNPM_IGNORED_BUILDS が残るときの入れ直し手順を書く",
+      "body": "- README.md の「開発」に、allowBuilds で false にした依存で\n  ERR_PNPM_IGNORED_BUILDS が出るときは node_modules を消して入れ直す\n  手順と、その理由を足す\n\n背景:\nPR のレビューで、allowBuilds を足す前に入れた node_modules のまま\ninstall すると、esbuild: false でも ERR_PNPM_IGNORED_BUILDS になると\n指摘された。手元の pnpm 10.33.0 でも、base の設定で入れた node_modules\nに head の設定で install すると exit 1 になることを再現した。\n\n採用理由:\npnpm 10.33.0 は node_modules に残した前回の ignoredBuilds を、\nallowBuilds の false（ignoredBuiltDependencies）で絞らずに今回の結果へ\n足す（dist/pnpm.cjs で確認）。node_modules を消して入れ直すと記録が\n作り直され、以降の install は exit 0 になる。pnpm install --force では\n直らなかった。\n\n代替案:\n- strictDepBuilds を入れない: 黙って無視されるスクリプトを止める\n  という目的そのものを捨てることになる\n- AGENTS.md の Common Commands に書く: 常時ロードの行数に上限がある\n  うえ、一度入れ直せば済む手順なので常時読ませる必要がない\n\n影響とトレードオフ:\n既存の node_modules を持つ開発環境では、一度だけ入れ直しが要る。\nCI は毎回新しく入れるので影響しない。\n\n参考:\n- https://github.com/DIO0550/design-composer/pull/1569",
+      "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -54,6 +54,8 @@ pnpm install\n pnpm run tauri dev\n ```\n \n+`pnpm-workspace.yaml` の `allowBuilds` で `false` にしてある依存（`esbuild` など）について、`pnpm install` が `ERR_PNPM_IGNORED_BUILDS` で落ちるときは、`node_modules` を消して入れ直す（`rm -rf node_modules && pnpm install`）。pnpm 10 は前回の install で無視したインストールスクリプトの記録を `node_modules` の中に残し、`allowBuilds` に `false` と書く前の記録も失敗として数えるため。`allowBuilds` を足す前に入れた `node_modules` で起きる。\n+\n コマンドの一覧（開発サーバー・型チェック・テスト・Lint・Storybook）は [AGENTS.md](AGENTS.md) の「Common Commands」にある。依存インストールと Tauri 側の設定項目は [TAURI_SETUP.md](TAURI_SETUP.md) を参照。\n \n ## 開発環境（Dev Container）",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": "README.md",
+      "status": "kept"
+    },
     {
       "from": ".claude/hooks/post-edit-lint.sh",
       "to": "package.json",
