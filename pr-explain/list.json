@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1575,
+      "title": "📝 [Doc]: PR #1561 のレビュー指摘と手戻りを harness/records に記録する"
+    },
+    {
       "pr": 1574,
       "title": "ハーネス棚卸し: naming の再発に、変数で受けた条件の名前を見る観点を足す"
     },
