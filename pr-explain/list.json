@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1576,
+      "title": "🐛 [Bug Fix]: #1494 プラグインの会話ログ .claude/plugin-workspace/ を git の追跡対象から外す"
+    },
+    {
       "pr": 1575,
       "title": "📝 [Doc]: PR #1561 のレビュー指摘と手戻りを harness/records に記録する"
     },
