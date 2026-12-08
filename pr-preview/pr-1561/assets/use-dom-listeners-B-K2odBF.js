@@ -1,1 +1,0 @@
-import{a as e,n as t}from"./chunk-BneVvdWh.js";import{t as n}from"./iframe-DnXhXKgb.js";import{n as r,t as i}from"./Option-ZMbeCnx3.js";import{n as a,t as o}from"./use-subscription-Ou08C_IK.js";function s(e){a((0,c.useCallback)(()=>{let t=e().map(e=>e());return i.some(()=>{for(let e of t)e()})},[e]))}var c,l=t((()=>{c=e(n(),1),o(),r()}));export{s as n,l as t};
