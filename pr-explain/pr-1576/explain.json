@@ -1,0 +1,1535 @@
+{
+  "version": 1,
+  "pr": 1576,
+  "sha": "23d8643487f60483470064139a9ce3ecce913576",
+  "issue": 1494,
+  "overview": {
+    "title": "プラグインの会話ログ `.claude/plugin-workspace/` を git の追跡対象から外す",
+    "lead": "プラグインがセッションごとに書く会話ログ（プロンプト全文を含む）を `.gitignore` の 1 行で無視し、Stop フックが毎ターン commit を求める状態と、観点別エージェントの選定が会話の中身で変わる状態をなくした。無視する範囲の広さは、選定の判定表に足した 5 件のケースで両側から固定した。",
+    "before": [
+      {
+        "text": "プラグイン skill-grower が書く `.claude/plugin-workspace/sessions/<ID>/user-prompts.jsonl` などが未追跡のまま残り、`git status --porcelain` に `?? .claude/plugin-workspace/` が出る"
+      },
+      {
+        "text": "Stop フック（`~/.claude/stop-hook-git-check.sh:109`）が `git ls-files --others --exclude-standard` で会話ログを拾い、ターンを終えるたびに commit と push を求める",
+        "message": "hook-demand"
+      },
+      {
+        "text": "`select-reviewers.sh:108` も同じ照合で会話ログを集め、パス（`.claude/`）と中身の語（「UI 案」など）で harness / ui / security の各レビューアーを余計に選ぶ（会話ログだけの状態で第 1 段 7 件）",
+        "message": "select-untracked"
+      },
+      {
+        "text": "選定の判定表は既定の `.gitignore`（`src/generated/` だけ）で走るので、実物の `.gitignore` の行を消しても落ちない",
+        "message": "cases-run"
+      }
+    ],
+    "after": [
+      {
+        "text": "`.gitignore` の末尾にルート固定の `.claude/plugin-workspace/` があり、会話ログは未追跡の一覧に出ない",
+        "message": "hook-untracked"
+      },
+      {
+        "text": "選定は会話ログを集めず、会話ログだけの状態の第 1 段は solution / duplication / comment / naming の 4 件",
+        "message": "select-untracked"
+      },
+      {
+        "text": "判定表の 5 件のケースが実物の `.gitignore` を一時リポジトリへ写し、行を消す・狭める・広げるのいずれでも落ちる（82 件 → 87 件）",
+        "message": "cases-copy-gitignore"
+      },
+      {
+        "text": "`.claude/` 配下の追跡中のファイルは 118 件のまま。追跡済みなのに無視されるファイルは 0 件"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "実物の無視リストを写すケース",
+        "text": "判定表が `$repo_root/.gitignore` を読むので、`.gitignore` の他の行の変更もこの判定表に響きうる（今のケースが見るのは `.claude/plugin-workspace/`・`.claude/hooks/`・`src/plugin-workspace/` だけ）",
+        "go": {
+          "kind": "message",
+          "id": "cases-copy-gitignore"
+        }
+      },
+      {
+        "title": "無視の範囲を両側から固定",
+        "text": "再現ケースの行は書き換えず、狭めた・広げたときに落ちる 3 件を後ろに足した判断（再現テストを書き換えない規則との兼ね合い）",
+        "go": {
+          "kind": "feature",
+          "id": "scope"
+        }
+      },
+      {
+        "title": "Stop フック側の確認",
+        "text": "Stop フックは実行環境側にありテストが無い。判定表は同じ `--exclude-standard` の照合を選定の側で観測しているだけで、Stop フックそのものは手作業の前後比較で確かめた",
+        "go": {
+          "kind": "message",
+          "id": "hook-untracked"
+        }
+      },
+      {
+        "title": "commit を求める手順が消える",
+        "text": "会話ログしか未追跡が無いとき、ターンの終わりに commit と push を求める手順が無くなる",
+        "go": {
+          "kind": "stepChange",
+          "flow": "turn-end",
+          "stepChange": 5
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "ignore",
+      "label": "会話ログの無視",
+      "role": "ルートの `.gitignore` で、プラグインが書く会話ログのディレクトリ全体を無視する",
+      "review": [
+        "`.claude/plugin-workspace/` は途中に `/` を含むのでルート固定になり、`src/plugin-workspace/` のような他の階層の同名ディレクトリを巻き込まないか",
+        "`sessions/` に絞らない理由（旧版の `approved-commands/`・`session-logs/` が移行後も残る）がコメントで読み取れるか"
+      ]
+    },
+    {
+      "id": "repro",
+      "label": "再現ケース",
+      "role": "修正前に落ちる再現テストとして、実物の `.gitignore` の下に会話ログを置いて選定を走らせる",
+      "review": [
+        "修正前のコミット `f871ca5` 単独では 2 件が `NG expected=skip got=call` で落ちる形になっているか"
+      ]
+    },
+    {
+      "id": "scope",
+      "label": "範囲の固定",
+      "role": "無視する行を狭めたとき・広げたときにそれぞれ落ちるケースで、範囲の広さを固定する",
+      "review": [
+        "狭める側と広げる側が別の一時リポジトリに分かれ、互いの結果が食い合わないか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "観点別エージェントの選定とその判定表"
+    },
+    {
+      "layer": "その他",
+      "role": "リポジトリのルートの `.gitignore`"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".gitignore",
+      "name": "無視リスト",
+      "role": "git が未追跡の一覧に出さないパスを決める",
+      "feature": "ignore",
+      "change": "末尾に `.claude/plugin-workspace/` と、その理由・`sessions/` に絞らない理由のコメントを足した",
+      "icon": "store"
+    },
+    {
+      "path": ".github/scripts/select-reviewers-cases.sh",
+      "name": "選定の判定表",
+      "role": "一時リポジトリを作って差分の形ごとに選定を走らせ、第 1 段・第 2 段の一覧を期待と比べる",
+      "feature": "repro",
+      "change": "実物の `.gitignore` を写すケースを 5 件足し、冒頭 doc と `new_repo` の doc に 1 文ずつ足した",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/select-reviewers.sh",
+      "name": "観点別エージェントの選定",
+      "role": "`origin/main` との差分と未追跡ファイルから、フェーズ 6 で呼ぶレビューエージェントを選ぶ",
+      "icon": "scan"
+    }
+  ],
+  "actors": [
+    {
+      "id": "session",
+      "label": "作業セッション",
+      "role": "このリポジトリで作業するエージェント。プロンプトを受けてターンを終え、フェーズ 6 で選定を走らせる",
+      "icon": "person"
+    },
+    {
+      "id": "skill-grower",
+      "label": "会話ログを書くプラグイン",
+      "role": "外部のプラグイン skill-grower。`UserPromptSubmit` などのフックでプロンプト全文を会話ログへ書き足す",
+      "icon": "widget"
+    },
+    {
+      "id": "workspace",
+      "label": "会話ログの置き場",
+      "role": "`.claude/plugin-workspace/`。プラグインが `sessions/<ID>/` の下（旧版は `approved-commands/`・`session-logs/`）にファイルを書く",
+      "icon": "store"
+    },
+    {
+      "id": "stop-hook",
+      "label": "Stop フック",
+      "role": "実行環境側（リポジトリの外）の `~/.claude/stop-hook-git-check.sh`。ターンの終わりに未コミット・未追跡・未署名・未 push を調べ、あれば止める",
+      "icon": "scan"
+    }
+  ],
+  "messages": [
+    {
+      "id": "prompt-hook",
+      "from": "session",
+      "to": "skill-grower",
+      "kind": "evt",
+      "name": "プロンプトを送る",
+      "code": "UserPromptSubmit フック",
+      "via": "exec",
+      "payload": "プロンプト全文・`transcript_path`・`cwd` などの JSON"
+    },
+    {
+      "id": "write-log",
+      "from": "skill-grower",
+      "to": "workspace",
+      "kind": "cmd",
+      "name": "会話ログを書き足す",
+      "code": "echo \"$INPUT\" | jq -c … >> \"$LOG_FILE\"",
+      "via": "file",
+      "payload": "`sessions/<ID>/user-prompts.jsonl` への 1 行"
+    },
+    {
+      "id": "end-turn",
+      "from": "session",
+      "to": "stop-hook",
+      "kind": "evt",
+      "name": "ターンを終える",
+      "code": "Stop フック",
+      "via": "exec"
+    },
+    {
+      "id": "hook-untracked",
+      "from": "stop-hook",
+      "to": ".gitignore",
+      "kind": "qry",
+      "name": "未追跡ファイルを数える",
+      "code": "git ls-files --others --exclude-standard",
+      "via": "exec",
+      "returns": "無視リストに当たらない未追跡のパス",
+      "status": "changed"
+    },
+    {
+      "id": "hook-demand",
+      "from": "stop-hook",
+      "to": "session",
+      "kind": "evt",
+      "name": "commit と push を求める",
+      "code": "echo \"There are untracked files in the repository. …\" >&2; exit 2",
+      "via": "exec"
+    },
+    {
+      "id": "run-select",
+      "from": "session",
+      "to": ".github/scripts/select-reviewers.sh",
+      "kind": "qry",
+      "name": "観点別エージェントを選ぶ",
+      "code": "bash .github/scripts/select-reviewers.sh",
+      "via": "exec",
+      "returns": "`第 1 段: <エージェント>` の行と `第 2 段:` の 1 行"
+    },
+    {
+      "id": "select-untracked",
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": ".gitignore",
+      "kind": "qry",
+      "name": "未追跡ファイルを集める",
+      "code": "git ls-files --others --exclude-standard -z >\"$untracked_list\"",
+      "via": "exec",
+      "returns": "NUL 区切りの未追跡のパス（パスと中身が選定に使われる）",
+      "status": "changed"
+    },
+    {
+      "id": "cases-copy-gitignore",
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".gitignore",
+      "kind": "qry",
+      "name": "実物の無視リストを写す",
+      "code": "new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\"",
+      "via": "file",
+      "payload": "リポジトリのルートの `.gitignore` の中身",
+      "returns": "既定の `.gitignore` を実物で置き換えた一時リポジトリ",
+      "status": "added"
+    },
+    {
+      "id": "cases-run",
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".github/scripts/select-reviewers.sh",
+      "kind": "qry",
+      "name": "一時リポジトリで選定を走らせる",
+      "code": "run_selection \"$repo\"",
+      "via": "exec",
+      "returns": "標準出力 `selection_output` と終了コード `selection_status`"
+    }
+  ],
+  "flows": [
+    {
+      "id": "turn-end",
+      "label": "ターンを終えたとき",
+      "gist": "会話ログしか未追跡が無ければ、Stop フックは commit と push を求めなくなった",
+      "text": "プロンプトを送るたびにプラグインが会話ログを書き足し、ターンを終えると実行環境の Stop フックが未追跡ファイルを数える。",
+      "steps": [
+        "prompt-hook",
+        "write-log",
+        "end-turn",
+        "hook-untracked"
+      ],
+      "beforeSteps": [
+        "prompt-hook",
+        "write-log",
+        "end-turn",
+        "hook-untracked",
+        "hook-demand"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2,
+          "afterText": "書き出し先は変わらない。変えるのはリポジトリ側の無視リストだけ"
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 3
+        },
+        {
+          "status": "changed",
+          "beforeStep": 4,
+          "afterStep": 4,
+          "beforeText": "`.claude/plugin-workspace/` が未追跡として返る",
+          "afterText": "会話ログは `.gitignore:171` に当たり、未追跡に数えない",
+          "change": "照合そのものは変えず、照合が読む `.gitignore` に 1 行足した"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 5,
+          "change": "未追跡が会話ログだけなら、この枝に入らない（他の未追跡・未コミット・未 push があれば従来どおり止まる）"
+        }
+      ],
+      "measure": {
+        "what": "会話ログだけがあるときに未追跡として数えるパス",
+        "before": "`.claude/plugin-workspace/`",
+        "after": "無し"
+      }
+    },
+    {
+      "id": "select",
+      "label": "観点別エージェントを選ぶとき",
+      "gist": "会話ログのパスと中身が選定に入らなくなった",
+      "text": "フェーズ 6 の入口で、差分と未追跡ファイルのパス・中身から第 1 段のエージェントを選ぶ。",
+      "steps": [
+        "run-select",
+        "select-untracked"
+      ],
+      "beforeSteps": [
+        "run-select",
+        "select-untracked"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "会話ログが未追跡として集まり、`.claude/` のパスで harness-reviewer、中身の語で ui-reviewer・security-reviewer が選ばれる",
+          "afterText": "会話ログは集まらず、選定に影響しない",
+          "change": "無視リストに会話ログの行が入った"
+        }
+      ],
+      "measure": {
+        "what": "会話ログだけがある状態の第 1 段の件数（使い捨てクローンで実測。前の件数は会話の中身で変わる）",
+        "before": "7 件",
+        "after": "4 件"
+      }
+    },
+    {
+      "id": "cases",
+      "label": "判定表を走らせたとき",
+      "gist": "実物の `.gitignore` を写した一時リポジトリでも選定を走らせるようになった",
+      "text": "`pre-push` と CI の `rules-check` が `select-reviewers-cases.sh` を走らせる。",
+      "steps": [
+        "cases-copy-gitignore",
+        "cases-run",
+        "select-untracked"
+      ],
+      "beforeSteps": [
+        "cases-run",
+        "select-untracked"
+      ],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "5 件のケースで、一時リポジトリの既定の `.gitignore` を実物に置き換える",
+          "change": "これまでの一時リポジトリは `src/generated/` だけを無視する `.gitignore` しか持たなかった"
+        },
+        {
+          "beforeStep": 1,
+          "afterStep": 2
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 3,
+          "beforeText": "既定の `.gitignore` の下で未追跡を集める",
+          "afterText": "実物の `.gitignore` の下でも未追跡を集め、会話ログが入らないこと・`.claude/hooks/` と `src/plugin-workspace/` が入ることを見る",
+          "change": "照合の結果が実物の無視リストに追従するようになった"
+        }
+      ],
+      "measure": {
+        "what": "判定表のケース",
+        "before": "82 件",
+        "after": "87 件"
+      }
+    }
+  ],
+  "calls": {
+    "boxes": [],
+    "edges": [],
+    "gist": "呼び出しの構成は変わらない",
+    "text": "足したケースは既存の `new_repo`・`put_file`・`run_selection`・`stage_one_verdict`・`report` を呼ぶだけで、関数の追加・削除や引数の形の変更は無い。`new_repo` に既定のファイルと同じパス（`.gitignore`）を渡す使い方はこの PR が初めてで、doc に 1 文足した。"
+  },
+  "commitStories": [
+    {
+      "sha": "f871ca5d91555a237a6d6aac97ecc1fcd58062ec",
+      "phase": "prep",
+      "role": "修正前に落ちる再現ケース 2 件を判定表に足す",
+      "why": "`flow:bugfix` の第 1 工程。計画 v1 は「判定表に対象がない」として再現テストを省いていたが、plan-reviewer が `select-reviewers.sh:108` も同じ照合で未追跡を読むことを指摘し、判定表で自動再現できると分かった。一時リポジトリに実物の `.gitignore` を置くので、修正前は落ち、無視する行を消しても落ちる。",
+      "flows": [
+        "cases",
+        "select"
+      ],
+      "review": [
+        "既定の `.gitignore` を固定の文字列ではなく `$repo_root/.gitignore` の中身で置き換えているか（固定にすると実物から行が消えても落ちない）",
+        "パスの症状（harness-reviewer）と中身の語の症状（ui-reviewer）を別のケースとして報告しているか"
+      ],
+      "before": [
+        {
+          "text": "判定表は既定の `.gitignore` の下でしか未追跡ファイルを見ない",
+          "message": "cases-run"
+        }
+      ],
+      "after": [
+        {
+          "text": "実物の `.gitignore` を写した一時リポジトリに会話ログを置き、2 件が `NG expected=skip got=call` で落ちる",
+          "message": "cases-copy-gitignore"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 4,
+          "end": 4,
+          "text": "判定表の拠り所に実物の `.gitignore` が加わったことを冒頭 doc に書いた。行を消して NG を見た人が最初に読む場所のため"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 147,
+          "end": 147,
+          "text": "既定の `.gitignore` を上書きする呼び出しはこれまで 0 件だったので、置き換えになることを doc に足した"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 409,
+          "end": 409,
+          "text": "`$repo_root` は判定表があるリポジトリのルート。その `.gitignore` の中身で一時リポジトリの既定を置き換える"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 410,
+          "end": 410,
+          "text": "中身に「UI 案」を入れ、パスだけでなく中身の語でも選定に入る症状を再現する"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 412,
+          "end": 413,
+          "text": "このコミット単独では 2 件とも期待 skip・実際 call で落ちる（既存 82 件は ok のまま exit 1）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 4,
+          "end": 4,
+          "feature": "repro",
+          "text": "冒頭 doc に実物の `.gitignore` を置くケースがあると書いた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 147,
+          "end": 147,
+          "feature": "repro",
+          "text": "`new_repo` が既定のファイルを置き換えられると doc に書いた"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 408,
+          "end": 413,
+          "feature": "repro",
+          "text": "会話ログを置いて harness-reviewer と ui-reviewer を呼ばないことを見る 2 件"
+        }
+      ]
+    },
+    {
+      "sha": "3c4a42687f7cab15f8f780f96c9affdfeb4ad3a0",
+      "phase": "core",
+      "role": "`.gitignore` に `.claude/plugin-workspace/` を 1 行足す",
+      "why": "Stop フックと `select-reviewers.sh` はどちらも `git ls-files --others --exclude-standard` で未追跡を数えるので、ルートの `.gitignore` にルート固定のパターンを 1 行足せば両方に効く。`.claude/` をまとめて無視する案は追跡中の 118 件を巻き込み、`.git/info/exclude` は毎回クローンし直すクラウドのセッションに効かないので採らなかった。",
+      "flows": [
+        "turn-end",
+        "select"
+      ],
+      "review": [
+        "パターンが途中に `/` を含むのでルート固定になり、他の階層の `plugin-workspace` に当たらないか",
+        "`git ls-files .claude | wc -l` が 118 のまま変わらないか"
+      ],
+      "before": [
+        {
+          "text": "会話ログが未追跡として Stop フックと選定に拾われる",
+          "message": "hook-demand"
+        }
+      ],
+      "after": [
+        {
+          "text": "会話ログは無視され、前のコミットの再現ケース 2 件が通る（84 件 ok）",
+          "message": "hook-untracked"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".gitignore",
+          "start": 169,
+          "end": 169,
+          "text": "既存の節（見出しコメント + パターン、空行区切り）に倣い、括弧は既存の和文コメントと同じ半角にした"
+        },
+        {
+          "path": ".gitignore",
+          "start": 170,
+          "end": 170,
+          "text": "途中に `/` があるのでルート固定、末尾の `/` でディレクトリだけに当たる"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".gitignore",
+          "start": 168,
+          "end": 170,
+          "feature": "ignore",
+          "text": "会話ログのディレクトリをルート固定で無視する節を足した"
+        }
+      ]
+    },
+    {
+      "sha": "54bcacfa4a6b061f97463f8556a43b1f04571c06",
+      "phase": "revise",
+      "role": "`sessions/` に絞らない理由をコメントに残す",
+      "why": "フェーズ 6 の comment-reviewer が、却下案「`sessions/` だけを無視する」の理由が Issue の計画にしか無いと指摘した（C1）。消すと次の読み手が `sessions/` に絞れば足りると狭め、プラグインの旧版が置く `approved-commands/`・`session-logs/` が再び未追跡に出るため、Why not をコードの側に残した。",
+      "review": [
+        "旧版の配置が移行後も残る、という主張がプラグインの `migrate.sh`（旧ディレクトリを消さず手動削除を案内する）と合っているか"
+      ],
+      "notes": [
+        {
+          "path": ".gitignore",
+          "start": 170,
+          "end": 170,
+          "text": "この行が入ったので、パターンは 170 行目から 171 行目へ移った"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".gitignore",
+          "start": 170,
+          "end": 170,
+          "feature": "ignore",
+          "text": "ディレクトリ全体を無視する理由（Why not）を 1 行足した"
+        }
+      ]
+    },
+    {
+      "sha": "23d8643487f60483470064139a9ce3ecce913576",
+      "phase": "revise",
+      "role": "無視する範囲の広さを、狭める側と広げる側の 3 件で固定する",
+      "why": "フェーズ 6 第 2 段の test-reviewer のミューテーションで、行を `sessions/`・`user-prompts.jsonl` に狭めても、`plugin-workspace/`・`**/plugin-workspace/`・`.claude/` に広げても判定表が通ると分かった（T1・T2）。再現ケースが 1 ファイルしか置かず、無視されない側の対照も無かったため。再現テストを書き換えない規則に合わせ、`f871ca5` の行は変えずに後ろへ足した。",
+      "flows": [
+        "cases"
+      ],
+      "review": [
+        "狭めたとき（`sessions/`・`user-prompts.jsonl`）に 421 行目のケースが落ちるか",
+        "広げたとき（`.claude/`・`plugin-workspace/`・`**/plugin-workspace/`）に 428・429 行目のどちらかが落ちるか",
+        "`git diff f871ca5 -- .github/scripts/select-reviewers-cases.sh` に削除行が無いか"
+      ],
+      "before": [
+        {
+          "text": "判定表は無視する行の削除・綴り違い・コメントアウトでしか落ちない"
+        }
+      ],
+      "after": [
+        {
+          "text": "行を狭めても広げても、いずれかのケースが落ちて exit 1 になる",
+          "message": "cases-copy-gitignore"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 417,
+          "end": 419,
+          "text": "`sessions/` の中の別名のログと、旧版の配置 2 つを置く。どれか 1 つでも無視から漏れると harness-reviewer が呼ばれる"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 424,
+          "end": 424,
+          "text": "無視されない側を別の一時リポジトリにする。同じリポジトリだと `.claude/hooks/` のせいで harness-reviewer が必ず呼ばれ、skip を期待するケースと食い合う"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 425,
+          "end": 426,
+          "text": "`.claude/hooks/` は `.claude/` 全体の無視で、`src/plugin-workspace/` はルートに固定しない `plugin-workspace/` で消える"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 415,
+          "end": 421,
+          "feature": "scope",
+          "text": "狭めたときに落ちるケース（無視されるべきファイルを増やす）"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "start": 423,
+          "end": 429,
+          "feature": "scope",
+          "text": "広げたときに落ちるケース（無視されてはならないファイルを置く）"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "select-cases",
+      "label": "選定の判定表",
+      "file": ".github/scripts/select-reviewers-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "log-harness",
+      "suite": "select-cases",
+      "name": "プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない",
+      "techniques": [
+        "regression",
+        "equivalence"
+      ],
+      "why": "会話ログが未追跡として選定に入ると、`.claude/` のパス条件で harness-reviewer が毎回選ばれる",
+      "given": "実物の `.gitignore` を写した一時リポジトリ",
+      "when": "`.claude/plugin-workspace/sessions/x/user-prompts.jsonl` をコミットせずに置いて選定を走らせる",
+      "then": "第 1 段に harness-reviewer が出ない（skip）",
+      "commit": "f871ca5d91555a237a6d6aac97ecc1fcd58062ec",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 408,
+        "end": 413,
+        "emphasis": [
+          {
+            "start": 412,
+            "end": 412
+          }
+        ],
+        "text": "# 実物の .gitignore を置くのは、プラグインがセッションごとに書く会話ログを無視する行を消したときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/plugin-workspace/sessions/x/user-prompts.jsonl '{\"prompt\":\"UI 案のとおりに直して\"}'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない'\nreport skip \"$(stage_one_verdict ui-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない'"
+      },
+      "values": {
+        "columns": [
+          "`.gitignore` の会話ログの行",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`.claude/plugin-workspace/`",
+              "ok"
+            ]
+          },
+          {
+            "cells": [
+              "（行を削除）",
+              "NG（修正前と同じ）"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "綴り違い",
+              "NG"
+            ]
+          },
+          {
+            "cells": [
+              "コメントアウト",
+              "NG"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        ".gitignore",
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "cases-copy-gitignore",
+        "select-untracked"
+      ]
+    },
+    {
+      "id": "log-ui",
+      "suite": "select-cases",
+      "name": "プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない",
+      "techniques": [
+        "regression"
+      ],
+      "why": "選定は未追跡ファイルの中身の語も見るので、会話に「UI 案」と書いただけで ui-reviewer が選ばれる。パスとは別の症状",
+      "given": "実物の `.gitignore` を写した一時リポジトリ",
+      "when": "中身に「UI 案」を含む会話ログを置いて選定を走らせる",
+      "then": "第 1 段に ui-reviewer が出ない（skip）",
+      "commit": "f871ca5d91555a237a6d6aac97ecc1fcd58062ec",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 408,
+        "end": 413,
+        "emphasis": [
+          {
+            "start": 410,
+            "end": 410
+          },
+          {
+            "start": 413,
+            "end": 413
+          }
+        ],
+        "text": "# 実物の .gitignore を置くのは、プラグインがセッションごとに書く会話ログを無視する行を消したときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/plugin-workspace/sessions/x/user-prompts.jsonl '{\"prompt\":\"UI 案のとおりに直して\"}'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない'\nreport skip \"$(stage_one_verdict ui-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない'"
+      },
+      "targets": [
+        ".gitignore",
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "cases-copy-gitignore",
+        "select-untracked"
+      ]
+    },
+    {
+      "id": "outside-sessions",
+      "suite": "select-cases",
+      "name": "プラグインが .claude/plugin-workspace/ の sessions/ の外や別名で書いたファイルでも harness-reviewer を呼ばない",
+      "techniques": [
+        "boundary",
+        "equivalence"
+      ],
+      "why": "無視する行を `sessions/` やファイル名に狭めると、旧版の配置や別名のログが未追跡に残る",
+      "given": "実物の `.gitignore` を写した一時リポジトリ",
+      "when": "`sessions/x/skill-invocations.jsonl`・`session-logs/x.md`・`approved-commands/x.jsonl` を置いて選定を走らせる",
+      "then": "第 1 段に harness-reviewer が出ない（skip）",
+      "commit": "23d8643487f60483470064139a9ce3ecce913576",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 415,
+        "end": 421,
+        "emphasis": [
+          {
+            "start": 417,
+            "end": 419
+          }
+        ],
+        "text": "# sessions/ の外(旧版の配置)と別名のログも置くのは、無視する行を sessions/ やファイル名へ狭めたときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/plugin-workspace/sessions/x/skill-invocations.jsonl '{\"skill\":\"x\"}'\nput_file \"$repo\" .claude/plugin-workspace/session-logs/x.md '# x'\nput_file \"$repo\" .claude/plugin-workspace/approved-commands/x.jsonl '{\"command\":\"x\"}'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ の sessions/ の外や別名で書いたファイルでも harness-reviewer を呼ばない'"
+      },
+      "values": {
+        "columns": [
+          "`.gitignore` の会話ログの行",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`.claude/plugin-workspace/`",
+              "ok"
+            ]
+          },
+          {
+            "cells": [
+              "`.claude/plugin-workspace/sessions/`",
+              "NG"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`user-prompts.jsonl`",
+              "NG"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        ".gitignore",
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "cases-copy-gitignore",
+        "select-untracked"
+      ]
+    },
+    {
+      "id": "hooks-still-seen",
+      "suite": "select-cases",
+      "name": "実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ",
+      "techniques": [
+        "boundary",
+        "equivalence"
+      ],
+      "why": "無視する行を `.claude/` 全体へ広げると、新しく足したハーネスのファイルが黙って無視され、選定も Stop フックも気づかない",
+      "given": "実物の `.gitignore` を写した一時リポジトリ",
+      "when": "`.claude/hooks/new.sh` をコミットせずに置いて選定を走らせる",
+      "then": "第 1 段に harness-reviewer が出る（call）",
+      "commit": "23d8643487f60483470064139a9ce3ecce913576",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 423,
+        "end": 429,
+        "emphasis": [
+          {
+            "start": 425,
+            "end": 425
+          },
+          {
+            "start": 428,
+            "end": 428
+          }
+        ],
+        "text": "# 無視されない側を上と別のリポジトリで見るのは、無視する行を .claude/ 全体やルートに固定しない形へ広げたときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/hooks/new.sh 'echo new'\nput_file \"$repo\" src/plugin-workspace/x.ts 'export const x = 1;'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict harness-reviewer)\" '実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ'\nreport call \"$(stage_one_verdict structure-reviewer)\" '実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ'"
+      },
+      "values": {
+        "columns": [
+          "`.gitignore` の会話ログの行",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`.claude/plugin-workspace/`",
+              "ok"
+            ]
+          },
+          {
+            "cells": [
+              "`.claude/`",
+              "NG"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".gitignore",
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "cases-copy-gitignore",
+        "select-untracked"
+      ]
+    },
+    {
+      "id": "src-plugin-workspace",
+      "suite": "select-cases",
+      "name": "実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "ルートに固定しないパターンにすると、どの階層の同名ディレクトリも無視される",
+      "given": "実物の `.gitignore` を写した一時リポジトリ",
+      "when": "`src/plugin-workspace/x.ts` をコミットせずに置いて選定を走らせる",
+      "then": "第 1 段に structure-reviewer が出る（call）",
+      "commit": "23d8643487f60483470064139a9ce3ecce913576",
+      "excerpt": {
+        "path": ".github/scripts/select-reviewers-cases.sh",
+        "start": 423,
+        "end": 429,
+        "emphasis": [
+          {
+            "start": 426,
+            "end": 426
+          },
+          {
+            "start": 429,
+            "end": 429
+          }
+        ],
+        "text": "# 無視されない側を上と別のリポジトリで見るのは、無視する行を .claude/ 全体やルートに固定しない形へ広げたときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/hooks/new.sh 'echo new'\nput_file \"$repo\" src/plugin-workspace/x.ts 'export const x = 1;'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict harness-reviewer)\" '実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ'\nreport call \"$(stage_one_verdict structure-reviewer)\" '実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ'"
+      },
+      "values": {
+        "columns": [
+          "`.gitignore` の会話ログの行",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`.claude/plugin-workspace/`",
+              "ok"
+            ]
+          },
+          {
+            "cells": [
+              "`plugin-workspace/`",
+              "NG"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`**/plugin-workspace/`",
+              "NG"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        ".gitignore",
+        ".github/scripts/select-reviewers.sh"
+      ],
+      "covers": [
+        "cases-copy-gitignore",
+        "select-untracked"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "会話ログのせいで commit を求められたり、レビューの選定が変わったりしなくなった",
+    "lead": "このリポジトリで作業するセッションから見て変わったのは、プラグインが書く会話ログの扱いです。会話ログは無視され、ターンの終わりの確認にも観点別レビューの選定にも入らなくなりました。",
+    "changed": {
+      "before": [
+        {
+          "text": "セッションを始めると、プラグインが書く会話ログが作業ツリーに未追跡のまま残る"
+        },
+        {
+          "text": "ターンを終えるたびに、未追跡ファイルを理由に commit と push を求められる",
+          "message": "hook-demand"
+        },
+        {
+          "text": "観点別レビューの選定が、会話ログの置き場所と会話の中の語で変わる",
+          "message": "select-untracked"
+        }
+      ],
+      "after": [
+        {
+          "text": "会話ログは無視リストに入り、作業ツリーの状態に出ない",
+          "message": "hook-untracked"
+        },
+        {
+          "text": "会話ログを理由に commit と push を求められることはない"
+        },
+        {
+          "text": "観点別レビューの選定は、会話の中身に左右されない",
+          "message": "select-untracked"
+        }
+      ],
+      "text": "会話ログにはプロンプトの全文が入るため、求められるまま commit して会話をリポジトリに載せてしまう心配もなくなります。",
+      "relatedIssues": [
+        {
+          "issue": 1494,
+          "text": "この PR が閉じる Issue。計画 v1〜v3 と検証の採否、修正前後の実測が残っている"
+        },
+        {
+          "issue": 1560,
+          "text": "同じ判定表の判定関数を整理する別の Issue。今回のケースはその関数を呼ばない形にして重なりを小さくした"
+        }
+      ],
+      "primers": [
+        "gitignore-pattern",
+        "exclude-standard"
+      ]
+    },
+    "tables": [
+      {
+        "label": "未追跡のファイルが残っているときの扱い",
+        "gist": "結果を決めるのは、置いてあるのが会話ログかどうかと、どの確認から見るかの 2 つ。",
+        "text": "下の 2 行は、会話ログの無視が広すぎて巻き込まれていないことを確かめる対照です。作業ツリーの状態とターンの終わりの確認はテストが無く、修正の前後に手で比べました。",
+        "rowHeads": [
+          {
+            "id": "log",
+            "label": "会話ログ",
+            "note": "セッションごとの置き場"
+          },
+          {
+            "id": "old-log",
+            "label": "旧版が書いたログ",
+            "note": "プラグインの旧版の置き場"
+          },
+          {
+            "id": "hooks",
+            "label": "ハーネスの新しいフック",
+            "note": "まだ追跡していない"
+          },
+          {
+            "id": "same-name",
+            "label": "アプリのソースの下の同じ名前のディレクトリ"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "status",
+            "label": "作業ツリーの状態"
+          },
+          {
+            "id": "turn-end",
+            "label": "ターンの終わりの確認"
+          },
+          {
+            "id": "select",
+            "label": "観点別レビューの選定"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "log",
+            "columnHead": "status",
+            "result": "出ない",
+            "was": "未追跡として 1 行出る"
+          },
+          {
+            "rowHead": "log",
+            "columnHead": "turn-end",
+            "result": "これを理由に commit と push を求められない",
+            "was": "ターンを終えるたびに commit と push を求められる"
+          },
+          {
+            "rowHead": "log",
+            "columnHead": "select",
+            "result": "選定に入らない",
+            "was": "置き場所と会話の中の語で、ハーネス・UI 案・セキュリティの観点が余計に選ばれる",
+            "tests": [
+              "log-harness",
+              "log-ui"
+            ]
+          },
+          {
+            "rowHead": "old-log",
+            "columnHead": "status",
+            "result": "出ない",
+            "was": "未追跡として出る"
+          },
+          {
+            "rowHead": "old-log",
+            "columnHead": "turn-end",
+            "result": "これを理由に commit と push を求められない",
+            "was": "commit と push を求められる"
+          },
+          {
+            "rowHead": "old-log",
+            "columnHead": "select",
+            "result": "選定に入らない",
+            "was": "ハーネスの観点が余計に選ばれる",
+            "tests": [
+              "outside-sessions"
+            ]
+          },
+          {
+            "rowHead": "hooks",
+            "columnHead": "status",
+            "result": "未追跡として出る"
+          },
+          {
+            "rowHead": "hooks",
+            "columnHead": "turn-end",
+            "result": "commit と push を求められる"
+          },
+          {
+            "rowHead": "hooks",
+            "columnHead": "select",
+            "result": "ハーネスの観点が選ばれる",
+            "tests": [
+              "hooks-still-seen"
+            ]
+          },
+          {
+            "rowHead": "same-name",
+            "columnHead": "status",
+            "result": "未追跡として出る"
+          },
+          {
+            "rowHead": "same-name",
+            "columnHead": "turn-end",
+            "result": "commit と push を求められる"
+          },
+          {
+            "rowHead": "same-name",
+            "columnHead": "select",
+            "result": "構造の観点が選ばれる",
+            "tests": [
+              "src-plugin-workspace"
+            ]
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "会話ログを無視する行を書き換えたとき",
+        "before": [
+          {
+            "text": "行を消したり、範囲を狭めたり広げたりしても、自動の検査は気づかない"
+          }
+        ],
+        "after": [
+          {
+            "text": "push 前の検査と CI の判定表が落ちて、どの場面で選定が変わったかを知らせる",
+            "message": "cases-copy-gitignore"
+          }
+        ],
+        "text": "狭めると無視されるべきログが選定に入り、広げると無視されてはならないファイルが選定から消えるので、どちらの向きでも落ちます。",
+        "tests": [
+          "log-harness",
+          "log-ui",
+          "outside-sessions",
+          "hooks-still-seen",
+          "src-plugin-workspace"
+        ],
+        "primers": [
+          "scope-both-sides",
+          "cases-temp-repo"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "ハーネスの追跡中のファイル（エージェント・フック・スキル・設定）は無視されず、件数も 118 件のまま",
+        "tests": [
+          "hooks-still-seen"
+        ]
+      },
+      {
+        "text": "会話ログ以外の未追跡ファイルがあれば、これまでどおりターンの終わりに commit と push を求められる"
+      },
+      {
+        "text": "コミットしていない変更や push していないコミットがあるときに止められるのも変わらない"
+      },
+      {
+        "text": "プラグインが会話ログを書く場所と中身は変わらない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "gitignore-pattern",
+      "category": "git · 無視の規則",
+      "label": "`.gitignore` のパターン",
+      "gist": "[[未追跡ファイル|untracked]]のうち、git に見せないものを 1 行 1 パターンで決める仕組み。生成物や個人の作業ファイルを `git status` や `git add .` に出さないために置く。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "パターンの先頭か途中に `/` があると、その `.gitignore` が置かれたディレクトリからのパスとして当てる（ルート固定）。`/` が末尾にしか無いか、どこにも無いと、どの階層の同じ名前にも当たる。末尾の `/` はディレクトリだけに当てる印で、同じ名前のファイルには当たらない。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".gitignore",
+            "start": 169,
+            "end": 171,
+            "emphasis": [
+              {
+                "start": 171,
+                "end": 171
+              }
+            ],
+            "text": "# Claude Code のプラグインがセッションごとに書き出す会話ログ(プロンプトの全文を含む)\n# sessions/ に絞らないのは、プラグインの旧版(v1.x)が書く approved-commands/・session-logs/ も同じディレクトリに置かれ、移行後も消されずに残るため\n.claude/plugin-workspace/"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`.claude/plugin-workspace/` は途中に `/` があるのでルートの `.claude/` の下だけに当たり、`src/plugin-workspace/` や `src/.claude/plugin-workspace/` には当たらない。`plugin-workspace/` と書くと、どの階層の `plugin-workspace` ディレクトリにも当たる。"
+        },
+        {
+          "kind": "caution",
+          "text": "無視は[[追跡中のファイル|tracked]]には効かない。`.claude/` をまとめて無視しても追跡中のファイルは追跡されたまま変更も出るが、新しく足したファイルは[[未追跡ファイル|untracked]]の一覧に出なくなり、気づかないまま commit から漏れる。"
+        },
+        {
+          "kind": "memo",
+          "text": "1 つのクローンだけで無視したいなら [[.git/info/exclude|info-exclude]] にも書けるが、リポジトリに載らないので、毎回クローンし直すクラウドのセッションには効かない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".gitignore",
+          "lineRange": {
+            "start": 169,
+            "end": 171
+          },
+          "text": "会話ログのディレクトリをルート固定で無視する節",
+          "shas": [
+            "3c4a42687f7cab15f8f780f96c9affdfeb4ad3a0",
+            "54bcacfa4a6b061f97463f8556a43b1f04571c06"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "exclude-standard",
+        "scope-both-sides"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "exclude-standard",
+      "category": "git · 未追跡の一覧",
+      "label": "`git ls-files --others --exclude-standard`",
+      "gist": "[[作業ツリー|worktree]]にあって[[追跡中のファイル|tracked]]でないパスを、無視の規則を効かせて並べるコマンド。Stop フックと選定はどちらもこれで[[未追跡ファイル|untracked]]を数えるので、`.gitignore` の 1 行が両方に効く。",
+      "passages": [
+        {
+          "kind": "declaration",
+          "code": "git ls-files --others --exclude-standard [-z]"
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "--others",
+              "type": "フラグ",
+              "text": "[[追跡中のファイル|tracked]]ではなく、[[作業ツリー|worktree]]にあるが追跡していないパスを並べる"
+            },
+            {
+              "name": "--exclude-standard",
+              "type": "フラグ",
+              "text": "各ディレクトリの `.gitignore`・[[.git/info/exclude|info-exclude]]・[[core.excludesFile|excludes-file]] の 3 つを効かせ、無視したパスを除く"
+            },
+            {
+              "name": "-z",
+              "type": "フラグ",
+              "text": "区切りを改行ではなく NUL にする。改行を含むパス名でも一覧が崩れない",
+              "note": "選定だけが使う"
+            }
+          ]
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-reviewers.sh",
+            "start": 106,
+            "end": 109,
+            "text": "# 未追跡ファイルの一覧を NUL 区切りで `untracked_list` へ書く。\nwrite_untracked_list() {\n  git ls-files --others --exclude-standard -z >\"$untracked_list\"\n}"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "`--exclude-standard` を付けないと、無視したパスも並ぶ。`--others` だけでは `.gitignore` は効かない。"
+        },
+        {
+          "kind": "memo",
+          "text": "`git status --porcelain` も同じ規則で未追跡を出すが、中が全部未追跡のディレクトリは `?? .claude/plugin-workspace/` のように 1 行にまとめる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "lineRange": {
+            "start": 107,
+            "end": 109
+          },
+          "text": "選定が未追跡ファイルの一覧を作る（この PR では変えていない）"
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 25,
+            "end": 28
+          },
+          "text": "判定表が利用者の git 設定と global の無視ファイルを切り離す（この PR では変えていない）"
+        }
+      ],
+      "seeAlso": [
+        "gitignore-pattern",
+        "cases-temp-repo"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "cases-temp-repo",
+      "category": "harness · 判定表",
+      "label": "判定表の一時リポジトリ",
+      "gist": "`select-reviewers-cases.sh` はケースごとに使い捨ての git リポジトリを作り、ファイルを置いて選定を走らせ、`第 1 段: <エージェント>` の行が出るかで判定する。この PR から、一時リポジトリの既定の `.gitignore` を実物で置き換えるケースが入った。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`new_repo` は `main` に既定の 3 ファイル（`src/base.ts`・`docs/base.md`・`src/generated/` だけを無視する `.gitignore`）と渡したファイルをコミットし、`origin/main` をそこへ向けて `feat` を切る。`put_file` はコミットせずに置くので、置いたファイルは[[未追跡ファイル|untracked]]になる。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-reviewers-cases.sh",
+            "start": 145,
+            "end": 166,
+            "emphasis": [
+              {
+                "start": 147,
+                "end": 147
+              },
+              {
+                "start": 156,
+                "end": 159
+              }
+            ],
+            "text": "# main に既定のファイルと渡したファイルをコミットし、`origin/main` をそこへ向けて、`feat` をチェックアウトした\n# 一時リポジトリを作り、そのパスを標準出力へ返す。既定のファイルは語を含まない `src/base.ts`・`docs/base.md` と、\n# `src/generated/` を無視する `.gitignore`。渡したパスが既定のファイルと同じなら、渡した中身で置き換える。\n#\n# $@ `<パス> <中身>` の組（0 組以上）\nnew_repo() {\n  local dir\n  dir=\"$(mktemp -d \"$work/repo-XXXXXX\")\"\n  git init -q -b main \"$dir\"\n  put_file \"$dir\" src/base.ts 'export const base = 1;'\n  put_file \"$dir\" docs/base.md '# base'\n  put_file \"$dir\" .gitignore 'src/generated/'\n  while [ \"$#\" -ge 2 ]; do\n    put_file \"$dir\" \"$1\" \"$2\"\n    shift 2\n  done\n  git -C \"$dir\" add -A\n  git -C \"$dir\" commit -q -m base\n  git -C \"$dir\" update-ref refs/remotes/origin/main HEAD\n  git -C \"$dir\" checkout -q -b feat\n  printf '%s' \"$dir\"\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`run_selection` が選定を走らせて出力と終了コードを控え、`stage_one_verdict` が `call` / `skip` / `broken` を返し、`report` が期待と比べて `ok` / `NG` を出す。新しいケースは `new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\"` と呼び、既定の `.gitignore` を後から同じパスへ書く `put_file` で置き換える。"
+        },
+        {
+          "kind": "caution",
+          "text": "判定表は利用者の git 設定を切り離し、[[core.excludesFile|excludes-file]] の既定の置き場も存在しない場所へ向けている。手元の無視設定でケースの結果が変わらないようにするため。"
+        },
+        {
+          "kind": "rule",
+          "text": "再現ケース（第 1 工程のコミットで入れた行）は書き換えない。範囲を固定するケースは後ろに足し、`git diff f871ca5 -- .github/scripts/select-reviewers-cases.sh` に削除行が無いことで確かめた。"
+        },
+        {
+          "kind": "history",
+          "text": "これまで `.gitignore` の効き方を見るケースは、既定の `src/generated/` を無視するもの 1 件（406 行目）だけだった。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 408,
+            "end": 413
+          },
+          "text": "実物の `.gitignore` を写す最初のケース",
+          "shas": [
+            "f871ca5d91555a237a6d6aac97ecc1fcd58062ec"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 145,
+            "end": 150
+          },
+          "text": "`new_repo` の doc",
+          "shas": [
+            "f871ca5d91555a237a6d6aac97ecc1fcd58062ec"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "scope-both-sides",
+        "exclude-standard"
+      ],
+      "tests": [
+        "log-harness",
+        "log-ui",
+        "outside-sessions",
+        "hooks-still-seen",
+        "src-plugin-workspace"
+      ],
+      "flows": [
+        "cases"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "scope-both-sides",
+      "category": "harness · 判定表",
+      "label": "無視の範囲を両側から固定する",
+      "gist": "無視の行は狭すぎても広すぎても壊れる。狭めたときに落ちるケースと広げたときに落ちるケースを別の一時リポジトリに置き、[[ミューテーション|mutation]]で両側とも落ちることを確かめた。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "狭める側は、`sessions/` の中の別名のログ（`skill-invocations.jsonl`）と旧版の置き場 `session-logs/`・`approved-commands/` を置き、harness-reviewer を呼ばないことを見る。広げる側は `.claude/hooks/new.sh` と `src/plugin-workspace/x.ts` を置き、harness-reviewer と structure-reviewer を呼ぶことを見る。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-reviewers-cases.sh",
+            "start": 415,
+            "end": 429,
+            "text": "# sessions/ の外(旧版の配置)と別名のログも置くのは、無視する行を sessions/ やファイル名へ狭めたときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/plugin-workspace/sessions/x/skill-invocations.jsonl '{\"skill\":\"x\"}'\nput_file \"$repo\" .claude/plugin-workspace/session-logs/x.md '# x'\nput_file \"$repo\" .claude/plugin-workspace/approved-commands/x.jsonl '{\"command\":\"x\"}'\nrun_selection \"$repo\"\nreport skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ の sessions/ の外や別名で書いたファイルでも harness-reviewer を呼ばない'\n\n# 無視されない側を上と別のリポジトリで見るのは、無視する行を .claude/ 全体やルートに固定しない形へ広げたときに落とすため。\nrepo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\nput_file \"$repo\" .claude/hooks/new.sh 'echo new'\nput_file \"$repo\" src/plugin-workspace/x.ts 'export const x = 1;'\nrun_selection \"$repo\"\nreport call \"$(stage_one_verdict harness-reviewer)\" '実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ'\nreport call \"$(stage_one_verdict structure-reviewer)\" '実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ'"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "2 つを同じリポジトリに置かないのは、`.claude/hooks/new.sh` があると harness-reviewer が必ず呼ばれ、skip を期待するケースと食い合うため。"
+        },
+        {
+          "kind": "history",
+          "text": "最初の再現ケースは 1 ファイルしか置かず、無視されない側の対照も無かった。test-reviewer が行を `sessions/`・`user-prompts.jsonl` に狭めても、`plugin-workspace/`・`**/plugin-workspace/`・`.claude/` に広げても判定表が通ることを見つけ（T1・T2）、このケースを足した。足した後は 5 通りとも exit 1 になる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "lineRange": {
+            "start": 415,
+            "end": 429
+          },
+          "text": "狭める側 1 件と広げる側 2 件",
+          "shas": [
+            "23d8643487f60483470064139a9ce3ecce913576"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "gitignore-pattern",
+        "cases-temp-repo"
+      ],
+      "tests": [
+        "outside-sessions",
+        "hooks-still-seen",
+        "src-plugin-workspace"
+      ],
+      "flows": [
+        "cases"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "untracked",
+      "label": "未追跡ファイル",
+      "text": "作業ツリーにあるが、まだ git に追跡させていないファイル。`git add` するまでコミットに入らない。"
+    },
+    {
+      "id": "tracked",
+      "label": "追跡中のファイル",
+      "text": "一度 `git add` してコミットに入り、git が変更を見張っているファイル。"
+    },
+    {
+      "id": "worktree",
+      "label": "作業ツリー",
+      "text": "チェックアウトしたファイルが実際に置かれているディレクトリ。編集や新しいファイルはまずここに現れる。"
+    },
+    {
+      "id": "info-exclude",
+      "label": ".git/info/exclude",
+      "text": "クローンごとの無視リスト。書き方は `.gitignore` と同じだが、リポジトリには載らない。"
+    },
+    {
+      "id": "excludes-file",
+      "label": "core.excludesFile",
+      "text": "利用者ごとの無視リストの場所を指す git の設定。未設定なら `$XDG_CONFIG_HOME/git/ignore`（未設定なら `~/.config/git/ignore`）を読む。"
+    },
+    {
+      "id": "mutation",
+      "label": "ミューテーション",
+      "text": "テスト対象をわざと 1 か所壊し、テストが落ちるかを見る確かめ方。落ちなければ、その壊し方をテストが守れていない。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "pattern",
+      "kind": "choice",
+      "title": "会話ログを無視する行",
+      "prompt": "この PR が `.gitignore` に足したパターンはどれですか。",
+      "options": [
+        "`.claude/plugin-workspace/`",
+        "`plugin-workspace/`",
+        "`.claude/plugin-workspace/sessions/`",
+        "`.claude/`"
+      ],
+      "answer": 1,
+      "why": "ルート固定のディレクトリ全体を無視する。`plugin-workspace/` は他の階層まで、`.claude/` は追跡中のハーネスのファイルまで巻き込み、`sessions/` だけでは旧版の置き場が残る。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".gitignore"
+        },
+        {
+          "kind": "feature",
+          "id": "ignore"
+        }
+      ]
+    },
+    {
+      "id": "unanchored",
+      "kind": "yesno",
+      "title": "ルート固定",
+      "prompt": "`.gitignore` に `plugin-workspace/`（先頭にも途中にも `/` が無い）と書くと、`src/plugin-workspace/x.ts` も無視される。",
+      "holds": true,
+      "why": "`/` が末尾にしか無いパターンはどの階層の同じ名前にも当たる。そのため判定表に、`src/plugin-workspace/` で structure-reviewer を呼ぶ対照ケースを置いた。",
+      "go": [
+        {
+          "kind": "feature",
+          "id": "scope"
+        }
+      ]
+    },
+    {
+      "id": "turn-order",
+      "kind": "order",
+      "title": "Stop フックが commit を求めるまで",
+      "prompt": "修正前、会話ログのせいで Stop フックが commit を求めるまでの順に並べてください。",
+      "items": [
+        "セッションがプロンプトを送る",
+        "プラグインが会話ログに 1 行書き足す",
+        "セッションがターンを終える",
+        "Stop フックが未追跡ファイルを数える",
+        "Stop フックが commit と push を求めて止める"
+      ],
+      "why": "Stop フックは `git ls-files --others --exclude-standard` で未追跡を数え、1 件でもあれば止める。修正後は 4 番目で会話ログが数えられず、5 番目に進まない。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "turn-end"
+        },
+        {
+          "kind": "stepChange",
+          "flow": "turn-end",
+          "stepChange": 5
+        }
+      ]
+    },
+    {
+      "id": "real-gitignore",
+      "kind": "choice",
+      "title": "実物の無視リストを写す理由",
+      "prompt": "新しいケースが一時リポジトリに `.claude/plugin-workspace/` を固定で書いた `.gitignore` ではなく、実物の `.gitignore` を写すのはなぜですか。",
+      "options": [
+        "固定の文字列を書くより速いから",
+        "実物の `.gitignore` から行が消えたときに落とすため",
+        "`new_repo` が既定の `.gitignore` を置き換えられないから",
+        "CI では一時リポジトリを作れないから"
+      ],
+      "answer": 2,
+      "why": "固定で書くと git の挙動を確かめるだけになり、実物から行が消えても通ってしまう。修正前にも通るので再現テストにもならない。",
+      "go": [
+        {
+          "kind": "message",
+          "id": "cases-copy-gitignore"
+        }
+      ]
+    },
+    {
+      "id": "repro-kept",
+      "kind": "yesno",
+      "title": "再現ケースの扱い",
+      "prompt": "範囲を固定するケースを足したとき、最初の再現ケースの行も書き換えた。",
+      "holds": false,
+      "why": "再現テストを書き換えない規則に合わせ、後ろへの追加だけにした。`git diff f871ca5` で判定表に削除行は 0 件。",
+      "go": [
+        {
+          "kind": "feature",
+          "id": "repro"
+        },
+        {
+          "kind": "feature",
+          "id": "scope"
+        }
+      ]
+    }
+  ]
+}
