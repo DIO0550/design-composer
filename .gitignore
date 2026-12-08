@@ -165,3 +165,6 @@ vitest-report.json
 
 # 検査スクリプト(.claude/hooks/lib/)が共有モジュールを import したときの中間ファイル
 __pycache__/
+
+# Claude Code のプラグインがセッションごとに書き出す会話ログ(プロンプトの全文を含む)
+.claude/plugin-workspace/
