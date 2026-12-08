@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "pr": 1574,
+  "headBranch": "claude/affectionate-hypatia-v8royz",
+  "baseBranch": "main",
+  "mergeBase": "b3398eaa7c3a6a43b9ba53dff4f0bdd6d31d8bf3",
+  "head": "da620123a3ccaf583db7dd558df9573034b9f04c",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/naming-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/pr-1562.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "a65a757845a839f07cce89198778348465d7a8da",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-08T00:02:51Z",
+      "subject": "🔧 [Config]: #1573 naming-reviewer に変数で受けた条件の名前を見る観点を足す",
+      "body": "- 「条件を組んだ式に名前があるか」に、変数で受けて lint を通した条件の名前が\n  中身の読み上げになっていないかを見る 1 文を足す\n\n採用理由:\nnaming の再発 3 件のうち pr-1562 指摘 1（人）は、組んだ条件を直前の変数へ\n移して lint を通す形。lint は名前を付けた条件として変数を通すと判定表で\n固定しており、名前が言い換えかは機械判定できないため観点で拾う。\n\n却下理由:\n- hook: `const canSave = a && b` と構文上区別できず偽陽性 0 を満たせない\n- case-law: 前回（pr-1216）の介入層のため候補から除外\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2SAff4bQFq6dhdDwvf",
+      "files": [
+        {
+          "path": ".claude/agents/naming-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -23,4 +23,4 @@ model: opus\n   - 既存の同じ意味の操作と同じ動詞・語形になっているか（`rules/naming.md`「メソッド名を既存のドメインに揃える」）\n   - 昇格先のレイヤーの語彙に合っているか（`src/domains/` に UI 側の語彙が紛れていないか）\n   - 1 つの名前が複数の公開物（複数 export 等）を覆いきれているか\n-- **条件を組んだ式に名前があるか**（`分類: naming`）。`&&` / `||` で 2 つ以上を組んだ式や、添字で隣を引く比較が `if`・フィルタの中へそのまま置かれていないか、`rules/naming.md`「条件を組んだ式に名前を付ける」に照らして差分の最終形で見る。`if` を分けて直した箇所は、分けてよい形か（`.github/scripts/lib/if-statement-violations.mjs` の `CompoundConditionMessage`）も見る\n+- **条件を組んだ式に名前があるか**（`分類: naming`）。`&&` / `||` で 2 つ以上を組んだ式や、添字で隣を引く比較が `if`・フィルタの中へそのまま置かれていないか、`rules/naming.md`「条件を組んだ式に名前を付ける」に照らして差分の最終形で見る。`if` を分けて直した箇所は、分けてよい形か（`.github/scripts/lib/if-statement-violations.mjs` の `CompoundConditionMessage`）も見る。組んだ条件を変数で受けて通した箇所は、名前が組んだ中身の読み上げ（`isScalar = a || b || c` の類）になっていないか、判定を関数にして意味を付けられないかも見る（lint は変数で受けた条件を通すため、ここで拾う）",
+          "patchLines": 6,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "da620123a3ccaf583db7dd558df9573034b9f04c",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-08T00:03:15Z",
+      "subject": "📝 [Doc]: #1573 naming の対策済の起点を pr-1574 に置く",
+      "body": "- harness/records/pr-1562.md の「規約への反映」に対策済行を足す\n\n採用理由:\npr-1562 が naming の最後に出た記録で、観点を足して層を変えたのは\nこの PR（#1574）自身のため、番号は #1574 を指す。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2SAff4bQFq6dhdDwvf",
+      "files": [
+        {
+          "path": "harness/records/pr-1562.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -445,3 +445,5 @@ security-reviewer は指摘なしだった。\n 無し。この回は介入していない（介入は `harness-growth` の管轄）。見送った内容は後続 Issue #1565（`multiple.count` の削除、`flow:feature`）と #1566（判例 naming の OK 2 の見直し、`harness-growth`）に分けた。\n \n 再発に数えるのは、指摘 1（`naming`、人）・指摘 2（`harness`、bot）・指摘 3（`parallel-issue-work`、CI）の 3 件。\n+\n+- 対策済: `naming` 層=観点 at pr-1574",
+          "patchLines": 6,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
