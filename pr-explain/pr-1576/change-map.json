@@ -1,0 +1,270 @@
+{
+  "version": 2,
+  "pr": 1576,
+  "headBranch": "claude/loving-cray-ylc0ua",
+  "baseBranch": "main",
+  "mergeBase": "7e457ccc14f0fe49e26ea6279effa1fe140caaf7",
+  "head": "23d8643487f60483470064139a9ce3ecce913576",
+  "groups": [
+    {
+      "label": "src-tauri",
+      "files": [
+        {
+          "path": "src-tauri/src/main.rs",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "docs",
+      "files": [
+        {
+          "path": "docs/06-ui.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/settings.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".gitignore",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "package.json",
+          "changed": false
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "f871ca5d91555a237a6d6aac97ecc1fcd58062ec",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-08T14:02:56Z",
+      "subject": "🧪 [Tests]: #1494 プラグインの会話ログが観点別エージェントの選定に入る再現ケースを追加",
+      "body": "- select-reviewers-cases.sh に、実物の .gitignore を置いた一時リポジトリへ\n  .claude/plugin-workspace/ の会話ログを書いて選定を走らせるケースを 2 件追加\n  （harness-reviewer / ui-reviewer を呼ばないこと）\n- new_repo の doc に、既定のファイルと同じパスを渡すと中身を置き換えることを追記\n- 冒頭 doc に、ケースによっては実物の .gitignore を置くことを追記\n\n背景:\nClaude Code のプラグインがセッションごとに .claude/plugin-workspace/ へ\nプロンプト全文を含む会話ログを書き出す。.gitignore に無いため未追跡のまま\n残り、Stop フックが毎ターン commit を求め、select-reviewers.sh の\ngit ls-files --others --exclude-standard にも拾われて観点別エージェントの\n選定が会話の中身で変わっていた。\n\n採用理由:\nflow:bugfix の第 1 工程として、修正前に落ちる再現テストを先に置く。\nselect-reviewers.sh の未追跡ファイルの集め方は Stop フックと同じ照合なので、\nこの判定表で .gitignore の効き方を観測できる。実物の .gitignore を置くことで、\n無視する行を消したときに落ちる。このコミットの時点では 2 件が\nNG expected=skip got=call で落ちる（修正は次のコミット）。\n\n代替案:\n- .claude/plugin-workspace/ を固定で書いた .gitignore を一時リポジトリに置く:\n  git の挙動を確かめるだけで、実物から行が消えても落ちないため却下\n- gitignore 専用の判定表を新設する: pre-push・CI・README に配線が要り、\n  同じ型のケースが既にこの判定表にあるため却下\n- harness-reviewer の 1 件だけにする: ログの中身の語でも ui-reviewer が\n  選ばれ、症状が別なので 2 件に分けた\n\n影響とトレードオフ:\nこのコミット単独では判定表が落ちる（再現テストのため意図どおり）。\n同じファイルの判定関数を整理する Issue #1560 とは、追加ケースが\nrun_verdict を呼ばないので衝突は小さい。\n\n参考:\nIssue #1494\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RPJeZKTuzBZpfgHkx",
+      "files": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 2,
+          "patch": "@@ -1,7 +1,7 @@\n #!/usr/bin/env bash\n #\n # `select-reviewers.sh` の判定表。呼ぶ条件が `implementation-flow` の SKILL.md の表と一致するかを照合し、\n-# 手元に一時リポジトリを作って差分の形ごとに走らせ、第 1 段・第 2 段の一覧と終了コードを確かめる。\n+# 手元に一時リポジトリ(ケースによっては実物の `.gitignore` を置く)を作って差分の形ごとに走らせ、第 1 段・第 2 段の一覧と終了コードを確かめる。\n #\n # 使い方: bash .github/scripts/select-reviewers-cases.sh\n # 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。\n@@ -144,7 +144,7 @@ commit_file() {\n \n # main に既定のファイルと渡したファイルをコミットし、`origin/main` をそこへ向けて、`feat` をチェックアウトした\n # 一時リポジトリを作り、そのパスを標準出力へ返す。既定のファイルは語を含まない `src/base.ts`・`docs/base.md` と、\n-# `src/generated/` を無視する `.gitignore`。\n+# `src/generated/` を無視する `.gitignore`。渡したパスが既定のファイルと同じなら、渡した中身で置き換える。\n #\n # $@ `<パス> <中身>` の組（0 組以上）\n new_repo() {\n@@ -405,6 +405,13 @@ put_file \"$repo\" src/generated/x.ts 'export const generated = 1;'\n run_selection \"$repo\"\n report skip \"$(stage_one_verdict structure-reviewer)\" '.gitignore で無視した src/generated/ のファイルでは structure-reviewer を呼ばない'\n \n+# 実物の .gitignore を置くのは、プラグインがセッションごとに書く会話ログを無視する行を消したときに落とすため。\n+repo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\n+put_file \"$repo\" .claude/plugin-workspace/sessions/x/user-prompts.jsonl '{\"prompt\":\"UI 案のとおりに直して\"}'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない'\n+report skip \"$(stage_one_verdict ui-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない'\n+\n repo=\"$(new_repo)\"\n put_file \"$repo\" src/base.ts 'export const base = 2;'\n run_selection \"$repo\"",
+          "patchLines": 32,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "3c4a42687f7cab15f8f780f96c9affdfeb4ad3a0",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-08T14:10:09Z",
+      "subject": "🐛 [Bug Fix]: #1494 プラグインの会話ログ .claude/plugin-workspace/ を git の追跡対象から外す",
+      "body": "- .gitignore の末尾に .claude/plugin-workspace/ を 1 行（コメント付き）追加\n\n背景:\nClaude Code のプラグインがセッションごとに .claude/plugin-workspace/ へ\nプロンプト全文を含む会話ログを書き出していた。未追跡のまま残るため、\nStop フックが毎ターン commit と push を求め、誤って commit すると会話が\nリポジトリに載る状態だった。select-reviewers.sh も同じ未追跡ファイルを\n拾い、観点別エージェントの選定が会話の中身で変わっていた。\n\n採用理由:\nルートの .gitignore にルート固定のパターンを 1 行足すのが最小で、\nStop フックと select-reviewers.sh がどちらも\ngit ls-files --others --exclude-standard で未追跡を数えるので両方に効く。\nsessions/ だけでなくディレクトリ全体にしたのは、同じプラグインが旧配置の\napproved-commands/・session-logs/ も同じディレクトリに置くため。\n\n代替案:\n- .claude/ をまとめて無視して ! で戻す: 追跡中の 118 件を巻き込み、\n  新しく足したファイルが黙って無視されるため却下（Issue で要確認の範囲）\n- ルートに固定しないパターン: どの階層の同名ディレクトリにも当たり広すぎる\n- .git/info/exclude: リポジトリに載らず、毎回クローンし直す\n  クラウドのセッションでは効かない\n- .claude/plugin-workspace/.gitignore を追跡する: 外部プラグインの\n  ディレクトリに追跡ファイルを置くことになる\n\n影響とトレードオフ:\n.claude/ 配下の追跡ファイル数は 118 のまま変わらない。前のコミットで\n足した再現ケース 2 件が通るようになる。\n\n参考:\nIssue #1494\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RPJeZKTuzBZpfgHkx",
+      "files": [
+        {
+          "path": ".gitignore",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -165,3 +165,6 @@ vitest-report.json\n \n # 検査スクリプト(.claude/hooks/lib/)が共有モジュールを import したときの中間ファイル\n __pycache__/\n+\n+# Claude Code のプラグインがセッションごとに書き出す会話ログ(プロンプトの全文を含む)\n+.claude/plugin-workspace/",
+          "patchLines": 7,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "54bcacfa4a6b061f97463f8556a43b1f04571c06",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-08T14:23:24Z",
+      "subject": "💡 [Comment]: #1494 .gitignore の会話ログの行に sessions/ へ絞らない理由を追記",
+      "body": "- .claude/plugin-workspace/ の上のコメントに、sessions/ だけを無視しない\n  理由を 1 行追加\n\n採用理由:\nフェーズ 6 のコメントのレビューで、却下案（sessions/ だけを無視する）の\n理由が Issue の計画にしか残っていないと指摘された。消すと次の読み手が\nsessions/ に絞れば足りると狭め、プラグインの旧版が同じディレクトリに置く\napproved-commands/・session-logs/ が再び未追跡に出るため、Why not を\nコードの側に残す。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RPJeZKTuzBZpfgHkx",
+      "files": [
+        {
+          "path": ".gitignore",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -167,4 +167,5 @@ vitest-report.json\n __pycache__/\n \n # Claude Code のプラグインがセッションごとに書き出す会話ログ(プロンプトの全文を含む)\n+# sessions/ に絞らないのは、プラグインの旧版(v1.x)が書く approved-commands/・session-logs/ も同じディレクトリに置かれ、移行後も消されずに残るため\n .claude/plugin-workspace/",
+          "patchLines": 6,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "23d8643487f60483470064139a9ce3ecce913576",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-08T14:35:45Z",
+      "subject": "🧪 [Tests]: #1494 会話ログを無視する範囲の広さを判定表で固定する",
+      "body": "- 実物の .gitignore の下で、sessions/ の外（旧版の配置）と別名のログでも\n  harness-reviewer を呼ばないケースを追加\n- 実物の .gitignore の下でも、未追跡の .claude/hooks/ と\n  src/plugin-workspace/ のファイルでは harness-reviewer / structure-reviewer\n  を呼ぶ対照ケースを追加\n\n背景:\nフェーズ 6 のミューテーション検証で、.gitignore の行を\n.claude/plugin-workspace/sessions/ や user-prompts.jsonl に狭めても、\nplugin-workspace/ や .claude/ に広げても、判定表が通ってしまうと分かった。\n再現ケースが 1 ファイルしか置かず、無視されない側の対照も無かったため。\n\n採用理由:\n狭めた場合は無視されるべきファイルが選定に入り、広げた場合は無視されては\nならないファイルが選定から消えるので、両側をそれぞれ別の一時リポジトリで\n見る。既存の再現ケースの行は変えず、後ろに足すだけにした（再現テストを\n書き換えない規則のため）。\n\n代替案:\n- 別の判定表ファイルに分ける: pre-push・CI・README への配線が要り、\n  同じ型のケースが既にこの判定表にあるため却下\n- 対照を既存の再現ケースと同じリポジトリに置く: 呼ぶ側の結果と\n  既存ケースの skip が食い合うため別のリポジトリにした\n\n影響とトレードオフ:\n判定表は 84 件から 87 件になる。.gitignore の行を sessions/・\nuser-prompts.jsonl・plugin-workspace/・**/plugin-workspace/・.claude/ に\n差し替えると、いずれも exit 1 になることを実測した。\n\n参考:\nIssue #1494\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RPJeZKTuzBZpfgHkx",
+      "files": [
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 0,
+          "patch": "@@ -412,6 +412,22 @@ run_selection \"$repo\"\n report skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない'\n report skip \"$(stage_one_verdict ui-reviewer)\" 'プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない'\n \n+# sessions/ の外(旧版の配置)と別名のログも置くのは、無視する行を sessions/ やファイル名へ狭めたときに落とすため。\n+repo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\n+put_file \"$repo\" .claude/plugin-workspace/sessions/x/skill-invocations.jsonl '{\"skill\":\"x\"}'\n+put_file \"$repo\" .claude/plugin-workspace/session-logs/x.md '# x'\n+put_file \"$repo\" .claude/plugin-workspace/approved-commands/x.jsonl '{\"command\":\"x\"}'\n+run_selection \"$repo\"\n+report skip \"$(stage_one_verdict harness-reviewer)\" 'プラグインが .claude/plugin-workspace/ の sessions/ の外や別名で書いたファイルでも harness-reviewer を呼ばない'\n+\n+# 無視されない側を上と別のリポジトリで見るのは、無視する行を .claude/ 全体やルートに固定しない形へ広げたときに落とすため。\n+repo=\"$(new_repo .gitignore \"$(cat \"$repo_root/.gitignore\")\")\"\n+put_file \"$repo\" .claude/hooks/new.sh 'echo new'\n+put_file \"$repo\" src/plugin-workspace/x.ts 'export const x = 1;'\n+run_selection \"$repo\"\n+report call \"$(stage_one_verdict harness-reviewer)\" '実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ'\n+report call \"$(stage_one_verdict structure-reviewer)\" '実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ'\n+\n repo=\"$(new_repo)\"\n put_file \"$repo\" src/base.ts 'export const base = 2;'\n run_selection \"$repo\"",
+          "patchLines": 23,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".gitignore",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".github/scripts/select-reviewers.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".gitignore",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "docs/06-ui.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "src-tauri/src/main.rs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "vite.config.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    }
+  ]
+}
