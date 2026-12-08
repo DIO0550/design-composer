@@ -412,6 +412,22 @@ run_selection "$repo"
 report skip "$(stage_one_verdict harness-reviewer)" 'プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない'
 report skip "$(stage_one_verdict ui-reviewer)" 'プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない'
 
+# sessions/ の外(旧版の配置)と別名のログも置くのは、無視する行を sessions/ やファイル名へ狭めたときに落とすため。
+repo="$(new_repo .gitignore "$(cat "$repo_root/.gitignore")")"
+put_file "$repo" .claude/plugin-workspace/sessions/x/skill-invocations.jsonl '{"skill":"x"}'
+put_file "$repo" .claude/plugin-workspace/session-logs/x.md '# x'
+put_file "$repo" .claude/plugin-workspace/approved-commands/x.jsonl '{"command":"x"}'
+run_selection "$repo"
+report skip "$(stage_one_verdict harness-reviewer)" 'プラグインが .claude/plugin-workspace/ の sessions/ の外や別名で書いたファイルでも harness-reviewer を呼ばない'
+
+# 無視されない側を上と別のリポジトリで見るのは、無視する行を .claude/ 全体やルートに固定しない形へ広げたときに落とすため。
+repo="$(new_repo .gitignore "$(cat "$repo_root/.gitignore")")"
+put_file "$repo" .claude/hooks/new.sh 'echo new'
+put_file "$repo" src/plugin-workspace/x.ts 'export const x = 1;'
+run_selection "$repo"
+report call "$(stage_one_verdict harness-reviewer)" '実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ'
+report call "$(stage_one_verdict structure-reviewer)" '実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ'
+
 repo="$(new_repo)"
 put_file "$repo" src/base.ts 'export const base = 2;'
 run_selection "$repo"
