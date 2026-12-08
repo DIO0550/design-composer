@@ -274,6 +274,9 @@ jobs:
       - name: VRT の比較元の取得の判定表
         run: bash .github/scripts/fetch-visual-baseline-cases.sh
 
+      - name: レビューエージェントの選定の判定表
+        run: bash .github/scripts/select-reviewers-cases.sh
+
       # PR の解説ページ(pr-explain.yml・pr-explain-list.yml とセッションの pr-explain スキル)が使う 5 本の判定表。
       - name: 変更の地図の判定表
         run: bash .github/scripts/build-pr-change-map-cases.sh

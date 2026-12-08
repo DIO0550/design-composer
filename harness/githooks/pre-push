@@ -92,6 +92,9 @@ resume_checks
 # VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。
 run_check "VRT の比較元の取得の判定表" bash .github/scripts/fetch-visual-baseline-cases.sh
 
+# implementation-flow フェーズ 6 のレビューエージェントの選定の判定表。bash と git だけで走るので飛ばさない。
+run_check "レビューエージェントの選定の判定表" bash .github/scripts/select-reviewers-cases.sh
+
 # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。
 run_check "行数のラチェット" bash harness/records/count.sh --ratchet
 
