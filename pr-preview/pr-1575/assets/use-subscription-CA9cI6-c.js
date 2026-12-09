@@ -1,1 +1,0 @@
-import{a as e,n as t}from"./chunk-BneVvdWh.js";import{t as n}from"./iframe-DQwCz5rx.js";import{n as r,t as i}from"./Option-ZMbeCnx3.js";function a(e){(0,o.useEffect)(()=>{let t=e();return i.isSome(t)?t.value:void 0},[e])}var o,s=t((()=>{o=e(n(),1),r()}));export{a as n,s as t};
