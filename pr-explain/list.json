@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1579,
+      "title": "✨ [New Feature]: #1570 記録 PR に auto-merge を付け、人のマージを不要にする"
+    },
+    {
       "pr": 1578,
       "title": "ハーネス棚卸し: duplication の再発に、空でない並びの型の書き写しを止める Biome プラグインを足す"
     },
