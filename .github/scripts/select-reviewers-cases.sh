@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # `select-reviewers.sh` の判定表。呼ぶ条件が `implementation-flow` の SKILL.md の表と一致するかを照合し、
-# 手元に一時リポジトリを作って差分の形ごとに走らせ、第 1 段・第 2 段の一覧と終了コードを確かめる。
+# 手元に一時リポジトリ(ケースによっては実物の `.gitignore` を置く)を作って差分の形ごとに走らせ、第 1 段・第 2 段の一覧と終了コードを確かめる。
 #
 # 使い方: bash .github/scripts/select-reviewers-cases.sh
 # 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。
@@ -144,7 +144,7 @@ commit_file() {
 
 # main に既定のファイルと渡したファイルをコミットし、`origin/main` をそこへ向けて、`feat` をチェックアウトした
 # 一時リポジトリを作り、そのパスを標準出力へ返す。既定のファイルは語を含まない `src/base.ts`・`docs/base.md` と、
-# `src/generated/` を無視する `.gitignore`。
+# `src/generated/` を無視する `.gitignore`。渡したパスが既定のファイルと同じなら、渡した中身で置き換える。
 #
 # $@ `<パス> <中身>` の組（0 組以上）
 new_repo() {
@@ -404,6 +404,29 @@ repo="$(new_repo)"
 put_file "$repo" src/generated/x.ts 'export const generated = 1;'
 run_selection "$repo"
 report skip "$(stage_one_verdict structure-reviewer)" '.gitignore で無視した src/generated/ のファイルでは structure-reviewer を呼ばない'
+
+# 実物の .gitignore を置くのは、プラグインがセッションごとに書く会話ログを無視する行を消したときに落とすため。
+repo="$(new_repo .gitignore "$(cat "$repo_root/.gitignore")")"
+put_file "$repo" .claude/plugin-workspace/sessions/x/user-prompts.jsonl '{"prompt":"UI 案のとおりに直して"}'
+run_selection "$repo"
+report skip "$(stage_one_verdict harness-reviewer)" 'プラグインが .claude/plugin-workspace/ に書いた会話ログでは harness-reviewer を呼ばない'
+report skip "$(stage_one_verdict ui-reviewer)" 'プラグインが .claude/plugin-workspace/ に書いた会話ログの中の語では ui-reviewer を呼ばない'
+
+# sessions/ の外(旧版の配置)と別名のログも置くのは、無視する行を sessions/ やファイル名へ狭めたときに落とすため。
+repo="$(new_repo .gitignore "$(cat "$repo_root/.gitignore")")"
+put_file "$repo" .claude/plugin-workspace/sessions/x/skill-invocations.jsonl '{"skill":"x"}'
+put_file "$repo" .claude/plugin-workspace/session-logs/x.md '# x'
+put_file "$repo" .claude/plugin-workspace/approved-commands/x.jsonl '{"command":"x"}'
+run_selection "$repo"
+report skip "$(stage_one_verdict harness-reviewer)" 'プラグインが .claude/plugin-workspace/ の sessions/ の外や別名で書いたファイルでも harness-reviewer を呼ばない'
+
+# 無視されない側を上と別のリポジトリで見るのは、無視する行を .claude/ 全体やルートに固定しない形へ広げたときに落とすため。
+repo="$(new_repo .gitignore "$(cat "$repo_root/.gitignore")")"
+put_file "$repo" .claude/hooks/new.sh 'echo new'
+put_file "$repo" src/plugin-workspace/x.ts 'export const x = 1;'
+run_selection "$repo"
+report call "$(stage_one_verdict harness-reviewer)" '実物の .gitignore の下でも、未追跡の .claude/hooks/ のファイルでは harness-reviewer を呼ぶ'
+report call "$(stage_one_verdict structure-reviewer)" '実物の .gitignore の下でも、未追跡の src/plugin-workspace/ のファイルでは structure-reviewer を呼ぶ'
 
 repo="$(new_repo)"
 put_file "$repo" src/base.ts 'export const base = 2;'
