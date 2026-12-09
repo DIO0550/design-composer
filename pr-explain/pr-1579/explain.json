@@ -1,0 +1,3156 @@
+{
+  "version": 1,
+  "pr": 1579,
+  "sha": "8876c20eb0d6b9f9538a7198524365c59270d256",
+  "issue": 1570,
+  "overview": {
+    "title": "記録 PR に auto-merge を付け、人のマージを不要にする",
+    "lead": "`harness-record` が出す記録 PR(`harness/records/pr-<番号>.md` の新規 1 ファイルだけ)に、ワークフローがマージコミットの auto-merge を付け、main の必須チェック 2 つが揃った時点で GitHub がマージする。記録 PR の形でなくなった PR からは、人以外が付けた auto-merge を外す。",
+    "before": [
+      {
+        "text": "記録 PR は、必須チェックが通っても人がマージするまで開いたまま残る",
+        "message": "manual-merge"
+      },
+      {
+        "text": "記録 PR の形の判定(`is_record_pull_request`)と問い合わせの再試行は、`check-pr-closing-issue.sh` の中にだけあった",
+        "message": "closing-query-old"
+      },
+      {
+        "text": "記録 PR の判定はパスを `^…$` で当て、末尾に改行の付いたパスも記録 PR と見なしていた"
+      }
+    ],
+    "after": [
+      {
+        "text": "記録 PR を出すと、`record-auto-merge.yml`(`pull_request_target`)が `sync-record-auto-merge.sh` を走らせ、`enablePullRequestAutoMerge`(`MERGE`・`expectedHeadOid`)で予約を付ける",
+        "message": "enable"
+      },
+      {
+        "text": "必須チェック(`lint / typecheck / test` と `doc コメント / テスト規約 / import 規約のチェック`)が揃うと、GitHub がマージコミットで main に入れる",
+        "message": "auto-merge"
+      },
+      {
+        "text": "記録 PR の形でない PR では、付けた主体の型が `User` 以外(Bot・null・Mannequin 等)の予約を `disablePullRequestAutoMerge` で外す。人の予約は外さない",
+        "message": "disable"
+      },
+      {
+        "text": "フォークから出た PR・既に予約のある記録 PR には何もしない(緑で終わる)"
+      },
+      {
+        "text": "問い合わせは 5xx に備えて 3 回まで試し、mutation は 1 回だけ試す。拒まれたらジョブが赤になる(必須チェックではないのでマージは止まらない)",
+        "message": "query-pr"
+      },
+      {
+        "text": "記録 PR の形の判定は `lib/record-pull-request.sh`、再試行は `lib/graphql-retry.sh` に移り、閉じる Issue の検査・同じ Issue を閉じる他の PR の検査も使う",
+        "message": "closing-query"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "ワークフローの起動のしかた",
+        "text": "`pull_request_target` の書き込みトークンで走るので、PR の head を checkout も実行もしていないか(`ref` を指定しない)",
+        "go": {
+          "kind": "file",
+          "path": ".github/workflows/record-auto-merge.yml"
+        }
+      },
+      {
+        "title": "判定の順序",
+        "text": "フォーク → 記録 PR の形 → 予約の有無 / 付けた主体、の順に 1 つずつ抜けているか",
+        "go": {
+          "kind": "flow",
+          "id": "record-pr"
+        }
+      },
+      {
+        "title": "予約を外す条件",
+        "text": "外すのは付けた主体の型が `User` でない予約だけ。`User` = 人という対応はまだ実測しておらず、マージ後のジョブのログで確かめる",
+        "go": {
+          "kind": "callBox",
+          "id": "has-non-user"
+        }
+      },
+      {
+        "title": "2 ファイル目の push",
+        "text": "形が崩れた push で予約を外す手順。外れるまでに新しい head の必須チェックは揃わない前提に立っている",
+        "go": {
+          "kind": "stepChange",
+          "flow": "second-file",
+          "stepChange": 7
+        }
+      },
+      {
+        "title": "判定表の照合",
+        "text": "`outcome` と `all_lines_contain` が、mutation の中身(名前・MERGE・head・id)まで見ているか",
+        "go": {
+          "kind": "callEdge",
+          "id": "e-cases-sync"
+        }
+      },
+      {
+        "title": "重複検査の部品の読み方",
+        "text": "このファイルだけは lib を関数の中で読む。判定表の exit 127 のケースを書き換えずに保つため",
+        "go": {
+          "kind": "module",
+          "path": ".github/scripts/check-duplicate-issue-pr.sh"
+        }
+      },
+      {
+        "title": "ハーネスの層",
+        "text": "変更はすべてハーネスの層にあり、アプリのコードには触れていない",
+        "go": {
+          "kind": "layer",
+          "layer": "ハーネス"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "sync",
+      "label": "記録 PR の自動マージ",
+      "role": "記録 PR に auto-merge を付け、形が崩れたら人以外が付けた予約を外す",
+      "review": [
+        "PR の head を checkout も実行もしていないか(`pull_request_target` の書き込みトークン)",
+        "分岐の順序がフォーク → 形 → 既存の予約 / 付けた主体になっているか",
+        "mutation を再試行せず、拒まれたら赤にしているか"
+      ]
+    },
+    {
+      "id": "shared-lib",
+      "label": "共通部品への切り出し",
+      "role": "記録 PR の形の判定と問い合わせの再試行を lib へ移し、既存の検査からも使う",
+      "review": [
+        "既存の判定表(`check-pr-closing-issue-cases.sh`・`check-duplicate-issue-pr-cases.sh`)を書き換えずに通っているか",
+        "記録 PR の形の定義が lib の 1 か所だけにあるか"
+      ]
+    },
+    {
+      "id": "wiring",
+      "label": "配線と手順",
+      "role": "判定表を pre-push と CI に配線し、必須チェックの一覧と記録の手順を書き直す",
+      "review": [
+        "必須チェックの一覧が `frontend.yml` の `check` ジョブのコメントだけにあり、ほかは参照になっているか",
+        "`harness-record` の Step 3 に、ジョブが赤のときは人が予約を外す手順があるか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "記録 PR の予約の付け外し・その判定表・共通部品・配線と手順の説明"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/workflows/record-auto-merge.yml",
+      "name": "付け外しのワークフロー",
+      "role": "main 向け PR の opened / synchronize / reopened で、main 側の定義のまま付け外しを走らせる",
+      "feature": "sync",
+      "change": "新しく作った"
+    },
+    {
+      "path": ".github/scripts/sync-record-auto-merge.sh",
+      "name": "付け外しの判定",
+      "role": "PR を問い合わせ、記録 PR なら予約を付け、形でなければ人以外の予約を外す",
+      "feature": "sync",
+      "change": "新しく作った(有効化だけの名前から改名)",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "name": "付け外しの判定表",
+      "role": "`gh` を差し替えて付け外しを走らせ、結果と呼び出し回数を照合する",
+      "feature": "sync",
+      "change": "20 行を新しく作った",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/lib/record-pull-request.sh",
+      "name": "記録 PR の形",
+      "role": "問い合わせ結果から記録 PR かを判定し、記録ファイルのパスを出す",
+      "feature": "shared-lib",
+      "change": "閉じる Issue の検査から判定を移し、全体一致にした"
+    },
+    {
+      "path": ".github/scripts/lib/graphql-retry.sh",
+      "name": "問い合わせの再試行",
+      "role": "GitHub への問い合わせを間を空けて 3 回まで試す",
+      "feature": "shared-lib",
+      "change": "閉じる Issue の検査と重複検査のループを寄せて新しく作った"
+    },
+    {
+      "path": ".github/scripts/check-pr-closing-issue.sh",
+      "name": "閉じる Issue の検査",
+      "role": "PR が閉じる Issue を持つかを見る。記録 PR は例外",
+      "feature": "shared-lib",
+      "change": "判定と再試行を lib に任せた"
+    },
+    {
+      "path": ".github/scripts/check-duplicate-issue-pr.sh",
+      "name": "同じ Issue を閉じる他の PR の検査",
+      "role": "同じ Issue を閉じる PR が他にもあるかを見る",
+      "feature": "shared-lib",
+      "change": "再試行を lib に任せた(lib は関数の中で読む)"
+    },
+    {
+      "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "name": "閉じる Issue の検査の判定表",
+      "role": "閉じる Issue の検査の振る舞いを固定する",
+      "feature": "shared-lib",
+      "change": "末尾に改行の付いたパスの行を足した",
+      "graph": false
+    },
+    {
+      "path": ".github/scripts/upsert-sticky-comment.sh",
+      "name": "固定コメントの投稿",
+      "role": "PR の固定コメントを貼る・差し替える",
+      "feature": "shared-lib",
+      "change": "再試行の理由の参照先だけ直した",
+      "graph": false
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "必須チェックのワークフロー",
+      "role": "必須チェック 2 つ(`check` と `rules-check`)を含む CI",
+      "feature": "wiring",
+      "change": "判定表を `rules-check` に配線し、必須チェックの一覧の持ち主をここにした"
+    },
+    {
+      "path": ".github/workflows/pr-closing-issue.yml",
+      "name": "閉じる Issue の検査のワークフロー",
+      "role": "閉じる Issue の検査と重複検査を走らせる",
+      "feature": "wiring",
+      "change": "コメントを必須チェックの一覧への参照にした"
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "push 前の検査",
+      "role": "push の前に判定表を一括で走らせる",
+      "feature": "wiring",
+      "change": "jq の区間に判定表を 1 本足した"
+    },
+    {
+      "path": ".claude/skills/harness-record/SKILL.md",
+      "name": "記録の手順",
+      "role": "記録 PR の出し方(Step 3)",
+      "feature": "wiring",
+      "change": "自動でマージされること・下書きにしないこと・ジョブが赤なら人が外すことを足した",
+      "graph": false
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "name": "フックの説明",
+      "role": "フックの配線と、層ごとの代替を説明する",
+      "feature": "wiring",
+      "change": "判定表の本数と、保護ブランチの行を確かめた事実に直した",
+      "graph": false
+    },
+    {
+      "path": "harness/githooks/README.md",
+      "name": "git hooks の説明",
+      "role": "pre-push が呼ぶ検査の一覧",
+      "feature": "wiring",
+      "change": "検査の本数と一覧を数え直した",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "session",
+      "label": "PR を出すセッション",
+      "role": "記録 PR やほかの PR を出し、push する",
+      "icon": "person"
+    },
+    {
+      "id": "maintainer",
+      "label": "リポジトリの持ち主",
+      "role": "記録でない PR を見てマージする",
+      "icon": "person"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "role": "PR の出来事でワークフローを起こし、予約に従って必須チェックの後にマージする",
+      "icon": "scan"
+    },
+    {
+      "id": "main",
+      "label": "main ブランチ",
+      "role": "記録と変更が入る先",
+      "icon": "store"
+    }
+  ],
+  "messages": [
+    {
+      "id": "open-pr",
+      "from": "session",
+      "to": "github",
+      "kind": "cmd",
+      "name": "記録 PR を出す",
+      "code": "gh pr create --base main",
+      "via": "http",
+      "payload": "`harness/records/pr-<番号>.md` の新規 1 ファイル"
+    },
+    {
+      "id": "open-other",
+      "from": "session",
+      "to": "github",
+      "kind": "cmd",
+      "name": "記録でない PR を出す",
+      "code": "gh pr create --base main",
+      "via": "http",
+      "payload": "記録以外の変更"
+    },
+    {
+      "id": "push-second",
+      "from": "session",
+      "to": "github",
+      "kind": "cmd",
+      "name": "記録 PR に 2 ファイル目を push する",
+      "code": "git push",
+      "via": "http",
+      "payload": "記録ファイル以外の変更"
+    },
+    {
+      "id": "trigger",
+      "from": "github",
+      "to": ".github/workflows/record-auto-merge.yml",
+      "kind": "evt",
+      "name": "PR の出来事で起動する",
+      "code": "on: pull_request_target: types: [opened, synchronize, reopened], branches: [main]",
+      "via": "exec",
+      "payload": "PR 番号(`github.event.pull_request.number`)",
+      "status": "added"
+    },
+    {
+      "id": "run-sync",
+      "from": ".github/workflows/record-auto-merge.yml",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "kind": "cmd",
+      "name": "付け外しを走らせる",
+      "code": "bash .github/scripts/sync-record-auto-merge.sh",
+      "via": "exec",
+      "payload": "`GH_TOKEN` と `PR_NUMBER` だけ(PR 本文・ブランチ名は渡さない)",
+      "status": "added"
+    },
+    {
+      "id": "query-pr",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "kind": "qry",
+      "name": "PR を問い合わせる",
+      "code": "query_graphql_with_retry \"${RECORD_AUTO_MERGE_RETRY_WAIT:-5}\" …",
+      "via": "call",
+      "returns": "`id`・`headRefOid`・`isCrossRepository`・`autoMergeRequest { mergeMethod enabledBy { __typename login } }`・`files`",
+      "status": "added"
+    },
+    {
+      "id": "graphql-query",
+      "from": ".github/scripts/lib/graphql-retry.sh",
+      "to": "github",
+      "kind": "qry",
+      "name": "GitHub に問い合わせる",
+      "code": "gh api graphql \"$@\"",
+      "via": "http",
+      "returns": "問い合わせ結果の JSON(3 回とも失敗なら終了コード 1)",
+      "status": "added"
+    },
+    {
+      "id": "judge-record",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "kind": "qry",
+      "name": "記録 PR の形か判定する",
+      "code": "is_record_pull_request \"$result\"",
+      "via": "call",
+      "returns": "形なら終了コード 0",
+      "status": "added"
+    },
+    {
+      "id": "enable",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": "github",
+      "kind": "cmd",
+      "name": "予約を付ける",
+      "code": "gh api graphql … enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: MERGE, expectedHeadOid: $head})",
+      "via": "http",
+      "payload": "PR の id と、問い合わせで取った head",
+      "status": "added"
+    },
+    {
+      "id": "disable",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": "github",
+      "kind": "cmd",
+      "name": "予約を外す",
+      "code": "gh api graphql … disablePullRequestAutoMerge(input: {pullRequestId: $id})",
+      "via": "http",
+      "payload": "PR の id",
+      "status": "added"
+    },
+    {
+      "id": "required-checks",
+      "from": ".github/workflows/frontend.yml",
+      "to": "github",
+      "kind": "evt",
+      "name": "必須チェックの結果を返す",
+      "code": "jobs.check(lint / typecheck / test)と jobs.rules-check(doc コメント / テスト規約 / import 規約のチェック)",
+      "via": "http"
+    },
+    {
+      "id": "auto-merge",
+      "from": "github",
+      "to": "main",
+      "kind": "cmd",
+      "name": "予約に従ってマージする",
+      "code": "Merge pull request #N from …(マージコミット)",
+      "via": "http",
+      "status": "added"
+    },
+    {
+      "id": "manual-merge",
+      "from": "maintainer",
+      "to": "main",
+      "kind": "cmd",
+      "name": "人がマージする",
+      "code": "Merge pull request(画面のボタン)",
+      "via": "http"
+    },
+    {
+      "id": "closing-run",
+      "from": ".github/workflows/pr-closing-issue.yml",
+      "to": ".github/scripts/check-pr-closing-issue.sh",
+      "kind": "cmd",
+      "name": "閉じる Issue を検査する",
+      "code": "bash .github/scripts/check-pr-closing-issue.sh",
+      "via": "exec"
+    },
+    {
+      "id": "closing-query-old",
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": "github",
+      "kind": "qry",
+      "name": "自前のループで問い合わせる",
+      "code": "for attempt in 1 2 3; do … gh api graphql … done",
+      "via": "http",
+      "status": "removed"
+    },
+    {
+      "id": "closing-query",
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "kind": "qry",
+      "name": "問い合わせを任せる",
+      "code": "query_graphql_with_retry \"${PR_CLOSING_ISSUE_RETRY_WAIT:-5}\" …",
+      "via": "call",
+      "status": "added"
+    },
+    {
+      "id": "closing-judge",
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "kind": "qry",
+      "name": "記録 PR の例外か判定する",
+      "code": "is_record_pull_request \"$result\"",
+      "via": "call",
+      "returns": "形なら終了コード 0",
+      "status": "added"
+    },
+    {
+      "id": "dup-query",
+      "from": ".github/scripts/check-duplicate-issue-pr.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "kind": "qry",
+      "name": "重複検査の問い合わせを任せる",
+      "code": "query_graphql_with_retry 5 …",
+      "via": "call",
+      "status": "added"
+    },
+    {
+      "id": "cases-ci",
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "kind": "cmd",
+      "name": "判定表を走らせる(CI)",
+      "code": "bash .github/scripts/sync-record-auto-merge-cases.sh",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "cases-prepush",
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "kind": "cmd",
+      "name": "判定表を走らせる(push 前)",
+      "code": "run_check \"記録 PR の auto-merge の付け外しの判定表\" bash .github/scripts/sync-record-auto-merge-cases.sh",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "cases-run",
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "kind": "cmd",
+      "name": "差し替えた gh で付け外しを走らせる",
+      "code": "PATH=\"$work/bin:$PATH\" STUB_DIR=\"$dir\" RECORD_AUTO_MERGE_RETRY_WAIT=0 bash \"$script\"",
+      "via": "exec",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "record-pr",
+      "label": "記録 PR を出したとき",
+      "gist": "ワークフローが予約を付け、必須チェックが揃えば GitHub がマージする。人のマージが要らなくなった",
+      "text": "`harness-record` の Step 3 で記録 PR を出してから、main に入るまで。",
+      "steps": [
+        "open-pr",
+        "trigger",
+        "run-sync",
+        "query-pr",
+        "graphql-query",
+        "judge-record",
+        "enable",
+        "required-checks",
+        "auto-merge"
+      ],
+      "beforeSteps": [
+        "open-pr",
+        "required-checks",
+        "manual-merge"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "main 側の定義のワークフローが起きる。PR の head は checkout しない",
+          "change": "`record-auto-merge.yml` を新しく作った"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "PR 番号だけを渡してスクリプトを走らせる",
+          "change": "付け外しのスクリプトを新しく作った"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "id・head・フォークか・予約・ファイルを 1 度の問い合わせで取る",
+          "change": "共通の再試行を使う"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "5xx なら間を空けて 3 回まで試す",
+          "change": "再試行の部品を lib へ切り出した"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "フォークでないことを見たあと、記録 PR の形かを判定する",
+          "change": "判定を lib から呼ぶ"
+        },
+        {
+          "status": "added",
+          "afterStep": 7,
+          "afterText": "予約がまだ無ければ、`MERGE` と問い合わせた head で 1 回だけ付ける",
+          "change": "`gh pr merge --auto` ではなく mutation を直接呼ぶ"
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 8,
+          "beforeText": "結果は出るが、マージは人を待つ",
+          "afterText": "予約がこの 2 つの必須チェックを待つ"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 3,
+          "change": "記録 PR では人のマージが要らなくなった"
+        },
+        {
+          "status": "added",
+          "afterStep": 9,
+          "afterText": "必須チェックが揃った時点で GitHub がマージコミットで入れる",
+          "change": "予約に従った GitHub のマージになった"
+        }
+      ],
+      "measure": {
+        "what": "記録 PR 1 本で人がする操作",
+        "before": "マージ 1 回",
+        "after": "なし(必須チェックが赤なら直して push)"
+      }
+    },
+    {
+      "id": "second-file",
+      "label": "記録 PR に 2 ファイル目を push したとき",
+      "gist": "記録 PR の形でなくなるので、人以外が付けた予約を外し、人のマージ待ちに戻す",
+      "text": "変更前は記録 PR に予約を付ける仕組みが無く、2 ファイル目を足しても人が見てマージしていた。予約を付けるようになったので、形が崩れたときに外す手順が要る。",
+      "steps": [
+        "push-second",
+        "trigger",
+        "run-sync",
+        "query-pr",
+        "graphql-query",
+        "judge-record",
+        "disable",
+        "required-checks",
+        "manual-merge"
+      ],
+      "beforeSteps": [
+        "push-second",
+        "required-checks",
+        "manual-merge"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1,
+          "afterText": "書き込み権限を持つ push なので、GitHub は予約を外さない"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "synchronize でワークフローが起きる",
+          "change": "`record-auto-merge.yml` を新しく作った"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "change": "付け外しのスクリプトを新しく作った"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "予約を付けた主体の型と login も取る",
+          "change": "`enabledBy { __typename login }` を問い合わせる"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "change": "再試行の部品を lib へ切り出した"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "ファイルが 2 つになったので記録 PR の形ではない",
+          "change": "判定を lib から呼ぶ"
+        },
+        {
+          "status": "added",
+          "afterStep": 7,
+          "afterText": "付けた主体の型が `User` でなければ外す。付けた主体はログに出す",
+          "change": "形が崩れたら外す手順を足し、外す判定を login から型に替えた"
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 8,
+          "afterText": "予約が外れたので、揃ってもマージはされない"
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 9,
+          "afterText": "人がレビューしてマージする"
+        }
+      ]
+    },
+    {
+      "id": "ordinary-pr",
+      "label": "記録でない PR を出したとき",
+      "gist": "ワークフローは走るが、記録 PR の形でないので何もせず緑で終わる。人の予約も外さない",
+      "steps": [
+        "open-other",
+        "trigger",
+        "run-sync",
+        "query-pr",
+        "graphql-query",
+        "judge-record",
+        "required-checks",
+        "manual-merge"
+      ],
+      "beforeSteps": [
+        "open-other",
+        "required-checks",
+        "manual-merge"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "main 向けの PR ならどれでも起きる",
+          "change": "`record-auto-merge.yml` を新しく作った"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "change": "付け外しのスクリプトを新しく作った"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "change": "共通の再試行を使う"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "change": "再試行の部品を lib へ切り出した"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "形でなく、人以外の予約も無いので「対象外」で終える",
+          "change": "判定を lib から呼ぶ"
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 7
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 8
+        }
+      ],
+      "measure": {
+        "what": "記録でない PR で増えたジョブ",
+        "before": "0",
+        "after": "付け外しのジョブ 1 つ(緑で終わる)"
+      }
+    },
+    {
+      "id": "closing-check",
+      "label": "閉じる Issue の検査が走ったとき",
+      "gist": "問い合わせの再試行と記録 PR の判定を共通の部品へ移した。末尾に改行の付いたパスを記録 PR と見なさなくなった以外は同じ",
+      "text": "`pr-closing-issue.yml` が PR ごとに走らせる既存の検査。記録 PR は閉じる Issue を持たなくてよい例外になる。",
+      "steps": [
+        "closing-run",
+        "closing-query",
+        "graphql-query",
+        "closing-judge"
+      ],
+      "beforeSteps": [
+        "closing-run",
+        "closing-query-old"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "removed",
+          "beforeStep": 2,
+          "beforeText": "3 回のループを自前で書いて問い合わせていた",
+          "change": "ループを `lib/graphql-retry.sh` へ移した"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "再試行は lib に任せる。待ちの単位は `PR_CLOSING_ISSUE_RETRY_WAIT` のまま",
+          "change": "lib の関数を呼ぶ形にした"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "change": "問い合わせ自体は lib の中で行う"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "記録 PR の判定も lib を呼ぶ。パスは全体一致で当てる",
+          "change": "同じファイルの関数だったものを lib へ移した"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "付け外しのスクリプトを新しく置き、記録 PR の判定と再試行を lib にして既存の検査と共有した",
+    "text": "変更前は、閉じる Issue の検査と重複検査がそれぞれ自前の 3 回ループで問い合わせ、記録 PR の判定は閉じる Issue の検査の中にあった。変更後は、付け外しのスクリプトを加えた 3 本が `query_graphql_with_retry` を、2 本が `is_record_pull_request` を呼ぶ。付け外しは判定表から差し替えた `gh` で走る。",
+    "review": [
+      "付け外しから呼ぶ mutation が 1 回ずつで、再試行の線が問い合わせにしか無いか",
+      "`check-duplicate-issue-pr.sh` の `fetch` が lib を関数の中で読んでいるか"
+    ],
+    "boxes": [
+      {
+        "id": "sync-job",
+        "name": "sync ジョブ(記録 PR の auto-merge の付け外し)",
+        "role": "PR の出来事で付け外しを走らせる",
+        "module": ".github/workflows/record-auto-merge.yml",
+        "status": "added",
+        "now": "PR 番号と `GH_TOKEN` だけを渡し、main のスクリプトを走らせる"
+      },
+      {
+        "id": "sync-script",
+        "name": "sync-record-auto-merge.sh",
+        "role": "付け外しの判定と mutation",
+        "module": ".github/scripts/sync-record-auto-merge.sh",
+        "status": "added",
+        "now": "フォーク → 形 → 付け外しの順に判定し、mutation は 1 回だけ呼ぶ"
+      },
+      {
+        "id": "has-non-user",
+        "name": "has_auto_merge_enabled_by_non_user",
+        "role": "外すべき予約か",
+        "module": ".github/scripts/sync-record-auto-merge.sh",
+        "status": "added",
+        "now": "予約があり、付けた主体の型が `User` でないか(null も真)"
+      },
+      {
+        "id": "enable-mutation",
+        "name": "enablePullRequestAutoMerge",
+        "role": "GitHub に予約を付けさせる",
+        "module": ".github/scripts/sync-record-auto-merge.sh",
+        "status": "added",
+        "now": "`MERGE` と問い合わせた head(`expectedHeadOid`)で付ける"
+      },
+      {
+        "id": "disable-mutation",
+        "name": "disablePullRequestAutoMerge",
+        "role": "GitHub に予約を外させる",
+        "module": ".github/scripts/sync-record-auto-merge.sh",
+        "status": "added",
+        "now": "記録 PR の形でない PR から、人以外の予約を外す"
+      },
+      {
+        "id": "query-retry",
+        "name": "query_graphql_with_retry",
+        "role": "問い合わせを 3 回まで試す",
+        "module": ".github/scripts/lib/graphql-retry.sh",
+        "status": "added",
+        "now": "n 回目の失敗の後に n × 単位秒待ち、3 回とも駄目なら 1 を返す"
+      },
+      {
+        "id": "is-record",
+        "name": "is_record_pull_request",
+        "role": "記録 PR の形か",
+        "module": ".github/scripts/lib/record-pull-request.sh",
+        "status": "changed",
+        "was": "`check-pr-closing-issue.sh` の中にあり、パスを `^…$` で当てていた",
+        "now": "lib に移り、パスを `\\A…\\z` で全体に当てる"
+      },
+      {
+        "id": "file-path",
+        "name": "record_pull_request_file_path",
+        "role": "記録ファイルのパスを出す(ログ用)",
+        "module": ".github/scripts/lib/record-pull-request.sh",
+        "status": "added",
+        "now": "同じ jq 式が 2 か所にあったのを寄せた"
+      },
+      {
+        "id": "closing-script",
+        "name": "check-pr-closing-issue.sh",
+        "role": "閉じる Issue の検査",
+        "module": ".github/scripts/check-pr-closing-issue.sh",
+        "status": "changed",
+        "was": "再試行と記録 PR の判定を自前で持っていた",
+        "now": "lib 2 本を先頭で読み、再試行と判定を任せる"
+      },
+      {
+        "id": "fetch-pr",
+        "name": "fetch_pull_request",
+        "role": "閉じる Issue とファイルを問い合わせる",
+        "module": ".github/scripts/check-pr-closing-issue.sh",
+        "status": "changed",
+        "was": "3 回のループを自前で書いていた",
+        "now": "`query_graphql_with_retry` に任せ、ファイルの断片は lib の変数を埋める"
+      },
+      {
+        "id": "dup-fetch",
+        "name": "fetch",
+        "role": "重複検査の問い合わせ",
+        "module": ".github/scripts/check-duplicate-issue-pr.sh",
+        "status": "changed",
+        "was": "3 回のループを自前で書いていた",
+        "now": "関数の中で lib を読み、`query_graphql_with_retry 5` に任せる"
+      },
+      {
+        "id": "cases-script",
+        "name": "sync-record-auto-merge-cases.sh",
+        "role": "付け外しの判定表",
+        "module": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "status": "added",
+        "now": "`gh` を差し替えて 20 行を走らせ、`<結果>/<問い合わせ回数>/<mutation 回数>` を照合する"
+      },
+      {
+        "id": "rules-check-job",
+        "name": "rules-check ジョブ",
+        "role": "必須チェックの 1 つ。判定表を並べて走らせる",
+        "module": ".github/workflows/frontend.yml",
+        "status": "changed",
+        "was": "付け外しの判定表は無かった",
+        "now": "付け外しの判定表を 1 ステップ足した"
+      },
+      {
+        "id": "run-check",
+        "name": "run_check(jq の区間)",
+        "role": "push 前に判定表を走らせる",
+        "module": "harness/githooks/pre-push",
+        "status": "changed",
+        "was": "jq の区間の判定表は 4 本",
+        "now": "付け外しの判定表を足して 5 本"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-job-sync",
+        "from": "sync-job",
+        "to": "sync-script",
+        "code": "bash .github/scripts/sync-record-auto-merge.sh",
+        "status": "added",
+        "now": "PR 本文・ブランチ名はシェルへ渡さない"
+      },
+      {
+        "id": "e-sync-query",
+        "from": "sync-script",
+        "to": "query-retry",
+        "code": "query_graphql_with_retry \"${RECORD_AUTO_MERGE_RETRY_WAIT:-5}\" …",
+        "status": "added",
+        "now": "id・head・フォークか・予約・ファイルを取る"
+      },
+      {
+        "id": "e-sync-judge",
+        "from": "sync-script",
+        "to": "is-record",
+        "code": "is_record_pull_request \"$result\"",
+        "status": "added",
+        "now": "フォークの除外の後で呼ぶ"
+      },
+      {
+        "id": "e-sync-nonuser",
+        "from": "sync-script",
+        "to": "has-non-user",
+        "code": "has_auto_merge_enabled_by_non_user \"$result\"",
+        "status": "added",
+        "now": "形でないときだけ呼ぶ"
+      },
+      {
+        "id": "e-sync-disable",
+        "from": "sync-script",
+        "to": "disable-mutation",
+        "code": "gh api graphql -f id=\"$pull_request_id\" -f query='mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { … } }'",
+        "status": "added",
+        "now": "1 回だけ試し、拒まれたら赤"
+      },
+      {
+        "id": "e-sync-enable",
+        "from": "sync-script",
+        "to": "enable-mutation",
+        "code": "gh api graphql -f id=\"$pull_request_id\" -f head=\"$head_oid\" -f query='mutation($id: ID!, $head: GitObjectID!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: MERGE, expectedHeadOid: $head}) { … } }'",
+        "status": "added",
+        "now": "形で予約が無いときだけ、1 回だけ試す"
+      },
+      {
+        "id": "e-sync-path",
+        "from": "sync-script",
+        "to": "file-path",
+        "code": "record_pull_request_file_path \"$result\"",
+        "status": "added",
+        "now": "付けた後のログに記録ファイルのパスを出す"
+      },
+      {
+        "id": "e-closing-fetch",
+        "from": "closing-script",
+        "to": "fetch-pr",
+        "code": "result=\"$(fetch_pull_request)\"",
+        "now": "呼び出しは変わらない"
+      },
+      {
+        "id": "e-fetch-retry",
+        "from": "fetch-pr",
+        "to": "query-retry",
+        "code": "query_graphql_with_retry \"${PR_CLOSING_ISSUE_RETRY_WAIT:-5}\" …",
+        "status": "added",
+        "now": "自前のループの代わりに呼ぶ"
+      },
+      {
+        "id": "e-closing-judge",
+        "from": "closing-script",
+        "to": "is-record",
+        "code": "is_record_pull_request \"$result\"",
+        "status": "changed",
+        "was": "同じファイルの関数を呼んでいた",
+        "now": "lib の関数を呼ぶ(呼び出し式は同じ)"
+      },
+      {
+        "id": "e-closing-path",
+        "from": "closing-script",
+        "to": "file-path",
+        "code": "record_pull_request_file_path \"$result\"",
+        "status": "added",
+        "now": "記録 PR のため対象外とするログにパスを出す"
+      },
+      {
+        "id": "e-dup-retry",
+        "from": "dup-fetch",
+        "to": "query-retry",
+        "code": "query_graphql_with_retry 5 …",
+        "status": "added",
+        "now": "lib は `fetch` の中で読む"
+      },
+      {
+        "id": "e-rules-cases",
+        "from": "rules-check-job",
+        "to": "cases-script",
+        "code": "bash .github/scripts/sync-record-auto-merge-cases.sh",
+        "status": "added",
+        "now": "PR の中で変えた判定はここで確かめる"
+      },
+      {
+        "id": "e-prepush-cases",
+        "from": "run-check",
+        "to": "cases-script",
+        "code": "run_check \"記録 PR の auto-merge の付け外しの判定表\" bash .github/scripts/sync-record-auto-merge-cases.sh",
+        "status": "added",
+        "now": "jq が無い環境では区間ごと飛ばす、jq の区間に置く"
+      },
+      {
+        "id": "e-cases-sync",
+        "from": "cases-script",
+        "to": "sync-script",
+        "code": "PATH=\"$work/bin:$PATH\" STUB_DIR=\"$dir\" RECORD_AUTO_MERGE_RETRY_WAIT=0 bash \"$script\"",
+        "status": "added",
+        "now": "差し替えた `gh` で 1 行ずつ走らせ、mutation の引数を残して照合する"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "phase": "prep",
+      "role": "付け外し(当時は有効化)の仕様を、骨組みと判定表 11 行で先に固定する",
+      "why": "スクリプトより先に、`gh` を差し替えた判定表で振る舞いを決めた。判定に mutation の回数を含めたのは、「有効化は 1 回だけ試す」を落ちうる形で固定するため。骨組みは何もせず exit 0 なので、11 行すべてが `got=skipped/0/0` で落ちる。",
+      "flows": [
+        "record-pr"
+      ],
+      "review": [
+        "判定 `<結果>/<問い合わせ回数>/<mutation 回数>` で、mutation を重ねる実装が落ちる形になっているか",
+        "骨組みに対して 11 行すべてが落ち、ほかの検査は落ちないか(pre-push は失敗 1 / 通過 47)"
+      ],
+      "before": [
+        {
+          "text": "記録 PR の予約を付ける仕組みも、その判定表も無い"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表 11 行が pre-push と `rules-check` で走り、骨組みに対してすべて落ちる",
+          "message": "cases-run"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "start": 11,
+          "end": 18,
+          "text": "判定は 1 語。結果はこの時点で 4 つ(解除を足したときに `disabled` を加えて 5 つになる)"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "start": 91,
+          "end": 100,
+          "text": "有効化の中身を 4 語(MERGE・`expectedHeadOid`・id・head)で照合する。1 語でも欠ければ `enabled-other`"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "start": 151,
+          "end": 154,
+          "text": "既に予約があれば重ねない・拒まれたら重ねず赤、の 2 行が「1 回だけ」を固定する"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 20,
+          "end": 20,
+          "text": "骨組みは何もせず exit 0。判定表を落とすための置き場"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 128,
+          "end": 128,
+          "text": "jq を使う区間に足す。jq が無い環境ではこの区間ごと飛ばす(走らせると判定が変わっていなくても NG になるため)"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "start": 1,
+          "end": 160,
+          "feature": "sync",
+          "text": "付け外しの仕様を判定表 11 行で固定した"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 1,
+          "end": 20,
+          "feature": "sync",
+          "text": "doc だけの骨組みを置いた"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 1,
+          "end": 349,
+          "feature": "wiring",
+          "text": "`rules-check` に判定表を配線した"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 1,
+          "end": 150,
+          "feature": "wiring",
+          "text": "pre-push に判定表を配線した"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 1,
+          "end": 296,
+          "feature": "wiring",
+          "text": "判定表の本数を数え直した"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 1,
+          "end": 111,
+          "feature": "wiring",
+          "text": "検査一覧に判定表を足した"
+        }
+      ]
+    },
+    {
+      "sha": "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9",
+      "phase": "core",
+      "role": "記録 PR の auto-merge を `pull_request_target` のワークフローから有効にする",
+      "why": "`pull_request` だと PR が変えたスクリプトで走り、PR が判定を書き換えて自分を記録 PR と判定させられる。`gh pr merge --auto` は状態が CLEAN だとその場でマージするので使わず、mutation を直接呼ぶ(必須チェックが無ければ拒まれて赤になるだけ)。記録 PR の形の判定と再試行は lib へ移し、定義を 2 か所に書かない。",
+      "flows": [
+        "record-pr",
+        "closing-check"
+      ],
+      "review": [
+        "`record-auto-merge.yml` が PR の head を checkout も実行もしていないか(`ref` を指定しない)",
+        "フォークの除外がスクリプトの判定 1 つだけにあるか",
+        "`check-duplicate-issue-pr.sh` が lib を関数の中で読み、判定表の exit 127 のケースを保っているか",
+        "既存の判定表 2 本を書き換えずに通っているか"
+      ],
+      "before": [
+        {
+          "text": "記録 PR は人がマージする",
+          "message": "manual-merge"
+        },
+        {
+          "text": "閉じる Issue の検査は、自前のループで問い合わせていた",
+          "message": "closing-query-old"
+        }
+      ],
+      "after": [
+        {
+          "text": "記録 PR の形なら、ワークフローが `MERGE` と問い合わせた head で予約を付ける",
+          "message": "enable"
+        },
+        {
+          "text": "閉じる Issue の検査は lib の再試行と判定を使う",
+          "message": "closing-query"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 25,
+          "end": 29,
+          "text": "main 向けの opened / synchronize / reopened だけ。`ready_for_review` は含めないので、下書きを解除しただけでは走らない"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 47,
+          "end": 51,
+          "text": "`ref` を指定しないので main を取る。PR の head は checkout しない"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 45,
+          "end": 50,
+          "text": "フォークの除外はここだけ。`pull_request_target` はフォークの PR にも書き込みトークンで走る"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 62,
+          "end": 76,
+          "text": "mutation は 1 回だけ。`expectedHeadOid` で、判定した中身と予約を付ける中身を揃える"
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "start": 43,
+          "end": 47,
+          "text": "lib は `fetch` の中で読む。先頭で読むと、写しで exit 127 を見る判定表のケースが lib の欠落で先に落ちる"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 18,
+          "end": 18,
+          "text": "クエリの断片も共有し、使う側 2 本の問い合わせがずれないようにする"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 1,
+          "end": 59,
+          "feature": "sync",
+          "text": "`pull_request_target` のワークフローを新しく作った"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 1,
+          "end": 77,
+          "feature": "sync",
+          "text": "骨組みを本実装に置き換えた"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 1,
+          "end": 32,
+          "feature": "shared-lib",
+          "text": "記録 PR の判定とクエリ断片を lib に移した"
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "start": 1,
+          "end": 33,
+          "feature": "shared-lib",
+          "text": "3 回の再試行を lib に寄せた"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "start": 1,
+          "end": 116,
+          "feature": "shared-lib",
+          "text": "判定と再試行を lib に任せた"
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "start": 1,
+          "end": 195,
+          "feature": "shared-lib",
+          "text": "再試行を lib に任せた(関数の中で読む)"
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "start": 1,
+          "end": 116,
+          "feature": "shared-lib",
+          "text": "再試行の理由の参照先を lib にした"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 1,
+          "end": 348,
+          "feature": "wiring",
+          "text": "必須チェックの名前を変えない理由を `check` に移した"
+        },
+        {
+          "path": ".github/workflows/pr-closing-issue.yml",
+          "start": 1,
+          "end": 83,
+          "feature": "wiring",
+          "text": "登録先をルールセットに直した"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 1,
+          "end": 121,
+          "feature": "wiring",
+          "text": "Step 3 に自動マージと下書き禁止を足した"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 1,
+          "end": 296,
+          "feature": "wiring",
+          "text": "保護ブランチの行をルールセットの実物に合わせた"
+        }
+      ]
+    },
+    {
+      "sha": "e2a40cce7f4433ba564d2202ac02cd3c489b6bb6",
+      "phase": "revise",
+      "role": "必須チェックの一覧と再試行の理由の持ち主を 1 か所に寄せる(コメントのみ)",
+      "why": "検証の comment・duplication・harness の指摘。同じ事実を複数の箇所で言い直すと、ルールセットを変えたときに直し漏れが残る。必須チェックの一覧は `frontend.yml` の `check` ジョブのコメントだけが持ち、ほかは参照にした。挙動は変わらない。",
+      "review": [
+        "参照先の `check` ジョブのコメントに、必須チェックが 2 つで名前で登録されていることが書いてあるか"
+      ],
+      "before": [
+        {
+          "text": "必須チェックの一覧と再試行の理由が、複数のコメントで言い直されていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "一覧は `check` ジョブのコメント、再試行の理由は `lib/graphql-retry.sh` の冒頭だけにあり、ほかは参照"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 15,
+          "end": 15,
+          "text": "必須チェックの一覧の持ち主。ほかのコメントはここを指す"
+        },
+        {
+          "path": ".github/workflows/pr-closing-issue.yml",
+          "start": 34,
+          "end": 36,
+          "text": "このジョブが必須チェックでないことだけを書き、一覧と登録先は参照にした"
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "start": 5,
+          "end": 7,
+          "text": "再試行の理由を 3 行に絞り、経緯の件数を消した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 1,
+          "end": 347,
+          "feature": "wiring",
+          "text": "必須チェックの一覧を `check` に寄せた"
+        },
+        {
+          "path": ".github/workflows/pr-closing-issue.yml",
+          "start": 1,
+          "end": 81,
+          "feature": "wiring",
+          "text": "一覧への参照にした"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 1,
+          "end": 296,
+          "feature": "wiring",
+          "text": "保護ブランチの行を読めた事実と推定に分けた"
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "start": 1,
+          "end": 30,
+          "feature": "shared-lib",
+          "text": "再試行の理由を短くした"
+        }
+      ]
+    },
+    {
+      "sha": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "phase": "revise",
+      "role": "記録 PR の形が崩れたら、このワークフローが付けた auto-merge を外す",
+      "why": "予約が付いた後に 2 ファイル目が push されると、予約は外れず、必須チェックが通った時点でレビューなしに main へ入る。人の判断で「手順に書くだけ」から「ワークフローが外す」に決め直した。ワークフローを赤にする案は、必須チェックでないためマージを止めない。パス判定は `^…$` が末尾改行付きのパスを通すことを jq で実測し、`\\A…\\z` にした。",
+      "flows": [
+        "second-file"
+      ],
+      "review": [
+        "解除も 1 回だけ試し、拒まれたら赤になるか",
+        "全体一致にした判定が、閉じる Issue の検査の例外にも同時に効いているか(両方の判定表に末尾改行の行がある)"
+      ],
+      "before": [
+        {
+          "text": "形が崩れても、付いた予約は残る"
+        }
+      ],
+      "after": [
+        {
+          "text": "形でない PR で、login が `github-actions` の予約を外す",
+          "message": "disable"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 55,
+          "end": 62,
+          "text": "外す判定はこの時点では login の文字列。実測できない値で、次のコミットで型の判定に替える"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 66,
+          "end": 81,
+          "text": "形でない PR のときだけ解除を試す。外さなければ「対象外」"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 30,
+          "end": 30,
+          "text": "`\\A`・`\\z` で全体に当てる"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 38,
+          "end": 40,
+          "text": "ログ用のパスの取り出しを 2 か所から寄せた"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "start": 70,
+          "end": 70,
+          "text": "閉じる Issue の検査の側にも、末尾改行のパスの行を足した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "start": 1,
+          "end": 102,
+          "feature": "sync",
+          "text": "形でない PR から予約を外す分岐を足した"
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "start": 1,
+          "end": 193,
+          "feature": "sync",
+          "text": "`disabled` と 5 行を足した"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 1,
+          "end": 58,
+          "feature": "sync",
+          "text": "冒頭とステップ名を解除込みにした"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 1,
+          "end": 40,
+          "feature": "shared-lib",
+          "text": "全体一致にし、パスの取り出しを足した"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "start": 1,
+          "end": 115,
+          "feature": "shared-lib",
+          "text": "パスの取り出しを lib から呼ぶ"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "start": 1,
+          "end": 159,
+          "feature": "shared-lib",
+          "text": "末尾改行のパスの行を足した"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 1,
+          "end": 121,
+          "feature": "wiring",
+          "text": "止まるのは必須チェックが赤のときだけ、と直した"
+        }
+      ]
+    },
+    {
+      "sha": "5b311850525e351f109ac35c8ecb2ce40510d932",
+      "phase": "revise",
+      "role": "外す判定を付けた主体の型(`__typename`)にし、付け外しの名前に揃える",
+      "why": "`login == \"github-actions\"` は実測できない値に頼っていて、外れると記録でない PR の予約が緑のまま残る。型で見れば、外れたときは外し過ぎる側(人のマージ待ちに戻るだけ)に倒れ、主体の消えた null も外す側に入る。スクリプトは付けると外すの両方をするので、`enable` から `sync` に改名した。",
+      "flows": [
+        "second-file",
+        "ordinary-pr"
+      ],
+      "review": [
+        "`User` 以外(Bot・null・その他)をすべて外し、人の予約だけを残すか",
+        "付けた主体の型と login がログに出るか(マージ後に `User` / `Bot` を確かめる材料)",
+        "改名がジョブ名・ステップ名・pre-push・README のラベルまで揃っているか",
+        "`harness-record` の Step 3 に、このジョブが赤なら人が予約を外す手順があるか"
+      ],
+      "before": [
+        {
+          "text": "外すのは login が `github-actions` の予約だけ"
+        }
+      ],
+      "after": [
+        {
+          "text": "外すのは、付けた主体の型が `User` でない予約すべて",
+          "message": "disable"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 55,
+          "end": 64,
+          "text": "型で見る判定。`enabledBy` が null でも `!= \"User\"` が真になり、外す側に入る"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 69,
+          "end": 71,
+          "text": "付けた主体の型と login をログに出す。マージ後に実物の値を確かめるため"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 97,
+          "end": 104,
+          "text": "有効化と解除の照合を 1 つの判定に寄せた。有効化の側も mutation 名を見るようになった"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 197,
+          "end": 198,
+          "text": "付けた主体を型と login の組で置く"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 97,
+          "end": 97,
+          "text": "確かめた事実だけを残し、GitHub 側で push が拒まれるかは未確認と書いた"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 101,
+          "end": 101,
+          "text": "ジョブが赤なら予約が残っている可能性があるので人が外す"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 1,
+          "end": 107,
+          "feature": "sync",
+          "text": "外す判定を型にし、主体をログに出す"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 1,
+          "end": 215,
+          "feature": "sync",
+          "text": "照合を 1 つに寄せ、null と他の Bot の行を足した"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 1,
+          "end": 58,
+          "feature": "sync",
+          "text": "ジョブ名・ステップ名を付け外しに揃えた"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 1,
+          "end": 40,
+          "feature": "shared-lib",
+          "text": "使う側の名前を直した"
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "start": 1,
+          "end": 30,
+          "feature": "shared-lib",
+          "text": "使う側の名前を直した"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "start": 1,
+          "end": 115,
+          "feature": "shared-lib",
+          "text": "投稿文の形の説明を lib への参照にした"
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "start": 1,
+          "end": 116,
+          "feature": "shared-lib",
+          "text": "再試行の理由を lib の冒頭への参照にした"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 1,
+          "end": 347,
+          "feature": "wiring",
+          "text": "判定表のステップ名を付け外しに揃えた"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 1,
+          "end": 150,
+          "feature": "wiring",
+          "text": "判定表のラベルを付け外しに揃えた"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 1,
+          "end": 111,
+          "feature": "wiring",
+          "text": "判定表の名前を付け外しに揃えた"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 1,
+          "end": 296,
+          "feature": "wiring",
+          "text": "保護ブランチの行を確かめた事実だけにした"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 1,
+          "end": 121,
+          "feature": "wiring",
+          "text": "ジョブが赤なら人が外す手順を足した"
+        }
+      ]
+    },
+    {
+      "sha": "8876c20eb0d6b9f9538a7198524365c59270d256",
+      "phase": "hard",
+      "role": "test-reviewer の指摘で、判定表に別のマージ方法と Mannequin の 2 行を足す",
+      "why": "約 40 通りの壊し方のうち、既存の予約がすべて MERGE の行しかなく「既に予約あり」を MERGE に狭める実装と、Bot・null だけを外す実装が表を通っていた。足した 2 行がそれぞれの壊し方で落ち、戻すと 20 行すべて通ることを実測した。ログに出すパスを見る行は、ログ専用の値なので見送った。",
+      "review": [
+        "足した 2 行が、狭めた実装でそれぞれ NG になるか"
+      ],
+      "before": [
+        {
+          "text": "判定表は 18 行。既存の予約は MERGE だけ、外す主体は Bot と null だけを置いていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表は 20 行。人が SQUASH で付けた予約と、Mannequin が付けた予約の行がある"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 214,
+          "end": 215,
+          "text": "人が SQUASH で付けた予約。MERGE だけを既存と見なす実装は `enabled/1/1` になって落ちる"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 216,
+          "end": 217,
+          "text": "Bot でも null でもない主体。Bot と null だけを外す実装は `skipped/1/0` になって落ちる"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 1,
+          "end": 219,
+          "feature": "sync",
+          "text": "表の穴 2 つを行で塞いだ"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "sync-cases",
+      "label": "記録 PR の auto-merge の付け外しの判定表",
+      "file": ".github/scripts/sync-record-auto-merge-cases.sh"
+    },
+    {
+      "id": "closing-cases",
+      "label": "PR が閉じる Issue の検査の判定表",
+      "file": ".github/scripts/check-pr-closing-issue-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-enable",
+      "suite": "sync-cases",
+      "name": "記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "記録 PR に予約を付けることがこの PR の中心の振る舞い。付けた中身(方法・PR・head)まで見ないと、別の方法や別の head に付ける実装が通る",
+      "given": "同じリポジトリのブランチから出た、`harness/records/pr-1570.md` の新規 1 ファイルだけで予約の無い PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`enabled/1/1`。mutation の引数に `enablePullRequestAutoMerge`・`mergeMethod: MERGE`・`expectedHeadOid: $head`・PR の id・head がすべて入る",
+      "commit": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 170,
+        "end": 171,
+        "text": "report enabled/1/1 \"$(verdict '.')\" \\\n  '記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh",
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "enable",
+        "judge-record"
+      ]
+    },
+    {
+      "id": "t-fork",
+      "suite": "sync-cases",
+      "name": "フォークから出た PR は、記録 PR の形でも何もしない",
+      "techniques": [
+        "equivalence",
+        "boundary"
+      ],
+      "why": "`pull_request_target` はフォークにも書き込みトークンで走る。除かないと外部の人の記録形の PR が人の目を通らずに入る",
+      "given": "記録 PR の形で、`isCrossRepository` が真の PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`。mutation を呼ばない",
+      "commit": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 172,
+        "end": 173,
+        "text": "report skipped/1/0 \"$(verdict '.isCrossRepository = true')\" \\\n  'フォークから出た PR は、記録 PR の形でも何もしない'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "query-pr"
+      ]
+    },
+    {
+      "id": "t-two-files",
+      "suite": "sync-cases",
+      "name": "1 件目が記録でも、2 ファイル以上ある PR には何もしない",
+      "techniques": [
+        "boundary",
+        "equivalence"
+      ],
+      "why": "記録 PR の形はファイル 1 つだけ。1 件目しか取らない問い合わせなので、件数を `totalCount` で見ていないと 2 ファイル目を見落とす",
+      "given": "1 件目は記録ファイルのまま、`files.totalCount` を 2 にした PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`",
+      "commit": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 164,
+        "end": 171,
+        "emphasis": [
+          {
+            "start": 166,
+            "end": 167
+          }
+        ],
+        "text": "report skipped/1/0 \"$(verdict '.files.nodes[0].path = \"AGENTS.md\"')\" \\\n  'harness/records/ の外の 1 ファイルだけの PR には何もしない'\nreport skipped/1/0 \"$(verdict '.files.totalCount = 2')\" \\\n  '1 件目が記録でも、2 ファイル以上ある PR には何もしない'\nreport skipped/1/0 \"$(verdict '.files.nodes[0].changeType = \"MODIFIED\"')\" \\\n  '記録ファイルの変更だけの PR には何もしない'\nreport enabled/1/1 \"$(verdict '.')\" \\\n  '記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする'"
+      },
+      "values": {
+        "columns": [
+          "記録 PR から変えた所",
+          "判定"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "(変えない)",
+              "`enabled/1/1`"
+            ]
+          },
+          {
+            "cells": [
+              "`files.totalCount` を 2",
+              "`skipped/1/0`"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "パスを `AGENTS.md`",
+              "`skipped/1/0`"
+            ]
+          },
+          {
+            "cells": [
+              "`changeType` を `MODIFIED`",
+              "`skipped/1/0`"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "judge-record"
+      ]
+    },
+    {
+      "id": "t-trailing",
+      "suite": "sync-cases",
+      "name": "記録ファイルのパスの末尾に改行が付いた PR には何もしない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "jq の `$` は末尾の改行の手前にも当たるので、`^…$` だと改行付きのパスを記録 PR と見なす",
+      "given": "記録ファイルのパスを `harness/records/pr-1570.md\\n` にした PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`",
+      "commit": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 208,
+        "end": 209,
+        "text": "report skipped/1/0 \"$(verdict '.files.nodes[0].path = \"harness/records/pr-1570.md\\n\"')\" \\\n  '記録ファイルのパスの末尾に改行が付いた PR には何もしない'"
+      },
+      "targets": [
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "judge-record"
+      ]
+    },
+    {
+      "id": "t-enable-rejected",
+      "suite": "sync-cases",
+      "name": "auto-merge の有効化を GitHub が拒んだら、重ねて試さずに赤にする",
+      "techniques": [
+        "error"
+      ],
+      "why": "有効化を重ねたときの振る舞いは確かめていない。拒まれたら 1 回で止め、赤にして人のマージに戻す",
+      "given": "記録 PR の形の PR と、mutation を拒む `gh`(`STUB_MUTATION=fail`)",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`failed/1/1`。mutation は 1 回だけ",
+      "commit": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 176,
+        "end": 177,
+        "text": "report failed/1/1 \"$(STUB_MUTATION=fail verdict '.')\" \\\n  'auto-merge の有効化を GitHub が拒んだら、重ねて試さずに赤にする'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "enable"
+      ]
+    },
+    {
+      "id": "t-retry",
+      "suite": "sync-cases",
+      "name": "問い合わせの一時的な 5xx は再試行して有効にする",
+      "techniques": [
+        "error",
+        "state"
+      ],
+      "why": "GitHub の API は一時的に 5xx を返す。通らなかっただけで赤にすると、本来の赤と区別が付かない",
+      "given": "1 回目の問い合わせだけを 502 で落とす `gh`(`STUB_REPLIES=fail`)",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`enabled/2/1`。問い合わせ 2 回で通り、予約を付ける",
+      "commit": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 178,
+        "end": 181,
+        "text": "report enabled/2/1 \"$(STUB_REPLIES=fail verdict '.')\" \\\n  '問い合わせの一時的な 5xx は再試行して有効にする'\nreport failed/3/0 \"$(STUB_REPLIES='fail fail fail' verdict '.')\" \\\n  '問い合わせが 3 回とも失敗したら、有効にせず赤にする'"
+      },
+      "values": {
+        "columns": [
+          "`STUB_REPLIES`",
+          "判定"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`fail`",
+              "`enabled/2/1`"
+            ]
+          },
+          {
+            "cells": [
+              "`fail fail fail`",
+              "`failed/3/0`"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/lib/graphql-retry.sh"
+      ],
+      "covers": [
+        "query-pr",
+        "graphql-query"
+      ]
+    },
+    {
+      "id": "t-disable",
+      "suite": "sync-cases",
+      "name": "記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す",
+      "techniques": [
+        "state"
+      ],
+      "why": "予約が付いた後に 2 ファイル目が push されると、予約は外れず、必須チェックが通った時点でレビューなしに入る",
+      "given": "パスを `AGENTS.md` にし、`Bot`(`github-actions`)が付けた予約のある PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`disabled/1/1`。mutation は `disablePullRequestAutoMerge` と PR の id を含む",
+      "commit": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 197,
+        "end": 201,
+        "text": "workflow_actor='{ __typename: \"Bot\", login: \"github-actions\" }'\nperson_actor='{ __typename: \"User\", login: \"DIO0550\" }'\n\nreport disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by \"$workflow_actor\")\")\" \\\n  '記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "disable"
+      ]
+    },
+    {
+      "id": "t-person",
+      "suite": "sync-cases",
+      "name": "人が付けた auto-merge は、記録 PR の形でない PR でも外さない",
+      "techniques": [
+        "equivalence",
+        "boundary"
+      ],
+      "why": "人が普通の PR に付けた予約は人の判断なので残す。外すのは人以外が付けた予約だけ",
+      "given": "パスを `AGENTS.md` にし、`User`(`DIO0550`)が付けた予約のある PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`",
+      "commit": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 202,
+        "end": 203,
+        "text": "report skipped/1/0 \"$(verdict \"$(not_record_with_auto_merge_by \"$person_actor\")\")\" \\\n  '人が付けた auto-merge は、記録 PR の形でない PR でも外さない'"
+      },
+      "values": {
+        "columns": [
+          "予約を付けた主体(`enabledBy`)",
+          "判定(記録 PR の形でない PR)"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`User`",
+              "`skipped/1/0`"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`Bot`(`github-actions`)",
+              "`disabled/1/1`"
+            ]
+          },
+          {
+            "cells": [
+              "`Bot`(`dependabot`)",
+              "`disabled/1/1`"
+            ]
+          },
+          {
+            "cells": [
+              "`Mannequin`",
+              "`disabled/1/1`"
+            ]
+          },
+          {
+            "cells": [
+              "`null`",
+              "`disabled/1/1`"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "disable"
+      ]
+    },
+    {
+      "id": "t-workflow-kept",
+      "suite": "sync-cases",
+      "name": "このワークフローが付けた auto-merge でも、記録 PR の形のままなら外さない",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "記録 PR の synchronize でも走るので、形のままの PR から自分の予約を外してはいけない",
+      "given": "記録 PR の形で、`Bot`(`github-actions`)が付けた予約のある PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`",
+      "commit": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 206,
+        "end": 207,
+        "text": "report skipped/1/0 \"$(verdict \"$(auto_merge_enabled_by \"$workflow_actor\")\")\" \\\n  'このワークフローが付けた auto-merge でも、記録 PR の形のままなら外さない'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "judge-record"
+      ]
+    },
+    {
+      "id": "t-squash",
+      "suite": "sync-cases",
+      "name": "人が別のマージ方法で付けた auto-merge がある記録 PR には、有効化を重ねない",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "「既に予約あり」を MERGE に狭める実装は、人が SQUASH で付けた記録 PR に MERGE で付け直す。既存の行は MERGE だけで、これを通していた",
+      "given": "記録 PR の形で、`User` が `SQUASH` で付けた予約のある PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`",
+      "commit": "8876c20eb0d6b9f9538a7198524365c59270d256",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 214,
+        "end": 215,
+        "text": "report skipped/1/0 \"$(verdict \"$(auto_merge_enabled_by \"$person_actor\") | .autoMergeRequest.mergeMethod = \\\"SQUASH\\\"\")\" \\\n  '人が別のマージ方法で付けた auto-merge がある記録 PR には、有効化を重ねない'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "enable"
+      ]
+    },
+    {
+      "id": "t-mannequin",
+      "suite": "sync-cases",
+      "name": "人(User)以外の主体が付けた auto-merge は、Bot でなくても記録 PR の形でない PR からは外す",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "外す条件は「`User` 以外」。Bot と null の行しか無いと、Bot か null だけを外す実装が通っていた",
+      "given": "パスを `AGENTS.md` にし、`Mannequin` が付けた予約のある PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`disabled/1/1`",
+      "commit": "8876c20eb0d6b9f9538a7198524365c59270d256",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 216,
+        "end": 217,
+        "text": "report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by '{ __typename: \"Mannequin\", login: \"imported-user\" }')\")\" \\\n  '人(User)以外の主体が付けた auto-merge は、Bot でなくても記録 PR の形でない PR からは外す'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "disable"
+      ]
+    },
+    {
+      "id": "t-closing-newline",
+      "suite": "closing-cases",
+      "name": "パスの末尾に改行が付いたものは記録 PR ではない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "記録 PR の判定は閉じる Issue の検査の例外と共有している。全体一致にした効き目がこちらにも及ぶことを確かめる",
+      "given": "閉じる Issue が無く、パスの末尾に改行の付いた記録ファイル 1 つだけの PR",
+      "when": "閉じる Issue の検査を走らせる",
+      "then": "終了コード 1(記録 PR の例外にならない)",
+      "commit": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "excerpt": {
+        "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+        "start": 60,
+        "end": 70,
+        "emphasis": [
+          {
+            "start": 60,
+            "end": 60
+          },
+          {
+            "start": 70,
+            "end": 70
+          }
+        ],
+        "text": "record_trailing_newline='[{\"path\":\"harness/records/pr-1.md\\n\",\"changeType\":\"ADDED\"}]'\n\nrun_case 0 \"$no_issue\"  1 \"$record\"          '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'\nrun_case 0 \"$one_issue\" 1 \"$record\"          '記録 PR に閉じる Issue があっても落とさない'\nrun_case 1 \"$no_issue\"  2 \"$record\"          '1 件目が記録でも、2 ファイル以上あるなら閉じる Issue が要る'\nrun_case 0 \"$one_issue\" 2 \"$record\"          '記録以外を含んでも閉じる Issue があれば通る'\nrun_case 1 \"$no_issue\"  1 \"$record_modified\" '記録ファイルの変更だけの PR は記録 PR ではない'\nrun_case 1 \"$no_issue\"  1 \"$sibling_folder\"  'harness/records- で始まる別フォルダは記録 PR ではない'\nrun_case 1 \"$no_issue\"  1 \"$nested_path\"     'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'\nrun_case 1 \"$no_issue\"  1 \"$records_readme\"  'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'\nrun_case 1 \"$no_issue\"  1 \"$record_trailing_newline\" 'パスの末尾に改行が付いたものは記録 PR ではない'"
+      },
+      "targets": [
+        ".github/scripts/check-pr-closing-issue.sh",
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "closing-judge"
+      ]
+    },
+    {
+      "id": "t-after-merge",
+      "suite": "sync-cases",
+      "name": "マージ後の最初の記録 PR が、必須チェックの後にマージコミットで main に入る",
+      "techniques": [
+        "state"
+      ],
+      "why": "判定表は `gh` を差し替えるので、GitHub が本当に予約を受け付けてマージするかは見られない。`pull_request_target` のためこの PR 自身でも走らない",
+      "given": "この PR のマージ後に出た最初の記録 PR",
+      "when": "必須チェックが揃う",
+      "then": "`auto_merge.merge_method` が `merge` で、件名が `Merge pull request #N from …` になる",
+      "todo": true,
+      "targets": [
+        ".github/workflows/record-auto-merge.yml"
+      ],
+      "covers": [
+        "enable",
+        "auto-merge"
+      ]
+    },
+    {
+      "id": "t-actor-type",
+      "suite": "sync-cases",
+      "name": "人が付けた予約の主体は User、このワークフローが付けた予約の主体は Bot と返る",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "外す条件は「`User` = 人」という対応に乗っているが、この対応はまだ実物で確かめていない",
+      "given": "人が付けた予約と、このワークフローが付けた予約",
+      "when": "付け外しのジョブのログを見る",
+      "then": "付けた主体が `User` と `Bot` で出る",
+      "todo": true,
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "query-pr"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "記録 PR は、必須のチェックが通れば人を待たずに main へ入るようになった",
+    "lead": "使う人(記録 PR を出すセッションと、リポジトリの持ち主)から見て変わったのは、振り返りの記録だけを足す PR のマージを人がしなくてよくなったことと、記録以外が混ざった PR から自動マージの予約が外れることです。",
+    "changed": {
+      "before": [
+        {
+          "text": "記録 PR を出すと、チェックが通っても人がマージするまで開いたまま残っていた",
+          "message": "manual-merge"
+        }
+      ],
+      "after": [
+        {
+          "text": "記録 PR を出すと自動マージの予約が付き、必須の 2 つのチェックが通った時点でマージコミットで main に入る",
+          "message": "auto-merge"
+        },
+        {
+          "text": "必須のチェックが赤なら開いたまま残るので、直して push する"
+        },
+        {
+          "text": "必須でないチェックが赤でも、記録 PR はマージされる"
+        }
+      ],
+      "text": "記録 PR を出したセッションは、マージを人に頼まずに次の作業へ移れます。この仕組みは、取り込み後に出る最初の記録 PR から効きます。",
+      "specs": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "locator": "「Step 3: 記録の PR を出す」の、自動でマージされる項目と下書きにしない項目",
+          "text": "記録 PR は必須チェックが揃った時点で自動でマージされ、止まるのは必須チェックが赤のときだけで、予約の付け外しのジョブが赤なら人が予約を外す、と書き足した",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9",
+            "889289042eda2c41f11eb78bd21989f3967daee7",
+            "5b311850525e351f109ac35c8ecb2ce40510d932"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1570,
+          "text": "この変更の計画・却下した案・検証の採否を残した Issue"
+        },
+        {
+          "issue": 1572,
+          "text": "自動マージでは閉じたあとの後片付けが走らず、プレビューが残る件を分けた"
+        }
+      ],
+      "primers": [
+        "auto-merge",
+        "pull-request-target",
+        "sync-order"
+      ]
+    },
+    "tables": [
+      {
+        "label": "PR の形と、付いている自動マージの予約ごとの結果",
+        "gist": "結果を決めるのは、PR が記録 PR の形かと、誰が予約を付けたかの 2 つ。",
+        "text": "変わったのは、記録 PR に予約が無いときと、記録でない PR に人以外の予約があるときの 2 マスです。ほかのマスは、巻き込まれて変わっていないことを確かめています。",
+        "rowHeads": [
+          {
+            "id": "record",
+            "label": "記録 PR の形",
+            "note": "記録ファイルを 1 つ新しく足しただけ"
+          },
+          {
+            "id": "not-record",
+            "label": "記録 PR の形でない",
+            "note": "2 ファイル以上・書き換え・記録の置き場の外"
+          },
+          {
+            "id": "fork",
+            "label": "フォークから出た PR"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "none",
+            "label": "予約なし"
+          },
+          {
+            "id": "by-person",
+            "label": "人が予約した"
+          },
+          {
+            "id": "by-other",
+            "label": "人以外が予約した"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "record",
+            "columnHead": "none",
+            "result": "マージコミットの予約が付き、必須チェックの後に入る",
+            "was": "何も付かず、人のマージを待つ",
+            "tests": [
+              "t-enable",
+              "t-retry"
+            ]
+          },
+          {
+            "rowHead": "record",
+            "columnHead": "by-person",
+            "result": "そのまま。方法が違っても重ねて付けない",
+            "tests": [
+              "t-squash"
+            ]
+          },
+          {
+            "rowHead": "record",
+            "columnHead": "by-other",
+            "result": "そのまま。外さない",
+            "tests": [
+              "t-workflow-kept"
+            ]
+          },
+          {
+            "rowHead": "not-record",
+            "columnHead": "none",
+            "result": "何もしない",
+            "tests": [
+              "t-two-files",
+              "t-trailing"
+            ]
+          },
+          {
+            "rowHead": "not-record",
+            "columnHead": "by-person",
+            "result": "外さない。人の判断を残す",
+            "tests": [
+              "t-person"
+            ]
+          },
+          {
+            "rowHead": "not-record",
+            "columnHead": "by-other",
+            "result": "予約を外し、人のマージ待ちに戻す",
+            "was": "予約が残り、必須チェックが通るとレビューなしで入る",
+            "note": "ボット・取り込んだ利用者・消えた利用者を含む",
+            "tests": [
+              "t-disable",
+              "t-mannequin"
+            ]
+          },
+          {
+            "rowHead": "fork",
+            "columnHead": "none",
+            "result": "何もしない",
+            "tests": [
+              "t-fork"
+            ]
+          },
+          {
+            "rowHead": "fork",
+            "columnHead": "by-person",
+            "result": "何もしない"
+          },
+          {
+            "rowHead": "fork",
+            "columnHead": "by-other",
+            "result": "何もしない。外しもしない"
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "予約の付け外しが拒まれたとき",
+        "before": [],
+        "after": [
+          {
+            "text": "付けるのも外すのも 1 回だけ試し、拒まれたら付け外しのジョブが赤になる",
+            "message": "enable"
+          },
+          {
+            "text": "このジョブは必須ではないのでマージは止まらない。予約が残っていれば人が外す"
+          }
+        ],
+        "text": "重ねて試したときの振る舞いを確かめていないので、1 回で止めて人の手に戻します。",
+        "tests": [
+          "t-enable-rejected"
+        ],
+        "primers": [
+          "sync-order"
+        ]
+      },
+      {
+        "label": "記録 PR を下書きで出したとき",
+        "before": [],
+        "after": [
+          {
+            "text": "下書きを解除しただけでは予約の付け外しは走らないので、記録 PR は下書きにしない"
+          }
+        ],
+        "text": "手順の決まりで、仕組みでは止めていません。"
+      }
+    ],
+    "kept": [
+      {
+        "text": "記録でない PR は、これまでどおり人がレビューしてマージする",
+        "tests": [
+          "t-person",
+          "t-two-files"
+        ]
+      },
+      {
+        "text": "記録 PR は、閉じる課題が無くても閉じる課題の検査を通る(記録ファイルのパスに改行が混ざったものは除く)",
+        "tests": [
+          "t-closing-newline"
+        ]
+      },
+      {
+        "text": "同じ課題を閉じる他の PR の検査の結果は変わらない"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "AGENTS.md",
+        "locator": "「着手した Issue は、その回で閉じる」の記録 PR の例外",
+        "text": "記録 PR だけは閉じる課題を持たなくてよい、という例外は変えていない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "pull-request-target",
+      "category": "GitHub Actions · トリガー",
+      "label": "`pull_request_target`",
+      "gist": "[[ワークフロー|workflow]]を PR の出来事で起こすトリガーの 1 つで、PR 側ではなく[[取り込み先のブランチ|base-branch]]にある定義とコードで走る。PR を出した人が書き換えた判定に、その PR 自身を裁かせないために使う。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "似たトリガーの `pull_request` は、PR のブランチの中にあるワークフロー定義とスクリプトで走る。`pull_request_target` は取り込み先のブランチの定義で走り、[[`GITHUB_TOKEN`|github-token]]に書き込み権限を持たせられる。そのため、PR の中で書いたワークフローやスクリプトの変更はその PR では動かず、マージした後の PR から効く。"
+        },
+        {
+          "kind": "declaration",
+          "code": "on:\n  pull_request_target:\n    types: [opened, synchronize, reopened]\n    branches: [main]"
+        },
+        {
+          "kind": "caution",
+          "text": "PR のブランチを checkout して実行すると、書き込み権限のトークンのまま PR の中のコードが走る([[pwn request|pwn-request]])。このワークフローは `actions/checkout` に `ref` を渡さず main を取り、PR からは番号だけを受け取る。"
+        },
+        {
+          "kind": "memo",
+          "text": "[[フォーク|fork]]から出た PR にも書き込み権限で走るので、フォークを除く判定をスクリプトの側に置いている。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 24,
+            "end": 28
+          },
+          "text": "main 向けの opened / synchronize / reopened だけを受ける",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 46,
+            "end": 50
+          },
+          "text": "checkout は `ref` を指定せず main を取る",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 46,
+            "end": 51
+          },
+          "text": "フォークから出た PR を除く",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "auto-merge",
+        "sync-order"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "auto-merge",
+      "category": "GitHub · PR",
+      "label": "auto-merge",
+      "gist": "PR に「マージできる条件が揃ったらマージする」という予約を付ける GitHub の機能。[[必須チェック|required-check]]が揃うまでは GitHub が待ち、揃った時点で指定した方法(ここでは[[マージコミット|merge-commit]])でマージする。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "予約は [[GraphQL|graphql]] の [[mutation|mutation]] `enablePullRequestAutoMerge` で付け、`disablePullRequestAutoMerge` で外す。すぐにマージできる PR(必須チェックが無い等)には予約を付けられない。`gh pr merge --auto` は状態が CLEAN(すぐマージできる)ならその場でマージしてしまうので、この PR は mutation を直接呼ぶ。"
+        },
+        {
+          "kind": "declaration",
+          "code": "enablePullRequestAutoMerge(input: {\n  pullRequestId: ID!\n  mergeMethod: PullRequestMergeMethod\n  expectedHeadOid: GitObjectID\n  …\n})"
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "pullRequestId",
+              "type": "ID!",
+              "text": "予約を付ける PR の id(問い合わせで取った `id`)"
+            },
+            {
+              "name": "mergeMethod",
+              "type": "PullRequestMergeMethod",
+              "text": "`MERGE`・`SQUASH`・`REBASE` のどれでマージするか。この PR は main の履歴に揃えて `MERGE`"
+            },
+            {
+              "name": "expectedHeadOid",
+              "type": "GitObjectID",
+              "text": "判定に使った[[head の oid|head-oid]]。付ける時点の head と違えば拒まれる見込み",
+              "note": "不一致の扱いは未実測"
+            }
+          ]
+        },
+        {
+          "kind": "caution",
+          "text": "書き込み権限を持たない人が push したときは GitHub が予約を外すが、書き込み権限を持つ push では外れない。記録 PR に 2 ファイル目を足しても予約が残るので、このワークフローが形の崩れを見て外す。"
+        },
+        {
+          "kind": "memo",
+          "text": "予約を付けるワークフロー自身は必須チェックにしていない。ジョブが赤でもマージは止まらない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 98,
+            "end": 106
+          },
+          "text": "`MERGE` と問い合わせた head で予約を付ける",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 73,
+            "end": 80
+          },
+          "text": "記録 PR の形でない PR から予約を外す",
+          "shas": [
+            "889289042eda2c41f11eb78bd21989f3967daee7"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "graphql-typename",
+        "sync-order"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "graphql-typename",
+      "category": "GraphQL · 問い合わせ",
+      "label": "`__typename`",
+      "gist": "[[GraphQL|graphql]] の問い合わせで、返ってきた値の型の名前を返してもらう特別な項目。1 つの欄に何種類かの型が入りうるときに、値を型で見分けるために使う。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "予約を付けた主体 `enabledBy` は、`User`(人)・`Bot`・`Mannequin`(移行で取り込んだ利用者の代わり)などが入りうる[[インターフェース型|interface]]の欄で、`enabledBy { __typename login }` と書くと型の名前と login の両方が返る。型の上では `enabledBy` 自体が null のこともある。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/sync-record-auto-merge.sh",
+            "start": 55,
+            "end": 64,
+            "emphasis": [
+              {
+                "start": 63,
+                "end": 63
+              }
+            ],
+            "text": "# auto-merge があり、付けた主体が人(`User`)でないか。\n#\n# 付けた主体は login ではなく型で見る。login の値に頼らずに済み、付けた主体が消えて `enabledBy` が\n# null になった auto-merge も外す側に入る。\n#\n# $1 問い合わせ結果の JSON\nhas_auto_merge_enabled_by_non_user() {\n  [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest\n              | . != null and .enabledBy.__typename != \"User\"' <<<\"$1\")\" = true ]\n}"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "jq では null の項目をさらに辿っても null になる。`.enabledBy.__typename != \"User\"` は `enabledBy` が null でも真になるので、主体の消えた予約も外す側に入る。"
+        },
+        {
+          "kind": "history",
+          "text": "当初は `login == \"github-actions\"` で見ていた。ボットの login がこの形で返るかを実測できず、外れると予約が残る向きだったので、型の判定に替えた。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 40,
+            "end": 40
+          },
+          "text": "予約の方法と、付けた主体の型と login を問い合わせる",
+          "shas": [
+            "5b311850525e351f109ac35c8ecb2ce40510d932"
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 61,
+            "end": 64
+          },
+          "text": "付けた主体の型が `User` でない予約か",
+          "shas": [
+            "5b311850525e351f109ac35c8ecb2ce40510d932"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "auto-merge"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "jq-anchors",
+      "category": "jq · 正規表現",
+      "label": "jq の `test` と `\\A`・`\\z`",
+      "gist": "jq の `test(\"…\")` は、文字列が[[正規表現|regex]]に当たるかを真偽で返す。文字列全体の先頭と終わりだけに当てたいときは、`^`・`$` ではなく `\\A`・`\\z` を使う。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "jq 1.7 で試すと、`$` は文字列の終わりだけでなく、末尾の改行の手前にも当たった。`\\z` は文字列の本当の終わりにしか当たらない。jq の文字列の中ではバックスラッシュを `\\\\A` のように 2 重に書く。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/lib/record-pull-request.sh",
+            "start": 19,
+            "end": 33,
+            "emphasis": [
+              {
+                "start": 30,
+                "end": 30
+              }
+            ],
+            "text": "# 記録 PR かどうか。\n#\n# パスは `\\A`〜`\\z` で全体に当てる。`^`〜`$` だと jq では末尾に改行が付いたパスも通る。\n#\n# $1 `record_pull_request_files_selection` を含めて問い合わせた結果の JSON\nis_record_pull_request() {\n  local verdict\n  verdict=\"$(\n    jq -r '.data.repository.pullRequest.files\n           | .totalCount == 1\n             and .nodes[0].changeType == \"ADDED\"\n             and (.nodes[0].path | test(\"\\\\Aharness/records/pr-[0-9]+\\\\.md\\\\z\"))' <<<\"$1\"\n  )\"\n  [ \"$verdict\" = \"true\" ]\n}"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "`^` は jq 1.7 では文字列の先頭にだけ当たり、途中の改行の後には当たらなかった。改行付きのパスを通していたのは `$` の側。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "lineRange": {
+            "start": 30,
+            "end": 30
+          },
+          "text": "記録ファイルのパスを全体一致で当てる",
+          "shas": [
+            "889289042eda2c41f11eb78bd21989f3967daee7"
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "lineRange": {
+            "start": 208,
+            "end": 209
+          },
+          "text": "末尾に改行の付いたパスの行",
+          "shas": [
+            "889289042eda2c41f11eb78bd21989f3967daee7"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "record-shape"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "bash-source",
+      "category": "bash · 組み込みコマンド",
+      "label": "`.`(`source`)",
+      "gist": "別のファイルに書いたシェルの関数や変数を、今のシェルへ読み込む[[組み込みコマンド|builtin]]。`. <ファイル>` と `source <ファイル>` は同じ働きをする。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "読み込んだ時点から関数が使えるようになる。関数の本体の中に書くと、その関数が呼ばれたときに初めて読む。ファイルが無ければ失敗の終了コードを返すので、`|| exit 1` や `|| return 1` で止める。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/check-duplicate-issue-pr.sh",
+            "start": 43,
+            "end": 47,
+            "text": "# lib は問い合わせる経路でだけ読む。判定表には、このスクリプトだけを写して結果ファイルを渡し、\n# 共通スクリプトが隣に無いときの exit 127 を見るケースがある。先頭で読むと lib の欠落で先に落ちる。\nfetch() {\n  . \"$(dirname \"$0\")/lib/graphql-retry.sh\" || return 1\n  query_graphql_with_retry 5 \\"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "`check-duplicate-issue-pr.sh` は lib を `fetch` の中で読む。判定表には、このスクリプトだけを写して結果ファイルを渡し、隣に共通スクリプトが無いときの終了コード 127 を見るケースがあり、先頭で読むと lib の欠落で先に落ちるため。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 26,
+            "end": 27
+          },
+          "text": "lib 2 本を先頭で読む",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "lineRange": {
+            "start": 27,
+            "end": 28
+          },
+          "text": "lib 2 本を先頭で読む",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "lineRange": {
+            "start": 45,
+            "end": 46
+          },
+          "text": "lib を `fetch` の中で読む",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "graphql-retry"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "record-shape",
+      "category": "harness · 記録 PR",
+      "label": "記録 PR の形",
+      "gist": "記録 PR は `harness/records/pr-<番号>.md` を新しく 1 つ足すだけの PR。その判定は `lib/record-pull-request.sh` の 1 か所が持ち、閉じる Issue の検査の例外と、auto-merge の付け外しの両方が使う。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "spec",
+          "text": "`harness-record` スキルの Step 3 は、差分を `harness/records/` の新規 1 ファイルだけにすると決めている。判定はこの形を、件数・変更の種類・[[正規表現|regex]]で確かめる。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/lib/record-pull-request.sh",
+            "start": 17,
+            "end": 33,
+            "text": "record_pull_request_files_selection='files(first: 1) { totalCount nodes { path changeType } }'\n\n# 記録 PR かどうか。\n#\n# パスは `\\A`〜`\\z` で全体に当てる。`^`〜`$` だと jq では末尾に改行が付いたパスも通る。\n#\n# $1 `record_pull_request_files_selection` を含めて問い合わせた結果の JSON\nis_record_pull_request() {\n  local verdict\n  verdict=\"$(\n    jq -r '.data.repository.pullRequest.files\n           | .totalCount == 1\n             and .nodes[0].changeType == \"ADDED\"\n             and (.nodes[0].path | test(\"\\\\Aharness/records/pr-[0-9]+\\\\.md\\\\z\"))' <<<\"$1\"\n  )\"\n  [ \"$verdict\" = \"true\" ]\n}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "形を変えるときは lib の判定だけを直す。直すと、閉じる Issue を持たなくてよい PR の例外と、auto-merge を付ける対象が両方変わる。"
+        },
+        {
+          "kind": "history",
+          "text": "以前は `check-pr-closing-issue.sh` の中に判定があり、パスを `^…$` で当てていた。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "lineRange": {
+            "start": 17,
+            "end": 33
+          },
+          "text": "クエリの断片と判定",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9",
+            "889289042eda2c41f11eb78bd21989f3967daee7"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "lineRange": {
+            "start": 101,
+            "end": 104
+          },
+          "text": "記録 PR なら閉じる Issue の検査の対象外にする",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9",
+            "889289042eda2c41f11eb78bd21989f3967daee7"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "jq-anchors"
+      ],
+      "tests": [
+        "t-two-files",
+        "t-trailing",
+        "t-closing-newline"
+      ],
+      "flows": [
+        "record-pr",
+        "closing-check"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "sync-order",
+      "category": "harness · auto-merge",
+      "label": "付け外しの判定順",
+      "gist": "付け外しは、PR を問い合わせたあと、フォークか → 記録 PR の形か → 予約の有無と付けた主体、の順に 1 つずつ抜ける。mutation はどれも 1 回だけ試す。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "記録 PR の形なら、予約が無いときだけ `MERGE` と問い合わせた head で付ける(予約があれば、方法が違っても重ねない)。形でなければ、付けた主体の型が `User` でない予約だけを外し、人が付けた予約は残す。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/sync-record-auto-merge.sh",
+            "start": 46,
+            "end": 91,
+            "emphasis": [
+              {
+                "start": 48,
+                "end": 51
+              },
+              {
+                "start": 68,
+                "end": 68
+              },
+              {
+                "start": 88,
+                "end": 91
+              }
+            ],
+            "text": "# **フォークから出た PR を除くのは安全上必須。** `pull_request_target` はフォークの PR にも書き込み権限の\n# トークンで走るので、除かないと外部の人が出した記録形の PR が人の目を通らずに main へ入る。\nif [ \"$(jq -r '.data.repository.pullRequest.isCrossRepository' <<<\"$result\")\" = true ]; then\n  echo \"フォークから出た PR のため対象外\"\n  exit 0\nfi\n\npull_request_id=\"$(jq -r '.data.repository.pullRequest.id' <<<\"$result\")\"\n\n# auto-merge があり、付けた主体が人(`User`)でないか。\n#\n# 付けた主体は login ではなく型で見る。login の値に頼らずに済み、付けた主体が消えて `enabledBy` が\n# null になった auto-merge も外す側に入る。\n#\n# $1 問い合わせ結果の JSON\nhas_auto_merge_enabled_by_non_user() {\n  [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest\n              | . != null and .enabledBy.__typename != \"User\"' <<<\"$1\")\" = true ]\n}\n\n# 記録 PR の形でない PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。\n# 解除も 1 回だけ試す(重ねたときの振る舞いを確かめていないのは、下の有効化と同じ)。\nif ! is_record_pull_request \"$result\"; then\n  jq -r '.data.repository.pullRequest.autoMergeRequest\n         | if . == null then \"auto-merge なし\"\n           else \"auto-merge を付けた主体: \\(.enabledBy.__typename // \"null\") \\(.enabledBy.login // \"null\")\" end' <<<\"$result\"\n  if has_auto_merge_enabled_by_non_user \"$result\"; then\n    gh api graphql \\\n      -f id=\"$pull_request_id\" \\\n      -f query='\n        mutation($id: ID!) {\n          disablePullRequestAutoMerge(input: {pullRequestId: $id}) {\n            pullRequest { number }\n          }\n        }' >/dev/null\n    echo \"記録 PR の形でないため、人以外が付けた auto-merge を外した\"\n    exit 0\n  fi\n  echo \"記録 PR の形でないため対象外\"\n  exit 0\nfi\n\nif [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest != null' <<<\"$result\")\" = true ]; then\n  echo \"auto-merge が既に有効なため何もしない\"\n  exit 0\nfi"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "mutation は再試行しない。重ねたときの振る舞いを確かめていないため。拒まれたらジョブを赤にし、人の手に戻す。"
+        },
+        {
+          "kind": "caution",
+          "text": "このジョブは[[必須チェック|required-check]]ではないので、赤でもマージは止まらない。予約が残っていれば人が外す(`harness-record` の Step 3)。"
+        },
+        {
+          "kind": "history",
+          "text": "最初は有効化だけをする `enable-record-auto-merge.sh` で、解除を足したあと `sync-record-auto-merge.sh` に改名した。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 46,
+            "end": 107
+          },
+          "text": "フォーク → 形 → 付け外しの分岐",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9",
+            "889289042eda2c41f11eb78bd21989f3967daee7",
+            "5b311850525e351f109ac35c8ecb2ce40510d932"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "auto-merge",
+        "graphql-typename",
+        "cases-table"
+      ],
+      "tests": [
+        "t-enable",
+        "t-fork",
+        "t-disable",
+        "t-person",
+        "t-squash",
+        "t-mannequin",
+        "t-enable-rejected",
+        "t-after-merge"
+      ],
+      "flows": [
+        "record-pr",
+        "second-file",
+        "ordinary-pr"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "cases-table",
+      "category": "harness · 判定表",
+      "label": "付け外しの判定表",
+      "gist": "`gh` を差し替えて `sync-record-auto-merge.sh` を走らせ、判定を `<結果>/<問い合わせ回数>/<mutation 回数>` の 1 語にして期待と突き合わせる表。pre-push と CI の `rules-check` の両方で走る。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化か解除として 1 行ずつ残し、含まない呼び出しを問い合わせとして数える。結果は `failed`・`skipped`・`enabled`・`disabled`・`enabled-other` の 5 つで、`enabled` になるのは mutation 名・`mergeMethod: MERGE`・`expectedHeadOid: $head`・PR の id・head の 5 つをどの行も含むときだけ。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+            "start": 134,
+            "end": 156,
+            "text": "# 終了コードと mutation の呼び出しから、結果(冒頭の表の 5 つ)を出す。\n#\n# $1 スクリプトの終了コード\n# $2 mutation(有効化・解除)の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)\noutcome() {\n  if [ \"$1\" != 0 ]; then\n    echo failed\n    return 0\n  fi\n  if [ \"$(count_lines \"$2\")\" = 0 ]; then\n    echo skipped\n    return 0\n  fi\n  if all_mutations_disable_queried_pull_request \"$2\"; then\n    echo disabled\n    return 0\n  fi\n  if ! all_mutations_enable_queried_head_by_merge \"$2\"; then\n    echo enabled-other\n    return 0\n  fi\n  echo enabled\n}"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "表はクエリ本体を読まないので、問い合わせから項目を外しても落ちない。クエリの誤りはマージ後の実物でしか分からない。"
+        },
+        {
+          "kind": "memo",
+          "text": "`report <期待> <判定> <テスト名>` と最後の `exit \"$cases_failed\"` は、判定表に共通の `.claude/hooks/lib/cases-report.sh` が持つ。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "lineRange": {
+            "start": 11,
+            "end": 19
+          },
+          "text": "結果 5 つの表",
+          "shas": [
+            "300c0e97cffab753931e5841a30a8505163cdfb8",
+            "889289042eda2c41f11eb78bd21989f3967daee7"
+          ]
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "lineRange": {
+            "start": 128,
+            "end": 128
+          },
+          "text": "push 前に走らせる",
+          "shas": [
+            "300c0e97cffab753931e5841a30a8505163cdfb8",
+            "5b311850525e351f109ac35c8ecb2ce40510d932"
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "lineRange": {
+            "start": 270,
+            "end": 272
+          },
+          "text": "CI の `rules-check` で走らせる",
+          "shas": [
+            "300c0e97cffab753931e5841a30a8505163cdfb8",
+            "5b311850525e351f109ac35c8ecb2ce40510d932"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "sync-order"
+      ],
+      "tests": [
+        "t-retry",
+        "t-squash",
+        "t-mannequin"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "graphql-retry",
+      "category": "harness · 共通部品",
+      "label": "問い合わせの再試行",
+      "gist": "`gh api graphql` を間を空けて 3 回まで試す共通の関数。閉じる Issue の検査・同じ Issue を閉じる他の PR の検査・付け外しの 3 本が使う。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/lib/graphql-retry.sh",
+            "start": 12,
+            "end": 30,
+            "text": "# 問い合わせ結果の JSON を標準出力へ出す。n 回目の失敗の後に n × 待ちの単位(秒)待つ。\n#\n# $1 待ちの単位(秒)。判定表は 0 を渡して待ちを消す\n# $2 以降 `gh api graphql` へそのまま渡す引数\n# @returns 3 回とも失敗したら 1\nquery_graphql_with_retry() {\n  local wait_unit=\"$1\" attempt response\n  shift\n  for attempt in 1 2 3; do\n    if response=\"$(gh api graphql \"$@\")\"; then\n      printf '%s' \"$response\"\n      return 0\n    fi\n    [ \"$attempt\" = 3 ] && break\n    printf '問い合わせに失敗した(%s 回目)。待って再試行する\\n' \"$attempt\" >&2\n    sleep $((attempt * wait_unit))\n  done\n  return 1\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "n 回目の失敗の後に n × 待ちの単位(秒)待つ。判定表は単位に 0 を渡して待ちを消す。"
+        },
+        {
+          "kind": "rule",
+          "text": "失敗の種類では分けない。再試行で変わらない権限エラーも結局失敗になり、分けても結果が変わらない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "lineRange": {
+            "start": 17,
+            "end": 30
+          },
+          "text": "3 回までの再試行",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "lineRange": {
+            "start": 33,
+            "end": 34
+          },
+          "text": "閉じる Issue の検査が呼ぶ",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "lineRange": {
+            "start": 45,
+            "end": 47
+          },
+          "text": "重複検査が呼ぶ",
+          "shas": [
+            "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "bash-source"
+      ],
+      "tests": [
+        "t-retry"
+      ],
+      "flows": [
+        "closing-check"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "workflow",
+      "label": "ワークフロー",
+      "text": "`.github/workflows/` に置く YAML で、イベントを受けて GitHub Actions が走らせるジョブの集まり。"
+    },
+    {
+      "id": "base-branch",
+      "label": "取り込み先のブランチ",
+      "text": "PR の変更を取り込む側のブランチ。このリポジトリでは `main`。"
+    },
+    {
+      "id": "github-token",
+      "label": "GITHUB_TOKEN",
+      "text": "ワークフローの実行ごとに GitHub が発行するトークン。`permissions:` で与えた範囲の書き込みができる。これで起こした出来事は、原則としてほかのワークフローを起こさない。"
+    },
+    {
+      "id": "pwn-request",
+      "label": "pwn request",
+      "text": "書き込み権限で走るワークフローが PR の中のコードを checkout して実行し、PR を出した人にその権限を使われてしまう攻撃の通称。"
+    },
+    {
+      "id": "fork",
+      "label": "フォーク",
+      "text": "他人のリポジトリを自分のアカウントへ写したもの。フォークのブランチから元のリポジトリへ PR を出せる。"
+    },
+    {
+      "id": "required-check",
+      "label": "必須チェック",
+      "text": "ブランチのルールセットで、マージ前に成功していなければならないと登録したチェック。ジョブの名前で登録する。"
+    },
+    {
+      "id": "merge-commit",
+      "label": "マージコミット",
+      "text": "2 つの履歴を合わせる、親を 2 つ持つコミット。GitHub では件名が `Merge pull request #N from …` になる。"
+    },
+    {
+      "id": "graphql",
+      "label": "GraphQL",
+      "text": "欲しい項目を問い合わせ文で指定して取り出す API の形式。GitHub は REST の API と並べて提供している。"
+    },
+    {
+      "id": "mutation",
+      "label": "mutation",
+      "text": "GraphQL で、データを読むのではなく書き換える問い合わせ。`mutation(…) { 操作名(input: {…}) { … } }` の形で書く。"
+    },
+    {
+      "id": "head-oid",
+      "label": "head の oid",
+      "text": "PR のブランチの先頭のコミットのハッシュ。GraphQL では `headRefOid` で取る。"
+    },
+    {
+      "id": "interface",
+      "label": "インターフェース型",
+      "text": "GraphQL で、複数の型が共通に持つ項目を定めた型。その型の欄には、それを満たすどの型の値も入りうる。"
+    },
+    {
+      "id": "regex",
+      "label": "正規表現",
+      "text": "文字列の並びの規則を書く小さな言語。たとえば `[0-9]+` は数字 1 文字以上の並びに当たる。"
+    },
+    {
+      "id": "builtin",
+      "label": "組み込みコマンド",
+      "text": "シェル自身が持つコマンド。別のプログラムを起動せず、今のシェルの変数や関数を直接変えられる。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "why-target",
+      "kind": "choice",
+      "title": "ワークフローの起動のしかた",
+      "prompt": "記録 PR の付け外しのワークフローを `pull_request` ではなく `pull_request_target` で走らせる一番の理由はどれですか。",
+      "options": [
+        "PR が書き換えた判定のスクリプトで、その PR 自身を記録 PR と判定させないため",
+        "フォークから出た PR にも予約を付けるため",
+        "このワークフローを必須チェックとして登録するため",
+        "PR のブランチを checkout して判定表を走らせるため"
+      ],
+      "answer": 1,
+      "why": "`pull_request` は PR のブランチの中のスクリプトで走るので、PR が判定を書き換えられる。`pull_request_target` は main の定義で走る。フォークはむしろ除いており、PR のブランチは checkout しない。このジョブは必須チェックにしていない。",
+      "go": [
+        {
+          "kind": "message",
+          "id": "trigger"
+        },
+        {
+          "kind": "file",
+          "path": ".github/workflows/record-auto-merge.yml"
+        }
+      ]
+    },
+    {
+      "id": "person-kept",
+      "kind": "yesno",
+      "title": "人が付けた予約",
+      "prompt": "記録 PR の形でない PR に人(`User`)が付けた auto-merge も、このワークフローは外す。",
+      "holds": false,
+      "why": "外すのは付けた主体の型が `User` でない予約だけ。人が普通の PR に付けた予約は人の判断なので残す。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "has-non-user"
+        }
+      ]
+    },
+    {
+      "id": "judge-order",
+      "kind": "order",
+      "title": "付け外しの判定順",
+      "prompt": "付け外しのスクリプトが、PR を受け取ってから予約を付ける・外すまでの順に並べてください。",
+      "items": [
+        "PR を問い合わせる(5xx なら 3 回まで)",
+        "フォークから出た PR なら何もせず終える",
+        "記録 PR の形かを判定する",
+        "形なら予約が無いときだけ付け、形でなければ人以外の予約を外す"
+      ],
+      "why": "フォークの除外を先に置くのは安全のため。形の判定の後で、形なら有効化、形でなければ解除の判定に分かれる。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "record-pr"
+        },
+        {
+          "kind": "callBox",
+          "id": "sync-script"
+        }
+      ]
+    },
+    {
+      "id": "typename-reason",
+      "kind": "choice",
+      "title": "外す判定の拠り所",
+      "prompt": "予約を外すかを `enabledBy.login == \"github-actions\"` ではなく `__typename != \"User\"` で決めた理由はどれですか。",
+      "options": [
+        "login の値は実測できず、外れると予約が残るが、型なら外れても外し過ぎる側に倒れるから",
+        "型で問い合わせる方が速いから",
+        "login は人にしか付かないから",
+        "GitHub が login の問い合わせを許していないから"
+      ],
+      "answer": 1,
+      "why": "login の表記が外れていると、記録でない PR の予約が緑のまま残る。型で見れば、外れたときに起きるのは人のマージ待ちに戻ることだけで、主体の消えた null も外す側に入る。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "has-non-user"
+        },
+        {
+          "kind": "stepChange",
+          "flow": "second-file",
+          "stepChange": 7
+        }
+      ]
+    },
+    {
+      "id": "red-job",
+      "kind": "yesno",
+      "title": "付け外しのジョブが赤のとき",
+      "prompt": "付け外しのジョブが赤になれば、GitHub は記録 PR のマージを止める。",
+      "holds": false,
+      "why": "このジョブは必須チェックではないので、赤でもマージは止まらない。予約が残っていれば、`harness-record` の Step 3 に従って人が外す。",
+      "go": [
+        {
+          "kind": "module",
+          "path": ".github/workflows/frontend.yml"
+        }
+      ]
+    },
+    {
+      "id": "reviewer-hole",
+      "kind": "choice",
+      "title": "判定表の穴",
+      "prompt": "test-reviewer の実測で見つかり、最後のコミットが行を足して塞いだ穴はどれですか。",
+      "options": [
+        "既存の予約がすべて MERGE の行しかなく、MERGE だけを既存と見なす実装が通っていた",
+        "問い合わせのクエリから項目を外しても落ちなかった",
+        "記録ファイルのパスをログに出す値を見ていなかった",
+        "フォークの PR を除く判定を消しても落ちなかった"
+      ],
+      "answer": 1,
+      "why": "人が SQUASH で付けた予約の行を足して塞いだ(もう 1 つは Mannequin の行)。クエリ本体は表の仕組み上覆えず、ログのパスはログ専用なので見送った。フォークの除外は最初から行がある。",
+      "go": [
+        {
+          "kind": "module",
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh"
+        }
+      ]
+    }
+  ]
+}
