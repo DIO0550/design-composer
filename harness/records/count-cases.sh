@@ -853,4 +853,35 @@ write_finding 2 comment-alpha "レビュー（alpha-reviewer）"
 report "1 本 1 件 最後=pr-2 以降=8 1.0 件/本" "$(reviewer_row alpha-reviewer)" \
   '`--shrink` 節 3-1 は `### ` をまたいだ未完の分類と孤立した出どころを数えない'
 
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+append_line 10 '- 分類: なし'
+append_line 10 '- 出どころ: `レビュー（人）`'
+report "naming" "$(tag_set)" \
+  'バッククォート無しの分類行は出どころが続いていても数えない'
+
+build_tree 0 0
+write_finding 10 comment-alpha "レビュー（人）"
+write_intervention 10 naming hook
+append_line 10 '- 採否: `不採用`'
+write_finding 20 comment-alpha "レビュー（人）"
+report "pr-10/pr-20" "$(listed_column comment 番号)" \
+  '`--list` でも別分類の対策済をまたいだ孤立採否は直前の指摘を除外しない'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+write_finding 10 comment-alpha "レビュー（人）"
+append_line 10 '- 内容: 本文中の ## 見出し と ### 小見出し と - 分類: なし と - 対策済: `comment` を引用'
+append_line 10 '- 採否: `不採用`'
+report "除外" "$(comment_counted_with_control)" \
+  '行中に境界記号を含む本文の後ろにある外部 `不採用` は除外する'
+
+build_tree 0 0
+write_finding 10 naming-a "レビュー（人）"
+append_line 10 '- 分類: `comment-alpha`'
+append_line 10 '- 出どころ: `レビュー（plan-reviewer）`'
+append_line 10 '- 出どころ: `レビュー（人）`'
+report "内部" "$(comment_counted_with_control)" \
+  '同じ指摘に出どころが 2 行あり先頭が内部なら内部に数える'
+
 exit "$cases_failed"
