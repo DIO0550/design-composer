@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1580,
+      "title": "✨ [New Feature]: #1571 ハーネス記録に採否・対象・すり抜けを追加し count.sh で除外"
+    },
+    {
       "pr": 1579,
       "title": "✨ [New Feature]: #1570 記録 PR に auto-merge を付け、人のマージを不要にする"
     },
