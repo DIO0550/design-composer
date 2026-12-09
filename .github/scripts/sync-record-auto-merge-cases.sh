@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# `enable-record-auto-merge.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON と失敗のさせ方を
+# `sync-record-auto-merge.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON と失敗のさせ方を
 # 置いて走らせ、終了コードと `gh` の呼ばれ方が期待どおりかを 1 コマンドで確かめる。
 #
-# 使い方: bash .github/scripts/enable-record-auto-merge-cases.sh
+# 使い方: bash .github/scripts/sync-record-auto-merge-cases.sh
 # 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。
 #
 # 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。
@@ -30,7 +30,7 @@ set -uo pipefail
 
 scripts_dir="$(cd "$(dirname "$0")" && pwd)"
 repo_root="$(cd "$scripts_dir/../.." && pwd)"
-script="$scripts_dir/enable-record-auto-merge.sh"
+script="$scripts_dir/sync-record-auto-merge.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -39,8 +39,8 @@ source "$repo_root/.claude/hooks/lib/cases-report.sh"
 pull_request_id=PR_kwDOtest1570
 head_oid=1570aaaa0000000000000000000000000000beef
 
-# 同じリポジトリのブランチから出た、auto-merge がまだ無い記録 PR(`harness/records/pr-<番号>.md` の
-# 新規 1 ファイルだけ)の問い合わせ結果。各ケースはここから 1 か所だけ変える。
+# 同じリポジトリのブランチから出た、auto-merge がまだ無い記録 PR(形は `lib/record-pull-request.sh`)の
+# 問い合わせ結果。各ケースはここから 1 か所だけ変える。
 record_pull_request="$(
   jq -nc --arg id "$pull_request_id" --arg head "$head_oid" '{
     data: { repository: { pullRequest: {
@@ -90,24 +90,32 @@ count_lines() {
   grep -c '' "$1"
 }
 
-# 残した有効化の呼び出しがどれも、問い合わせで返した PR と head に、マージコミットで付けているか。
+# ファイルのどの行も、与えた文字列をすべて含むか。
 #
-# $1 有効化の呼び出しを 1 行ずつ残したファイル
-all_mutations_enable_queried_head_by_merge() {
-  local required
-  for required in 'mergeMethod: MERGE' 'expectedHeadOid: $head' "id=$pull_request_id" "head=$head_oid"; do
-    grep -vF -- "$required" "$1" | grep -q . && return 1
+# $1 調べるファイル
+# $2 以降 各行が含むべき文字列
+all_lines_contain() {
+  local file="$1" required
+  shift
+  for required in "$@"; do
+    grep -vF -- "$required" "$file" | grep -q . && return 1
   done
   return 0
+}
+
+# 残した mutation の呼び出しがどれも、問い合わせで返した PR と head に、マージコミットで付ける有効化か。
+#
+# $1 mutation の呼び出しを 1 行ずつ残したファイル
+all_mutations_enable_queried_head_by_merge() {
+  all_lines_contain "$1" enablePullRequestAutoMerge 'mergeMethod: MERGE' 'expectedHeadOid: $head' \
+    "id=$pull_request_id" "head=$head_oid"
 }
 
 # 残した mutation の呼び出しがどれも、問い合わせで返した PR の auto-merge の解除か。
 #
 # $1 mutation の呼び出しを 1 行ずつ残したファイル
 all_mutations_disable_queried_pull_request() {
-  local disabling
-  disabling="$(grep -F 'disablePullRequestAutoMerge' "$1" | grep -cF -- "id=$pull_request_id")"
-  [ "$disabling" = "$(count_lines "$1")" ]
+  all_lines_contain "$1" disablePullRequestAutoMerge "id=$pull_request_id"
 }
 
 # 記録 PR の問い合わせ結果の `pullRequest` に jq 式を当てて置き、スクリプトを走らせて判定を出す。
@@ -126,7 +134,7 @@ verdict() {
 # 終了コードと mutation の呼び出しから、結果(冒頭の表の 5 つ)を出す。
 #
 # $1 スクリプトの終了コード
-# $2 有効化の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)
+# $2 mutation(有効化・解除)の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)
 outcome() {
   if [ "$1" != 0 ]; then
     echo failed
@@ -172,22 +180,36 @@ report enabled/2/1 "$(STUB_REPLIES=fail verdict '.')" \
 report failed/3/0 "$(STUB_REPLIES='fail fail fail' verdict '.')" \
   '問い合わせが 3 回とも失敗したら、有効にせず赤にする'
 
-# 記録 PR の形でない PR に、$1 が付けた auto-merge がある問い合わせ結果を作る jq 式。
+# $1 が付けた auto-merge を置く jq 式。
 #
-# $1 auto-merge を付けた主体の login
-not_record_with_auto_merge_by() {
-  printf '.files.nodes[0].path = "AGENTS.md" | .autoMergeRequest = { mergeMethod: "MERGE", enabledBy: { login: "%s" } }' "$1"
+# $1 `enabledBy` に置く jq 式(付けた主体が消えた形は `null`)
+auto_merge_enabled_by() {
+  printf '.autoMergeRequest = { mergeMethod: "MERGE", enabledBy: %s }' "$1"
 }
 
-report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by github-actions)")" \
+# 記録 PR の形でない PR に、$1 が付けた auto-merge がある問い合わせ結果を作る jq 式。
+#
+# $1 `enabledBy` に置く jq 式(付けた主体が消えた形は `null`)
+not_record_with_auto_merge_by() {
+  printf '.files.nodes[0].path = "AGENTS.md" | %s' "$(auto_merge_enabled_by "$1")"
+}
+
+workflow_actor='{ __typename: "Bot", login: "github-actions" }'
+person_actor='{ __typename: "User", login: "DIO0550" }'
+
+report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by "$workflow_actor")")" \
   '記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す'
-report skipped/1/0 "$(verdict "$(not_record_with_auto_merge_by DIO0550)")" \
+report skipped/1/0 "$(verdict "$(not_record_with_auto_merge_by "$person_actor")")" \
   '人が付けた auto-merge は、記録 PR の形でない PR でも外さない'
-report failed/1/1 "$(STUB_MUTATION=fail verdict "$(not_record_with_auto_merge_by github-actions)")" \
+report failed/1/1 "$(STUB_MUTATION=fail verdict "$(not_record_with_auto_merge_by "$workflow_actor")")" \
   'auto-merge の解除を GitHub が拒んだら、重ねて試さずに赤にする'
-report skipped/1/0 "$(verdict '.autoMergeRequest = { mergeMethod: "MERGE", enabledBy: { login: "github-actions" } }')" \
+report skipped/1/0 "$(verdict "$(auto_merge_enabled_by "$workflow_actor")")" \
   'このワークフローが付けた auto-merge でも、記録 PR の形のままなら外さない'
 report skipped/1/0 "$(verdict '.files.nodes[0].path = "harness/records/pr-1570.md\n"')" \
   '記録ファイルのパスの末尾に改行が付いた PR には何もしない'
+report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by null)")" \
+  '付けた主体が消えた(enabledBy が null の)auto-merge も、記録 PR の形でない PR からは外す'
+report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by '{ __typename: "Bot", login: "dependabot" }')")" \
+  'github-actions 以外の Bot が付けた auto-merge も、記録 PR の形でない PR からは外す'
 
 exit "$cases_failed"

@@ -110,6 +110,6 @@ PR 本文に `Closes #<Issue 番号>` を書いてください
 (AGENTS.md「着手した Issue は、その回で閉じる」)。
 対応する Issue がまだ無いなら、先に立てます(implementation-flow フェーズ 1)。
 
-対象外になるのは、`harness/records/pr-<番号>.md` の新規 1 ファイルだけを持つ記録 PR です。
+記録 PR(形は `.github/scripts/lib/record-pull-request.sh`)は対象外です。
 MESSAGE
 exit 1

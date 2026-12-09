@@ -12,7 +12,7 @@
 # ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る
 # (`first: 1`)。
 #
-# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/enable-record-auto-merge.sh`
+# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/sync-record-auto-merge.sh`
 
 record_pull_request_files_selection='files(first: 1) { totalCount nodes { path changeType } }'
 

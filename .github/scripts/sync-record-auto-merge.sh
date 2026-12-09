@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
 # 記録 PR(形の定義は `lib/record-pull-request.sh`)に、マージコミットでの auto-merge を有効にする。
-# 必須チェックが揃った時点で GitHub がマージする。記録 PR の形でなくなった PR からは、このスクリプトを
-# 呼ぶワークフロー(`record-auto-merge.yml`)が付けた auto-merge を外す。人が付けた auto-merge・
-# フォークから出た PR・既に auto-merge が有効な記録 PR には何もしない。
+# 必須チェックが揃った時点で GitHub がマージする。記録 PR の形でない PR からは、人(GraphQL の `User`)
+# 以外が付けた auto-merge を外す。人が付けた auto-merge・フォークから出た PR・既に auto-merge が
+# 有効な記録 PR には何もしない。
 #
 # 使い方:
-#   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/enable-record-auto-merge.sh
+#   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/sync-record-auto-merge.sh
 #
 # 環境変数:
 #   GITHUB_REPOSITORY             問い合わせる PR のリポジトリ(`<owner>/<repo>`)。必須
@@ -17,7 +17,7 @@
 #   0       auto-merge を有効にした / 外した、または対象外として何もしなかった
 #   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化か解除を GitHub が拒んだ(重ねて試さない)
 #
-# 振る舞いは判定表 `enable-record-auto-merge-cases.sh` が固定する。
+# 振る舞いは判定表 `sync-record-auto-merge-cases.sh` が固定する。
 set -euo pipefail
 
 : "${GITHUB_REPOSITORY:?owner/repo が要る}"
@@ -37,7 +37,7 @@ result="$(query_graphql_with_retry "${RECORD_AUTO_MERGE_RETRY_WAIT:-5}" \
           id
           headRefOid
           isCrossRepository
-          autoMergeRequest { mergeMethod enabledBy { login } }
+          autoMergeRequest { mergeMethod enabledBy { __typename login } }
           '"$record_pull_request_files_selection"'
         }
       }
@@ -52,19 +52,24 @@ fi
 
 pull_request_id="$(jq -r '.data.repository.pullRequest.id' <<<"$result")"
 
-# このワークフローが付けた auto-merge か(GITHUB_TOKEN で付けたものを、人が付けたものと見分ける)。
-# GraphQL の Bot の login は `github-actions`(REST の `github-actions[bot]` と違う)見込みで実測していない。
-# 外れていたら外さないだけで、形が崩れても auto-merge が残るこれまでの挙動に戻る(安全側)。
+# auto-merge があり、付けた主体が人(`User`)でないか。
+#
+# 付けた主体は login ではなく型で見る。login の値に頼らずに済み、付けた主体が消えて `enabledBy` が
+# null になった auto-merge も外す側に入る。
 #
 # $1 問い合わせ結果の JSON
-is_auto_merge_enabled_by_workflow() {
-  [ "$(jq -r '.data.repository.pullRequest.autoMergeRequest.enabledBy.login // empty' <<<"$1")" = github-actions ]
+has_auto_merge_enabled_by_non_user() {
+  [ "$(jq -r '.data.repository.pullRequest.autoMergeRequest
+              | . != null and .enabledBy.__typename != "User"' <<<"$1")" = true ]
 }
 
-# 記録 PR の形でなくなった PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。
+# 記録 PR の形でない PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。
 # 解除も 1 回だけ試す(重ねたときの振る舞いを確かめていないのは、下の有効化と同じ)。
 if ! is_record_pull_request "$result"; then
-  if is_auto_merge_enabled_by_workflow "$result"; then
+  jq -r '.data.repository.pullRequest.autoMergeRequest
+         | if . == null then "auto-merge なし"
+           else "auto-merge を付けた主体: \(.enabledBy.__typename // "null") \(.enabledBy.login // "null")" end' <<<"$result"
+  if has_auto_merge_enabled_by_non_user "$result"; then
     gh api graphql \
       -f id="$pull_request_id" \
       -f query='
@@ -73,7 +78,7 @@ if ! is_record_pull_request "$result"; then
             pullRequest { number }
           }
         }' >/dev/null
-    echo "記録 PR の形でなくなったため、このワークフローが付けた auto-merge を外した"
+    echo "記録 PR の形でないため、人以外が付けた auto-merge を外した"
     exit 0
   fi
   echo "記録 PR の形でないため対象外"

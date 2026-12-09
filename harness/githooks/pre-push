@@ -119,13 +119,13 @@ run_check "Issue コメントの書式の判定表" bash .claude/hooks/lib/issue
 resume_checks
 
 # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、
-# PR が閉じる Issue の検査と、記録 PR の auto-merge の有効化)と、jq で入力を組む層 3 の部品
+# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外し)と、jq で入力を組む層 3 の部品
 # (一括 add・行頭 `#` の拒否)の判定表。どれも jq を使うので、jq が無い環境では判定が変わっていなくても
 # NG を出す。python3 は使わないので上の区間とは分ける。
 command -v jq >/dev/null 2>&1 || skip_following_checks "jq が無い"
 run_check "sticky コメントの投稿・差し替えの判定表" bash .github/scripts/upsert-sticky-comment-cases.sh
 run_check "PR が閉じる Issue の検査の判定表" bash .github/scripts/check-pr-closing-issue-cases.sh
-run_check "記録 PR の auto-merge の有効化の判定表" bash .github/scripts/enable-record-auto-merge-cases.sh
+run_check "記録 PR の auto-merge の付け外しの判定表" bash .github/scripts/sync-record-auto-merge-cases.sh
 run_check "git add -A の拒否の判定表" bash .claude/hooks/lib/git-add-all-cases.sh
 run_check "コミット本文の行頭 # の拒否の判定表" bash .claude/hooks/lib/commit-md-heading-cases.sh
 resume_checks
