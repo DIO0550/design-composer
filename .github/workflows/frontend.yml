@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   check:
-    # 名前を変えない。main のルールセットの必須チェックとして名前で登録されている(登録はリポジトリ側の設定で、ここからは変えられない)。記録 PR の auto-merge もこれを待つ(`record-auto-merge.yml`)。
+    # 名前を変えない。main のルールセットの必須チェックは、このジョブと `rules-check` の 2 つで、名前で登録されている(登録はリポジトリ側の設定で、ここからは変えられない)。
     name: lint / typecheck / test
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -92,7 +92,7 @@ jobs:
           retention-days: 1
 
   lint-suppress:
-    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須は check と rules-check。理由は check ジョブのコメント)。
+    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須チェックの一覧は check ジョブのコメント)。
     name: lint 抑制コメントの追加チェック
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -129,7 +129,7 @@ jobs:
         run: python3 -m unittest discover -s harness/evals -v
 
   rules-check:
-    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント。こちらも必須チェック)。
+    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント)。
     name: doc コメント / テスト規約 / import 規約のチェック
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -267,8 +267,7 @@ jobs:
       - name: 同じ Issue を閉じる他の PR の検査の判定表
         run: bash .github/scripts/check-duplicate-issue-pr-cases.sh
 
-      # 記録 PR の auto-merge を有効にするスクリプトの判定表。有効にするワークフローは `pull_request_target` で
-      # main のスクリプトだけを走らせ、PR の変更を走らせないので、PR が変えた判定はここで確かめる。
+      # PR が変えた判定をここで確かめる理由は `record-auto-merge.yml` の冒頭。
       - name: 記録 PR の auto-merge の有効化の判定表
         run: bash .github/scripts/enable-record-auto-merge-cases.sh
 
