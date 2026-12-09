@@ -54,6 +54,8 @@ pnpm install
 pnpm run tauri dev
 ```
 
+`pnpm-workspace.yaml` の `allowBuilds` で `false` にしてある依存（`esbuild` など）について、`pnpm install` が `ERR_PNPM_IGNORED_BUILDS` で落ちるときは、`node_modules` を消して入れ直す（`rm -rf node_modules && pnpm install`）。pnpm 10 は前回の install で無視したインストールスクリプトの記録を `node_modules` の中に残し、`allowBuilds` に `false` と書く前の記録も失敗として数えるため。`allowBuilds` を足す前に入れた `node_modules` で起きる。
+
 コマンドの一覧（開発サーバー・型チェック・テスト・Lint・Storybook）は [AGENTS.md](AGENTS.md) の「Common Commands」にある。依存インストールと Tauri 側の設定項目は [TAURI_SETUP.md](TAURI_SETUP.md) を参照。
 
 ## 開発環境（Dev Container）
