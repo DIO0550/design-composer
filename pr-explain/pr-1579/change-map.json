@@ -1,0 +1,1699 @@
+{
+  "version": 2,
+  "pr": 1579,
+  "headBranch": "claude/vibrant-planck-3hctqe",
+  "baseBranch": "main",
+  "mergeBase": "ca424f73150d6459b2c66614ceb6c86970fd2bf3",
+  "head": "8876c20eb0d6b9f9538a7198524365c59270d256",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 28,
+          "deletions": 36,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 48,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 30,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 40,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/usage.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 219,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 107,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/pr-closing-issue.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 58,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "changed": false
+        },
+        {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/README.md",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "300c0e97cffab753931e5841a30a8505163cdfb8",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T14:11:54Z",
+      "subject": "🧪 [Tests]: #1570 記録 PR の auto-merge を有効にする判定表と骨組みを足す",
+      "body": "- enable-record-auto-merge-cases.sh に 11 ケースの判定表を足す\n  （判定は <結果>/<問い合わせ回数>/<mutation 回数>）\n- enable-record-auto-merge.sh は doc だけの骨組み（何も出さず exit 0）\n- pre-push と frontend.yml の rules-check に判定表を配線し、\n  README 類の本数を数え直す\n\n背景:\n記録 PR を人がマージしていた。CI 緑で自動マージするスクリプトの\n仕様を、実装より先に判定表で固定する（flow:feature の第 1 工程）。\n\n採用理由:\ngh をスタブに差し替え、問い合わせと mutation の回数を数える。\nmutation の回数を判定に含めるのは「有効化は 1 回だけでリトライしない」\nを落ちうる形で固定するため。骨組みでは 11 行すべて\n`got=skipped/0/0` で RED になる。\n\n影響とトレードオフ:\nこの時点では pre-push と CI の rules-check がこの表で赤になる\n（第 2 工程の実装で通す）。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -58,7 +58,7 @@\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 29 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 30 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 10 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（18 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n@@ -126,7 +126,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 35 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 36 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -212,7 +212,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 47 本（判定表 35 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 48 本（判定表 36 本を含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 160,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,160 @@\n+#!/usr/bin/env bash\n+#\n+# `enable-record-auto-merge.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON と失敗のさせ方を\n+# 置いて走らせ、終了コードと `gh` の呼ばれ方が期待どおりかを 1 コマンドで確かめる。\n+#\n+# 使い方: bash .github/scripts/enable-record-auto-merge-cases.sh\n+# 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。\n+#\n+# 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。\n+#\n+# 判定は `<結果>/<問い合わせの回数>/<有効化(mutation)の回数>`。結果は次の 4 つ。\n+#\n+# | 結果 | 意味 |\n+# | --- | --- |\n+# | `failed` | exit 0 以外 |\n+# | `skipped` | exit 0 で、有効化を 1 度も呼んでいない |\n+# | `enabled` | exit 0 で、どの有効化も、問い合わせで返した PR と head に、マージコミットで付けている |\n+# | `enabled-other` | exit 0 で有効化を呼んだが、`enabled` の条件を満たさない呼び出しがある |\n+#\n+# 差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化、含まない呼び出しを問い合わせとして扱う。\n+# 問い合わせは回数を数え、`STUB_REPLIES` の n 語目が `fail` なら n 回目を 5xx で落とし、それ以外は\n+# 置いた JSON を返す。有効化は引数を 1 行に残し、`STUB_MUTATION=fail` なら GitHub が拒んだ形で落とす。\n+# 待ち時間は `RECORD_AUTO_MERGE_RETRY_WAIT=0` で消す。\n+#\n+# **クエリ本体は覆えない。** 差し替えた `gh` はクエリを読まずに置いた JSON を返すので、問い合わせから\n+# `headRefOid` 等のフィールドを外しても表は落ちない。\n+set -uo pipefail\n+\n+scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+repo_root=\"$(cd \"$scripts_dir/../..\" && pwd)\"\n+script=\"$scripts_dir/enable-record-auto-merge.sh\"\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+\n+source \"$repo_root/.claude/hooks/lib/cases-report.sh\"\n+\n+pull_request_id=PR_kwDOtest1570\n+head_oid=1570aaaa0000000000000000000000000000beef\n+\n+# 同じリポジトリのブランチから出た、auto-merge がまだ無い記録 PR(`harness/records/pr-<番号>.md` の\n+# 新規 1 ファイルだけ)の問い合わせ結果。各ケースはここから 1 か所だけ変える。\n+record_pull_request=\"$(\n+  jq -nc --arg id \"$pull_request_id\" --arg head \"$head_oid\" '{\n+    data: { repository: { pullRequest: {\n+      id: $id,\n+      headRefOid: $head,\n+      isCrossRepository: false,\n+      autoMergeRequest: null,\n+      files: { totalCount: 1, nodes: [{ path: \"harness/records/pr-1570.md\", changeType: \"ADDED\" }] }\n+    } } }\n+  }'\n+)\"\n+\n+mkdir -p \"$work/bin\"\n+cat >\"$work/bin/gh\" <<'STUB'\n+#!/usr/bin/env bash\n+case \"$*\" in\n+  *mutation*)\n+    printf '%s\\n' \"${*//$'\\n'/ }\" >>\"$STUB_DIR/mutations\"\n+    if [ \"${STUB_MUTATION:-}\" = fail ]; then\n+      echo \"gh: Pull request is in clean status\" >&2\n+      exit 1\n+    fi\n+    echo '{\"data\":{\"enablePullRequestAutoMerge\":{\"pullRequest\":{\"number\":1570}}}}'\n+    ;;\n+  *)\n+    echo query >>\"$STUB_DIR/queries\"\n+    calls=\"$(grep -c '' \"$STUB_DIR/queries\")\"\n+    read -ra replies <<<\"${STUB_REPLIES:-}\"\n+    if [ \"${replies[$((calls - 1))]:-reply}\" = fail ]; then\n+      echo \"gh: HTTP 502\" >&2\n+      exit 1\n+    fi\n+    cat \"$STUB_DIR/reply.json\"\n+    ;;\n+esac\n+STUB\n+chmod +x \"$work/bin/gh\"\n+\n+# ファイルの行数を出す。ファイルが無ければ 0。\n+#\n+# $1 数えるファイル\n+count_lines() {\n+  if [ ! -f \"$1\" ]; then\n+    echo 0\n+    return 0\n+  fi\n+  grep -c '' \"$1\"\n+}\n+\n+# 残した有効化の呼び出しがどれも、問い合わせで返した PR と head に、マージコミットで付けているか。\n+#\n+# $1 有効化の呼び出しを 1 行ずつ残したファイル\n+all_mutations_enable_queried_head_by_merge() {\n+  local required\n+  for required in 'mergeMethod: MERGE' 'expectedHeadOid: $head' \"id=$pull_request_id\" \"head=$head_oid\"; do\n+    grep -vF -- \"$required\" \"$1\" | grep -q . && return 1\n+  done\n+  return 0\n+}\n+\n+# 記録 PR の問い合わせ結果の `pullRequest` に jq 式を当てて置き、スクリプトを走らせて判定を出す。\n+#\n+# $1 `pullRequest` に当てる jq 式(記録 PR のままなら `.`)\n+verdict() {\n+  local dir status=0\n+  dir=\"$(mktemp -d \"$work/case.XXXXXX\")\"\n+  jq -c \".data.repository.pullRequest |= ($1)\" <<<\"$record_pull_request\" >\"$dir/reply.json\"\n+\n+  PATH=\"$work/bin:$PATH\" STUB_DIR=\"$dir\" RECORD_AUTO_MERGE_RETRY_WAIT=0 \\\n+    bash \"$script\" >/dev/null 2>&1 || status=$?\n+  echo \"$(outcome \"$status\" \"$dir/mutations\")/$(count_lines \"$dir/queries\")/$(count_lines \"$dir/mutations\")\"\n+}\n+\n+# 終了コードと有効化の呼び出しから、結果(冒頭の表の 4 つ)を出す。\n+#\n+# $1 スクリプトの終了コード\n+# $2 有効化の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)\n+outcome() {\n+  if [ \"$1\" != 0 ]; then\n+    echo failed\n+    return 0\n+  fi\n+  if [ \"$(count_lines \"$2\")\" = 0 ]; then\n+    echo skipped\n+    return 0\n+  fi\n+  if ! all_mutations_enable_queried_head_by_merge \"$2\"; then\n+    echo enabled-other\n+    return 0\n+  fi\n+  echo enabled\n+}\n+\n+export GITHUB_REPOSITORY=owner/repo PR_NUMBER=1570\n+\n+report failed/0/0 \"$(GITHUB_REPOSITORY='' verdict '.')\" \\\n+  'GITHUB_REPOSITORY が渡らなければ、問い合わせずに赤にする'\n+report failed/0/0 \"$(PR_NUMBER='' verdict '.')\" \\\n+  'PR 番号が渡らなければ、問い合わせずに赤にする'\n+report skipped/1/0 \"$(verdict '.files.nodes[0].path = \"AGENTS.md\"')\" \\\n+  'harness/records/ の外の 1 ファイルだけの PR には何もしない'\n+report skipped/1/0 \"$(verdict '.files.totalCount = 2')\" \\\n+  '1 件目が記録でも、2 ファイル以上ある PR には何もしない'\n+report skipped/1/0 \"$(verdict '.files.nodes[0].changeType = \"MODIFIED\"')\" \\\n+  '記録ファイルの変更だけの PR には何もしない'\n+report enabled/1/1 \"$(verdict '.')\" \\\n+  '記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする'\n+report skipped/1/0 \"$(verdict '.isCrossRepository = true')\" \\\n+  'フォークから出た PR は、記録 PR の形でも何もしない'\n+report skipped/1/0 \"$(verdict '.autoMergeRequest = { mergeMethod: \"MERGE\" }')\" \\\n+  '既に auto-merge が有効な記録 PR には、有効化を重ねない'\n+report failed/1/1 \"$(STUB_MUTATION=fail verdict '.')\" \\\n+  'auto-merge の有効化を GitHub が拒んだら、重ねて試さずに赤にする'\n+report enabled/2/1 \"$(STUB_REPLIES=fail verdict '.')\" \\\n+  '問い合わせの一時的な 5xx は再試行して有効にする'\n+report failed/3/0 \"$(STUB_REPLIES='fail fail fail' verdict '.')\" \\\n+  '問い合わせが 3 回とも失敗したら、有効にせず赤にする'\n+\n+exit \"$cases_failed\"",
+          "patchLines": 161,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,20 @@\n+#!/usr/bin/env bash\n+#\n+# 記録 PR(`harness-record` が出す、`harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、\n+# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub がマージする。\n+# 記録 PR の形でない PR・フォークから出た PR・既に auto-merge が有効な PR には何もしない。\n+#\n+# 使い方:\n+#   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/enable-record-auto-merge.sh\n+#\n+# 環境変数:\n+#   GITHUB_REPOSITORY             問い合わせる PR のリポジトリ(`<owner>/<repo>`)。必須\n+#   PR_NUMBER                     対象の PR の番号。必須\n+#   RECORD_AUTO_MERGE_RETRY_WAIT  問い合わせを再試行する前の待ちの単位(秒。既定 5)。判定表が待ちを 0 にするための差し替え口\n+#\n+# 終了コード:\n+#   0       auto-merge を有効にした、または対象外として何もしなかった\n+#   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化を GitHub が拒んだ(重ねて試さない)\n+#\n+# 振る舞いは判定表 `enable-record-auto-merge-cases.sh` が固定する。\n+exit 0",
+          "patchLines": 21,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 0,
+          "patch": "@@ -268,6 +268,11 @@ jobs:\n       - name: 同じ Issue を閉じる他の PR の検査の判定表\n         run: bash .github/scripts/check-duplicate-issue-pr-cases.sh\n \n+      # 記録 PR の auto-merge を有効にするスクリプトの判定表。有効にするワークフローは `pull_request_target` で\n+      # main のスクリプトだけを走らせ、PR の変更を走らせないので、PR が変えた判定はここで確かめる。\n+      - name: 記録 PR の auto-merge の有効化の判定表\n+        run: bash .github/scripts/enable-record-auto-merge-cases.sh\n+\n       - name: sticky コメントの投稿・差し替えの判定表\n         run: bash .github/scripts/upsert-sticky-comment-cases.sh\n ",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 47 本）\n+### `pre-push` が呼ぶ検査一覧（計 48 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -27,7 +27,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n-| PR 運用・記録・集計（5 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n+| PR 運用・記録・集計（6 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の有効化の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/enable-record-auto-merge-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n \n@@ -44,7 +44,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 35 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 36 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n \n@@ -55,7 +55,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・if 文・oxlint の設定・Biome のプラグインの判定表 |\n | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n-| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n+| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の有効化の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |",
+          "patchLines": 36,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 3,
+          "patch": "@@ -119,12 +119,13 @@ run_check \"Issue コメントの書式の判定表\" bash .claude/hooks/lib/issue\n resume_checks\n \n # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、\n-# PR が閉じる Issue の検査)と、jq で入力を組む層 3 の部品(一括 add・行頭 `#` の拒否)の判定表。\n-# どれも jq を使うので、jq が無い環境では判定が変わっていなくても NG を出す。python3 は使わないので\n-# 上の区間とは分ける。\n+# PR が閉じる Issue の検査と、記録 PR の auto-merge の有効化)と、jq で入力を組む層 3 の部品\n+# (一括 add・行頭 `#` の拒否)の判定表。どれも jq を使うので、jq が無い環境では判定が変わっていなくても\n+# NG を出す。python3 は使わないので上の区間とは分ける。\n command -v jq >/dev/null 2>&1 || skip_following_checks \"jq が無い\"\n run_check \"sticky コメントの投稿・差し替えの判定表\" bash .github/scripts/upsert-sticky-comment-cases.sh\n run_check \"PR が閉じる Issue の検査の判定表\" bash .github/scripts/check-pr-closing-issue-cases.sh\n+run_check \"記録 PR の auto-merge の有効化の判定表\" bash .github/scripts/enable-record-auto-merge-cases.sh\n run_check \"git add -A の拒否の判定表\" bash .claude/hooks/lib/git-add-all-cases.sh\n run_check \"コミット本文の行頭 # の拒否の判定表\" bash .claude/hooks/lib/commit-md-heading-cases.sh\n resume_checks",
+          "patchLines": 17,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "fb5225dfc1e87dcbfcefb51cd40c4da3c3e5b5b9",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T14:24:30Z",
+      "subject": "✨ [New Feature]: #1570 記録 PR の auto-merge を pull_request_target で有効にする",
+      "body": "- enable-record-auto-merge.sh を実装する。PR を GraphQL で引き、\n  フォーク・記録 PR の形でない・既に有効なら何もせず、そうでなければ\n  enablePullRequestAutoMerge(MERGE, expectedHeadOid) を 1 回だけ呼ぶ\n- record-auto-merge.yml（pull_request_target・main 向けのみ）から呼ぶ\n- 記録 PR の判定とクエリ断片を lib/record-pull-request.sh、\n  GraphQL のリトライを lib/graphql-retry.sh へ切り出し、\n  check-pr-closing-issue.sh・check-duplicate-issue-pr.sh と共有する\n- 必須チェック（check・rules-check）の名前を変えない Why と、\n  hooks README のブランチ保護の行をルールセットの実物に合わせる\n- harness-record Step 3 に自動マージ・下書き禁止・2 ファイル目の注意を足す\n\n背景:\n記録 PR は判断を持たず差分も記録 1 ファイルなのに、毎回人がマージ\nしていた。main にルールセットで必須チェック 2 つを登録したので、\nGitHub の auto-merge で CI 緑を待ってマージできる。\n\n採用理由:\npull_request_target で main のスクリプトだけを走らせ、PR が書き換えた\n判定で自分の auto-merge を決めさせない。gh pr merge --auto は状態が\nCLEAN だとその場でマージするため使わず、mutation を直接呼ぶ\n（必須チェックが無ければ拒まれて赤になるだけで済む）。\nexpectedHeadOid は判定した中身と auto-merge を付ける中身を揃えるため。\n記録 PR の定義を 2 箇所に書かないよう lib で共有し、\ncheck-duplicate-issue-pr.sh は判定表の exit 127 のケースを保つため\nlib を fetch の中で読む。\n\n影響とトレードオフ:\nこの PR 自身では新しいワークフローは走らない（main に無いため）。\nGITHUB_TOKEN のマージでは closed / push のワークフローが起きない\n見込みで、記録 PR のプレビューが gh-pages に残る件は #1572 で扱う。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -94,7 +94,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n | `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、実際の投稿は検査しない） |\n | `block-git-add-all.sh` | **無し**（ステージ手段はコミットに残らない） |\n | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |\n-| `block-protected-branch-edit.sh` | **無し**（ブランチ保護未設定） |\n+| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。ブランチ保護（classic）は未設定。main のルールセットの必須チェックが、チェックを通っていないコミットの main への直接 push を GitHub 側で拒むはず（GitHub の必須チェックのルールの説明「commits must first be pushed to another ref where the checks pass」による。push しての確認はしていない）。bypass できる主体は、管理者でないトークンで読んだ API の返り値では 0 件。ローカルの main での編集とコミットは止まらない） |\n \n 仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -96,7 +96,9 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n - PR 本文には記録した分類の一覧を書く\n - **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）\n - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする\n-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外は `.github/scripts/check-pr-closing-issue.sh` が「`harness/records/` 配下の新規 1 ファイルのみ」を条件に許可しているため、2 ファイル以上必要になった場合は検査条件も合わせて直す\n+- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは、どちらも `.github/scripts/lib/record-pull-request.sh` の判定（`harness/records/pr-<番号>.md` の新規 1 ファイルだけ）に従う。2 ファイル以上必要になった場合は判定も合わせて直す（直すと自動マージの対象も変わる）\n+- **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェックが揃った時点で main へ入る。人のマージは待たない。CI が赤なら PR は開いたまま残るので、原因を直して push する\n+- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。2 ファイル目を足すなら、先に auto-merge を外す（書き込み権限を持つ人の push では外れない）\n \n ---\n ",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 28,
+          "deletions": 36,
+          "patch": "@@ -37,50 +37,42 @@\n #   `true` を明示し、マージされずに閉じた PR は jq で除く\n # どちらも切れたときは `totalCount` と見た件数を注記に出し、黙って見落とさないようにする。\n #\n-# 問い合わせ・再試行・`gh` の差し替えは `check-pr-closing-issue.sh` に倣う(同じ\n-# `closingIssuesReferences` を読む検査で、5xx の再試行が要ることは実測済み)。\n+# 問い合わせは 5xx に備えて `lib/graphql-retry.sh` で再試行する(理由はその冒頭)。\n set -euo pipefail\n \n+# lib は問い合わせる経路でだけ読む。判定表には、このスクリプトだけを写して結果ファイルを渡し、\n+# 共通スクリプトが隣に無いときの exit 127 を見るケースがある。先頭で読むと lib の欠落で先に落ちる。\n fetch() {\n-  local attempt response\n-  for attempt in 1 2 3; do\n-    if response=\"$(gh api graphql \\\n-      -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n-      -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n-      -F number=\"${PR_NUMBER}\" \\\n-      -f query='\n-        query($owner: String!, $repo: String!, $number: Int!) {\n-          repository(owner: $owner, name: $repo) {\n-            pullRequest(number: $number) {\n-              state\n-              closingIssuesReferences(first: 10) {\n-                nodes {\n-                  number\n-                  state\n-                  closedByPullRequestsReferences(first: 20, includeClosedPrs: true) {\n-                    totalCount\n-                    nodes { number state }\n-                  }\n-                }\n-              }\n-            }\n-            pullRequests(states: OPEN, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {\n-              totalCount\n+  . \"$(dirname \"$0\")/lib/graphql-retry.sh\" || return 1\n+  query_graphql_with_retry 5 \\\n+    -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n+    -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n+    -F number=\"${PR_NUMBER}\" \\\n+    -f query='\n+      query($owner: String!, $repo: String!, $number: Int!) {\n+        repository(owner: $owner, name: $repo) {\n+          pullRequest(number: $number) {\n+            state\n+            closingIssuesReferences(first: 10) {\n               nodes {\n                 number\n-                closingIssuesReferences(first: 10) { nodes { number } }\n+                state\n+                closedByPullRequestsReferences(first: 20, includeClosedPrs: true) {\n+                  totalCount\n+                  nodes { number state }\n+                }\n               }\n             }\n           }\n-        }')\"; then\n-      printf '%s' \"$response\"\n-      return 0\n-    fi\n-    [ \"$attempt\" = 3 ] && break\n-    printf '問い合わせに失敗した(%s 回目)。待って再試行する\\n' \"$attempt\" >&2\n-    sleep $((attempt * 5))\n-  done\n-  return 1\n+          pullRequests(states: OPEN, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {\n+            totalCount\n+            nodes {\n+              number\n+              closingIssuesReferences(first: 10) { nodes { number } }\n+            }\n+          }\n+        }\n+      }'\n }\n \n post_comment=false result_file=\"\"",
+          "patchLines": 79,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 17,
+          "deletions": 45,
+          "patch": "@@ -13,9 +13,7 @@\n # 置けない。CI だけが層として使える。\n #\n # 記録 PR は対象外。`harness-record` が出す記録は判断を持たず、対応する Issue も立てないので\n-# 閉じ忘れる Issue が存在しない。判定は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」で、\n-# これが記録 PR の形であることは `.claude/skills/harness-record/SKILL.md`「Step 3」が持つ。\n-# **Step 3 の「差分は 1 ファイルだけ」を変えるときは、この条件も一緒に直す。**\n+# 閉じ忘れる Issue が存在しない。記録 PR かどうかの判定は `lib/record-pull-request.sh` が持つ。\n #\n # 使い方:\n #   bash .github/scripts/check-pr-closing-issue.sh              # GitHub へ問い合わせる(CI)\n@@ -26,40 +24,26 @@\n # `permissions` の過不足が分かるのは CI で実際に叩いたときだけ。\n set -euo pipefail\n \n+. \"$(dirname \"$0\")/lib/graphql-retry.sh\" || exit 1\n+. \"$(dirname \"$0\")/lib/record-pull-request.sh\" || exit 1\n+\n # PR が閉じる Issue と、変更したファイルを 1 度の問い合わせで取る。\n-# ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る。\n-#\n-# **間を空けて 3 回まで試す。** GitHub の API は一時的に 5xx を返す(この検査を入れた回に、\n-# PR の作成・更新が 500 / 502 で 5 回落ち、この検査自身も 502 で 1 度赤くなった)。\n-# 問い合わせが通らなかっただけで赤くすると、**閉じ忘れと区別が付かない赤**になり、\n-# 検査そのものが信用されなくなる。3 回とも駄目なら赤にする(握りつぶさない)。\n-# 失敗の種類では分けない。権限エラーのように再試行で変わらないものも結局赤になるので、\n-# 分けても結果が変わらず、`gh` のエラーは毎回ログに出る。\n+# 5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。\n # `PR_CLOSING_ISSUE_RETRY_WAIT`(既定 5)は判定表が待ちを 0 にするための差し替え口。\n fetch_pull_request() {\n-  local attempt response\n-  for attempt in 1 2 3; do\n-    if response=\"$(gh api graphql \\\n-      -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n-      -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n-      -F number=\"${PR_NUMBER}\" \\\n-      -f query='\n-        query($owner: String!, $repo: String!, $number: Int!) {\n-          repository(owner: $owner, name: $repo) {\n-            pullRequest(number: $number) {\n-              closingIssuesReferences(first: 10) { nodes { number } }\n-              files(first: 1) { totalCount nodes { path changeType } }\n-            }\n+  query_graphql_with_retry \"${PR_CLOSING_ISSUE_RETRY_WAIT:-5}\" \\\n+    -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n+    -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n+    -F number=\"${PR_NUMBER}\" \\\n+    -f query='\n+      query($owner: String!, $repo: String!, $number: Int!) {\n+        repository(owner: $owner, name: $repo) {\n+          pullRequest(number: $number) {\n+            closingIssuesReferences(first: 10) { nodes { number } }\n+            '\"$record_pull_request_files_selection\"'\n           }\n-        }')\"; then\n-      printf '%s' \"$response\"\n-      return 0\n-    fi\n-    [ \"$attempt\" = 3 ] && break\n-    printf '問い合わせに失敗した(%s 回目)。待って再試行する\\n' \"$attempt\" >&2\n-    sleep $((attempt * ${PR_CLOSING_ISSUE_RETRY_WAIT:-5}))\n-  done\n-  return 1\n+        }\n+      }'\n }\n \n # 問い合わせ結果が閉じる Issue を「#1 #2」の形で返す。無ければ空\n@@ -68,18 +52,6 @@ closing_issues_of() {\n          | map(\"#\\(.number)\") | join(\" \")' <<<\"$1\"\n }\n \n-# 記録 PR かどうか。`harness/records/pr-<番号>.md` の新規 1 ファイルだけがその形\n-is_record_pull_request() {\n-  local verdict\n-  verdict=\"$(\n-    jq -r '.data.repository.pullRequest.files\n-           | .totalCount == 1\n-             and .nodes[0].changeType == \"ADDED\"\n-             and (.nodes[0].path | test(\"^harness/records/pr-[0-9]+\\\\.md$\"))' <<<\"$1\"\n-  )\"\n-  [ \"$verdict\" = \"true\" ]\n-}\n-\n # 閉じる Issue が空なのが、GitHub 側の反映待ちでありうるか。\n # PR を作った直後(`opened`)は、本文に `Closes #<番号>` があっても `closingIssuesReferences` が\n # 数秒は空で返る(`harness/records/pr-757.md` 指摘 12)。記録 PR は閉じる Issue が無くても通るので待たない。",
+          "patchLines": 87,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 58,
+          "deletions": 1,
+          "patch": "@@ -17,4 +17,61 @@\n #   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化を GitHub が拒んだ(重ねて試さない)\n #\n # 振る舞いは判定表 `enable-record-auto-merge-cases.sh` が固定する。\n-exit 0\n+set -euo pipefail\n+\n+: \"${GITHUB_REPOSITORY:?owner/repo が要る}\"\n+: \"${PR_NUMBER:?PR 番号が要る}\"\n+\n+. \"$(dirname \"$0\")/lib/graphql-retry.sh\" || exit 1\n+. \"$(dirname \"$0\")/lib/record-pull-request.sh\" || exit 1\n+\n+result=\"$(query_graphql_with_retry \"${RECORD_AUTO_MERGE_RETRY_WAIT:-5}\" \\\n+  -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n+  -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n+  -F number=\"${PR_NUMBER}\" \\\n+  -f query='\n+    query($owner: String!, $repo: String!, $number: Int!) {\n+      repository(owner: $owner, name: $repo) {\n+        pullRequest(number: $number) {\n+          id\n+          headRefOid\n+          isCrossRepository\n+          autoMergeRequest { mergeMethod }\n+          '\"$record_pull_request_files_selection\"'\n+        }\n+      }\n+    }')\"\n+\n+# **フォークから出た PR を除くのは安全上必須。** `pull_request_target` はフォークの PR にも書き込み権限の\n+# トークンで走るので、除かないと外部の人が出した記録形の PR が人の目を通らずに main へ入る。\n+if [ \"$(jq -r '.data.repository.pullRequest.isCrossRepository' <<<\"$result\")\" = true ]; then\n+  echo \"フォークから出た PR のため対象外\"\n+  exit 0\n+fi\n+\n+if ! is_record_pull_request \"$result\"; then\n+  echo \"記録 PR の形でないため対象外\"\n+  exit 0\n+fi\n+\n+if [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest != null' <<<\"$result\")\" = true ]; then\n+  echo \"auto-merge が既に有効なため何もしない\"\n+  exit 0\n+fi\n+\n+# 有効化は 1 回だけ試し、再試行しない。有効化を重ねたときの振る舞いを確かめていないため。赤なら人の\n+# マージに戻り、有効化が実は通っていたなら再実行は「既に有効」で止まる。\n+# `expectedHeadOid` は、判定した中身と auto-merge を付ける中身を揃えるために渡す。間に head が進めば\n+# 拒まれて赤になる見込みで(不一致の扱いは確かめていない)、進んだ先の push で改めて判定する。\n+pull_request_id=\"$(jq -r '.data.repository.pullRequest.id' <<<\"$result\")\"\n+head_oid=\"$(jq -r '.data.repository.pullRequest.headRefOid' <<<\"$result\")\"\n+gh api graphql \\\n+  -f id=\"$pull_request_id\" \\\n+  -f head=\"$head_oid\" \\\n+  -f query='\n+    mutation($id: ID!, $head: GitObjectID!) {\n+      enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: MERGE, expectedHeadOid: $head}) {\n+        pullRequest { number }\n+      }\n+    }' >/dev/null\n+echo \"記録 PR の auto-merge(マージコミット)を有効にした: $(jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<\"$result\")\"",
+          "patchLines": 63,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 33,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,33 @@\n+#!/usr/bin/env bash\n+#\n+# `gh api graphql` の問い合わせを、間を空けて 3 回まで試す。source して `query_graphql_with_retry` を呼ぶ。\n+#\n+# **再試行するのは、GitHub の API が一時的に 5xx を返すため。** PR が閉じる Issue の検査を入れた回に、\n+# PR の作成・更新が 500 / 502 で 5 回落ち、その検査自身も 502 で 1 度赤くなった。問い合わせが\n+# 通らなかっただけで赤くすると、**本来の赤(閉じ忘れ等)と区別が付かない赤**になり、使う側の\n+# ジョブそのものが信用されなくなる。3 回とも駄目なら失敗を返す(握りつぶさない)。\n+# 失敗の種類では分けない。権限エラーのように再試行で変わらないものも結局失敗になるので、\n+# 分けても結果が変わらず、`gh` のエラーは毎回ログに出る。\n+#\n+# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/check-duplicate-issue-pr.sh` /\n+# `.github/scripts/enable-record-auto-merge.sh`\n+\n+# 問い合わせ結果の JSON を標準出力へ出す。n 回目の失敗の後に n × 待ちの単位(秒)待つ。\n+#\n+# $1 待ちの単位(秒)。判定表は 0 を渡して待ちを消す\n+# $2 以降 `gh api graphql` へそのまま渡す引数\n+# @returns 3 回とも失敗したら 1\n+query_graphql_with_retry() {\n+  local wait_unit=\"$1\" attempt response\n+  shift\n+  for attempt in 1 2 3; do\n+    if response=\"$(gh api graphql \"$@\")\"; then\n+      printf '%s' \"$response\"\n+      return 0\n+    fi\n+    [ \"$attempt\" = 3 ] && break\n+    printf '問い合わせに失敗した(%s 回目)。待って再試行する\\n' \"$attempt\" >&2\n+    sleep $((attempt * wait_unit))\n+  done\n+  return 1\n+}",
+          "patchLines": 34,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,32 @@\n+#!/usr/bin/env bash\n+#\n+# 記録 PR(`harness-record` が出す振り返りの記録)かどうかを、GraphQL の問い合わせ結果から判定する。\n+# source して、問い合わせの `pullRequest { … }` に `record_pull_request_files_selection` を埋め、\n+# 結果を `is_record_pull_request` に渡す。\n+#\n+# 記録 PR の形は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」。この形は\n+# `.claude/skills/harness-record/SKILL.md`「Step 3」が持つ。**Step 3 の「差分は 1 ファイルだけ」を\n+# 変えるときは、この条件も一緒に直す。** 直すと、閉じる Issue を持たなくてよい PR の例外と、\n+# auto-merge を有効にする対象が両方変わる。\n+#\n+# 判定が読むのは `.data.repository.pullRequest.files` で、下のクエリ断片の形で取ってあることが前提。\n+# ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る\n+# (`first: 1`)。\n+#\n+# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/enable-record-auto-merge.sh`\n+\n+record_pull_request_files_selection='files(first: 1) { totalCount nodes { path changeType } }'\n+\n+# 記録 PR かどうか。`harness/records/pr-<番号>.md` の新規 1 ファイルだけがその形\n+#\n+# $1 `record_pull_request_files_selection` を含めて問い合わせた結果の JSON\n+is_record_pull_request() {\n+  local verdict\n+  verdict=\"$(\n+    jq -r '.data.repository.pullRequest.files\n+           | .totalCount == 1\n+             and .nodes[0].changeType == \"ADDED\"\n+             and (.nodes[0].path | test(\"^harness/records/pr-[0-9]+\\\\.md$\"))' <<<\"$1\"\n+  )\"\n+  [ \"$verdict\" = \"true\" ]\n+}",
+          "patchLines": 33,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -29,7 +29,7 @@\n #   受け流してよいのは 1 だけ。2・3・127 は呼び出し側の配線か環境の誤りなので赤にする\n #\n # **「一覧 → 書き込み」を 1 サイクルとして、失敗したらサイクルごとやり直す(最大 3 回)。**\n-# やり直すのは、GitHub の API が一時的な 5xx を返すため(`check-pr-closing-issue.sh` の冒頭に実例)。\n+# やり直すのは、GitHub の API が一時的な 5xx を返すため(`lib/graphql-retry.sh` に実例)。\n # 書き込みだけをやり直すと、失敗を返した POST が実は通っていたときに二重に貼る。一覧から\n # 取り直せば、通っていた POST のコメントが見つかって次は PATCH になる。\n #",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 4,
+          "patch": "@@ -12,6 +12,7 @@ permissions:\n \n jobs:\n   check:\n+    # 名前を変えない。main のルールセットの必須チェックとして名前で登録されている(登録はリポジトリ側の設定で、ここからは変えられない)。記録 PR の auto-merge もこれを待つ(`record-auto-merge.yml`)。\n     name: lint / typecheck / test\n     runs-on: ubuntu-24.04\n     timeout-minutes: 15\n@@ -91,9 +92,7 @@ jobs:\n           retention-days: 1\n \n   lint-suppress:\n-    # ジョブ名は最初の検査(lint 抑制コメント)のまま据え置く。ジョブ名を変えると\n-    # GitHub 側のブランチ保護に設定された「必須チェック」の対応が外れるため\n-    # (この設定はリポジトリ側にあり、ここからは変更できない)。\n+    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須は check と rules-check。理由は check ジョブのコメント)。\n     name: lint 抑制コメントの追加チェック\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n@@ -130,7 +129,7 @@ jobs:\n         run: python3 -m unittest discover -s harness/evals -v\n \n   rules-check:\n-    # ジョブ名は検査が増えても据え置く(理由は lint-suppress ジョブのコメント)。\n+    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント。こちらも必須チェック)。\n     name: doc コメント / テスト規約 / import 規約のチェック\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5",
+          "patchLines": 28,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/pr-closing-issue.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -32,10 +32,10 @@ permissions:\n jobs:\n   closing-issue:\n     # **このジョブはまだ必須チェックに登録されていない。** 登録はリポジトリ側の\n-    # ブランチ保護の設定で、ここからは変更できない。登録されるまでは赤く出るだけで\n+    # main のルールセットで、ここからは変更できない。登録されるまでは赤く出るだけで\n     # マージは止まらないので、閉じ忘れた PR を止めたいなら登録が要る。\n     # 登録したあとはジョブ名を変えない（名前で対応しているので外れる。\n-    # frontend.yml の `lint-suppress` が名前を据え置いているのと同じ理由）。\n+    # frontend.yml の `check` ジョブのコメントと同じ理由）。\n     name: PR が閉じる Issue のチェック\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5",
+          "patchLines": 13,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 59,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,59 @@\n+# 記録 PR(`harness-record` が出す `harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、\n+# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub が main へマージする。\n+# 判定と有効化は `.github/scripts/enable-record-auto-merge.sh`(記録 PR でなければ何もせず緑)。\n+#\n+# **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた\n+# スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は\n+# main の最新のワークフローとスクリプトで走るので、このファイルとスクリプトの変更はマージ後に効く。\n+# PR の中での変更は、frontend.yml の `rules-check` が走らせる判定表で確かめる。\n+#\n+# **PR の head を checkout しない・実行しない。** `pull_request_target` は書き込み権限のトークンで\n+# 走るので、PR のコードを走らせると PR を出した人がトークンを使える(pwn request)。checkout は\n+# `ref` を指定せず main を取り、PR からは番号だけを受け取る。\n+#\n+# auto-merge が待つのは main のルールセットの必須チェック(frontend.yml の `check` と `rules-check`)。\n+# 必須チェックが無いと有効化が拒まれてこのジョブが赤になる。このジョブ自体は必須チェックにしない。\n+#\n+# GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る\n+# ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした\n+# イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。\n+#\n+# ci-trace.yml の `workflows:` には載せない。トレースの目的は実行時間の可視化で、このジョブは\n+# 問い合わせと有効化だけで数秒で終わる(待つのは 5xx の再試行のときだけ)。\n+name: record-auto-merge\n+\n+on:\n+  pull_request_target:\n+    types: [opened, synchronize, reopened]\n+    # 絞らないと、main 以外へ向けた記録形の PR にも auto-merge を有効にする\n+    branches: [main]\n+\n+concurrency:\n+  group: record-auto-merge-${{ github.event.pull_request.number }}\n+  cancel-in-progress: true\n+\n+permissions:\n+  contents: read\n+\n+jobs:\n+  enable:\n+    name: 記録 PR の auto-merge の有効化\n+    runs-on: ubuntu-24.04\n+    timeout-minutes: 5\n+    permissions:\n+      contents: write\n+      pull-requests: write\n+    steps:\n+      - name: Checkout\n+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n+        with:\n+          fetch-depth: 1\n+          persist-credentials: false\n+\n+      # PR 本文・ブランチ名はシェルへ渡さない(PR 番号だけ渡す)ので、`${{ }}` の展開が\n+      # コマンドになる経路を作らない\n+      - name: 記録 PR なら auto-merge を有効にする\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          PR_NUMBER: ${{ github.event.pull_request.number }}\n+        run: bash .github/scripts/enable-record-auto-merge.sh",
+          "patchLines": 60,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "e2a40cce7f4433ba564d2202ac02cd3c489b6bb6",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T15:08:59Z",
+      "subject": "📝 [Doc]: #1570 必須チェックと再試行の説明を持ち主 1 箇所に寄せる",
+      "body": "- 必須チェックの一覧は frontend.yml の check ジョブのコメントだけが持ち、\n  lint-suppress・rules-check・pr-closing-issue.yml は参照にする\n- pull_request_target の理由は record-auto-merge.yml を指す 1 行にする\n- graphql-retry.sh の Why を 2 行に絞り、経緯の件数を消す\n- .claude/hooks/README.md の main 保護の行を、読めた事実と\n  「層 3 が発火しない環境では」の条件に直す\n\n背景:\nフェーズ 6 の comment・duplication・harness の指摘。同じ事実を複数箇所で\n言い直すと、ルールセットを変えたときに直し漏れが残る。\n\n採用理由:\n持ち主を 1 箇所に決め、他は参照にする。classic 保護は API が 403 で\n読めないので「未設定」とは書かない。\n\n影響とトレードオフ:\nコメントだけの変更で、挙動は変わらない。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -94,7 +94,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n | `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、実際の投稿は検査しない） |\n | `block-git-add-all.sh` | **無し**（ステージ手段はコミットに残らない） |\n | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |\n-| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。ブランチ保護（classic）は未設定。main のルールセットの必須チェックが、チェックを通っていないコミットの main への直接 push を GitHub 側で拒むはず（GitHub の必須チェックのルールの説明「commits must first be pushed to another ref where the checks pass」による。push しての確認はしていない）。bypass できる主体は、管理者でないトークンで読んだ API の返り値では 0 件。ローカルの main での編集とコミットは止まらない） |\n+| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。classic のブランチ保護の API は 403 で読めない。`branches/main` は `protected: true` で、main のルールセットに必須チェックが 2 つあり、bypass できる主体は 0 件（いずれも管理者でないトークンで読んだ返り値）。必須チェックのルールは、チェックを通っていないコミットの main への直接 push を GitHub 側で拒むはず（GitHub の必須チェックのルールの説明「commits must first be pushed to another ref where the checks pass」による。push しての確認はしていない）。層 3 が発火しない環境では、ローカルの main での編集とコミットは止まらない） |\n \n 仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 6,
+          "patch": "@@ -2,12 +2,9 @@\n #\n # `gh api graphql` の問い合わせを、間を空けて 3 回まで試す。source して `query_graphql_with_retry` を呼ぶ。\n #\n-# **再試行するのは、GitHub の API が一時的に 5xx を返すため。** PR が閉じる Issue の検査を入れた回に、\n-# PR の作成・更新が 500 / 502 で 5 回落ち、その検査自身も 502 で 1 度赤くなった。問い合わせが\n-# 通らなかっただけで赤くすると、**本来の赤(閉じ忘れ等)と区別が付かない赤**になり、使う側の\n-# ジョブそのものが信用されなくなる。3 回とも駄目なら失敗を返す(握りつぶさない)。\n-# 失敗の種類では分けない。権限エラーのように再試行で変わらないものも結局失敗になるので、\n-# 分けても結果が変わらず、`gh` のエラーは毎回ログに出る。\n+# **再試行するのは、GitHub の API が一時的に 5xx を返すため。** 通らなかっただけで赤くすると、\n+# 本来の赤(閉じ忘れ等)と区別が付かない赤になる。3 回とも駄目なら失敗を返す(握りつぶさない)。\n+# 失敗の種類では分けない。再試行で変わらない権限エラーも結局失敗になり、分けても結果が変わらない。\n #\n # 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/check-duplicate-issue-pr.sh` /\n # `.github/scripts/enable-record-auto-merge.sh`",
+          "patchLines": 16,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 5,
+          "patch": "@@ -12,7 +12,7 @@ permissions:\n \n jobs:\n   check:\n-    # 名前を変えない。main のルールセットの必須チェックとして名前で登録されている(登録はリポジトリ側の設定で、ここからは変えられない)。記録 PR の auto-merge もこれを待つ(`record-auto-merge.yml`)。\n+    # 名前を変えない。main のルールセットの必須チェックは、このジョブと `rules-check` の 2 つで、名前で登録されている(登録はリポジトリ側の設定で、ここからは変えられない)。\n     name: lint / typecheck / test\n     runs-on: ubuntu-24.04\n     timeout-minutes: 15\n@@ -92,7 +92,7 @@ jobs:\n           retention-days: 1\n \n   lint-suppress:\n-    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須は check と rules-check。理由は check ジョブのコメント)。\n+    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須チェックの一覧は check ジョブのコメント)。\n     name: lint 抑制コメントの追加チェック\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n@@ -129,7 +129,7 @@ jobs:\n         run: python3 -m unittest discover -s harness/evals -v\n \n   rules-check:\n-    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント。こちらも必須チェック)。\n+    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント)。\n     name: doc コメント / テスト規約 / import 規約のチェック\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n@@ -267,8 +267,7 @@ jobs:\n       - name: 同じ Issue を閉じる他の PR の検査の判定表\n         run: bash .github/scripts/check-duplicate-issue-pr-cases.sh\n \n-      # 記録 PR の auto-merge を有効にするスクリプトの判定表。有効にするワークフローは `pull_request_target` で\n-      # main のスクリプトだけを走らせ、PR の変更を走らせないので、PR が変えた判定はここで確かめる。\n+      # PR が変えた判定をここで確かめる理由は `record-auto-merge.yml` の冒頭。\n       - name: 記録 PR の auto-merge の有効化の判定表\n         run: bash .github/scripts/enable-record-auto-merge-cases.sh\n ",
+          "patchLines": 37,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/pr-closing-issue.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 5,
+          "patch": "@@ -31,11 +31,9 @@ permissions:\n \n jobs:\n   closing-issue:\n-    # **このジョブはまだ必須チェックに登録されていない。** 登録はリポジトリ側の\n-    # main のルールセットで、ここからは変更できない。登録されるまでは赤く出るだけで\n-    # マージは止まらないので、閉じ忘れた PR を止めたいなら登録が要る。\n-    # 登録したあとはジョブ名を変えない（名前で対応しているので外れる。\n-    # frontend.yml の `check` ジョブのコメントと同じ理由）。\n+    # **このジョブは必須チェックではない**（一覧と登録先は frontend.yml の `check` ジョブのコメント）。\n+    # 赤く出るだけでマージは止まらないので、閉じ忘れた PR を止めたいなら登録が要る。\n+    # 登録したあとはジョブ名を変えない（理由は同じコメント）。\n     name: PR が閉じる Issue のチェック\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5",
+          "patchLines": 15,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "889289042eda2c41f11eb78bd21989f3967daee7",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T15:08:59Z",
+      "subject": "✨ [New Feature]: #1570 記録 PR の形が崩れたら付けた auto-merge を外す",
+      "body": "- 記録 PR の形でない PR で、github-actions が付けた auto-merge を\n  disablePullRequestAutoMerge で外す（人が付けたものは外さない）\n- 判定表に disabled の結果と 5 行を足す（解除・人の有効化・解除の拒否・\n  記録形 + github-actions・末尾改行のパス）\n- 記録ファイルのパス判定を \\A…\\z の全体一致にし、パスの取り出しを\n  lib の record_pull_request_file_path にまとめる\n- 記録 PR の形の定義を lib を正として、スクリプト・yml・SKILL.md は参照にする\n- SKILL.md の「CI が赤なら開いたまま」を、必須チェックが赤のときだけに直す\n\n背景:\nauto-merge が付いた後に 2 ファイル目が push されると、auto-merge は外れず\n必須チェックが緑になった時点でレビューなしに main へ入っていた。\n\n採用理由:\n人の判断で、手順に書くだけでなくワークフローが外す形に決め直した。\nワークフローを赤にする案は、必須チェックでないためマージを止めない。\njq の ^…$ は末尾改行付きのパスを通すことを実測したので全体一致にした。\n\n影響とトレードオフ:\ngithub-actions の GraphQL の login は未確認。外れていれば外さないだけで、\n以前の挙動に戻るだけになる（フェーズ 8 で確かめる）。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -96,9 +96,9 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n - PR 本文には記録した分類の一覧を書く\n - **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）\n - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする\n-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは、どちらも `.github/scripts/lib/record-pull-request.sh` の判定（`harness/records/pr-<番号>.md` の新規 1 ファイルだけ）に従う。2 ファイル以上必要になった場合は判定も合わせて直す（直すと自動マージの対象も変わる）\n-- **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェックが揃った時点で main へ入る。人のマージは待たない。CI が赤なら PR は開いたまま残るので、原因を直して push する\n-- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。2 ファイル目を足すなら、先に auto-merge を外す（書き込み権限を持つ人の push では外れない）\n+- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは、どちらも記録 PR の形の判定に従う（定義は `.github/scripts/lib/record-pull-request.sh`）。2 ファイル以上必要になった場合は、その判定を直す\n+- **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブのコメント）が揃った時点で main へ入る。人のマージは待たない。止まるのは必須チェックが赤のときだけで、それ以外のチェックが赤でもマージされる。必須チェックが赤なら原因を直して push する\n+- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが自分で付けた auto-merge を外す。外れるまでの数秒で新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない\n \n ---\n ",
+          "patchLines": 13,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -57,6 +57,7 @@ record_modified='[{\"path\":\"harness/records/pr-1.md\",\"changeType\":\"MODIFIED\"}]'\n sibling_folder='[{\"path\":\"harness/records-old/pr-1.md\",\"changeType\":\"ADDED\"}]'\n nested_path='[{\"path\":\"docs/harness/records/pr-1.md\",\"changeType\":\"ADDED\"}]'\n records_readme='[{\"path\":\"harness/records/README.md\",\"changeType\":\"ADDED\"}]'\n+record_trailing_newline='[{\"path\":\"harness/records/pr-1.md\\n\",\"changeType\":\"ADDED\"}]'\n \n run_case 0 \"$no_issue\"  1 \"$record\"          '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'\n run_case 0 \"$one_issue\" 1 \"$record\"          '記録 PR に閉じる Issue があっても落とさない'\n@@ -66,6 +67,7 @@ run_case 1 \"$no_issue\"  1 \"$record_modified\" '記録ファイルの変更だけ\n run_case 1 \"$no_issue\"  1 \"$sibling_folder\"  'harness/records- で始まる別フォルダは記録 PR ではない'\n run_case 1 \"$no_issue\"  1 \"$nested_path\"     'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'\n run_case 1 \"$no_issue\"  1 \"$records_readme\"  'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'\n+run_case 1 \"$no_issue\"  1 \"$record_trailing_newline\" 'パスの末尾に改行が付いたものは記録 PR ではない'\n \n # --- 問い合わせの再試行と問い合わせ直し ---\n #",
+          "patchLines": 16,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 2,
+          "patch": "@@ -99,8 +99,7 @@ if [ -n \"$closing_issues\" ]; then\n fi\n \n if is_record_pull_request \"$result\"; then\n-  record=\"$(jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<\"$result\")\"\n-  echo \"記録 PR のため対象外: ${record}\"\n+  echo \"記録 PR のため対象外: $(record_pull_request_file_path \"$result\")\"\n   exit 0\n fi\n ",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 39,
+          "deletions": 6,
+          "patch": "@@ -8,18 +8,20 @@\n #\n # 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。\n #\n-# 判定は `<結果>/<問い合わせの回数>/<有効化(mutation)の回数>`。結果は次の 4 つ。\n+# 判定は `<結果>/<問い合わせの回数>/<mutation(有効化・解除)の回数>`。結果は次の 5 つ。\n #\n # | 結果 | 意味 |\n # | --- | --- |\n # | `failed` | exit 0 以外 |\n-# | `skipped` | exit 0 で、有効化を 1 度も呼んでいない |\n+# | `skipped` | exit 0 で、mutation を 1 度も呼んでいない |\n # | `enabled` | exit 0 で、どの有効化も、問い合わせで返した PR と head に、マージコミットで付けている |\n-# | `enabled-other` | exit 0 で有効化を呼んだが、`enabled` の条件を満たさない呼び出しがある |\n+# | `disabled` | exit 0 で、どの mutation も、問い合わせで返した PR の auto-merge の解除 |\n+# | `enabled-other` | exit 0 で mutation を呼んだが、`enabled` にも `disabled` にも当たらない |\n #\n-# 差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化、含まない呼び出しを問い合わせとして扱う。\n+# 差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化か解除、含まない呼び出しを問い合わせとして扱う。\n # 問い合わせは回数を数え、`STUB_REPLIES` の n 語目が `fail` なら n 回目を 5xx で落とし、それ以外は\n-# 置いた JSON を返す。有効化は引数を 1 行に残し、`STUB_MUTATION=fail` なら GitHub が拒んだ形で落とす。\n+# 置いた JSON を返す。mutation は引数を 1 行に残し、`STUB_MUTATION=fail` なら GitHub が拒んだ形で落とす。\n+# 有効化と解除は、残した引数の mutation 名で見分ける。\n # 待ち時間は `RECORD_AUTO_MERGE_RETRY_WAIT=0` で消す。\n #\n # **クエリ本体は覆えない。** 差し替えた `gh` はクエリを読まずに置いた JSON を返すので、問い合わせから\n@@ -99,6 +101,15 @@ all_mutations_enable_queried_head_by_merge() {\n   return 0\n }\n \n+# 残した mutation の呼び出しがどれも、問い合わせで返した PR の auto-merge の解除か。\n+#\n+# $1 mutation の呼び出しを 1 行ずつ残したファイル\n+all_mutations_disable_queried_pull_request() {\n+  local disabling\n+  disabling=\"$(grep -F 'disablePullRequestAutoMerge' \"$1\" | grep -cF -- \"id=$pull_request_id\")\"\n+  [ \"$disabling\" = \"$(count_lines \"$1\")\" ]\n+}\n+\n # 記録 PR の問い合わせ結果の `pullRequest` に jq 式を当てて置き、スクリプトを走らせて判定を出す。\n #\n # $1 `pullRequest` に当てる jq 式(記録 PR のままなら `.`)\n@@ -112,7 +123,7 @@ verdict() {\n   echo \"$(outcome \"$status\" \"$dir/mutations\")/$(count_lines \"$dir/queries\")/$(count_lines \"$dir/mutations\")\"\n }\n \n-# 終了コードと有効化の呼び出しから、結果(冒頭の表の 4 つ)を出す。\n+# 終了コードと mutation の呼び出しから、結果(冒頭の表の 5 つ)を出す。\n #\n # $1 スクリプトの終了コード\n # $2 有効化の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)\n@@ -125,6 +136,10 @@ outcome() {\n     echo skipped\n     return 0\n   fi\n+  if all_mutations_disable_queried_pull_request \"$2\"; then\n+    echo disabled\n+    return 0\n+  fi\n   if ! all_mutations_enable_queried_head_by_merge \"$2\"; then\n     echo enabled-other\n     return 0\n@@ -157,4 +172,22 @@ report enabled/2/1 \"$(STUB_REPLIES=fail verdict '.')\" \\\n report failed/3/0 \"$(STUB_REPLIES='fail fail fail' verdict '.')\" \\\n   '問い合わせが 3 回とも失敗したら、有効にせず赤にする'\n \n+# 記録 PR の形でない PR に、$1 が付けた auto-merge がある問い合わせ結果を作る jq 式。\n+#\n+# $1 auto-merge を付けた主体の login\n+not_record_with_auto_merge_by() {\n+  printf '.files.nodes[0].path = \"AGENTS.md\" | .autoMergeRequest = { mergeMethod: \"MERGE\", enabledBy: { login: \"%s\" } }' \"$1\"\n+}\n+\n+report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by github-actions)\")\" \\\n+  '記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す'\n+report skipped/1/0 \"$(verdict \"$(not_record_with_auto_merge_by DIO0550)\")\" \\\n+  '人が付けた auto-merge は、記録 PR の形でない PR でも外さない'\n+report failed/1/1 \"$(STUB_MUTATION=fail verdict \"$(not_record_with_auto_merge_by github-actions)\")\" \\\n+  'auto-merge の解除を GitHub が拒んだら、重ねて試さずに赤にする'\n+report skipped/1/0 \"$(verdict '.autoMergeRequest = { mergeMethod: \"MERGE\", enabledBy: { login: \"github-actions\" } }')\" \\\n+  'このワークフローが付けた auto-merge でも、記録 PR の形のままなら外さない'\n+report skipped/1/0 \"$(verdict '.files.nodes[0].path = \"harness/records/pr-1570.md\\n\"')\" \\\n+  '記録ファイルのパスの末尾に改行が付いた PR には何もしない'\n+\n exit \"$cases_failed\"",
+          "patchLines": 85,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/enable-record-auto-merge.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 33,
+          "deletions": 8,
+          "patch": "@@ -1,8 +1,9 @@\n #!/usr/bin/env bash\n #\n-# 記録 PR(`harness-record` が出す、`harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、\n-# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub がマージする。\n-# 記録 PR の形でない PR・フォークから出た PR・既に auto-merge が有効な PR には何もしない。\n+# 記録 PR(形の定義は `lib/record-pull-request.sh`)に、マージコミットでの auto-merge を有効にする。\n+# 必須チェックが揃った時点で GitHub がマージする。記録 PR の形でなくなった PR からは、このスクリプトを\n+# 呼ぶワークフロー(`record-auto-merge.yml`)が付けた auto-merge を外す。人が付けた auto-merge・\n+# フォークから出た PR・既に auto-merge が有効な記録 PR には何もしない。\n #\n # 使い方:\n #   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/enable-record-auto-merge.sh\n@@ -13,8 +14,8 @@\n #   RECORD_AUTO_MERGE_RETRY_WAIT  問い合わせを再試行する前の待ちの単位(秒。既定 5)。判定表が待ちを 0 にするための差し替え口\n #\n # 終了コード:\n-#   0       auto-merge を有効にした、または対象外として何もしなかった\n-#   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化を GitHub が拒んだ(重ねて試さない)\n+#   0       auto-merge を有効にした / 外した、または対象外として何もしなかった\n+#   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化か解除を GitHub が拒んだ(重ねて試さない)\n #\n # 振る舞いは判定表 `enable-record-auto-merge-cases.sh` が固定する。\n set -euo pipefail\n@@ -36,7 +37,7 @@ result=\"$(query_graphql_with_retry \"${RECORD_AUTO_MERGE_RETRY_WAIT:-5}\" \\\n           id\n           headRefOid\n           isCrossRepository\n-          autoMergeRequest { mergeMethod }\n+          autoMergeRequest { mergeMethod enabledBy { login } }\n           '\"$record_pull_request_files_selection\"'\n         }\n       }\n@@ -49,7 +50,32 @@ if [ \"$(jq -r '.data.repository.pullRequest.isCrossRepository' <<<\"$result\")\" =\n   exit 0\n fi\n \n+pull_request_id=\"$(jq -r '.data.repository.pullRequest.id' <<<\"$result\")\"\n+\n+# このワークフローが付けた auto-merge か(GITHUB_TOKEN で付けたものを、人が付けたものと見分ける)。\n+# GraphQL の Bot の login は `github-actions`(REST の `github-actions[bot]` と違う)見込みで実測していない。\n+# 外れていたら外さないだけで、形が崩れても auto-merge が残るこれまでの挙動に戻る(安全側)。\n+#\n+# $1 問い合わせ結果の JSON\n+is_auto_merge_enabled_by_workflow() {\n+  [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest.enabledBy.login // empty' <<<\"$1\")\" = github-actions ]\n+}\n+\n+# 記録 PR の形でなくなった PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。\n+# 解除も 1 回だけ試す(重ねたときの振る舞いを確かめていないのは、下の有効化と同じ)。\n if ! is_record_pull_request \"$result\"; then\n+  if is_auto_merge_enabled_by_workflow \"$result\"; then\n+    gh api graphql \\\n+      -f id=\"$pull_request_id\" \\\n+      -f query='\n+        mutation($id: ID!) {\n+          disablePullRequestAutoMerge(input: {pullRequestId: $id}) {\n+            pullRequest { number }\n+          }\n+        }' >/dev/null\n+    echo \"記録 PR の形でなくなったため、このワークフローが付けた auto-merge を外した\"\n+    exit 0\n+  fi\n   echo \"記録 PR の形でないため対象外\"\n   exit 0\n fi\n@@ -63,7 +89,6 @@ fi\n # マージに戻り、有効化が実は通っていたなら再実行は「既に有効」で止まる。\n # `expectedHeadOid` は、判定した中身と auto-merge を付ける中身を揃えるために渡す。間に head が進めば\n # 拒まれて赤になる見込みで(不一致の扱いは確かめていない)、進んだ先の push で改めて判定する。\n-pull_request_id=\"$(jq -r '.data.repository.pullRequest.id' <<<\"$result\")\"\n head_oid=\"$(jq -r '.data.repository.pullRequest.headRefOid' <<<\"$result\")\"\n gh api graphql \\\n   -f id=\"$pull_request_id\" \\\n@@ -74,4 +99,4 @@ gh api graphql \\\n         pullRequest { number }\n       }\n     }' >/dev/null\n-echo \"記録 PR の auto-merge(マージコミット)を有効にした: $(jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<\"$result\")\"\n+echo \"記録 PR の auto-merge(マージコミット)を有効にした: $(record_pull_request_file_path \"$result\")\"",
+          "patchLines": 80,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 6,
+          "patch": "@@ -4,10 +4,9 @@\n # source して、問い合わせの `pullRequest { … }` に `record_pull_request_files_selection` を埋め、\n # 結果を `is_record_pull_request` に渡す。\n #\n-# 記録 PR の形は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」。この形は\n-# `.claude/skills/harness-record/SKILL.md`「Step 3」が持つ。**Step 3 の「差分は 1 ファイルだけ」を\n-# 変えるときは、この条件も一緒に直す。** 直すと、閉じる Issue を持たなくてよい PR の例外と、\n-# auto-merge を有効にする対象が両方変わる。\n+# **記録 PR の形の定義はここが正。** 形は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」で、\n+# `.claude/skills/harness-record/SKILL.md`「Step 3」・使う側のスクリプトとワークフローはここを指す。\n+# 形を変えると、閉じる Issue を持たなくてよい PR の例外と、auto-merge を有効にする対象が両方変わる。\n #\n # 判定が読むのは `.data.repository.pullRequest.files` で、下のクエリ断片の形で取ってあることが前提。\n # ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る\n@@ -17,7 +16,9 @@\n \n record_pull_request_files_selection='files(first: 1) { totalCount nodes { path changeType } }'\n \n-# 記録 PR かどうか。`harness/records/pr-<番号>.md` の新規 1 ファイルだけがその形\n+# 記録 PR かどうか。\n+#\n+# パスは `\\A`〜`\\z` で全体に当てる。`^`〜`$` だと jq では末尾に改行が付いたパスも通る。\n #\n # $1 `record_pull_request_files_selection` を含めて問い合わせた結果の JSON\n is_record_pull_request() {\n@@ -26,7 +27,14 @@ is_record_pull_request() {\n     jq -r '.data.repository.pullRequest.files\n            | .totalCount == 1\n              and .nodes[0].changeType == \"ADDED\"\n-             and (.nodes[0].path | test(\"^harness/records/pr-[0-9]+\\\\.md$\"))' <<<\"$1\"\n+             and (.nodes[0].path | test(\"\\\\Aharness/records/pr-[0-9]+\\\\.md\\\\z\"))' <<<\"$1\"\n   )\"\n   [ \"$verdict\" = \"true\" ]\n }\n+\n+# 記録 PR の記録ファイルのパスを出す。`is_record_pull_request` が通った結果に使う。\n+#\n+# $1 `record_pull_request_files_selection` を含めて問い合わせた結果の JSON\n+record_pull_request_file_path() {\n+  jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<\"$1\"\n+}",
+          "patchLines": 41,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 7,
+          "patch": "@@ -1,6 +1,6 @@\n-# 記録 PR(`harness-record` が出す `harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、\n-# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub が main へマージする。\n-# 判定と有効化は `.github/scripts/enable-record-auto-merge.sh`(記録 PR でなければ何もせず緑)。\n+# 記録 PR(形の定義は `.github/scripts/lib/record-pull-request.sh`)に、マージコミットでの auto-merge を\n+# 有効にする。必須チェックが揃った時点で GitHub が main へマージする。記録 PR の形でなくなった PR からは、\n+# このワークフローが付けた auto-merge を外す。判定と有効化・解除は `.github/scripts/enable-record-auto-merge.sh`。\n #\n # **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた\n # スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は\n@@ -11,15 +11,14 @@\n # 走るので、PR のコードを走らせると PR を出した人がトークンを使える(pwn request)。checkout は\n # `ref` を指定せず main を取り、PR からは番号だけを受け取る。\n #\n-# auto-merge が待つのは main のルールセットの必須チェック(frontend.yml の `check` と `rules-check`)。\n+# auto-merge が待つのは main のルールセットの必須チェック(一覧は frontend.yml の `check` ジョブのコメント)。\n # 必須チェックが無いと有効化が拒まれてこのジョブが赤になる。このジョブ自体は必須チェックにしない。\n #\n # GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る\n # ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした\n # イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。\n #\n-# ci-trace.yml の `workflows:` には載せない。トレースの目的は実行時間の可視化で、このジョブは\n-# 問い合わせと有効化だけで数秒で終わる(待つのは 5xx の再試行のときだけ)。\n+# ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ)。\n name: record-auto-merge\n \n on:\n@@ -52,7 +51,7 @@ jobs:\n \n       # PR 本文・ブランチ名はシェルへ渡さない(PR 番号だけ渡す)ので、`${{ }}` の展開が\n       # コマンドになる経路を作らない\n-      - name: 記録 PR なら auto-merge を有効にする\n+      - name: 記録 PR なら auto-merge を有効にし、形でなくなったら外す\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR_NUMBER: ${{ github.event.pull_request.number }}",
+          "patchLines": 37,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "5b311850525e351f109ac35c8ecb2ce40510d932",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T15:27:17Z",
+      "subject": "✨ [New Feature]: #1570 auto-merge を外す判定を付けた主体の型で行い、付け外しの名前に揃える",
+      "body": "- 外す判定を enabledBy.login の文字列から enabledBy.__typename に変え、\n  人(User)が付けたもの以外(Bot・null)を外す。付けた主体をログに出す\n- スクリプトと判定表を sync-record-auto-merge(.sh|-cases.sh) に改名し、\n  ジョブ名・ステップ名・pre-push・README のラベルを「付け外し」に揃える\n- 判定表の mutation の検査を all_lines_contain 1 つに寄せ、\n  null と login が github-actions 以外の Bot の行を足す\n- SKILL.md にジョブが赤なら人が auto-merge を外す手順を足し、未測定の数字を消す\n- 記録 PR の形・振る舞い・再試行の理由の言い直しを参照に替え、\n  hooks README の保護の行を確かめた事実だけにする\n\n背景:\nlogin の値 github-actions は GraphQL が使えず実測できず、外れると記録でない\nPR の auto-merge が緑のまま残る。同じ差分で人の手順も消えていた。\n\n採用理由:\n__typename は GraphQL の型名で、ボットの login の表記に頼らない。付けた主体が\n消えた null も外す側に入る。名前は有効化と解除の両方を表す sync にした。\n\n影響とトレードオフ:\nこのワークフロー以外のボットが記録でない PR に付けた auto-merge も外す。\nこのリポジトリに auto-merge を付ける他のボットは無い。User / Bot の値は\nフェーズ 8 でログを見て確かめる。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -94,7 +94,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n | `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、実際の投稿は検査しない） |\n | `block-git-add-all.sh` | **無し**（ステージ手段はコミットに残らない） |\n | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |\n-| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。classic のブランチ保護の API は 403 で読めない。`branches/main` は `protected: true` で、main のルールセットに必須チェックが 2 つあり、bypass できる主体は 0 件（いずれも管理者でないトークンで読んだ返り値）。必須チェックのルールは、チェックを通っていないコミットの main への直接 push を GitHub 側で拒むはず（GitHub の必須チェックのルールの説明「commits must first be pushed to another ref where the checks pass」による。push しての確認はしていない）。層 3 が発火しない環境では、ローカルの main での編集とコミットは止まらない） |\n+| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。このフックは編集ツールだけを止め、ローカルの main へのコミットはフックが発火していても止めない。GitHub 側は main のルールセットに必須チェックがあり（一覧は `frontend.yml` の `check` ジョブのコメント）、push 時の GitHub 側の拒否は未確認） |\n \n 仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -98,7 +98,7 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする\n - **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは、どちらも記録 PR の形の判定に従う（定義は `.github/scripts/lib/record-pull-request.sh`）。2 ファイル以上必要になった場合は、その判定を直す\n - **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブのコメント）が揃った時点で main へ入る。人のマージは待たない。止まるのは必須チェックが赤のときだけで、それ以外のチェックが赤でもマージされる。必須チェックが赤なら原因を直して push する\n-- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが自分で付けた auto-merge を外す。外れるまでの数秒で新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない\n+- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが人の付けたもの以外の auto-merge を外す。外れるまでに新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない。ただし、このジョブ（`記録 PR の auto-merge の付け外し`）が赤のときは auto-merge が残っている可能性があるので、人が外す\n \n ---\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -110,6 +110,6 @@ PR 本文に `Closes #<Issue 番号>` を書いてください\n (AGENTS.md「着手した Issue は、その回で閉じる」)。\n 対応する Issue がまだ無いなら、先に立てます(implementation-flow フェーズ 1)。\n \n-対象外になるのは、`harness/records/pr-<番号>.md` の新規 1 ファイルだけを持つ記録 PR です。\n+記録 PR(形は `.github/scripts/lib/record-pull-request.sh`)は対象外です。\n MESSAGE\n exit 1",
+          "patchLines": 8,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -7,7 +7,7 @@\n # 失敗の種類では分けない。再試行で変わらない権限エラーも結局失敗になり、分けても結果が変わらない。\n #\n # 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/check-duplicate-issue-pr.sh` /\n-# `.github/scripts/enable-record-auto-merge.sh`\n+# `.github/scripts/sync-record-auto-merge.sh`\n \n # 問い合わせ結果の JSON を標準出力へ出す。n 回目の失敗の後に n × 待ちの単位(秒)待つ。\n #",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -12,7 +12,7 @@\n # ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る\n # (`first: 1`)。\n #\n-# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/enable-record-auto-merge.sh`\n+# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/sync-record-auto-merge.sh`\n \n record_pull_request_files_selection='files(first: 1) { totalCount nodes { path changeType } }'\n ",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "status": "R",
+          "oldPath": ".github/scripts/enable-record-auto-merge-cases.sh",
+          "additions": 43,
+          "deletions": 21,
+          "patch": "@@ -1,9 +1,9 @@\n #!/usr/bin/env bash\n #\n-# `enable-record-auto-merge.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON と失敗のさせ方を\n+# `sync-record-auto-merge.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON と失敗のさせ方を\n # 置いて走らせ、終了コードと `gh` の呼ばれ方が期待どおりかを 1 コマンドで確かめる。\n #\n-# 使い方: bash .github/scripts/enable-record-auto-merge-cases.sh\n+# 使い方: bash .github/scripts/sync-record-auto-merge-cases.sh\n # 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。\n #\n # 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。\n@@ -30,7 +30,7 @@ set -uo pipefail\n \n scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n repo_root=\"$(cd \"$scripts_dir/../..\" && pwd)\"\n-script=\"$scripts_dir/enable-record-auto-merge.sh\"\n+script=\"$scripts_dir/sync-record-auto-merge.sh\"\n work=\"$(mktemp -d)\"\n trap 'rm -rf \"$work\"' EXIT\n \n@@ -39,8 +39,8 @@ source \"$repo_root/.claude/hooks/lib/cases-report.sh\"\n pull_request_id=PR_kwDOtest1570\n head_oid=1570aaaa0000000000000000000000000000beef\n \n-# 同じリポジトリのブランチから出た、auto-merge がまだ無い記録 PR(`harness/records/pr-<番号>.md` の\n-# 新規 1 ファイルだけ)の問い合わせ結果。各ケースはここから 1 か所だけ変える。\n+# 同じリポジトリのブランチから出た、auto-merge がまだ無い記録 PR(形は `lib/record-pull-request.sh`)の\n+# 問い合わせ結果。各ケースはここから 1 か所だけ変える。\n record_pull_request=\"$(\n   jq -nc --arg id \"$pull_request_id\" --arg head \"$head_oid\" '{\n     data: { repository: { pullRequest: {\n@@ -90,24 +90,32 @@ count_lines() {\n   grep -c '' \"$1\"\n }\n \n-# 残した有効化の呼び出しがどれも、問い合わせで返した PR と head に、マージコミットで付けているか。\n+# ファイルのどの行も、与えた文字列をすべて含むか。\n #\n-# $1 有効化の呼び出しを 1 行ずつ残したファイル\n-all_mutations_enable_queried_head_by_merge() {\n-  local required\n-  for required in 'mergeMethod: MERGE' 'expectedHeadOid: $head' \"id=$pull_request_id\" \"head=$head_oid\"; do\n-    grep -vF -- \"$required\" \"$1\" | grep -q . && return 1\n+# $1 調べるファイル\n+# $2 以降 各行が含むべき文字列\n+all_lines_contain() {\n+  local file=\"$1\" required\n+  shift\n+  for required in \"$@\"; do\n+    grep -vF -- \"$required\" \"$file\" | grep -q . && return 1\n   done\n   return 0\n }\n \n+# 残した mutation の呼び出しがどれも、問い合わせで返した PR と head に、マージコミットで付ける有効化か。\n+#\n+# $1 mutation の呼び出しを 1 行ずつ残したファイル\n+all_mutations_enable_queried_head_by_merge() {\n+  all_lines_contain \"$1\" enablePullRequestAutoMerge 'mergeMethod: MERGE' 'expectedHeadOid: $head' \\\n+    \"id=$pull_request_id\" \"head=$head_oid\"\n+}\n+\n # 残した mutation の呼び出しがどれも、問い合わせで返した PR の auto-merge の解除か。\n #\n # $1 mutation の呼び出しを 1 行ずつ残したファイル\n all_mutations_disable_queried_pull_request() {\n-  local disabling\n-  disabling=\"$(grep -F 'disablePullRequestAutoMerge' \"$1\" | grep -cF -- \"id=$pull_request_id\")\"\n-  [ \"$disabling\" = \"$(count_lines \"$1\")\" ]\n+  all_lines_contain \"$1\" disablePullRequestAutoMerge \"id=$pull_request_id\"\n }\n \n # 記録 PR の問い合わせ結果の `pullRequest` に jq 式を当てて置き、スクリプトを走らせて判定を出す。\n@@ -126,7 +134,7 @@ verdict() {\n # 終了コードと mutation の呼び出しから、結果(冒頭の表の 5 つ)を出す。\n #\n # $1 スクリプトの終了コード\n-# $2 有効化の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)\n+# $2 mutation(有効化・解除)の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)\n outcome() {\n   if [ \"$1\" != 0 ]; then\n     echo failed\n@@ -172,22 +180,36 @@ report enabled/2/1 \"$(STUB_REPLIES=fail verdict '.')\" \\\n report failed/3/0 \"$(STUB_REPLIES='fail fail fail' verdict '.')\" \\\n   '問い合わせが 3 回とも失敗したら、有効にせず赤にする'\n \n+# $1 が付けた auto-merge を置く jq 式。\n+#\n+# $1 `enabledBy` に置く jq 式(付けた主体が消えた形は `null`)\n+auto_merge_enabled_by() {\n+  printf '.autoMergeRequest = { mergeMethod: \"MERGE\", enabledBy: %s }' \"$1\"\n+}\n+\n # 記録 PR の形でない PR に、$1 が付けた auto-merge がある問い合わせ結果を作る jq 式。\n #\n-# $1 auto-merge を付けた主体の login\n+# $1 `enabledBy` に置く jq 式(付けた主体が消えた形は `null`)\n not_record_with_auto_merge_by() {\n-  printf '.files.nodes[0].path = \"AGENTS.md\" | .autoMergeRequest = { mergeMethod: \"MERGE\", enabledBy: { login: \"%s\" } }' \"$1\"\n+  printf '.files.nodes[0].path = \"AGENTS.md\" | %s' \"$(auto_merge_enabled_by \"$1\")\"\n }\n \n-report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by github-actions)\")\" \\\n+workflow_actor='{ __typename: \"Bot\", login: \"github-actions\" }'\n+person_actor='{ __typename: \"User\", login: \"DIO0550\" }'\n+\n+report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by \"$workflow_actor\")\")\" \\\n   '記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す'\n-report skipped/1/0 \"$(verdict \"$(not_record_with_auto_merge_by DIO0550)\")\" \\\n+report skipped/1/0 \"$(verdict \"$(not_record_with_auto_merge_by \"$person_actor\")\")\" \\\n   '人が付けた auto-merge は、記録 PR の形でない PR でも外さない'\n-report failed/1/1 \"$(STUB_MUTATION=fail verdict \"$(not_record_with_auto_merge_by github-actions)\")\" \\\n+report failed/1/1 \"$(STUB_MUTATION=fail verdict \"$(not_record_with_auto_merge_by \"$workflow_actor\")\")\" \\\n   'auto-merge の解除を GitHub が拒んだら、重ねて試さずに赤にする'\n-report skipped/1/0 \"$(verdict '.autoMergeRequest = { mergeMethod: \"MERGE\", enabledBy: { login: \"github-actions\" } }')\" \\\n+report skipped/1/0 \"$(verdict \"$(auto_merge_enabled_by \"$workflow_actor\")\")\" \\\n   'このワークフローが付けた auto-merge でも、記録 PR の形のままなら外さない'\n report skipped/1/0 \"$(verdict '.files.nodes[0].path = \"harness/records/pr-1570.md\\n\"')\" \\\n   '記録ファイルのパスの末尾に改行が付いた PR には何もしない'\n+report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by null)\")\" \\\n+  '付けた主体が消えた(enabledBy が null の)auto-merge も、記録 PR の形でない PR からは外す'\n+report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by '{ __typename: \"Bot\", login: \"dependabot\" }')\")\" \\\n+  'github-actions 以外の Bot が付けた auto-merge も、記録 PR の形でない PR からは外す'\n \n exit \"$cases_failed\"",
+          "patchLines": 126,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "status": "R",
+          "oldPath": ".github/scripts/enable-record-auto-merge.sh",
+          "additions": 19,
+          "deletions": 14,
+          "patch": "@@ -1,12 +1,12 @@\n #!/usr/bin/env bash\n #\n # 記録 PR(形の定義は `lib/record-pull-request.sh`)に、マージコミットでの auto-merge を有効にする。\n-# 必須チェックが揃った時点で GitHub がマージする。記録 PR の形でなくなった PR からは、このスクリプトを\n-# 呼ぶワークフロー(`record-auto-merge.yml`)が付けた auto-merge を外す。人が付けた auto-merge・\n-# フォークから出た PR・既に auto-merge が有効な記録 PR には何もしない。\n+# 必須チェックが揃った時点で GitHub がマージする。記録 PR の形でない PR からは、人(GraphQL の `User`)\n+# 以外が付けた auto-merge を外す。人が付けた auto-merge・フォークから出た PR・既に auto-merge が\n+# 有効な記録 PR には何もしない。\n #\n # 使い方:\n-#   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/enable-record-auto-merge.sh\n+#   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/sync-record-auto-merge.sh\n #\n # 環境変数:\n #   GITHUB_REPOSITORY             問い合わせる PR のリポジトリ(`<owner>/<repo>`)。必須\n@@ -17,7 +17,7 @@\n #   0       auto-merge を有効にした / 外した、または対象外として何もしなかった\n #   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化か解除を GitHub が拒んだ(重ねて試さない)\n #\n-# 振る舞いは判定表 `enable-record-auto-merge-cases.sh` が固定する。\n+# 振る舞いは判定表 `sync-record-auto-merge-cases.sh` が固定する。\n set -euo pipefail\n \n : \"${GITHUB_REPOSITORY:?owner/repo が要る}\"\n@@ -37,7 +37,7 @@ result=\"$(query_graphql_with_retry \"${RECORD_AUTO_MERGE_RETRY_WAIT:-5}\" \\\n           id\n           headRefOid\n           isCrossRepository\n-          autoMergeRequest { mergeMethod enabledBy { login } }\n+          autoMergeRequest { mergeMethod enabledBy { __typename login } }\n           '\"$record_pull_request_files_selection\"'\n         }\n       }\n@@ -52,19 +52,24 @@ fi\n \n pull_request_id=\"$(jq -r '.data.repository.pullRequest.id' <<<\"$result\")\"\n \n-# このワークフローが付けた auto-merge か(GITHUB_TOKEN で付けたものを、人が付けたものと見分ける)。\n-# GraphQL の Bot の login は `github-actions`(REST の `github-actions[bot]` と違う)見込みで実測していない。\n-# 外れていたら外さないだけで、形が崩れても auto-merge が残るこれまでの挙動に戻る(安全側)。\n+# auto-merge があり、付けた主体が人(`User`)でないか。\n+#\n+# 付けた主体は login ではなく型で見る。login の値に頼らずに済み、付けた主体が消えて `enabledBy` が\n+# null になった auto-merge も外す側に入る。\n #\n # $1 問い合わせ結果の JSON\n-is_auto_merge_enabled_by_workflow() {\n-  [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest.enabledBy.login // empty' <<<\"$1\")\" = github-actions ]\n+has_auto_merge_enabled_by_non_user() {\n+  [ \"$(jq -r '.data.repository.pullRequest.autoMergeRequest\n+              | . != null and .enabledBy.__typename != \"User\"' <<<\"$1\")\" = true ]\n }\n \n-# 記録 PR の形でなくなった PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。\n+# 記録 PR の形でない PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。\n # 解除も 1 回だけ試す(重ねたときの振る舞いを確かめていないのは、下の有効化と同じ)。\n if ! is_record_pull_request \"$result\"; then\n-  if is_auto_merge_enabled_by_workflow \"$result\"; then\n+  jq -r '.data.repository.pullRequest.autoMergeRequest\n+         | if . == null then \"auto-merge なし\"\n+           else \"auto-merge を付けた主体: \\(.enabledBy.__typename // \"null\") \\(.enabledBy.login // \"null\")\" end' <<<\"$result\"\n+  if has_auto_merge_enabled_by_non_user \"$result\"; then\n     gh api graphql \\\n       -f id=\"$pull_request_id\" \\\n       -f query='\n@@ -73,7 +78,7 @@ if ! is_record_pull_request \"$result\"; then\n             pullRequest { number }\n           }\n         }' >/dev/null\n-    echo \"記録 PR の形でなくなったため、このワークフローが付けた auto-merge を外した\"\n+    echo \"記録 PR の形でないため、人以外が付けた auto-merge を外した\"\n     exit 0\n   fi\n   echo \"記録 PR の形でないため対象外\"",
+          "patchLines": 76,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -29,7 +29,7 @@\n #   受け流してよいのは 1 だけ。2・3・127 は呼び出し側の配線か環境の誤りなので赤にする\n #\n # **「一覧 → 書き込み」を 1 サイクルとして、失敗したらサイクルごとやり直す(最大 3 回)。**\n-# やり直すのは、GitHub の API が一時的な 5xx を返すため(`lib/graphql-retry.sh` に実例)。\n+# やり直す理由は `lib/graphql-retry.sh` の冒頭。\n # 書き込みだけをやり直すと、失敗を返した POST が実は通っていたときに二重に貼る。一覧から\n # 取り直せば、通っていた POST のコメントが見つかって次は PATCH になる。\n #",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -268,8 +268,8 @@ jobs:\n         run: bash .github/scripts/check-duplicate-issue-pr-cases.sh\n \n       # PR が変えた判定をここで確かめる理由は `record-auto-merge.yml` の冒頭。\n-      - name: 記録 PR の auto-merge の有効化の判定表\n-        run: bash .github/scripts/enable-record-auto-merge-cases.sh\n+      - name: 記録 PR の auto-merge の付け外しの判定表\n+        run: bash .github/scripts/sync-record-auto-merge-cases.sh\n \n       - name: sticky コメントの投稿・差し替えの判定表\n         run: bash .github/scripts/upsert-sticky-comment-cases.sh",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 8,
+          "patch": "@@ -1,6 +1,5 @@\n-# 記録 PR(形の定義は `.github/scripts/lib/record-pull-request.sh`)に、マージコミットでの auto-merge を\n-# 有効にする。必須チェックが揃った時点で GitHub が main へマージする。記録 PR の形でなくなった PR からは、\n-# このワークフローが付けた auto-merge を外す。判定と有効化・解除は `.github/scripts/enable-record-auto-merge.sh`。\n+# 記録 PR の auto-merge を付け外しする。判定と有効化・解除は `.github/scripts/sync-record-auto-merge.sh`\n+# (振る舞いはその冒頭)。\n #\n # **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた\n # スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は\n@@ -18,7 +17,8 @@\n # ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした\n # イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。\n #\n-# ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ)。\n+# ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ。ただし同所が待ちに挙げる\n+# 「PR を作った直後の問い合わせ直し」は、このジョブには無い)。\n name: record-auto-merge\n \n on:\n@@ -35,8 +35,8 @@ permissions:\n   contents: read\n \n jobs:\n-  enable:\n-    name: 記録 PR の auto-merge の有効化\n+  sync:\n+    name: 記録 PR の auto-merge の付け外し\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n     permissions:\n@@ -51,8 +51,8 @@ jobs:\n \n       # PR 本文・ブランチ名はシェルへ渡さない(PR 番号だけ渡す)ので、`${{ }}` の展開が\n       # コマンドになる経路を作らない\n-      - name: 記録 PR なら auto-merge を有効にし、形でなくなったら外す\n+      - name: 記録 PR の auto-merge を付け外しする\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR_NUMBER: ${{ github.event.pull_request.number }}\n-        run: bash .github/scripts/enable-record-auto-merge.sh\n+        run: bash .github/scripts/sync-record-auto-merge.sh",
+          "patchLines": 41,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -27,7 +27,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n-| PR 運用・記録・集計（6 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の有効化の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/enable-record-auto-merge-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n+| PR 運用・記録・集計（6 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n \n@@ -55,7 +55,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・if 文・oxlint の設定・Biome のプラグインの判定表 |\n | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n-| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の有効化の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n+| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -119,13 +119,13 @@ run_check \"Issue コメントの書式の判定表\" bash .claude/hooks/lib/issue\n resume_checks\n \n # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、\n-# PR が閉じる Issue の検査と、記録 PR の auto-merge の有効化)と、jq で入力を組む層 3 の部品\n+# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外し)と、jq で入力を組む層 3 の部品\n # (一括 add・行頭 `#` の拒否)の判定表。どれも jq を使うので、jq が無い環境では判定が変わっていなくても\n # NG を出す。python3 は使わないので上の区間とは分ける。\n command -v jq >/dev/null 2>&1 || skip_following_checks \"jq が無い\"\n run_check \"sticky コメントの投稿・差し替えの判定表\" bash .github/scripts/upsert-sticky-comment-cases.sh\n run_check \"PR が閉じる Issue の検査の判定表\" bash .github/scripts/check-pr-closing-issue-cases.sh\n-run_check \"記録 PR の auto-merge の有効化の判定表\" bash .github/scripts/enable-record-auto-merge-cases.sh\n+run_check \"記録 PR の auto-merge の付け外しの判定表\" bash .github/scripts/sync-record-auto-merge-cases.sh\n run_check \"git add -A の拒否の判定表\" bash .claude/hooks/lib/git-add-all-cases.sh\n run_check \"コミット本文の行頭 # の拒否の判定表\" bash .claude/hooks/lib/commit-md-heading-cases.sh\n resume_checks",
+          "patchLines": 16,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "8876c20eb0d6b9f9538a7198524365c59270d256",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T15:47:28Z",
+      "subject": "🧪 [Tests]: #1570 付け外しの判定表に別のマージ方法と User 以外の主体の行を足す",
+      "body": "- 人が SQUASH で付けた auto-merge がある記録 PR では有効化を重ねない行\n- Mannequin が付けた auto-merge は記録 PR の形でない PR から外す行\n\n背景:\nフェーズ 6 第 2 段の test-reviewer の指摘。既存 auto-merge の行がすべて\nMERGE で、Bot・null 以外の主体の行が無かったため、「既に有効」を MERGE に\n狭める実装と、Bot・null だけを外す実装が表を通っていた。\n\n採用理由:\n同じ 2 つの壊し方で、足した行がそれぞれ NG になり、戻すと 20 行すべて ok に\nなることを実測した。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -211,5 +211,9 @@ report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by null)\")\" \\\n   '付けた主体が消えた(enabledBy が null の)auto-merge も、記録 PR の形でない PR からは外す'\n report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by '{ __typename: \"Bot\", login: \"dependabot\" }')\")\" \\\n   'github-actions 以外の Bot が付けた auto-merge も、記録 PR の形でない PR からは外す'\n+report skipped/1/0 \"$(verdict \"$(auto_merge_enabled_by \"$person_actor\") | .autoMergeRequest.mergeMethod = \\\"SQUASH\\\"\")\" \\\n+  '人が別のマージ方法で付けた auto-merge がある記録 PR には、有効化を重ねない'\n+report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by '{ __typename: \"Mannequin\", login: \"imported-user\" }')\")\" \\\n+  '人(User)以外の主体が付けた auto-merge は、Bot でなくても記録 PR の形でない PR からは外す'\n \n exit \"$cases_failed\"",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/harness-record/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "to": ".github/scripts/check-duplicate-issue-pr.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-duplicate-issue-pr.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-duplicate-issue-pr.sh",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".github/scripts/check-pr-closing-issue.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "harness/records/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": "AGENTS.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/upsert-sticky-comment.sh",
+      "to": ".github/scripts/lib/usage.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-closing-issue.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-closing-issue.yml",
+      "to": ".github/scripts/check-pr-closing-issue.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/record-auto-merge.yml",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
