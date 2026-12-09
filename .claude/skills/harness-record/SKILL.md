@@ -96,7 +96,9 @@ ls "${TMPDIR:-/tmp}"/design-composer-firings-*.log
 - PR 本文には記録した分類の一覧を書く
 - **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）
 - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする
-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外は `.github/scripts/check-pr-closing-issue.sh` が「`harness/records/` 配下の新規 1 ファイルのみ」を条件に許可しているため、2 ファイル以上必要になった場合は検査条件も合わせて直す
+- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは、どちらも `.github/scripts/lib/record-pull-request.sh` の判定（`harness/records/pr-<番号>.md` の新規 1 ファイルだけ）に従う。2 ファイル以上必要になった場合は判定も合わせて直す（直すと自動マージの対象も変わる）
+- **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェックが揃った時点で main へ入る。人のマージは待たない。CI が赤なら PR は開いたまま残るので、原因を直して push する
+- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。2 ファイル目を足すなら、先に auto-merge を外す（書き込み権限を持つ人の push では外れない）
 
 ---
 

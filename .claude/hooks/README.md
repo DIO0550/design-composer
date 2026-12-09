@@ -94,7 +94,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、実際の投稿は検査しない） |
 | `block-git-add-all.sh` | **無し**（ステージ手段はコミットに残らない） |
 | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |
-| `block-protected-branch-edit.sh` | **無し**（ブランチ保護未設定） |
+| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。ブランチ保護（classic）は未設定。main のルールセットの必須チェックが、チェックを通っていないコミットの main への直接 push を GitHub 側で拒むはず（GitHub の必須チェックのルールの説明「commits must first be pushed to another ref where the checks pass」による。push しての確認はしていない）。bypass できる主体は、管理者でないトークンで読んだ API の返り値では 0 件。ローカルの main での編集とコミットは止まらない） |
 
 仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。
 

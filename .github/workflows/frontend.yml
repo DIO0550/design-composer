@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   check:
+    # 名前を変えない。main のルールセットの必須チェックとして名前で登録されている(登録はリポジトリ側の設定で、ここからは変えられない)。記録 PR の auto-merge もこれを待つ(`record-auto-merge.yml`)。
     name: lint / typecheck / test
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -91,9 +92,7 @@ jobs:
           retention-days: 1
 
   lint-suppress:
-    # ジョブ名は最初の検査(lint 抑制コメント)のまま据え置く。ジョブ名を変えると
-    # GitHub 側のブランチ保護に設定された「必須チェック」の対応が外れるため
-    # (この設定はリポジトリ側にあり、ここからは変更できない)。
+    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須は check と rules-check。理由は check ジョブのコメント)。
     name: lint 抑制コメントの追加チェック
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -130,7 +129,7 @@ jobs:
         run: python3 -m unittest discover -s harness/evals -v
 
   rules-check:
-    # ジョブ名は検査が増えても据え置く(理由は lint-suppress ジョブのコメント)。
+    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント。こちらも必須チェック)。
     name: doc コメント / テスト規約 / import 規約のチェック
     runs-on: ubuntu-24.04
     timeout-minutes: 5

@@ -37,50 +37,42 @@
 #   `true` を明示し、マージされずに閉じた PR は jq で除く
 # どちらも切れたときは `totalCount` と見た件数を注記に出し、黙って見落とさないようにする。
 #
-# 問い合わせ・再試行・`gh` の差し替えは `check-pr-closing-issue.sh` に倣う(同じ
-# `closingIssuesReferences` を読む検査で、5xx の再試行が要ることは実測済み)。
+# 問い合わせは 5xx に備えて `lib/graphql-retry.sh` で再試行する(理由はその冒頭)。
 set -euo pipefail
 
+# lib は問い合わせる経路でだけ読む。判定表には、このスクリプトだけを写して結果ファイルを渡し、
+# 共通スクリプトが隣に無いときの exit 127 を見るケースがある。先頭で読むと lib の欠落で先に落ちる。
 fetch() {
-  local attempt response
-  for attempt in 1 2 3; do
-    if response="$(gh api graphql \
-      -F owner="${GITHUB_REPOSITORY%%/*}" \
-      -F repo="${GITHUB_REPOSITORY##*/}" \
-      -F number="${PR_NUMBER}" \
-      -f query='
-        query($owner: String!, $repo: String!, $number: Int!) {
-          repository(owner: $owner, name: $repo) {
-            pullRequest(number: $number) {
-              state
-              closingIssuesReferences(first: 10) {
-                nodes {
-                  number
-                  state
-                  closedByPullRequestsReferences(first: 20, includeClosedPrs: true) {
-                    totalCount
-                    nodes { number state }
-                  }
+  . "$(dirname "$0")/lib/graphql-retry.sh" || return 1
+  query_graphql_with_retry 5 \
+    -F owner="${GITHUB_REPOSITORY%%/*}" \
+    -F repo="${GITHUB_REPOSITORY##*/}" \
+    -F number="${PR_NUMBER}" \
+    -f query='
+      query($owner: String!, $repo: String!, $number: Int!) {
+        repository(owner: $owner, name: $repo) {
+          pullRequest(number: $number) {
+            state
+            closingIssuesReferences(first: 10) {
+              nodes {
+                number
+                state
+                closedByPullRequestsReferences(first: 20, includeClosedPrs: true) {
+                  totalCount
+                  nodes { number state }
                 }
               }
             }
-            pullRequests(states: OPEN, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {
-              totalCount
-              nodes {
-                number
-                closingIssuesReferences(first: 10) { nodes { number } }
-              }
+          }
+          pullRequests(states: OPEN, first: 100, orderBy: { field: UPDATED_AT, direction: DESC }) {
+            totalCount
+            nodes {
+              number
+              closingIssuesReferences(first: 10) { nodes { number } }
             }
           }
-        }')"; then
-      printf '%s' "$response"
-      return 0
-    fi
-    [ "$attempt" = 3 ] && break
-    printf '問い合わせに失敗した(%s 回目)。待って再試行する\n' "$attempt" >&2
-    sleep $((attempt * 5))
-  done
-  return 1
+        }
+      }'
 }
 
 post_comment=false result_file=""

@@ -1,0 +1,59 @@
+# 記録 PR(`harness-record` が出す `harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、
+# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub が main へマージする。
+# 判定と有効化は `.github/scripts/enable-record-auto-merge.sh`(記録 PR でなければ何もせず緑)。
+#
+# **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた
+# スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は
+# main の最新のワークフローとスクリプトで走るので、このファイルとスクリプトの変更はマージ後に効く。
+# PR の中での変更は、frontend.yml の `rules-check` が走らせる判定表で確かめる。
+#
+# **PR の head を checkout しない・実行しない。** `pull_request_target` は書き込み権限のトークンで
+# 走るので、PR のコードを走らせると PR を出した人がトークンを使える(pwn request)。checkout は
+# `ref` を指定せず main を取り、PR からは番号だけを受け取る。
+#
+# auto-merge が待つのは main のルールセットの必須チェック(frontend.yml の `check` と `rules-check`)。
+# 必須チェックが無いと有効化が拒まれてこのジョブが赤になる。このジョブ自体は必須チェックにしない。
+#
+# GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る
+# ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした
+# イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。
+#
+# ci-trace.yml の `workflows:` には載せない。トレースの目的は実行時間の可視化で、このジョブは
+# 問い合わせと有効化だけで数秒で終わる(待つのは 5xx の再試行のときだけ)。
+name: record-auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    # 絞らないと、main 以外へ向けた記録形の PR にも auto-merge を有効にする
+    branches: [main]
+
+concurrency:
+  group: record-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  enable:
+    name: 記録 PR の auto-merge の有効化
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      # PR 本文・ブランチ名はシェルへ渡さない(PR 番号だけ渡す)ので、`${{ }}` の展開が
+      # コマンドになる経路を作らない
+      - name: 記録 PR なら auto-merge を有効にする
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bash .github/scripts/enable-record-auto-merge.sh
