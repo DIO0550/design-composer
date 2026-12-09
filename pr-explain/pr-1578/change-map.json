@@ -1,0 +1,488 @@
+{
+  "version": 2,
+  "pr": 1578,
+  "headBranch": "claude/affectionate-hypatia-yzhvab",
+  "baseBranch": "main",
+  "mergeBase": "7e457ccc14f0fe49e26ea6279effa1fe140caaf7",
+  "head": "6cd6abf2492f63103806128e3ae8028c616c3a23",
+  "groups": [
+    {
+      "label": "domains / dcmp",
+      "files": [
+        {
+          "path": "src/domains/dcmp/token/color/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/domains/dcmp/token/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.color-validity.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.css-edge.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.css.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.edge.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.edit.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.json.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.normal.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.range.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/gradient/__tests__/gradient.type.test.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/ArrayEx.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Interop.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Json.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/NumberEx.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/ObjectEx.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Option.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Range.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Result.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "types",
+      "files": [
+        {
+          "path": "src/types/NonEmptyArray.ts",
+          "changed": false
+        },
+        {
+          "path": "src/types/TwoOrMoreArray.ts",
+          "changed": false
+        },
+        {
+          "path": "src/types/ValueOf.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        },
+        {
+          "path": "harness/records/pr-1562.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/coding.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".gitignore",
+          "changed": false
+        },
+        {
+          "path": "biome-plugins/inline-non-empty-tuple.grit",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "package.json",
+          "changed": false
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "f62a56fc5b5d9fe7aba4ce7b061d7d392b88730b",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T00:03:48Z",
+      "subject": "♻️ [Refactoring]: #1577 withStopInWidestGap の引数を TwoOrMoreArray で受ける",
+      "body": "- `readonly [GradientStop, GradientStop, ...GradientStop[]]` の書き写しを\n  `src/types/TwoOrMoreArray.ts` の型へ置き換え\n\n採用理由:\n次のコミットで足す Biome プラグインが main で発火する唯一の箇所で、\n同じ型を src/types に持っている書き写し（真陽性）のため先に寄せる。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2N2jZD7nuo3oqpSVbJ",
+      "files": [
+        {
+          "path": "src/domains/dcmp/token/gradient/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -1,3 +1,4 @@\n+import type { TwoOrMoreArray } from \"@/types/TwoOrMoreArray\";\n import type { ValueOf } from \"@/types/ValueOf\";\n import { type AdjacentPair, ArrayEx } from \"@/utils/ArrayEx\";\n import { Interop } from \"@/utils/Interop\";\n@@ -258,7 +259,7 @@ function stopGapOf(pair: AdjacentPair<GradientStop>, index: number): StopGap {\n  * @returns 差し込んだ並び。並べ替えない\n  */\n function withStopInWidestGap(\n-  stops: readonly [GradientStop, GradientStop, ...GradientStop[]],\n+  stops: TwoOrMoreArray<GradientStop>,\n ): readonly GradientStop[] {\n   const [first, second] = stops;\n   const gaps = ArrayEx.adjacentPairs(stops).map(stopGapOf);",
+          "patchLines": 14,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "016f201094dfe05a0ec77bdafdc9084644bbde0c",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T00:03:48Z",
+      "subject": "🔧 [Config]: #1577 空でない並びの型の書き写しを報告する Biome プラグインを足す",
+      "body": "- biome-plugins/inline-non-empty-tuple.grit: `readonly [T, ...T[]]` /\n  `readonly [T, T, ...T[]]` を src/types/ の外で書いた箇所を報告\n- biome.json の plugins に登録し、判定表と hooks/README に追記\n\n背景:\nduplication の再発 2 件のうち pr-1091 指摘 1（人）は、NonEmptyArray に\n当たる型を 9 か所で書き写していた形。前回の介入層は case-law（pr-902）。\n\n採用理由:\nGritQL は同じ metavariable の繰り返しで要素型の一致を判定でき、\n既存の biome check の配線（編集後・push 前・CI）にそのまま乗る。\npr-1091 の導入直前のコミットで 9 か所発火、main では偽陽性 0。\n\n影響とトレードオフ:\nreadonly の無い並びと残りを readonly C[] で書いた並びは見ない（判定表の\nmiss）。pr-1418 指摘 50 は主観判断のため捕まえない。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2N2jZD7nuo3oqpSVbJ",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -204,6 +204,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n ### `biome-plugins/` の GritQL プラグイン\n \n - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n+- **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ\n \n ## 動作確認\n ",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "patch": "@@ -70,6 +70,15 @@ deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/libs\n deny|配列判定が論理和でつながっている(配列を外していない)|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === \"object\" && v !== null) || !Array.isArray(v);\\n\n pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === \"object\" && w !== null;\\n\n miss|順序を入れ替えた `v !== null && typeof v === \"object\"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === \"object\";\\n\n+deny|空でない並びを書き写した(#1091 の再発形)|src/features/x/domains/y/index.ts|type C = { a: number };\\nexport const f = (xs: readonly [C, ...C[]]) => xs;\\n\n+deny|2 件以上の並びを書き写した|src/domains/dcmp/x/index.ts|type C = { a: number };\\nexport const f = (xs: readonly [C, C, ...C[]]) => xs;\\n\n+deny|型引数を持つ要素型の空でない並び|src/libs/ipc/index.ts|type C = { a: number };\\nexport const f = (xs: readonly [Map<string, C>, ...Map<string, C>[]]) => xs;\\n\n+pass|`NonEmptyArray` の定義そのもの|src/types/NonEmptyArray.ts|export type NonEmptyArray<T> = readonly [T, ...T[]];\\n\n+pass|`NonEmptyArray` を通している|src/libs/ipc/index.ts|import type { NonEmptyArray } from \"@/types/NonEmptyArray\";\\ntype C = { a: number };\\nexport const f = (xs: NonEmptyArray<C>) => xs;\\n\n+pass|先頭と残りの要素型が違う並びは別の型なので見ない|src/libs/ipc/index.ts|type C = { a: number };\\nexport const f = (xs: readonly [C, ...number[]]) => xs;\\n\n+pass|2 件目の型が違う並びは別の型なので見ない|src/libs/ipc/index.ts|type C = { a: number };\\nexport const f = (xs: readonly [C, number, ...C[]]) => xs;\\n\n+miss|`readonly` を付けない可変の並び(意図した取りこぼし)|src/libs/ipc/index.ts|type C = { a: number };\\nexport const f = (xs: [C, ...C[]]) => xs;\\n\n+miss|残りを `readonly C[]` で書いた並び(意図した取りこぼし)|src/libs/ipc/index.ts|type C = { a: number };\\nexport const f = (xs: readonly [C, ...readonly C[]]) => xs;\\n\n CASES\n report_cases_ran CASES \"$cases_before\"\n ",
+          "patchLines": 16,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "biome-plugins/inline-non-empty-tuple.grit",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,15 @@\n+// 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を、\n+// `src/types/NonEmptyArray.ts` / `src/types/TwoOrMoreArray.ts` を通さずに書き写した箇所を報告する。\n+// 先頭と残りの要素型が違う並びは別の型なので見ない。\n+language js\n+\n+or {\n+  `readonly [$item, ...$item[]]`,\n+  `readonly [$item, $item, ...$item[]]`\n+} as $hit where {\n+  not $filename <: r\".*src/types/[^/]+\\.ts\",\n+  register_diagnostic(\n+    span=$hit,\n+    message=\"空でない並びの型は `NonEmptyArray`（src/types/NonEmptyArray.ts）、2 件以上なら `TwoOrMoreArray`（src/types/TwoOrMoreArray.ts）を通してください（rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」）。\"\n+  )\n+}",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "patch": "@@ -15,7 +15,10 @@\n       \".devcontainer/**/*.json\"\n     ]\n   },\n-  \"plugins\": [\"./biome-plugins/object-null-guard.grit\"],\n+  \"plugins\": [\n+    \"./biome-plugins/object-null-guard.grit\",\n+    \"./biome-plugins/inline-non-empty-tuple.grit\"\n+  ],\n   \"formatter\": {\n     \"enabled\": true,\n     \"indentStyle\": \"space\",",
+          "patchLines": 12,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "6cd6abf2492f63103806128e3ae8028c616c3a23",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-09T00:03:55Z",
+      "subject": "📝 [Doc]: #1577 duplication の介入を pr-1562 の記録に対策済として残す",
+      "body": "- harness/records/pr-1562.md（duplication が最後に出た記録）の\n  「規約への反映」末尾に対策済の行を追加\n\n採用理由:\ncount.sh が duplication の窓を閉じる起点にするため（harness-growth「6」）。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2N2jZD7nuo3oqpSVbJ",
+      "files": [
+        {
+          "path": "harness/records/pr-1562.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -447,3 +447,4 @@ security-reviewer は指摘なしだった。\n 再発に数えるのは、指摘 1（`naming`、人）・指摘 2（`harness`、bot）・指摘 3（`parallel-issue-work`、CI）の 3 件。\n \n - 対策済: `naming` 層=観点 at pr-1574\n+- 対策済: `duplication` 層=hook at pr-1578",
+          "patchLines": 5,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".gitignore",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "biome.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/utils/ObjectEx.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/inline-non-empty-tuple.grit",
+      "to": "rules/coding.md",
+      "status": "added"
+    },
+    {
+      "from": "biome-plugins/inline-non-empty-tuple.grit",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "added"
+    },
+    {
+      "from": "biome-plugins/inline-non-empty-tuple.grit",
+      "to": "src/types/TwoOrMoreArray.ts",
+      "status": "added"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "vite.config.ts",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.color-validity.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.css-edge.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.css.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.edge.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.edit.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.json.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.normal.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.range.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/__tests__/gradient.type.test.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/domains/dcmp/token/color/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/types/TwoOrMoreArray.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/types/ValueOf.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/ArrayEx.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/Interop.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/Json.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/NumberEx.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/Range.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/gradient/index.ts",
+      "to": "src/utils/Result.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/token/index.ts",
+      "to": "src/domains/dcmp/token/gradient/index.ts",
+      "status": "kept"
+    }
+  ]
+}
