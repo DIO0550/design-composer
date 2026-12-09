@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+#
+# `enable-record-auto-merge.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON と失敗のさせ方を
+# 置いて走らせ、終了コードと `gh` の呼ばれ方が期待どおりかを 1 コマンドで確かめる。
+#
+# 使い方: bash .github/scripts/enable-record-auto-merge-cases.sh
+# 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。
+#
+# 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。
+#
+# 判定は `<結果>/<問い合わせの回数>/<有効化(mutation)の回数>`。結果は次の 4 つ。
+#
+# | 結果 | 意味 |
+# | --- | --- |
+# | `failed` | exit 0 以外 |
+# | `skipped` | exit 0 で、有効化を 1 度も呼んでいない |
+# | `enabled` | exit 0 で、どの有効化も、問い合わせで返した PR と head に、マージコミットで付けている |
+# | `enabled-other` | exit 0 で有効化を呼んだが、`enabled` の条件を満たさない呼び出しがある |
+#
+# 差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化、含まない呼び出しを問い合わせとして扱う。
+# 問い合わせは回数を数え、`STUB_REPLIES` の n 語目が `fail` なら n 回目を 5xx で落とし、それ以外は
+# 置いた JSON を返す。有効化は引数を 1 行に残し、`STUB_MUTATION=fail` なら GitHub が拒んだ形で落とす。
+# 待ち時間は `RECORD_AUTO_MERGE_RETRY_WAIT=0` で消す。
+#
+# **クエリ本体は覆えない。** 差し替えた `gh` はクエリを読まずに置いた JSON を返すので、問い合わせから
+# `headRefOid` 等のフィールドを外しても表は落ちない。
+set -uo pipefail
+
+scripts_dir="$(cd "$(dirname "$0")" && pwd)"
+repo_root="$(cd "$scripts_dir/../.." && pwd)"
+script="$scripts_dir/enable-record-auto-merge.sh"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+source "$repo_root/.claude/hooks/lib/cases-report.sh"
+
+pull_request_id=PR_kwDOtest1570
+head_oid=1570aaaa0000000000000000000000000000beef
+
+# 同じリポジトリのブランチから出た、auto-merge がまだ無い記録 PR(`harness/records/pr-<番号>.md` の
+# 新規 1 ファイルだけ)の問い合わせ結果。各ケースはここから 1 か所だけ変える。
+record_pull_request="$(
+  jq -nc --arg id "$pull_request_id" --arg head "$head_oid" '{
+    data: { repository: { pullRequest: {
+      id: $id,
+      headRefOid: $head,
+      isCrossRepository: false,
+      autoMergeRequest: null,
+      files: { totalCount: 1, nodes: [{ path: "harness/records/pr-1570.md", changeType: "ADDED" }] }
+    } } }
+  }'
+)"
+
+mkdir -p "$work/bin"
+cat >"$work/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *mutation*)
+    printf '%s\n' "${*//$'\n'/ }" >>"$STUB_DIR/mutations"
+    if [ "${STUB_MUTATION:-}" = fail ]; then
+      echo "gh: Pull request is in clean status" >&2
+      exit 1
+    fi
+    echo '{"data":{"enablePullRequestAutoMerge":{"pullRequest":{"number":1570}}}}'
+    ;;
+  *)
+    echo query >>"$STUB_DIR/queries"
+    calls="$(grep -c '' "$STUB_DIR/queries")"
+    read -ra replies <<<"${STUB_REPLIES:-}"
+    if [ "${replies[$((calls - 1))]:-reply}" = fail ]; then
+      echo "gh: HTTP 502" >&2
+      exit 1
+    fi
+    cat "$STUB_DIR/reply.json"
+    ;;
+esac
+STUB
+chmod +x "$work/bin/gh"
+
+# ファイルの行数を出す。ファイルが無ければ 0。
+#
+# $1 数えるファイル
+count_lines() {
+  if [ ! -f "$1" ]; then
+    echo 0
+    return 0
+  fi
+  grep -c '' "$1"
+}
+
+# 残した有効化の呼び出しがどれも、問い合わせで返した PR と head に、マージコミットで付けているか。
+#
+# $1 有効化の呼び出しを 1 行ずつ残したファイル
+all_mutations_enable_queried_head_by_merge() {
+  local required
+  for required in 'mergeMethod: MERGE' 'expectedHeadOid: $head' "id=$pull_request_id" "head=$head_oid"; do
+    grep -vF -- "$required" "$1" | grep -q . && return 1
+  done
+  return 0
+}
+
+# 記録 PR の問い合わせ結果の `pullRequest` に jq 式を当てて置き、スクリプトを走らせて判定を出す。
+#
+# $1 `pullRequest` に当てる jq 式(記録 PR のままなら `.`)
+verdict() {
+  local dir status=0
+  dir="$(mktemp -d "$work/case.XXXXXX")"
+  jq -c ".data.repository.pullRequest |= ($1)" <<<"$record_pull_request" >"$dir/reply.json"
+
+  PATH="$work/bin:$PATH" STUB_DIR="$dir" RECORD_AUTO_MERGE_RETRY_WAIT=0 \
+    bash "$script" >/dev/null 2>&1 || status=$?
+  echo "$(outcome "$status" "$dir/mutations")/$(count_lines "$dir/queries")/$(count_lines "$dir/mutations")"
+}
+
+# 終了コードと有効化の呼び出しから、結果(冒頭の表の 4 つ)を出す。
+#
+# $1 スクリプトの終了コード
+# $2 有効化の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)
+outcome() {
+  if [ "$1" != 0 ]; then
+    echo failed
+    return 0
+  fi
+  if [ "$(count_lines "$2")" = 0 ]; then
+    echo skipped
+    return 0
+  fi
+  if ! all_mutations_enable_queried_head_by_merge "$2"; then
+    echo enabled-other
+    return 0
+  fi
+  echo enabled
+}
+
+export GITHUB_REPOSITORY=owner/repo PR_NUMBER=1570
+
+report failed/0/0 "$(GITHUB_REPOSITORY='' verdict '.')" \
+  'GITHUB_REPOSITORY が渡らなければ、問い合わせずに赤にする'
+report failed/0/0 "$(PR_NUMBER='' verdict '.')" \
+  'PR 番号が渡らなければ、問い合わせずに赤にする'
+report skipped/1/0 "$(verdict '.files.nodes[0].path = "AGENTS.md"')" \
+  'harness/records/ の外の 1 ファイルだけの PR には何もしない'
+report skipped/1/0 "$(verdict '.files.totalCount = 2')" \
+  '1 件目が記録でも、2 ファイル以上ある PR には何もしない'
+report skipped/1/0 "$(verdict '.files.nodes[0].changeType = "MODIFIED"')" \
+  '記録ファイルの変更だけの PR には何もしない'
+report enabled/1/1 "$(verdict '.')" \
+  '記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする'
+report skipped/1/0 "$(verdict '.isCrossRepository = true')" \
+  'フォークから出た PR は、記録 PR の形でも何もしない'
+report skipped/1/0 "$(verdict '.autoMergeRequest = { mergeMethod: "MERGE" }')" \
+  '既に auto-merge が有効な記録 PR には、有効化を重ねない'
+report failed/1/1 "$(STUB_MUTATION=fail verdict '.')" \
+  'auto-merge の有効化を GitHub が拒んだら、重ねて試さずに赤にする'
+report enabled/2/1 "$(STUB_REPLIES=fail verdict '.')" \
+  '問い合わせの一時的な 5xx は再試行して有効にする'
+report failed/3/0 "$(STUB_REPLIES='fail fail fail' verdict '.')" \
+  '問い合わせが 3 回とも失敗したら、有効にせず赤にする'
+
+exit "$cases_failed"
