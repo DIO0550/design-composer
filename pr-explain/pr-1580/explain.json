@@ -1,0 +1,1309 @@
+{
+  "version": 1,
+  "pr": 1580,
+  "sha": "799b50d94c1e44440281bd74a978700764d38d78",
+  "issue": 1571,
+  "overview": {
+    "title": "ハーネス記録に採否・対象・すり抜けを追加し、外部の除外対象を集計から外す",
+    "lead": "振り返り記録の全指摘に採否と対象を必須化し、外部指摘には NG → OK とすり抜け経路を加えた。集計スクリプト `count.sh` は 3 モード共有のブロック状態機械へ移行し、外部指摘の `不採用`・`誤検知` を再発集計と一覧から除外する。",
+    "before": [
+      {
+        "text": "記録に採否や対象の必須欄がなく、外部指摘のすり抜け経路も残らない形式だった"
+      },
+      {
+        "text": "`count.sh` は `spelling_of_finding` で `- 出どころ:` 到達時に即時確定しており、外部の `不採用`・`誤検知` も再発・通算・`--list` に数えていた",
+        "message": "run-summary"
+      }
+    ],
+    "after": [
+      {
+        "text": "全指摘で `採否`・`対象` を必須にし、外部指摘のみ `NG → OK` と `すり抜け`（`採用`・`申し送り` のみ原則必須）を残す（内部指摘は薄くしない）",
+        "message": "write-record"
+      },
+      {
+        "text": "`count.sh` は次の境界やファイル末尾で `flush_finding()` を呼び、外部指摘の `不採用`・`誤検知` を `再発`・`通算`・`spellings`・`--list` から除外する",
+        "message": "run-summary"
+      },
+      {
+        "text": "内部指摘と `- 採否:` 省略の旧記録、および片側バッククォート欠け・括弧補足付き・未知値は安全側として従来どおり計上する",
+        "message": "run-reviewers"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "厳密な採否判定",
+        "text": "誤記で再発を黙殺しないよう、左右対称のバッククォートと半角空白・行末一致だけを除外対象に倒している",
+        "go": {
+          "kind": "callBox",
+          "id": "is-excluded-disposition"
+        }
+      },
+      {
+        "title": "不可分な確定と初期化",
+        "text": "`awk_common` の `flush_finding()` が成立確認後に各モードの `commit_finding()` を呼び、成否を問わず `reset_finding()` する",
+        "go": {
+          "kind": "callBox",
+          "id": "flush-finding"
+        }
+      },
+      {
+        "title": "表の行と起点への非登録",
+        "text": "`summary_rows` では除外した外部指摘を `spellings` にも入れず、未介入の別綴りで起点が `未介入` へ戻るのを防ぐ",
+        "go": {
+          "kind": "callEdge",
+          "id": "summary-check-excl"
+        }
+      },
+      {
+        "title": "三文書の単一原本化",
+        "text": "語彙表・記入省略手順・除外モード範囲を 3 ファイルへ分け、同じ規則の二重記載を除いた",
+        "go": {
+          "kind": "feature",
+          "id": "record-spec"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "count-engine",
+      "label": "ブロック集計と採否除外",
+      "role": "指摘ブロック単位で分類・出どころ・採否を集め、外部の `不採用`・`誤検知` を再発集計と一覧から外す",
+      "review": [
+        "`is_excluded_disposition` の左右対称バッククォート・行末一致に、除外側へ誤倒れする余地がないか",
+        "`summary_rows` と `list_findings` で `is_finding_boundary` が見出し・対策済の `next` ルールより先に評価されるか",
+        "`reviewer_rows` が内部レビューエージェントの活動量を維持するため `is_excluded_outside_finding` を呼ばないままか"
+      ]
+    },
+    {
+      "id": "record-spec",
+      "label": "記録形式と語彙の同期",
+      "role": "テンプレート・記録手順・README・集計補助文書へ採否・対象・NG → OK・すり抜けを追加し原本を揃える",
+      "review": [
+        "語彙表（`templates/record.md`）・記入と省略手順（`harness-record/SKILL.md`）・除外モード範囲（`harness/records/README.md`）の分担に重複や食い違いがないか",
+        "`不採用`・`誤検知` および根拠欠損時の `すり抜け` 行省略ルールが、推測禁止・確定 4 語彙の維持と整合しているか",
+        "`.claude/skills/harness-growth/SKILL.md` が既存 88 行ラチェットのまま定義同期できているか"
+      ]
+    },
+    {
+      "id": "count-cases",
+      "label": "集計の判定表",
+      "role": "採否の表記揺れ・ブロック境界・各モードの除外有無・ミューテーション検知をシェルの判定表で固定する",
+      "review": [
+        "第 1 工程テストの既存行を削らず（`f777193` からの削除列 0）、第 2 段の 4 ケースが `exit` 直前に追加されているか",
+        "除外ケースが対照 `naming` 付きの `comment_counted_with_control` を使い、全件落ちる壊れ方を見逃さないか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "振り返り記録の書式・語彙定義、再発数の集計スクリプト、およびその判定表"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "harness/records/count.sh",
+      "name": "再発集計スクリプト",
+      "role": "記録から分類別の再発・一覧・レビュー装置別の集計と行数ラチェットを出す",
+      "feature": "count-engine",
+      "change": "旧即時確定関数を廃し、共有ブロック状態機械と外部採否除外を導入",
+      "icon": "scan"
+    },
+    {
+      "path": "harness/records/count-cases.sh",
+      "name": "集計の判定表",
+      "role": "`count.sh` の全モードと境界条件を合成ツリーで検証する",
+      "feature": "count-cases",
+      "change": "採否・境界・モード集計 44 ケース＋実行照合 1 行と、ミューテーション回帰 4 ケースを追加（計 123 件）"
+    },
+    {
+      "path": ".claude/skills/harness-record/templates/record.md",
+      "name": "記録テンプレート",
+      "role": "振り返り記録の雛形と各語彙表の原本",
+      "feature": "record-spec",
+      "change": "指摘欄に 4 行を追加し、採否・すり抜けの語彙表を新設"
+    },
+    {
+      "path": ".claude/skills/harness-record/SKILL.md",
+      "name": "記録作成手順",
+      "role": "マージ後の振り返り記録を埋める手順と省略条件の原本",
+      "feature": "record-spec",
+      "change": "採否・対象・NG → OK・すり抜けの記入規則と 2 種の省略条件を追加"
+    },
+    {
+      "path": "harness/records/README.md",
+      "name": "記録ディレクトリの案内",
+      "role": "記録の読み方と `count.sh` の除外モード範囲の原本",
+      "feature": "record-spec",
+      "change": "外部の `不採用`・`誤検知` が除外される列とモード、旧記録互換を明記"
+    },
+    {
+      "path": ".claude/agents/harness-counter.md",
+      "name": "集計エージェント定義",
+      "role": "改善対象の集計と一覧要約を返すサブエージェントの手順",
+      "feature": "record-spec",
+      "change": "再発定義に採否除外を反映し、一覧要約へ新項目を含めるよう更新",
+      "graph": false
+    },
+    {
+      "path": ".claude/skills/harness-growth/SKILL.md",
+      "name": "ハーネス改善手順",
+      "role": "再発数をもとに規約・判例・フックを見直すスキル",
+      "feature": "record-spec",
+      "change": "88 行予算を保ったまま 5 行内の再発・一覧説明を同期",
+      "graph": false
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "プッシュ前検査",
+      "role": "ローカル push 前に規約・ラチェット・各種判定表を実行する",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "session",
+      "label": "記録・改善セッション",
+      "role": "PR マージ後の記録を書き、改善判断のために集計スクリプトを呼ぶ",
+      "icon": "person"
+    },
+    {
+      "id": "records-store",
+      "label": "記録ファイル群",
+      "role": "`harness/records/pr-*.md` に蓄積される過去の振り返り記録",
+      "icon": "store"
+    }
+  ],
+  "messages": [
+    {
+      "id": "write-record",
+      "from": "session",
+      "to": "records-store",
+      "kind": "cmd",
+      "name": "指摘ブロックを記録する",
+      "code": "harness/records/pr-<番号>.md",
+      "via": "file",
+      "payload": "分類・出どころ・採否・対象（外部は NG → OK、採用/申し送りはすり抜け）",
+      "status": "changed"
+    },
+    {
+      "id": "follow-template",
+      "from": "session",
+      "to": ".claude/skills/harness-record/templates/record.md",
+      "kind": "qry",
+      "name": "語彙表を引く",
+      "code": "templates/record.md",
+      "via": "file",
+      "returns": "層・出どころ・採否・すり抜け・分類の語彙",
+      "status": "changed"
+    },
+    {
+      "id": "follow-skill",
+      "from": "session",
+      "to": ".claude/skills/harness-record/SKILL.md",
+      "kind": "qry",
+      "name": "記入と省略の規則を確認する",
+      "code": "harness-record/SKILL.md",
+      "via": "file",
+      "returns": "括弧補足禁止とすり抜け省略条件 2 種",
+      "status": "changed"
+    },
+    {
+      "id": "run-summary",
+      "from": "session",
+      "to": "harness/records/count.sh",
+      "kind": "qry",
+      "name": "再発と通算を集計する",
+      "code": "bash harness/records/count.sh",
+      "via": "exec",
+      "returns": "外部の不採用・誤検知を除いた分類別の表",
+      "status": "changed"
+    },
+    {
+      "id": "run-reviewers",
+      "from": "session",
+      "to": "harness/records/count.sh",
+      "kind": "qry",
+      "name": "レビュー装置の活動量を集計する",
+      "code": "bash harness/records/count.sh --shrink",
+      "via": "exec",
+      "returns": "節 2 は除外後、節 3-1 は採否除外なしの表"
+    },
+    {
+      "id": "read-records",
+      "from": "harness/records/count.sh",
+      "to": "records-store",
+      "kind": "qry",
+      "name": "記録をブロック単位で読む",
+      "code": "awk \"$awk_common\" ... pr-*.md",
+      "via": "file",
+      "returns": "分類・先頭出どころ・先頭採否の組",
+      "status": "changed"
+    },
+    {
+      "id": "run-cases",
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "kind": "qry",
+      "name": "集計の判定表を実行する",
+      "code": "bash harness/records/count-cases.sh",
+      "via": "exec",
+      "returns": "123 件の ok / NG"
+    },
+    {
+      "id": "invoke-count",
+      "from": "harness/records/count-cases.sh",
+      "to": "harness/records/count.sh",
+      "kind": "qry",
+      "name": "合成ツリーを集計する",
+      "code": "run_count / listed_column / reviewer_row",
+      "via": "exec",
+      "returns": "各モードの標準出力"
+    }
+  ],
+  "flows": [
+    {
+      "id": "aggregate-summary",
+      "label": "既定の再発集計を走らせたとき",
+      "gist": "出どころ行での即時確定をやめ、境界到達時に外部の `不採用`・`誤検知` を外してから表を組むようになった",
+      "steps": [
+        "run-summary",
+        "read-records"
+      ],
+      "beforeSteps": [
+        "run-summary",
+        "read-records"
+      ],
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "外部指摘の `不採用`・`誤検知` も区別せず `再発`・`通算` へ合算していた",
+          "afterText": "外部指摘の `不採用`・`誤検知` を `再発`・`通算`・`spellings` から除外する",
+          "change": "除外のみの別綴りが表に出ず、既存窓の `起点` も `未介入` へ戻らない"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "`- 出どころ:` 到達時に直前の `- 分類:` と即時確定していた",
+          "afterText": "境界（`## ` / `### ` / `- 分類:` / `- 対策済: `）または次ファイル先頭・末尾でブロックを確定する",
+          "change": "`- 採否:` が `- 出どころ:` より先にあっても間に空行があっても同じ 1 件として判定できる"
+        }
+      ],
+      "measure": {
+        "what": "`count.sh` が読む指摘関連の行種別",
+        "before": "4 種類（分類・出どころ・対策済・発火）",
+        "after": "5 種類（採否を追加）"
+      }
+    },
+    {
+      "id": "record-after-merge",
+      "label": "マージ後の記録を書くとき",
+      "gist": "単一原本化された語彙表と手順を参照し、全指摘に採否・対象、外部指摘に追加 2 項目を書く流れになった",
+      "steps": [
+        "follow-template",
+        "follow-skill",
+        "write-record"
+      ],
+      "beforeSteps": [
+        "follow-template",
+        "follow-skill",
+        "write-record"
+      ],
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "層・出どころ・分類の 3 語彙表だけがあった",
+          "afterText": "採否（4 語）とすり抜け（4 語＋補足列）を加えた 5 語彙表を原本として引く",
+          "change": "語彙の列挙をテンプレート 1 箇所に集約"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "分類・出どころ・形の名前の記入規則のみだった",
+          "afterText": "採否の括弧補足禁止、非ファイル対象の書き方、すり抜けの省略条件 2 種も確認する",
+          "change": "除外漏れと根拠なし推測を防ぐ"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 3,
+          "afterStep": 3,
+          "beforeText": "分類・出どころ・内容を中心に書いていた",
+          "afterText": "全指摘へ採否・対象を必須化し、外部のみ NG → OK と対象ケースのすり抜けを足す",
+          "change": "内部指摘は薄くせず具体性を保つ"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "3 モード共有の `flush_finding()` を `awk_common` に置き、モード固有の登録処理だけを `commit_finding()` として分離した",
+    "text": "変更前は各モードが `spelling_of_finding()` を呼んで `- 出どころ:` 行の時点で即時確定していた。変更後は `read_finding_line()` でブロック内の先頭値を溜め、`FNR == 1`・`is_finding_boundary()`・`END` から不可分な `flush_finding()` を呼ぶ。",
+    "review": [
+      "`flush_finding()` から前方定義の `commit_finding()` を呼ぶ形が `gawk` / `gawk --posix` / `mawk` すべてで一致するか（123 件通過実測済み）",
+      "`summary_rows` と `list_findings` だけが `is_excluded_outside_finding()` を呼び、`reviewer_rows` は呼ばない対比が明確か"
+    ],
+    "boxes": [
+      {
+        "id": "spelling-of-finding",
+        "name": "spelling_of_finding",
+        "role": "`- 出どころ:` 行で直前分類と突き合わせて即時確定する",
+        "module": "harness/records/count.sh",
+        "status": "removed",
+        "was": "直前の `pending` 分類を返して即座にクリアしていた"
+      },
+      {
+        "id": "is-finding-boundary",
+        "name": "is_finding_boundary",
+        "role": "指摘ブロックを閉じる境界行かを判定する",
+        "module": "harness/records/count.sh",
+        "status": "added",
+        "now": "行頭の `## `・`### `・`- 分類:`・`- 対策済: ` の 4 条件に一致すると真"
+      },
+      {
+        "id": "read-finding-line",
+        "name": "read_finding_line",
+        "role": "ブロック内の分類・出どころ・採否を取り込む",
+        "module": "harness/records/count.sh",
+        "status": "added",
+        "now": "分類はバッククォート必須、出どころと採否は同一ブロック内の先頭行を優先"
+      },
+      {
+        "id": "flush-finding",
+        "name": "flush_finding",
+        "role": "成立ブロックを確定し、成否を問わず状態を初期化する",
+        "module": "harness/records/count.sh",
+        "status": "added",
+        "now": "`has_complete_finding()` が真なら `commit_finding()` を呼び、必ず `reset_finding()` する"
+      },
+      {
+        "id": "is-excluded-outside",
+        "name": "is_excluded_outside_finding",
+        "role": "除外対象の外部指摘かを判定する",
+        "module": "harness/records/count.sh",
+        "status": "added",
+        "now": "`reached_outside` と `is_excluded_disposition` の論理積を返す"
+      },
+      {
+        "id": "is-excluded-disposition",
+        "name": "is_excluded_disposition",
+        "role": "採否行が `不採用` または `誤検知` かを厳密判定する",
+        "module": "harness/records/count.sh",
+        "status": "added",
+        "now": "左右対称バッククォート有無・半角空白・行末 ` *$` 一致のみ真"
+      },
+      {
+        "id": "summary-commit",
+        "name": "summary_rows / commit_finding",
+        "role": "既定表と `--shrink` 節 2 用の配列へ加算する",
+        "module": "harness/records/count.sh",
+        "status": "changed",
+        "was": "`spelling_of_finding` の戻り値で即座に `outside` / `inside` / `spellings` へ登録していた",
+        "now": "`is_excluded_outside_finding()` が真なら `spellings` 含め登録せず return する"
+      },
+      {
+        "id": "list-commit",
+        "name": "list_findings / commit_finding",
+        "role": "`--list <分類>` 用の出力候補行を溜める",
+        "module": "harness/records/count.sh",
+        "status": "changed",
+        "was": "採否を見ず、ファイル切替時の `heading` 初期化も行っていなかった",
+        "now": "外部の除外対象を外し、`FNR == 1` で `flush_finding()` 後に `heading` を初期化する"
+      },
+      {
+        "id": "reviewer-commit",
+        "name": "reviewer_rows / commit_finding",
+        "role": "`--shrink` 節 3-1 用の装置別件数を加算する",
+        "module": "harness/records/count.sh",
+        "status": "changed",
+        "was": "`spelling_of_finding` 通過行を集計していた",
+        "now": "ブロック確定後の行を集計し、採否による除外は行わない"
+      }
+    ],
+    "edges": [
+      {
+        "id": "old-summary-gate",
+        "from": "summary-commit",
+        "to": "spelling-of-finding",
+        "code": "spelling_of_finding($0)",
+        "status": "removed",
+        "was": "出どころ行到達時に即時確定していた"
+      },
+      {
+        "id": "flush-to-summary",
+        "from": "flush-finding",
+        "to": "summary-commit",
+        "code": "commit_finding()",
+        "status": "added",
+        "now": "分類と出どころが揃ったときだけ呼び出す"
+      },
+      {
+        "id": "flush-to-list",
+        "from": "flush-finding",
+        "to": "list-commit",
+        "code": "commit_finding()",
+        "status": "added",
+        "now": "分類と出どころが揃ったときだけ呼び出す"
+      },
+      {
+        "id": "flush-to-reviewer",
+        "from": "flush-finding",
+        "to": "reviewer-commit",
+        "code": "commit_finding()",
+        "status": "added",
+        "now": "分類と出どころが揃ったときだけ呼び出す"
+      },
+      {
+        "id": "summary-check-excl",
+        "from": "summary-commit",
+        "to": "is-excluded-outside",
+        "code": "if (is_excluded_outside_finding()) return",
+        "status": "added",
+        "now": "真なら `outside`・`spellings` の双方へ登録しない"
+      },
+      {
+        "id": "list-check-excl",
+        "from": "list-commit",
+        "to": "is-excluded-outside",
+        "code": "if (is_excluded_outside_finding()) return",
+        "status": "added",
+        "now": "真なら `--list` 候補から外す"
+      },
+      {
+        "id": "outside-to-disp",
+        "from": "is-excluded-outside",
+        "to": "is-excluded-disposition",
+        "code": "is_excluded_disposition(block_disposition_line)",
+        "status": "added",
+        "now": "外部指摘のときだけ採否行の厳密一致を評価する"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "f777193e778058481be60ad4446f6ec0896b29bd",
+      "phase": "prep",
+      "role": "仕様の固定として判定表へ 44 ケースを追加（97 ok / 22 NG）",
+      "why": "`flow:feature` の第 1 工程として、実装前に採否の表記揺れ・ブロック境界・3 モードの期待を RED で固定するため。",
+      "review": [
+        "末尾番兵 `|` 付きの `disposition_cases` で末尾空白 3 ケースの欠落を防いでいる",
+        "除外ケースがすべて対照 `naming` 付きの `comment_counted_with_control` を通している"
+      ],
+      "before": [
+        {
+          "text": "採否の読み分けやブロック跨ぎ境界を確かめるケースがなかった（74 件）"
+        }
+      ],
+      "after": [
+        {
+          "text": "44 ケース＋実行照合 1 行を追加し、予告どおり 22 件が RED になった（119 件）",
+          "message": "run-cases"
+        }
+      ],
+      "notes": [
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 561,
+          "end": 572,
+          "text": "空出力との単独比較を避ける対照付きヘルパー（`naming` が再発 1 件で残る前提で `comment` を返す）"
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 576,
+          "end": 592,
+          "text": "採否 15 パターンの表。行末空白がエディタ整形で消えないよう末尾番兵 `|` を置く"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 16,
+          "end": 16,
+          "feature": "count-cases",
+          "text": "冒頭説明へ採否を追記"
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 274,
+          "end": 274,
+          "feature": "count-cases",
+          "text": "旧 `pending` 記述をブロック確定へ更新"
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 559,
+          "end": 855,
+          "feature": "count-cases",
+          "text": "採否・境界・各モード集計 44 ケースと実行照合 1 行を追加"
+        }
+      ]
+    },
+    {
+      "sha": "e137461faf913d98b36b6ffce141b0faf696be33",
+      "phase": "core",
+      "role": "ブロック状態機械と記録テンプレート・関連文書 6 ファイルを実装",
+      "why": "書く側の語彙追加と読む側の採否除外を同時に揃え、既存記録 360 本とラチェットを保ったまま 119 件すべてを通すため。",
+      "flows": [
+        "aggregate-summary",
+        "record-after-merge"
+      ],
+      "review": [
+        "`is_excluded_disposition` は計上側の `reached_outside` と違い左右対称のバッククォートを要求している",
+        "`.claude/skills/harness-growth/SKILL.md` は 88 / 88 行維持のため既存 5 行内のみ更新している"
+      ],
+      "before": [
+        {
+          "text": "即時確定 `spelling_of_finding` で外部 `不採用`・`誤検知` も再発に混入していた"
+        }
+      ],
+      "after": [
+        {
+          "text": "ブロック単位の確定と外部採否除外へ置き換え、119 ok / 0 NG・既存 360 本差分 0 を達成した",
+          "message": "run-summary"
+        }
+      ],
+      "notes": [
+        {
+          "path": "harness/records/count.sh",
+          "start": 105,
+          "end": 137,
+          "text": "`spelling_of_finding` に代わる共有ブロック状態機械の部品群"
+        },
+        {
+          "path": ".claude/skills/harness-record/templates/record.md",
+          "start": 82,
+          "end": 106,
+          "text": "`採否の語彙`（4 語）と `すり抜けの語彙`（4 語）を新設"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/records/count.sh",
+          "start": 3,
+          "end": 261,
+          "feature": "count-engine",
+          "text": "ブロック状態機械と 3 モード配線を実装"
+        },
+        {
+          "path": ".claude/skills/harness-record/templates/record.md",
+          "start": 24,
+          "end": 106,
+          "feature": "record-spec",
+          "text": "指摘欄 4 行と 2 語彙表を追加"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 25,
+          "end": 126,
+          "feature": "record-spec",
+          "text": "Step 1 材料表と Step 2 記入規則を更新"
+        },
+        {
+          "path": "harness/records/README.md",
+          "start": 14,
+          "end": 37,
+          "feature": "record-spec",
+          "text": "除外範囲と旧記録互換を追記"
+        },
+        {
+          "path": ".claude/agents/harness-counter.md",
+          "start": 3,
+          "end": 34,
+          "feature": "record-spec",
+          "text": "再発定義と一覧要約項目を同期"
+        },
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "start": 3,
+          "end": 25,
+          "feature": "record-spec",
+          "text": "88 行維持で再発・一覧説明を同期"
+        }
+      ]
+    },
+    {
+      "sha": "b4777ccc843973a10164c785f3d22206f1df22c1",
+      "phase": "revise",
+      "role": "検証第 1 周の採用指摘 11 件を反映（`flush_finding` 集約と文書単一原本化）",
+      "why": "確定と初期化の呼び忘れ余地および既存 `outside` 語彙との混在をなくし、3 文書に重複していた語彙・省略・除外範囲を単一原本へ寄せるため。",
+      "flows": [
+        "aggregate-summary",
+        "record-after-merge"
+      ],
+      "review": [
+        "`flush_finding()` が `commit_finding()` の早期 `return` 時にも `reset_finding()` を必ず実行するか",
+        "語彙表・手順・除外範囲の責務分担に欠落がないか"
+      ],
+      "notes": [
+        {
+          "path": "harness/records/count.sh",
+          "start": 141,
+          "end": 148,
+          "text": "`is_excluded_outside_finding` へ改名し、`flush_finding()` に `reset_finding()` を内包して不可分化"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 93,
+          "end": 95,
+          "text": "根拠欠損の対象をフック不発・履歴圧縮まで広げ、`すり抜け` 語彙列挙はテンプレート参照へ寄せた"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/records/count.sh",
+          "start": 10,
+          "end": 268,
+          "feature": "count-engine",
+          "text": "`flush_finding` 集約・改名・`spellings` doc 追記"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 71,
+          "end": 95,
+          "feature": "record-spec",
+          "text": "手順以外の重複を削り、例示番号と根拠欠損条件を修正"
+        },
+        {
+          "path": ".claude/skills/harness-record/templates/record.md",
+          "start": 25,
+          "end": 95,
+          "feature": "record-spec",
+          "text": "語彙表以外の重複を削り、内部定義の誤読表現を修正"
+        },
+        {
+          "path": "harness/records/README.md",
+          "start": 29,
+          "end": 29,
+          "feature": "record-spec",
+          "text": "除外される列・モード（表の行と起点を含む）を単一原本化"
+        }
+      ]
+    },
+    {
+      "sha": "e4eb15408884017989cb48829953e718741a29e0",
+      "phase": "revise",
+      "role": "検証第 2 周の採用指摘を反映（内部指摘の語彙参照化）",
+      "why": "直前コミットで `SKILL.md:94` に展開してしまった内部指摘 4 リテラルを、`templates/record.md` の表参照へ戻すため（第 3 周で 3 レビュアーとも指摘 0 件収束）。",
+      "flows": [
+        "record-after-merge"
+      ],
+      "notes": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 94,
+          "end": 94,
+          "text": "4 リテラル列挙と件数固定を避け、「出どころの語彙」の「再発」列が空欄のものを直接参照"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 94,
+          "end": 94,
+          "feature": "record-spec",
+          "text": "内部指摘 4 リテラル再掲を語彙表参照へ置換"
+        }
+      ]
+    },
+    {
+      "sha": "799b50d94c1e44440281bd74a978700764d38d78",
+      "phase": "hard",
+      "role": "ミューテーション検証の生存 4 箇所を判定表末尾へ追加（123 件）",
+      "why": "`test-reviewer` の実測 92 件（初期キル率 81/91 = 89.0%、完全等価 `M42` 除外）で見つかった実影響のある抜けを、既存行削除列 0 で塞ぐため（85/91 = 93.4%）。",
+      "review": [
+        "行中引用ケースが `## `・`### `・`- 分類:`・`- 対策済: ` の 4 アンカー個別削除をすべて落とせるか（7 パターン個別 `122 ok / 1 NG` 実測済み）"
+      ],
+      "notes": [
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 856,
+          "end": 886,
+          "text": "`M33`（無装飾分類行）・`M80`（`--list` 対策済境界順）・`M27`（境界 4 条件の行頭アンカー）・`M36`（重複出どころ内部→外部）の 4 ケース"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/records/count-cases.sh",
+          "start": 856,
+          "end": 886,
+          "feature": "count-cases",
+          "text": "ミューテーション検証の回帰 4 ケースを末尾追加"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "count-cases-suite",
+      "label": "集計の判定表",
+      "file": "harness/records/count-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "disposition-table",
+      "suite": "count-cases-suite",
+      "name": "採否 `不採用` の外部指摘は除外する",
+      "techniques": [
+        "equivalence",
+        "boundary",
+        "error"
+      ],
+      "why": "除外語彙の揺れを吸収しつつ、片側バッククォート欠け・括弧補足・未知値・空値で再発を黙殺しないことを守る",
+      "given": "対照 `naming-a`（外部）と `comment-alpha`（外部）を含む `pr-10.md`",
+      "when": "末尾番兵 `|` 付き `disposition_cases` の 15 種の `- 採否:` 行を添えて `count.sh` を実行する",
+      "then": "対称バッククォート有無と半角空白のみの `不採用`・`誤検知` 6 種が `除外`、残り 9 種が `再発` になる",
+      "commit": "f777193e778058481be60ad4446f6ec0896b29bd",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 576,
+        "end": 604,
+        "text": "disposition_cases='\n再発|採否 `採用` は再発に数える|- 採否: `採用`|\n再発|バッククォート無しの 採否 採用 は再発に数える|- 採否: 採用|\n再発|採否 `申し送り` は再発に数える|- 採否: `申し送り`|\n再発|バッククォート無しの 採否 申し送り は再発に数える|- 採否: 申し送り|\n除外|採否 `不採用` の外部指摘は除外する|- 採否: `不採用`|\n除外|バッククォート無しの 採否 不採用 の外部指摘は除外する|- 採否: 不採用|\n除外|採否 `誤検知` の外部指摘は除外する|- 採否: `誤検知`|\n除外|バッククォート無しの 採否 誤検知 の外部指摘は除外する|- 採否: 誤検知|\n除外|コロン後の複数空白と末尾空白を含む `不採用` は除外する|- 採否:   `不採用`   |\n除外|コロン直後に空白が無く末尾空白を含む 誤検知 は除外する|- 採否:誤検知  |\n再発|右バッククォート欠けの `不採用 は除外せず再発に数える|- 採否: `不採用|\n再発|左バッククォート欠けの 不採用` は除外せず再発に数える|- 採否: 不採用`|\n再発|括弧補足が続く `不採用`（オーナー判断） は除外せず再発に数える|- 採否: `不採用`（オーナー判断）|\n再発|未知の採否値 `保留` は除外せず再発に数える|- 採否: `保留`|\n再発|空の採否行は除外せず再発に数える|- 採否: |\n'\n\nprintf '\\n%s\\n' \"採否の読み分け\"\ncases_before=$cases_reported\nwhile IFS='|' read -r expected label line _; do\n  [ -n \"$expected\" ] || continue\n  build_tree 0 0\n  write_finding 10 naming-a \"レビュー（人）\"\n  write_finding 10 comment-alpha \"レビュー（人）\"\n  append_line 10 \"$line\"\n  report \"$expected\" \"$(comment_counted_with_control)\" \"$label\"\ndone <<< \"$disposition_cases\"\nreport_cases_ran disposition_cases \"$cases_before\""
+      },
+      "values": {
+        "columns": [
+          "採否行の例",
+          "期待"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "``- 採否: `採用` `` / `- 採否: 申し送り`",
+              "`再発`"
+            ]
+          },
+          {
+            "cells": [
+              "``- 採否: `不採用` `` / `- 採否:誤検知  `",
+              "`除外`"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "``- 採否: `不採用`` / ``- 採否: `不採用`（オーナー判断）``",
+              "`再発`"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "``- 採否: `保留` `` / `- 採否: `",
+              "`再発`"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "run-summary",
+        "read-records"
+      ]
+    },
+    {
+      "id": "origin-not-reset",
+      "suite": "count-cases-suite",
+      "name": "未介入の別亜種が外部 `不採用` のみのとき、分類の起点は `未介入` に戻らない",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "除外した外部指摘を `spellings` へ登録してしまうと、未介入綴りの `誤検知` 1 件で窓の起点が壊れる（`M55` で 14 件 NG 実測）",
+      "given": "`pr-10` で `comment-alpha` に対策済、`pr-20` に `comment-alpha` の外部 `採用`、`pr-30` に未介入 `comment-beta` の外部 `不採用`",
+      "when": "`count.sh` の既定表から `comment` 行を取得する",
+      "then": "`再発=1 内部=0 通算=1 以降=2 起点=pr-10（層=hook）` を返す",
+      "commit": "f777193e778058481be60ad4446f6ec0896b29bd",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 771,
+        "end": 778,
+        "text": "build_tree 0 0\nwrite_intervention 10 comment-alpha hook\nwrite_finding 20 comment-alpha \"レビュー（人）\"\nappend_line 20 '- 採否: `採用`'\nwrite_finding 30 comment-beta \"レビュー（人）\"\nappend_line 30 '- 採否: `不採用`'\nreport \"再発=1 内部=0 通算=1 以降=2 起点=pr-10（層=hook）\" \"$(comment_row)\" \\\n  '未介入の別亜種が外部 `不採用` のみのとき、分類の起点は `未介入` に戻らない'"
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "run-summary"
+      ]
+    },
+    {
+      "id": "reviewer-rows-kept",
+      "suite": "count-cases-suite",
+      "name": "`--shrink` 節 3-1 は `不採用`・`誤検知` のレビューエージェント指摘も除外しない",
+      "techniques": [
+        "regression"
+      ],
+      "why": "内部レビューエージェントの活動量・退役基準を変えないことを守る（`M82`〜`M84` で各 1 件 NG 実測）",
+      "given": "10 本ツリーと `alpha-reviewer` 定義、`pr-1` に `不採用`・`pr-2` に `誤検知` の内部指摘",
+      "when": "`count.sh --shrink` 節 3-1 の `alpha-reviewer` 行を取得する",
+      "then": "`2 本 2 件 最後=pr-2 以降=8 1.0 件/本` を返す",
+      "commit": "f777193e778058481be60ad4446f6ec0896b29bd",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 839,
+        "end": 845,
+        "text": "build_reviewer_tree 10\nwrite_finding 1 comment-alpha \"レビュー（alpha-reviewer）\"\nappend_line 1 '- 採否: `不採用`'\nwrite_finding 2 comment-alpha \"レビュー（alpha-reviewer）\"\nappend_line 2 '- 採否: `誤検知`'\nreport \"2 本 2 件 最後=pr-2 以降=8 1.0 件/本\" \"$(reviewer_row alpha-reviewer)\" \\\n  '`--shrink` 節 3-1 は `不採用`・`誤検知` のレビューエージェント指摘も除外しない'"
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "run-reviewers"
+      ]
+    },
+    {
+      "id": "mutation-plain-category",
+      "suite": "count-cases-suite",
+      "name": "バッククォート無しの分類行は出どころが続いていても数えない",
+      "techniques": [
+        "error",
+        "boundary"
+      ],
+      "why": "`M33` 対策。実記録 `pr-310.md:167` のような `- 分類: なし` を取り込んで不正行を出さないことを守る",
+      "given": "対照 `naming-a`（外部）の後ろに `- 分類: なし` と ``- 出どころ: `レビュー（人）` `` を置いた `pr-10.md`",
+      "when": "`count.sh` の分類一覧（`tag_set`）を取得する",
+      "then": "`naming` のみを返す",
+      "commit": "799b50d94c1e44440281bd74a978700764d38d78",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 856,
+        "end": 861,
+        "text": "build_tree 0 0\nwrite_finding 10 naming-a \"レビュー（人）\"\nappend_line 10 '- 分類: なし'\nappend_line 10 '- 出どころ: `レビュー（人）`'\nreport \"naming\" \"$(tag_set)\" \\\n  'バッククォート無しの分類行は出どころが続いていても数えない'"
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "read-records"
+      ]
+    },
+    {
+      "id": "mutation-list-intervention-order",
+      "suite": "count-cases-suite",
+      "name": "`--list` でも別分類の対策済をまたいだ孤立採否は直前の指摘を除外しない",
+      "techniques": [
+        "state",
+        "boundary"
+      ],
+      "why": "`M80` 対策。`list_findings` で対策済の `next` ルールが `is_finding_boundary` より前へ動くと一覧から指摘が欠落する",
+      "given": "`pr-10` に `comment-alpha`（外部）→ 別分類 `naming` の対策済 → 孤立 `不採用`、対照 `pr-20` に `comment-alpha`（外部）",
+      "when": "`count.sh --list comment` の番号列を取得する",
+      "then": "`pr-10/pr-20` を返す",
+      "commit": "799b50d94c1e44440281bd74a978700764d38d78",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 863,
+        "end": 869,
+        "text": "build_tree 0 0\nwrite_finding 10 comment-alpha \"レビュー（人）\"\nwrite_intervention 10 naming hook\nappend_line 10 '- 採否: `不採用`'\nwrite_finding 20 comment-alpha \"レビュー（人）\"\nreport \"pr-10/pr-20\" \"$(listed_column comment 番号)\" \\\n  '`--list` でも別分類の対策済をまたいだ孤立採否は直前の指摘を除外しない'"
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "run-summary",
+        "read-records"
+      ]
+    },
+    {
+      "id": "mutation-inline-boundary-tokens",
+      "suite": "count-cases-suite",
+      "name": "行中に境界記号を含む本文の後ろにある外部 `不採用` は除外する",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`M27` 対策。実記録 360 本にも行中見出し・対策済引用が 7 行あり、4 条件いずれの行頭アンカーが抜けても誤切断される",
+      "given": "外部 `comment-alpha` の直後に `## `・`### `・`- 分類:`・`- 対策済: ` をすべて行中引用する本文行と ``- 採否: `不採用` ``",
+      "when": "`comment_counted_with_control` を実行する",
+      "then": "`除外` を返す（4 アンカーの個別削除それぞれで `122 ok / 1 NG` 実測済み）",
+      "commit": "799b50d94c1e44440281bd74a978700764d38d78",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 871,
+        "end": 877,
+        "text": "build_tree 0 0\nwrite_finding 10 naming-a \"レビュー（人）\"\nwrite_finding 10 comment-alpha \"レビュー（人）\"\nappend_line 10 '- 内容: 本文中の ## 見出し と ### 小見出し と - 分類: なし と - 対策済: `comment` を引用'\nappend_line 10 '- 採否: `不採用`'\nreport \"除外\" \"$(comment_counted_with_control)\" \\\n  '行中に境界記号を含む本文の後ろにある外部 `不採用` は除外する'"
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "read-records"
+      ]
+    },
+    {
+      "id": "mutation-duplicate-source-internal-first",
+      "suite": "count-cases-suite",
+      "name": "同じ指摘に出どころが 2 行あり先頭が内部なら内部に数える",
+      "techniques": [
+        "boundary",
+        "state"
+      ],
+      "why": "`M36` 対策。重複 `- 出どころ:` の先頭優先を既存の外部→内部ケースおよび重複 `- 採否:` 双方向と対称にする",
+      "given": "同一ブロックに出どころを `レビュー（plan-reviewer）` → `レビュー（人）` の順で 2 行並べた `comment-alpha`",
+      "when": "`comment_counted_with_control` を実行する",
+      "then": "`内部` を返す",
+      "commit": "799b50d94c1e44440281bd74a978700764d38d78",
+      "excerpt": {
+        "path": "harness/records/count-cases.sh",
+        "start": 879,
+        "end": 885,
+        "text": "build_tree 0 0\nwrite_finding 10 naming-a \"レビュー（人）\"\nappend_line 10 '- 分類: `comment-alpha`'\nappend_line 10 '- 出どころ: `レビュー（plan-reviewer）`'\nappend_line 10 '- 出どころ: `レビュー（人）`'\nreport \"内部\" \"$(comment_counted_with_control)\" \\\n  '同じ指摘に出どころが 2 行あり先頭が内部なら内部に数える'"
+      },
+      "targets": [
+        "harness/records/count.sh"
+      ],
+      "covers": [
+        "read-records"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "直さなかった外部指摘が再発件数に混ざらなくなり、記録から改善判断の材料を辿れるようになった",
+    "lead": "振り返り記録を書くセッションと、再発数を見て規約を見直すセッションから見て変わったのは、指摘ごとの必須項目と、不採用・誤検知の数え方です。",
+    "changed": {
+      "before": [
+        {
+          "text": "記録には採否や対象の必須欄がなく、外部指摘がなぜすり抜けたかも決まった形で残らなかった"
+        },
+        {
+          "text": "人・自動レビュー・CI の指摘は、不採用や誤検知であっても再発件数と一覧に含まれていた",
+          "message": "run-summary"
+        }
+      ],
+      "after": [
+        {
+          "text": "すべての指摘で採否と対象を必須にし、外部指摘には前後や判断の分かれ目と、採用・申し送り時のすり抜け経路を残す",
+          "message": "write-record"
+        },
+        {
+          "text": "外部指摘の不採用と誤検知は、再発・通算・既定表の行・起点計算・一覧から外れる",
+          "message": "run-summary"
+        }
+      ],
+      "text": "内部指摘の記述量は減らさないため、検証で見つかった文脈はこれまでどおり残ります。",
+      "specs": [
+        {
+          "path": ".claude/skills/harness-record/templates/record.md",
+          "locator": "「採否の語彙」と「すり抜けの語彙」",
+          "text": "採否 4 語とすり抜け 4 語の語彙表を新設し、指摘テンプレートに参照行を足した",
+          "shas": [
+            "e137461faf913d98b36b6ffce141b0faf696be33",
+            "b4777ccc843973a10164c785f3d22206f1df22c1"
+          ]
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "locator": "「Step 2」の指摘の書き方",
+          "text": "採否の括弧補足禁止、ファイルに紐づかない対象の書き方、対象外および根拠欠損時にすり抜けを行ごと省く規則を足した",
+          "shas": [
+            "e137461faf913d98b36b6ffce141b0faf696be33",
+            "b4777ccc843973a10164c785f3d22206f1df22c1",
+            "e4eb15408884017989cb48829953e718741a29e0"
+          ]
+        },
+        {
+          "path": "harness/records/README.md",
+          "locator": "「数え方」",
+          "text": "外部の不採用・誤検知がどの列とモードから除外され、内部指摘と旧記録はそのまま数えるかを明記した",
+          "shas": [
+            "e137461faf913d98b36b6ffce141b0faf696be33",
+            "b4777ccc843973a10164c785f3d22206f1df22c1"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1571,
+          "text": "記録の情報量確保と外部の不採用・誤検知除外をまとめて扱う親課題"
+        }
+      ],
+      "primers": [
+        "awk-forward-call",
+        "block-state-machine"
+      ]
+    },
+    "tables": [
+      {
+        "label": "指摘の出どころと採否ごとの集計扱い",
+        "gist": "除外されるのは外部指摘で、かつ採否が書式どおりの不採用・誤検知である行だけ。",
+        "rowHeads": [
+          {
+            "id": "outside",
+            "label": "外部指摘",
+            "note": "人・自動レビュー・CI"
+          },
+          {
+            "id": "inside",
+            "label": "内部指摘",
+            "note": "検証エージェント・フック・自己修正"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "accepted",
+            "label": "採用・申し送り・省略"
+          },
+          {
+            "id": "rejected",
+            "label": "不採用・誤検知"
+          },
+          {
+            "id": "malformed",
+            "label": "括弧補足付き・崩れた書式"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "outside",
+            "columnHead": "accepted",
+            "result": "再発・通算・一覧に数える",
+            "tests": [
+              "disposition-table"
+            ]
+          },
+          {
+            "rowHead": "outside",
+            "columnHead": "rejected",
+            "result": "再発・通算・一覧・起点から除外する",
+            "was": "再発・通算・一覧に数えていた",
+            "tests": [
+              "disposition-table",
+              "origin-not-reset"
+            ]
+          },
+          {
+            "rowHead": "outside",
+            "columnHead": "malformed",
+            "result": "安全側で再発・通算・一覧に数える",
+            "note": "誤記による再発の黙殺を防ぐ",
+            "tests": [
+              "disposition-table"
+            ]
+          },
+          {
+            "rowHead": "inside",
+            "columnHead": "accepted",
+            "result": "内部・一覧・装置別集計に数える"
+          },
+          {
+            "rowHead": "inside",
+            "columnHead": "rejected",
+            "result": "除外せず内部・一覧・装置別集計に数える",
+            "tests": [
+              "reviewer-rows-kept"
+            ]
+          },
+          {
+            "rowHead": "inside",
+            "columnHead": "malformed",
+            "result": "内部・一覧・装置別集計に数える"
+          }
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "採否の行を持たない過去の振り返り記録は書き換えず、そのまま従来どおり集計する",
+        "tests": [
+          "disposition-table"
+        ]
+      },
+      {
+        "text": "内部レビューエージェントごとの活動量集計は、不採用や誤検知でも件数を減らさない",
+        "tests": [
+          "reviewer-rows-kept"
+        ]
+      },
+      {
+        "text": "常時読み込み規約と改善スキルの行数予算は増やしていない"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": ".claude/skills/harness-growth/SKILL.md",
+        "locator": "行数予算",
+        "text": "88 行の上限を変えずに、既存行の中で再発と一覧の説明だけを同期した"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "awk-forward-call",
+      "category": "awk · 構造",
+      "label": "共有文字列内の関数からモード別関数を呼ぶ",
+      "gist": "POSIX [[awk|awk]] ではプログラム全体を読み込んでから関数呼び出しを解決するため、先頭に展開した共有コード内の関数から、後ろで定義したモード固有の関数を呼べる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "シェル変数に共通関数をまとめて `awk \"$awk_common\"'...モード別コード...'` のように連結すると、[[テンプレートメソッド|template-method]]と同じ形で走査の骨格を共有できる。共通側の `flush_finding()` は境界のたびに入力が揃っているかを確認して `commit_finding()` を呼び、戻ってきたら必ず一時変数を空へ戻す。"
+        },
+        {
+          "kind": "caution",
+          "text": "共有変数を展開するすべての `awk` 呼び出しに `commit_finding()` を定義しておく必要がある。また `gawk` 以外の実装差を避けるため、`gawk`・`gawk --posix`・`mawk` の 3 通りで判定表を確認した（独立した BWK `nawk` は未検証）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/records/count.sh",
+          "lineRange": {
+            "start": 144,
+            "end": 148
+          },
+          "text": "共通の `flush_finding()` から各モードの `commit_finding()` を呼ぶ",
+          "shas": [
+            "b4777ccc843973a10164c785f3d22206f1df22c1"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "block-state-machine"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "block-state-machine",
+      "category": "harness · 集計",
+      "label": "指摘ブロックの状態機械",
+      "gist": "`- 採否:` は `- 出どころ:` の前後どちらにも現れうるため、1 行ずつ確定せず 3 つの変数に一時保持し、次の[[ブロック境界|block-boundary]]で確定・初期化する。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`read_finding_line()` は `block_spelling`・`block_source_line`・`block_disposition_line` を埋める。同一ブロック内に出どころや採否が重複したときは先頭行を優先する。行頭の `## `・`### `・`- 分類:`・`- 対策済: `、または次ファイル先頭（`FNR == 1`）・入力末尾（`END`）に達した瞬間に `flush_finding()` を走らせる。"
+        },
+        {
+          "kind": "rule",
+          "text": "モード側の `/^### /` や `/^- 対策済: `/ は `next` を伴うため、必ず `is_finding_boundary($0)` の後ろに置く。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/records/count.sh",
+            "start": 113,
+            "end": 148,
+            "text": "  function is_excluded_disposition(line) {\n    return (line ~ /^- 採否: *(`(不採用|誤検知)`|不採用|誤検知) *$/)\n  }\n  # 指摘ブロックを閉じる境界行か。\n  function is_finding_boundary(line) {\n    return (line ~ /^## / || line ~ /^### / || line ~ /^- 分類:/ || line ~ /^- 対策済: `/)\n  }\n  function reset_finding() {\n    block_spelling = \"\"\n    block_source_line = \"\"\n    block_disposition_line = \"\"\n  }\n  # 指摘ブロック内の行を取り込む。同一ブロック内の `- 出どころ:` / `- 採否:` は先頭行を優先する。\n  function read_finding_line(line) {\n    if (line ~ /^- 分類: `/) { block_spelling = spelling_of(line); return }\n    if (line ~ /^- 出どころ:/) {\n      if (block_source_line == \"\") block_source_line = line\n      return\n    }\n    if (line ~ /^- 採否:/) {\n      if (block_disposition_line == \"\") block_disposition_line = line\n    }\n  }\n  # 現在のブロックで分類と出どころの両方が揃い、1 件の指摘として成立しているか。\n  function has_complete_finding() {\n    return (block_spelling != \"\" && block_source_line != \"\")\n  }\n  # 現在のブロックが、集計から除外する外部指摘(`不採用` / `誤検知`)か。\n  function is_excluded_outside_finding() {\n    return (reached_outside(block_source_line) && is_excluded_disposition(block_disposition_line))\n  }\n  # 成立した指摘ブロックを各モードの commit_finding() へ渡し、成否を問わず状態を初期化する。\n  function flush_finding() {\n    if (has_complete_finding()) commit_finding()\n    reset_finding()\n  }"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/records/count.sh",
+          "lineRange": {
+            "start": 168,
+            "end": 171
+          },
+          "text": "`summary_rows` のルール順"
+        },
+        {
+          "path": "harness/records/count.sh",
+          "lineRange": {
+            "start": 211,
+            "end": 215
+          },
+          "text": "`list_findings` のルール順"
+        },
+        {
+          "path": "harness/records/count.sh",
+          "lineRange": {
+            "start": 267,
+            "end": 269
+          },
+          "text": "`reviewer_rows` のルール順"
+        }
+      ],
+      "seeAlso": [
+        "awk-forward-call"
+      ],
+      "tests": [
+        "disposition-table",
+        "origin-not-reset",
+        "mutation-plain-category",
+        "mutation-list-intervention-order",
+        "mutation-inline-boundary-tokens"
+      ],
+      "flows": [
+        "aggregate-summary"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "awk",
+      "label": "awk",
+      "text": "テキストファイルを 1 行ずつパターンに照らして集計する Unix の標準コマンド兼言語。`FNR == 1` は各ファイルの 1 行目、`END` は全入力の読み終わりに実行される。"
+    },
+    {
+      "id": "template-method",
+      "label": "テンプレートメソッド",
+      "text": "処理の共通手順（確認 → 本処理 → 後片付け）を 1 箇所にまとめ、差分になる本処理だけを各利用側が定義する構成。"
+    },
+    {
+      "id": "block-boundary",
+      "label": "ブロック境界",
+      "text": "1 件分の指摘の終わりを示す行。このスクリプトでは行頭の `## `・`### `・`- 分類:`・`- 対策済: ` と、ファイル切替・入力末尾を指す。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "asymmetric-backtick",
+      "kind": "choice",
+      "title": "片側バッククォート欠けの扱い",
+      "prompt": "外部指摘に ``- 採否: `不採用``（右バッククォート欠け）と書かれていたとき、`count.sh` はどう扱いますか。",
+      "options": [
+        "`不採用` とみなして再発から除外する",
+        "構文エラーとして終了コード 1 で止まる",
+        "除外せず安全側として再発に数える",
+        "`内部` 列へ振り替える"
+      ],
+      "answer": 3,
+      "why": "`is_excluded_disposition` は除外側へ倒す判定のため、左右対称のバッククォートと行末一致を要求し、誤記で再発を黙殺しないよう計上側に残す。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "is-excluded-disposition"
+        }
+      ]
+    },
+    {
+      "id": "reviewer-rows-exclusion",
+      "kind": "yesno",
+      "title": "レビュー装置別集計の除外有無",
+      "prompt": "`count.sh --shrink` 節 3-1（レビューエージェント別の集計）でも、`不採用`・`誤検知` の指摘は件数から除外される。",
+      "holds": false,
+      "why": "内部レビューエージェントの活動量・退役判定基準を維持するため、`reviewer_rows` の `commit_finding()` は `is_excluded_outside_finding()` を呼ばない。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "reviewer-commit"
+        }
+      ]
+    },
+    {
+      "id": "list-rule-order",
+      "kind": "order",
+      "title": "一覧モードの入力行の評価順",
+      "prompt": "`list_findings` で 1 行を読んだときに評価される正しい順に並べてください。",
+      "items": [
+        "FNR == 1 で前ファイルを確定し number と heading を更新する",
+        "is_finding_boundary($0) で直前ブロックを確定・初期化する",
+        "/^### / または /^- 対策済: `/ に一致すれば更新して next する",
+        "read_finding_line($0) で分類・出どころ・採否を取り込む"
+      ],
+      "why": "`/^### /` や `/^- 対策済: `/ が `is_finding_boundary($0)` より先にあると `next` で `flush_finding()` が飛ばされ、見出しのずれや孤立採否による誤除外が起きる。",
+      "go": [
+        {
+          "kind": "file",
+          "path": "harness/records/count.sh"
+        }
+      ]
+    }
+  ]
+}
