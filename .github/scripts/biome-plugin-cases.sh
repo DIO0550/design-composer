@@ -70,6 +70,15 @@ deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/libs
 deny|配列判定が論理和でつながっている(配列を外していない)|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null) || !Array.isArray(v);\n
 pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && w !== null;\n
 miss|順序を入れ替えた `v !== null && typeof v === "object"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === "object";\n
+deny|空でない並びを書き写した(#1091 の再発形)|src/features/x/domains/y/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...C[]]) => xs;\n
+deny|2 件以上の並びを書き写した|src/domains/dcmp/x/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, C, ...C[]]) => xs;\n
+deny|型引数を持つ要素型の空でない並び|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [Map<string, C>, ...Map<string, C>[]]) => xs;\n
+pass|`NonEmptyArray` の定義そのもの|src/types/NonEmptyArray.ts|export type NonEmptyArray<T> = readonly [T, ...T[]];\n
+pass|`NonEmptyArray` を通している|src/libs/ipc/index.ts|import type { NonEmptyArray } from "@/types/NonEmptyArray";\ntype C = { a: number };\nexport const f = (xs: NonEmptyArray<C>) => xs;\n
+pass|先頭と残りの要素型が違う並びは別の型なので見ない|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...number[]]) => xs;\n
+pass|2 件目の型が違う並びは別の型なので見ない|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, number, ...C[]]) => xs;\n
+miss|`readonly` を付けない可変の並び(意図した取りこぼし)|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: [C, ...C[]]) => xs;\n
+miss|残りを `readonly C[]` で書いた並び(意図した取りこぼし)|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...readonly C[]]) => xs;\n
 CASES
 report_cases_ran CASES "$cases_before"
 

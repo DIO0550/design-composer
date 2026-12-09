@@ -204,6 +204,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 ### `biome-plugins/` の GritQL プラグイン
 
 - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
+- **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ
 
 ## 動作確認
 

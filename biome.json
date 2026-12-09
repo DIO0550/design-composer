@@ -15,7 +15,10 @@
       ".devcontainer/**/*.json"
     ]
   },
-  "plugins": ["./biome-plugins/object-null-guard.grit"],
+  "plugins": [
+    "./biome-plugins/object-null-guard.grit",
+    "./biome-plugins/inline-non-empty-tuple.grit"
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
