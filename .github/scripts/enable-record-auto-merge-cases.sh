@@ -8,18 +8,20 @@
 #
 # 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。
 #
-# 判定は `<結果>/<問い合わせの回数>/<有効化(mutation)の回数>`。結果は次の 4 つ。
+# 判定は `<結果>/<問い合わせの回数>/<mutation(有効化・解除)の回数>`。結果は次の 5 つ。
 #
 # | 結果 | 意味 |
 # | --- | --- |
 # | `failed` | exit 0 以外 |
-# | `skipped` | exit 0 で、有効化を 1 度も呼んでいない |
+# | `skipped` | exit 0 で、mutation を 1 度も呼んでいない |
 # | `enabled` | exit 0 で、どの有効化も、問い合わせで返した PR と head に、マージコミットで付けている |
-# | `enabled-other` | exit 0 で有効化を呼んだが、`enabled` の条件を満たさない呼び出しがある |
+# | `disabled` | exit 0 で、どの mutation も、問い合わせで返した PR の auto-merge の解除 |
+# | `enabled-other` | exit 0 で mutation を呼んだが、`enabled` にも `disabled` にも当たらない |
 #
-# 差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化、含まない呼び出しを問い合わせとして扱う。
+# 差し替えた `gh` は、引数に `mutation` を含む呼び出しを有効化か解除、含まない呼び出しを問い合わせとして扱う。
 # 問い合わせは回数を数え、`STUB_REPLIES` の n 語目が `fail` なら n 回目を 5xx で落とし、それ以外は
-# 置いた JSON を返す。有効化は引数を 1 行に残し、`STUB_MUTATION=fail` なら GitHub が拒んだ形で落とす。
+# 置いた JSON を返す。mutation は引数を 1 行に残し、`STUB_MUTATION=fail` なら GitHub が拒んだ形で落とす。
+# 有効化と解除は、残した引数の mutation 名で見分ける。
 # 待ち時間は `RECORD_AUTO_MERGE_RETRY_WAIT=0` で消す。
 #
 # **クエリ本体は覆えない。** 差し替えた `gh` はクエリを読まずに置いた JSON を返すので、問い合わせから
@@ -99,6 +101,15 @@ all_mutations_enable_queried_head_by_merge() {
   return 0
 }
 
+# 残した mutation の呼び出しがどれも、問い合わせで返した PR の auto-merge の解除か。
+#
+# $1 mutation の呼び出しを 1 行ずつ残したファイル
+all_mutations_disable_queried_pull_request() {
+  local disabling
+  disabling="$(grep -F 'disablePullRequestAutoMerge' "$1" | grep -cF -- "id=$pull_request_id")"
+  [ "$disabling" = "$(count_lines "$1")" ]
+}
+
 # 記録 PR の問い合わせ結果の `pullRequest` に jq 式を当てて置き、スクリプトを走らせて判定を出す。
 #
 # $1 `pullRequest` に当てる jq 式(記録 PR のままなら `.`)
@@ -112,7 +123,7 @@ verdict() {
   echo "$(outcome "$status" "$dir/mutations")/$(count_lines "$dir/queries")/$(count_lines "$dir/mutations")"
 }
 
-# 終了コードと有効化の呼び出しから、結果(冒頭の表の 4 つ)を出す。
+# 終了コードと mutation の呼び出しから、結果(冒頭の表の 5 つ)を出す。
 #
 # $1 スクリプトの終了コード
 # $2 有効化の呼び出しを 1 行ずつ残したファイル(呼んでいなければ無い)
@@ -123,6 +134,10 @@ outcome() {
   fi
   if [ "$(count_lines "$2")" = 0 ]; then
     echo skipped
+    return 0
+  fi
+  if all_mutations_disable_queried_pull_request "$2"; then
+    echo disabled
     return 0
   fi
   if ! all_mutations_enable_queried_head_by_merge "$2"; then
@@ -156,5 +171,23 @@ report enabled/2/1 "$(STUB_REPLIES=fail verdict '.')" \
   '問い合わせの一時的な 5xx は再試行して有効にする'
 report failed/3/0 "$(STUB_REPLIES='fail fail fail' verdict '.')" \
   '問い合わせが 3 回とも失敗したら、有効にせず赤にする'
+
+# 記録 PR の形でない PR に、$1 が付けた auto-merge がある問い合わせ結果を作る jq 式。
+#
+# $1 auto-merge を付けた主体の login
+not_record_with_auto_merge_by() {
+  printf '.files.nodes[0].path = "AGENTS.md" | .autoMergeRequest = { mergeMethod: "MERGE", enabledBy: { login: "%s" } }' "$1"
+}
+
+report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by github-actions)")" \
+  '記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す'
+report skipped/1/0 "$(verdict "$(not_record_with_auto_merge_by DIO0550)")" \
+  '人が付けた auto-merge は、記録 PR の形でない PR でも外さない'
+report failed/1/1 "$(STUB_MUTATION=fail verdict "$(not_record_with_auto_merge_by github-actions)")" \
+  'auto-merge の解除を GitHub が拒んだら、重ねて試さずに赤にする'
+report skipped/1/0 "$(verdict '.autoMergeRequest = { mergeMethod: "MERGE", enabledBy: { login: "github-actions" } }')" \
+  'このワークフローが付けた auto-merge でも、記録 PR の形のままなら外さない'
+report skipped/1/0 "$(verdict '.files.nodes[0].path = "harness/records/pr-1570.md\n"')" \
+  '記録ファイルのパスの末尾に改行が付いた PR には何もしない'
 
 exit "$cases_failed"

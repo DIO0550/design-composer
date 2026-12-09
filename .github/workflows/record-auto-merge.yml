@@ -1,6 +1,6 @@
-# 記録 PR(`harness-record` が出す `harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、
-# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub が main へマージする。
-# 判定と有効化は `.github/scripts/enable-record-auto-merge.sh`(記録 PR でなければ何もせず緑)。
+# 記録 PR(形の定義は `.github/scripts/lib/record-pull-request.sh`)に、マージコミットでの auto-merge を
+# 有効にする。必須チェックが揃った時点で GitHub が main へマージする。記録 PR の形でなくなった PR からは、
+# このワークフローが付けた auto-merge を外す。判定と有効化・解除は `.github/scripts/enable-record-auto-merge.sh`。
 #
 # **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた
 # スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は
@@ -11,15 +11,14 @@
 # 走るので、PR のコードを走らせると PR を出した人がトークンを使える(pwn request)。checkout は
 # `ref` を指定せず main を取り、PR からは番号だけを受け取る。
 #
-# auto-merge が待つのは main のルールセットの必須チェック(frontend.yml の `check` と `rules-check`)。
+# auto-merge が待つのは main のルールセットの必須チェック(一覧は frontend.yml の `check` ジョブのコメント)。
 # 必須チェックが無いと有効化が拒まれてこのジョブが赤になる。このジョブ自体は必須チェックにしない。
 #
 # GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る
 # ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした
 # イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。
 #
-# ci-trace.yml の `workflows:` には載せない。トレースの目的は実行時間の可視化で、このジョブは
-# 問い合わせと有効化だけで数秒で終わる(待つのは 5xx の再試行のときだけ)。
+# ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ)。
 name: record-auto-merge
 
 on:
@@ -52,7 +51,7 @@ jobs:
 
       # PR 本文・ブランチ名はシェルへ渡さない(PR 番号だけ渡す)ので、`${{ }}` の展開が
       # コマンドになる経路を作らない
-      - name: 記録 PR なら auto-merge を有効にする
+      - name: 記録 PR なら auto-merge を有効にし、形でなくなったら外す
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

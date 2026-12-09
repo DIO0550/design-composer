@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
-# 記録 PR(`harness-record` が出す、`harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR)に、
-# マージコミットでの auto-merge を有効にする。必須チェックが揃った時点で GitHub がマージする。
-# 記録 PR の形でない PR・フォークから出た PR・既に auto-merge が有効な PR には何もしない。
+# 記録 PR(形の定義は `lib/record-pull-request.sh`)に、マージコミットでの auto-merge を有効にする。
+# 必須チェックが揃った時点で GitHub がマージする。記録 PR の形でなくなった PR からは、このスクリプトを
+# 呼ぶワークフロー(`record-auto-merge.yml`)が付けた auto-merge を外す。人が付けた auto-merge・
+# フォークから出た PR・既に auto-merge が有効な記録 PR には何もしない。
 #
 # 使い方:
 #   GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> bash .github/scripts/enable-record-auto-merge.sh
@@ -13,8 +14,8 @@
 #   RECORD_AUTO_MERGE_RETRY_WAIT  問い合わせを再試行する前の待ちの単位(秒。既定 5)。判定表が待ちを 0 にするための差し替え口
 #
 # 終了コード:
-#   0       auto-merge を有効にした、または対象外として何もしなかった
-#   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化を GitHub が拒んだ(重ねて試さない)
+#   0       auto-merge を有効にした / 外した、または対象外として何もしなかった
+#   0 以外  GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した / 有効化か解除を GitHub が拒んだ(重ねて試さない)
 #
 # 振る舞いは判定表 `enable-record-auto-merge-cases.sh` が固定する。
 set -euo pipefail
@@ -36,7 +37,7 @@ result="$(query_graphql_with_retry "${RECORD_AUTO_MERGE_RETRY_WAIT:-5}" \
           id
           headRefOid
           isCrossRepository
-          autoMergeRequest { mergeMethod }
+          autoMergeRequest { mergeMethod enabledBy { login } }
           '"$record_pull_request_files_selection"'
         }
       }
@@ -49,7 +50,32 @@ if [ "$(jq -r '.data.repository.pullRequest.isCrossRepository' <<<"$result")" = 
   exit 0
 fi
 
+pull_request_id="$(jq -r '.data.repository.pullRequest.id' <<<"$result")"
+
+# このワークフローが付けた auto-merge か(GITHUB_TOKEN で付けたものを、人が付けたものと見分ける)。
+# GraphQL の Bot の login は `github-actions`(REST の `github-actions[bot]` と違う)見込みで実測していない。
+# 外れていたら外さないだけで、形が崩れても auto-merge が残るこれまでの挙動に戻る(安全側)。
+#
+# $1 問い合わせ結果の JSON
+is_auto_merge_enabled_by_workflow() {
+  [ "$(jq -r '.data.repository.pullRequest.autoMergeRequest.enabledBy.login // empty' <<<"$1")" = github-actions ]
+}
+
+# 記録 PR の形でなくなった PR に auto-merge を残すと、記録でない変更がレビューなしで main へ入る。
+# 解除も 1 回だけ試す(重ねたときの振る舞いを確かめていないのは、下の有効化と同じ)。
 if ! is_record_pull_request "$result"; then
+  if is_auto_merge_enabled_by_workflow "$result"; then
+    gh api graphql \
+      -f id="$pull_request_id" \
+      -f query='
+        mutation($id: ID!) {
+          disablePullRequestAutoMerge(input: {pullRequestId: $id}) {
+            pullRequest { number }
+          }
+        }' >/dev/null
+    echo "記録 PR の形でなくなったため、このワークフローが付けた auto-merge を外した"
+    exit 0
+  fi
   echo "記録 PR の形でないため対象外"
   exit 0
 fi
@@ -63,7 +89,6 @@ fi
 # マージに戻り、有効化が実は通っていたなら再実行は「既に有効」で止まる。
 # `expectedHeadOid` は、判定した中身と auto-merge を付ける中身を揃えるために渡す。間に head が進めば
 # 拒まれて赤になる見込みで(不一致の扱いは確かめていない)、進んだ先の push で改めて判定する。
-pull_request_id="$(jq -r '.data.repository.pullRequest.id' <<<"$result")"
 head_oid="$(jq -r '.data.repository.pullRequest.headRefOid' <<<"$result")"
 gh api graphql \
   -f id="$pull_request_id" \
@@ -74,4 +99,4 @@ gh api graphql \
         pullRequest { number }
       }
     }' >/dev/null
-echo "記録 PR の auto-merge(マージコミット)を有効にした: $(jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<"$result")"
+echo "記録 PR の auto-merge(マージコミット)を有効にした: $(record_pull_request_file_path "$result")"

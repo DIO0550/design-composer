@@ -99,8 +99,7 @@ if [ -n "$closing_issues" ]; then
 fi
 
 if is_record_pull_request "$result"; then
-  record="$(jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<"$result")"
-  echo "記録 PR のため対象外: ${record}"
+  echo "記録 PR のため対象外: $(record_pull_request_file_path "$result")"
   exit 0
 fi
 
