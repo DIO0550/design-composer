@@ -211,5 +211,9 @@ report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by null)")" \
   '付けた主体が消えた(enabledBy が null の)auto-merge も、記録 PR の形でない PR からは外す'
 report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by '{ __typename: "Bot", login: "dependabot" }')")" \
   'github-actions 以外の Bot が付けた auto-merge も、記録 PR の形でない PR からは外す'
+report skipped/1/0 "$(verdict "$(auto_merge_enabled_by "$person_actor") | .autoMergeRequest.mergeMethod = \"SQUASH\"")" \
+  '人が別のマージ方法で付けた auto-merge がある記録 PR には、有効化を重ねない'
+report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by '{ __typename: "Mannequin", login: "imported-user" }')")" \
+  '人(User)以外の主体が付けた auto-merge は、Bot でなくても記録 PR の形でない PR からは外す'
 
 exit "$cases_failed"
