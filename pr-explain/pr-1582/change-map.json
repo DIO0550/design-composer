@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "pr": 1582,
+  "headBranch": "claude/affectionate-hypatia-1mjmdt",
+  "baseBranch": "main",
+  "mergeBase": "ca424f73150d6459b2c66614ceb6c86970fd2bf3",
+  "head": "f15ce15b7afafb491f73a414f9605415542f814e",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "f15ce15b7afafb491f73a414f9605415542f814e",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-10T00:03:24Z",
+      "subject": "📝 [Doc]: #1581 縮める節 2 で落とすものがない候補を次へ進める",
+      "body": "- harness-growth/SKILL.md「5. 縮める」節 2 の行に、節が規範と判例への\n  参照だけなら節の写しを PR に貼って次の候補へ進む、を同じ行で追加\n\n背景:\ncount.sh --shrink 節 2 が comment（以降 27・再発 0）を出すが、\nrules/coding.md の該当節は規範と判例への参照だけで落とす実例・経緯が無い。\nhillclimb でも測れず保留になるため、毎回同じ候補で棚卸しが止まっていた。\n\n採用理由:\n候補の取り方の順番なのでスキルに置く。行数は 88 / 88 のまま。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2SN8UdK2HrSgd6RdHA",
+      "files": [
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -71,7 +71,7 @@ git worktree add /tmp/replay \"${merge}^2\"            # その PR のマージ前\n | --- | --- | --- |\n | 1 | 常時ロードが上限を超えている | 実例・固有名・件数・PR 番号を判例へ移す。なければフックで強制済みの節を参照 1 行にする |\n | 1 | 採用した縮減で常時ロードが上限を下回った | [採否と行数上限を反映する](hillclimb.md#5-採否を記録し採用した分だけ上限を下げる) |\n-| 2 | 以降 10 本以上で再発 0 の分類 | その分類の `rules/` の節から実例・経緯を判例へ落とす（規範の 1 文は残す） |\n+| 2 | 以降 10 本以上で再発 0 の分類 | その分類の `rules/` の節から実例・経緯を判例へ落とす（規範の 1 文は残す）。節が規範と判例への参照だけなら落とすものがないので、PR に節の写しを貼って次の候補へ進む |\n | 3 | 最後に指摘を残した記録から 10 本以上経ったレビューエージェント／発火 0 のスキル（Skill ツールを通らない起動は数えられない → `.claude/hooks/README.md`「カバー範囲と残る穴」） | 退役するか、呼ぶ条件・description のトリガー文言を直す（どちらかを理由付きで選ぶ） |\n \n ## 6. PR にする",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": ".claude/skills/harness-growth/SKILL.md",
+      "status": "kept"
+    }
+  ]
+}
