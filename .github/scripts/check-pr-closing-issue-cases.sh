@@ -57,6 +57,7 @@ record_modified='[{"path":"harness/records/pr-1.md","changeType":"MODIFIED"}]'
 sibling_folder='[{"path":"harness/records-old/pr-1.md","changeType":"ADDED"}]'
 nested_path='[{"path":"docs/harness/records/pr-1.md","changeType":"ADDED"}]'
 records_readme='[{"path":"harness/records/README.md","changeType":"ADDED"}]'
+record_trailing_newline='[{"path":"harness/records/pr-1.md\n","changeType":"ADDED"}]'
 
 run_case 0 "$no_issue"  1 "$record"          '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'
 run_case 0 "$one_issue" 1 "$record"          '記録 PR に閉じる Issue があっても落とさない'
@@ -66,6 +67,7 @@ run_case 1 "$no_issue"  1 "$record_modified" '記録ファイルの変更だけ�
 run_case 1 "$no_issue"  1 "$sibling_folder"  'harness/records- で始まる別フォルダは記録 PR ではない'
 run_case 1 "$no_issue"  1 "$nested_path"     'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'
 run_case 1 "$no_issue"  1 "$records_readme"  'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'
+run_case 1 "$no_issue"  1 "$record_trailing_newline" 'パスの末尾に改行が付いたものは記録 PR ではない'
 
 # --- 問い合わせの再試行と問い合わせ直し ---
 #

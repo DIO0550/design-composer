@@ -13,9 +13,7 @@
 # 置けない。CI だけが層として使える。
 #
 # 記録 PR は対象外。`harness-record` が出す記録は判断を持たず、対応する Issue も立てないので
-# 閉じ忘れる Issue が存在しない。判定は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」で、
-# これが記録 PR の形であることは `.claude/skills/harness-record/SKILL.md`「Step 3」が持つ。
-# **Step 3 の「差分は 1 ファイルだけ」を変えるときは、この条件も一緒に直す。**
+# 閉じ忘れる Issue が存在しない。記録 PR かどうかの判定は `lib/record-pull-request.sh` が持つ。
 #
 # 使い方:
 #   bash .github/scripts/check-pr-closing-issue.sh              # GitHub へ問い合わせる(CI)
@@ -26,58 +24,32 @@
 # `permissions` の過不足が分かるのは CI で実際に叩いたときだけ。
 set -euo pipefail
 
+. "$(dirname "$0")/lib/graphql-retry.sh" || exit 1
+. "$(dirname "$0")/lib/record-pull-request.sh" || exit 1
+
 # PR が閉じる Issue と、変更したファイルを 1 度の問い合わせで取る。
-# ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る。
-#
-# **間を空けて 3 回まで試す。** GitHub の API は一時的に 5xx を返す(この検査を入れた回に、
-# PR の作成・更新が 500 / 502 で 5 回落ち、この検査自身も 502 で 1 度赤くなった)。
-# 問い合わせが通らなかっただけで赤くすると、**閉じ忘れと区別が付かない赤**になり、
-# 検査そのものが信用されなくなる。3 回とも駄目なら赤にする(握りつぶさない)。
-# 失敗の種類では分けない。権限エラーのように再試行で変わらないものも結局赤になるので、
-# 分けても結果が変わらず、`gh` のエラーは毎回ログに出る。
+# 5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。
 # `PR_CLOSING_ISSUE_RETRY_WAIT`(既定 5)は判定表が待ちを 0 にするための差し替え口。
 fetch_pull_request() {
-  local attempt response
-  for attempt in 1 2 3; do
-    if response="$(gh api graphql \
-      -F owner="${GITHUB_REPOSITORY%%/*}" \
-      -F repo="${GITHUB_REPOSITORY##*/}" \
-      -F number="${PR_NUMBER}" \
-      -f query='
-        query($owner: String!, $repo: String!, $number: Int!) {
-          repository(owner: $owner, name: $repo) {
-            pullRequest(number: $number) {
-              closingIssuesReferences(first: 10) { nodes { number } }
-              files(first: 1) { totalCount nodes { path changeType } }
-            }
+  query_graphql_with_retry "${PR_CLOSING_ISSUE_RETRY_WAIT:-5}" \
+    -F owner="${GITHUB_REPOSITORY%%/*}" \
+    -F repo="${GITHUB_REPOSITORY##*/}" \
+    -F number="${PR_NUMBER}" \
+    -f query='
+      query($owner: String!, $repo: String!, $number: Int!) {
+        repository(owner: $owner, name: $repo) {
+          pullRequest(number: $number) {
+            closingIssuesReferences(first: 10) { nodes { number } }
+            '"$record_pull_request_files_selection"'
           }
-        }')"; then
-      printf '%s' "$response"
-      return 0
-    fi
-    [ "$attempt" = 3 ] && break
-    printf '問い合わせに失敗した(%s 回目)。待って再試行する\n' "$attempt" >&2
-    sleep $((attempt * ${PR_CLOSING_ISSUE_RETRY_WAIT:-5}))
-  done
-  return 1
+        }
+      }'
 }
 
 # 問い合わせ結果が閉じる Issue を「#1 #2」の形で返す。無ければ空
 closing_issues_of() {
   jq -r '.data.repository.pullRequest.closingIssuesReferences.nodes
          | map("#\(.number)") | join(" ")' <<<"$1"
-}
-
-# 記録 PR かどうか。`harness/records/pr-<番号>.md` の新規 1 ファイルだけがその形
-is_record_pull_request() {
-  local verdict
-  verdict="$(
-    jq -r '.data.repository.pullRequest.files
-           | .totalCount == 1
-             and .nodes[0].changeType == "ADDED"
-             and (.nodes[0].path | test("^harness/records/pr-[0-9]+\\.md$"))' <<<"$1"
-  )"
-  [ "$verdict" = "true" ]
 }
 
 # 閉じる Issue が空なのが、GitHub 側の反映待ちでありうるか。
@@ -127,8 +99,7 @@ if [ -n "$closing_issues" ]; then
 fi
 
 if is_record_pull_request "$result"; then
-  record="$(jq -r '.data.repository.pullRequest.files.nodes[0].path' <<<"$result")"
-  echo "記録 PR のため対象外: ${record}"
+  echo "記録 PR のため対象外: $(record_pull_request_file_path "$result")"
   exit 0
 fi
 
@@ -139,6 +110,6 @@ PR 本文に `Closes #<Issue 番号>` を書いてください
 (AGENTS.md「着手した Issue は、その回で閉じる」)。
 対応する Issue がまだ無いなら、先に立てます(implementation-flow フェーズ 1)。
 
-対象外になるのは、`harness/records/pr-<番号>.md` の新規 1 ファイルだけを持つ記録 PR です。
+記録 PR(形は `.github/scripts/lib/record-pull-request.sh`)は対象外です。
 MESSAGE
 exit 1

@@ -1,0 +1,58 @@
+# 記録 PR の auto-merge を付け外しする。判定と有効化・解除は `.github/scripts/sync-record-auto-merge.sh`
+# (振る舞いはその冒頭)。
+#
+# **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた
+# スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は
+# main の最新のワークフローとスクリプトで走るので、このファイルとスクリプトの変更はマージ後に効く。
+# PR の中での変更は、frontend.yml の `rules-check` が走らせる判定表で確かめる。
+#
+# **PR の head を checkout しない・実行しない。** `pull_request_target` は書き込み権限のトークンで
+# 走るので、PR のコードを走らせると PR を出した人がトークンを使える(pwn request)。checkout は
+# `ref` を指定せず main を取り、PR からは番号だけを受け取る。
+#
+# auto-merge が待つのは main のルールセットの必須チェック(一覧は frontend.yml の `check` ジョブのコメント)。
+# 必須チェックが無いと有効化が拒まれてこのジョブが赤になる。このジョブ自体は必須チェックにしない。
+#
+# GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る
+# ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした
+# イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。
+#
+# ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ。ただし同所が待ちに挙げる
+# 「PR を作った直後の問い合わせ直し」は、このジョブには無い)。
+name: record-auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    # 絞らないと、main 以外へ向けた記録形の PR にも auto-merge を有効にする
+    branches: [main]
+
+concurrency:
+  group: record-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: 記録 PR の auto-merge の付け外し
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      # PR 本文・ブランチ名はシェルへ渡さない(PR 番号だけ渡す)ので、`${{ }}` の展開が
+      # コマンドになる経路を作らない
+      - name: 記録 PR の auto-merge を付け外しする
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: bash .github/scripts/sync-record-auto-merge.sh
