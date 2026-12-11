@@ -1,0 +1,3853 @@
+{
+  "version": 1,
+  "pr": 1594,
+  "sha": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+  "issue": 1583,
+  "overview": {
+    "title": "足したコンポーネントにストーリーも印も無ければ push と CI を止める",
+    "lead": "PR で `src/**/components/**/index.tsx` のコンポーネントを新しく足し、同じフォルダにストーリーも doc の印も無いとき、push 前の検査（Claude Code のフックと `harness/githooks/pre-push`）と CI の必須チェック `rules-check` が止まるようになった。既にあるコンポーネントと、その移動・改名は止めない。",
+    "before": [
+      {
+        "text": "コンポーネントを足してストーリーを置かなくても push も CI も通り、Storybook にも VRT にも出ないまま見た目の変更がレビューを素通りした"
+      },
+      {
+        "text": "ストーリーの綴り `.stories.` は `story-title-violations.py` と `missing-doc-comments.py` がそれぞれ持っていた"
+      }
+    ],
+    "after": [
+      {
+        "text": "base との三点差分で足したコンポーネントに、フォルダ直下のストーリーも doc の印も無ければ `[component-story-missing]` で止まる",
+        "message": "diff"
+      },
+      {
+        "text": "doc の `@story-shown-in` の先が HEAD の木にあるストーリーでなければ `[component-story-dangling]` で止まり、先のパスを出す",
+        "message": "show"
+      },
+      {
+        "text": "共通の祖先が無い・git が失敗したときは違反なしにせず exit 2 で止まり、`git fetch` の案内と git のエラーの 1 行目を出す",
+        "message": "merge-base"
+      },
+      {
+        "text": "同じ検出器を、セッションの push 前フック・`harness/githooks/pre-push`・CI の `rules-check` の 3 か所から呼ぶ",
+        "message": "ci-run"
+      },
+      {
+        "text": "ストーリーかの判定 `is_story` を `ts_sources.py` に置き、story の題・doc コメントの検出器も同じものを読む",
+        "message": "is-story"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "移動と足したものの境目",
+        "text": "移動元がコンポーネントなら、フォルダ名を変えても移しただけと読む（人の判断 Q1=A）。代わりに、似た中身の別名への置き換えは取りこぼす",
+        "go": {
+          "kind": "callBox",
+          "id": "is-added-box"
+        }
+      },
+      {
+        "title": "検査できないときは止める",
+        "text": "共通の祖先が無いと exit 2。フックは deny、pre-push と CI は失敗に数える。違反なし（exit 0）へ落ちる経路が無いかを見てほしい",
+        "go": {
+          "kind": "stepChange",
+          "flow": "no-merge-base",
+          "stepChange": 2
+        }
+      },
+      {
+        "title": "全履歴の checkout",
+        "text": "`rules-check` の checkout を `fetch-depth: 0` にした。必須チェックが十数秒延びる（2 秒→15 秒、計画時の実測）",
+        "go": {
+          "kind": "file",
+          "path": ".github/workflows/frontend.yml"
+        }
+      },
+      {
+        "title": "印の読み方",
+        "text": "印は `/** */` の中だけで読む。`//`・`/* */`・空の `/**/` の後ろは読まない",
+        "go": {
+          "kind": "callBox",
+          "id": "story-tags-box"
+        }
+      },
+      {
+        "title": "判定表の既存行",
+        "text": "第 1 工程で固定した 45 ケースは書き換えず、指摘で見つけた抜けは行を足して守った",
+        "go": {
+          "kind": "feature",
+          "id": "table"
+        }
+      },
+      {
+        "title": "ハーネスの層",
+        "text": "変更はすべてハーネスの層（と Storybook の設定のコメント）で、アプリのコードは触っていない",
+        "go": {
+          "kind": "layer",
+          "layer": "ハーネス"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "detect",
+      "label": "足したコンポーネントの検出器",
+      "role": "base との差分で足したコンポーネントを集め、HEAD の木でストーリーと doc の印を見て報告する",
+      "review": [
+        "移動元がコンポーネントの移動を通す判断（Q1=A）で、似た中身への置き換えを取りこぼすことを受け入れてよいか",
+        "git の引数（三点差分・`-M`・`-l0`・`--diff-filter=AR`）が利用者の git の設定に左右されないか",
+        "共通の祖先が無いときや git が失敗したときに、違反なし（exit 0）へ落ちる経路が無いか"
+      ]
+    },
+    {
+      "id": "table",
+      "label": "判定表",
+      "role": "一時リポジトリでケースを流し、種別・検査できない・出力の綴りを固定する",
+      "review": [
+        "第 1 工程の 45 ケースが書き換えられず、後から足した行だけが増えているか（`git diff --numstat eeb6c18b5f HEAD` が `26 0`）",
+        "意図した取りこぼし（`miss`）の 2 行が、検出器の docstring の取りこぼしと一致しているか"
+      ]
+    },
+    {
+      "id": "wiring",
+      "label": "3 層への配線",
+      "role": "CI の `rules-check`・git の pre-push・push 前フックから同じ検出器を走らせ、README の本数を合わせる",
+      "review": [
+        "`rules-check` を `fetch-depth: 0` にして必須チェックが延びるのを受け入れてよいか",
+        "README の本数（pre-push 50 本・判定表 37 本・検出器を呼ぶフック 6 本）が実物と合っているか"
+      ]
+    },
+    {
+      "id": "shared",
+      "label": "ストーリーの綴りの共有",
+      "role": "`STORY_MARKER`・`is_story`・`COMPONENTS_DIR` を `ts_sources.py` に置き、3 本の検出器が同じ判定を読む",
+      "review": [
+        "`story-title-violations.py` と `missing-doc-comments.py` の拾うファイルが変わっていないか（`is_story` は名前だけを見る）"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "検出器・判定表・push 前フックと、CI・git hooks への配線"
+    },
+    {
+      "layer": "その他",
+      "role": "Storybook の設定（glob を写している先を指すコメントだけの変更）"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".claude/hooks/lib/added-component-story-violations.py",
+      "name": "足したコンポーネントの検出器",
+      "role": "base から足したコンポーネントのストーリーと印の違反を報告する（exit 0 / 1 / 2）",
+      "feature": "detect",
+      "change": "新しく作った",
+      "icon": "scan"
+    },
+    {
+      "path": ".claude/hooks/lib/added-component-story-cases.sh",
+      "name": "検出器の判定表",
+      "role": "一時リポジトリでケースを流し、検出器の判定を固定する",
+      "feature": "table",
+      "change": "新しく作った（第 1 工程 45 ケース、指摘で 54 ケースに）"
+    },
+    {
+      "path": ".claude/hooks/lib/ts_sources.py",
+      "name": "走査の共通部分",
+      "role": "`src/` を見る Python の検出器が共有する綴りと判定",
+      "feature": "shared",
+      "change": "`STORY_MARKER` を移し、`COMPONENTS_DIR` と `is_story` を足した"
+    },
+    {
+      "path": ".claude/hooks/lib/story-title-violations.py",
+      "name": "story の題の検出器",
+      "role": "story の `title` がフォルダ階層と揃っているかを見る",
+      "feature": "shared",
+      "change": "ストーリーの判定を `is_story` に、器のフォルダ名を `COMPONENTS_DIR` に置き換えた"
+    },
+    {
+      "path": ".claude/hooks/lib/missing-doc-comments.py",
+      "name": "doc コメントの検出器",
+      "role": "関数・メソッドの doc の欠けを見る",
+      "feature": "shared",
+      "change": "ストーリーを除く判定を `is_story` に置き換えた"
+    },
+    {
+      "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "name": "doc コメントの判定表",
+      "role": "doc コメントの検出器の判定を固定する",
+      "feature": "table",
+      "change": "ストーリーのファイルを報告しないケースを 1 行足した",
+      "graph": false
+    },
+    {
+      "path": ".claude/hooks/pre-push-added-component-stories.sh",
+      "name": "push 前フック",
+      "role": "セッションの `git push` の前に検出器を走らせ、違反か検査できないときに deny する",
+      "feature": "wiring",
+      "change": "新しく作った"
+    },
+    {
+      "path": ".claude/hooks/lib/pre-push-detector.sh",
+      "name": "push 前フックの共通部分",
+      "role": "`git push` のときだけ検出器を走らせ、deny の JSON を組む",
+      "feature": "wiring",
+      "change": "使う側に新しいフックを足し、git の差分を見る検出器の約束（exit 2）を doc に書いた"
+    },
+    {
+      "path": ".claude/settings.json",
+      "name": "フックの登録",
+      "role": "Claude Code の Bash 呼び出しの前に走るフックを並べる",
+      "feature": "wiring",
+      "change": "新しいフックを story の題のフックの次に登録した",
+      "graph": false
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "git の pre-push",
+      "role": "実行環境に依存しない push 前の検査を順に走らせる",
+      "feature": "wiring",
+      "change": "差分ベースの区間に検出器と判定表を足した（48 → 50 本）"
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "CI の rules-check",
+      "role": "必須チェックで規約の検出器と判定表を走らせる",
+      "feature": "wiring",
+      "change": "checkout を `fetch-depth: 0` にし、PR の base を渡して検出器と判定表を走らせる"
+    },
+    {
+      "path": ".claude/hooks/lib/edit-detector-cases.sh",
+      "name": "編集時フックの判定表",
+      "role": "編集時フックの判定を一時ディレクトリで固定する",
+      "feature": "shared",
+      "change": "写すファイルに `ts_sources.py` を足した（doc コメントの検出器が import するため）",
+      "graph": false
+    },
+    {
+      "path": ".storybook/main.ts",
+      "name": "Storybook の設定",
+      "role": "ストーリーを拾う glob を持つ",
+      "feature": "shared",
+      "change": "glob を写している先のコメントを `ts_sources.py` の `STORY_MARKER` に直した（コメントだけ）",
+      "graph": false
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "name": "フックの説明",
+      "role": "フック・検出器・判定表の一覧とエスケープハッチ",
+      "feature": "wiring",
+      "change": "フック・検出器の行、本数、印によるエスケープハッチを足した",
+      "graph": false
+    },
+    {
+      "path": "harness/githooks/README.md",
+      "name": "git hooks の説明",
+      "role": "pre-push が呼ぶ検査の一覧と置き場所",
+      "feature": "wiring",
+      "change": "検査の本数（50 本）・差分ベースの区間・python3 が無いときに飛ぶ検査を直した",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "session",
+      "label": "push するセッション",
+      "role": "Claude Code のセッションや人が `git push` する",
+      "icon": "person"
+    },
+    {
+      "id": "git",
+      "label": "git",
+      "role": "共通の祖先・差分・HEAD の木とファイルの中身を返す",
+      "icon": "store"
+    }
+  ],
+  "messages": [
+    {
+      "id": "hook-call",
+      "from": "session",
+      "to": ".claude/hooks/pre-push-added-component-stories.sh",
+      "kind": "cmd",
+      "name": "push の前にフックを走らせる",
+      "code": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-push-added-component-stories.sh\"",
+      "via": "exec",
+      "payload": "`git push` を含む Bash 呼び出しの JSON（標準入力）",
+      "returns": "deny の JSON（止めるときだけ）",
+      "status": "added"
+    },
+    {
+      "id": "hook-deny",
+      "from": ".claude/hooks/pre-push-added-component-stories.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "kind": "cmd",
+      "name": "違反なら deny を組ませる",
+      "code": "deny_on_violations \"$hook_dir/lib/added-component-story-violations.py\" \"追加されたコンポーネントのストーリー\" \"違反の行に添えた直し方で直してから再度 push してください。\"",
+      "via": "call",
+      "payload": "検出器のパス・検査の名前・直し方の一文",
+      "status": "added"
+    },
+    {
+      "id": "hook-detect",
+      "from": ".claude/hooks/lib/pre-push-detector.sh",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "kind": "qry",
+      "name": "引数なしで検出器を走らせる",
+      "code": "detector_report '^\\[' \"$detector\"",
+      "via": "exec",
+      "returns": "報告の行と終了コード（報告の行なしの exit 2 は異常終了と読む）",
+      "status": "added"
+    },
+    {
+      "id": "githook-run",
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "kind": "qry",
+      "name": "pre-push から検出器を走らせる",
+      "code": "run_check \"追加されたコンポーネントのストーリー\" python3 .claude/hooks/lib/added-component-story-violations.py",
+      "via": "exec",
+      "returns": "終了コード（0 以外は失敗に数える）",
+      "status": "added"
+    },
+    {
+      "id": "githook-cases",
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "kind": "qry",
+      "name": "pre-push から判定表を走らせる",
+      "code": "run_check \"追加されたコンポーネントのストーリーの判定表\" bash .claude/hooks/lib/added-component-story-cases.sh",
+      "via": "exec",
+      "returns": "`ok` / `NG` の行と終了コード",
+      "status": "added"
+    },
+    {
+      "id": "ci-run",
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "kind": "qry",
+      "name": "PR の base を渡して検出器を走らせる",
+      "code": "python3 .claude/hooks/lib/added-component-story-violations.py \"${{ github.event.pull_request.base.sha }}\"",
+      "via": "exec",
+      "payload": "PR の base の sha",
+      "returns": "終了コード（0 以外でステップが落ちる）",
+      "status": "added"
+    },
+    {
+      "id": "cases-run",
+      "from": ".claude/hooks/lib/added-component-story-cases.sh",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "kind": "qry",
+      "name": "一時リポジトリで検出器を走らせる",
+      "code": "python3 \"$detector\" \"${args[@]}\"",
+      "via": "exec",
+      "payload": "base（`-` の行は引数を省く）",
+      "returns": "報告の行と終了コード",
+      "status": "added"
+    },
+    {
+      "id": "merge-base",
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": "git",
+      "kind": "qry",
+      "name": "共通の祖先を確かめる",
+      "code": "run_git([\"merge-base\", base, \"HEAD\"])",
+      "via": "exec",
+      "returns": "共通の祖先（無ければ失敗と git のエラー）",
+      "status": "added"
+    },
+    {
+      "id": "diff",
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": "git",
+      "kind": "qry",
+      "name": "足したパスと移動を取る",
+      "code": "run_git([\"diff\", \"-z\", \"--name-status\", \"-M\", \"-l0\", \"--diff-filter=AR\", f\"{base}...HEAD\", \"--\", DEFAULT_ROOT])",
+      "via": "exec",
+      "returns": "`A` と `R<類似度>` の欄（NUL 区切り）",
+      "status": "added"
+    },
+    {
+      "id": "ls-tree",
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": "git",
+      "kind": "qry",
+      "name": "HEAD の木のパスを取る",
+      "code": "run_git([\"ls-tree\", \"-r\", \"-z\", \"--name-only\", \"HEAD\", \"--\", DEFAULT_ROOT])",
+      "via": "exec",
+      "returns": "HEAD にある `src/` の下のパス",
+      "status": "added"
+    },
+    {
+      "id": "is-story",
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "kind": "qry",
+      "name": "ストーリーかを判定する",
+      "code": "is_story(path)",
+      "via": "call",
+      "returns": "名前が `.stories.` を含めば True",
+      "status": "added"
+    },
+    {
+      "id": "show",
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": "git",
+      "kind": "qry",
+      "name": "コンポーネントのソースを HEAD から読む",
+      "code": "run_git([\"show\", f\"HEAD:{path}\"])",
+      "via": "exec",
+      "payload": "フォルダ直下にストーリーの無い、足したコンポーネントのパス",
+      "returns": "HEAD に記録されたソース",
+      "status": "added"
+    },
+    {
+      "id": "report",
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "kind": "cmd",
+      "name": "種別ごとに報告する",
+      "code": "report_violations(found)",
+      "via": "call",
+      "payload": "種別ごとの違反の行",
+      "returns": "違反の件数",
+      "status": "added"
+    },
+    {
+      "id": "title-is-story",
+      "from": ".claude/hooks/lib/story-title-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "kind": "qry",
+      "name": "story の題の検出器がストーリーを拾う",
+      "code": "is_story(path)",
+      "via": "call",
+      "returns": "名前が `.stories.` を含めば True",
+      "status": "added"
+    },
+    {
+      "id": "doc-is-story",
+      "from": ".claude/hooks/lib/missing-doc-comments.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "kind": "qry",
+      "name": "doc コメントの検出器がストーリーを除く",
+      "code": "not is_story(path.name)",
+      "via": "call",
+      "returns": "ストーリーでなければ True",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "hook-push",
+      "label": "セッションが git push したとき",
+      "gist": "push の前に、足したコンポーネントのストーリーと印を見るようになった",
+      "text": "Claude Code はセッションの `git push`（Bash 呼び出し）の前に、`.claude/settings.json` に並べたフックを順に走らせる。このフックは違反か検査できないときに deny を返し、push を止める。",
+      "steps": [
+        "hook-call",
+        "hook-deny",
+        "hook-detect",
+        "merge-base",
+        "diff",
+        "ls-tree",
+        "is-story",
+        "show",
+        "report"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "`git push` の前に、story の題のフックの次にこのフックが走る"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "検出器・検査の名前・直し方の一文を共通の関数に渡す"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "引数なしで走らせるので base は `origin/main`。報告の行が無いまま exit 2 なら異常終了と読んで deny する"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "共通の祖先が無ければ、ここで exit 2"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "三点差分で、足したもの（`A`）と移したもの（`R`）だけを取る"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "ストーリーと印の先は、作業ツリーではなく HEAD の木で見る"
+        },
+        {
+          "status": "added",
+          "afterStep": 7,
+          "afterText": "ストーリーのあるフォルダを集める"
+        },
+        {
+          "status": "added",
+          "afterStep": 8,
+          "afterText": "フォルダ直下にストーリーの無い足したコンポーネントだけ、中身を読む"
+        },
+        {
+          "status": "added",
+          "afterStep": 9,
+          "afterText": "違反があれば `[component-story-missing]` / `[component-story-dangling]` の見出しで出し、フックが deny する"
+        }
+      ],
+      "measure": {
+        "what": "push 前に `deny_on_violations` で検出器を走らせるフック",
+        "before": "3 本",
+        "after": "4 本"
+      }
+    },
+    {
+      "id": "ci",
+      "label": "PR に push して CI が走ったとき",
+      "gist": "`rules-check` が全履歴を取り、PR の base と比べて足したコンポーネントを見る",
+      "text": "`frontend.yml` の `rules-check` は必須チェック。PR のイベントで、base ブランチ側のコミットを引数に渡す。",
+      "steps": [
+        "ci-run",
+        "merge-base",
+        "diff",
+        "ls-tree",
+        "is-story",
+        "show",
+        "report"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "PR の base の sha を渡す"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "全履歴を取っているので、base との共通の祖先が見つかる"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "PR が足したコンポーネントと移動だけが出る"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "HEAD の木を読む"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "ストーリーのあるフォルダを集める"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "ストーリーの無いものだけ中身を読む"
+        },
+        {
+          "status": "added",
+          "afterStep": 7,
+          "afterText": "違反があれば exit 1 でステップが落ちる"
+        }
+      ],
+      "measure": {
+        "what": "`rules-check` の checkout が取る履歴",
+        "before": "最新の 1 コミット（`fetch-depth: 1`）",
+        "after": "全履歴（`fetch-depth: 0`）。checkout は 2 秒から 15 秒に延びた（計画時の実測）"
+      }
+    },
+    {
+      "id": "no-merge-base",
+      "label": "共通の祖先が見つからないとき",
+      "gist": "違反なしにせず exit 2 で止め、`git fetch` の案内と git のエラーの 1 行目を出す",
+      "text": "`origin/main` を取っていないリポジトリや浅い clone で、`harness/githooks/pre-push` を走らせたとき。",
+      "steps": [
+        "githook-run",
+        "merge-base"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "引数を省くので `origin/main` と比べる"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "失敗したら、理由と直し方（`git fetch origin main` / `git fetch --unshallow origin`）に git のエラーの 1 行目を添えて exit 2。pre-push は失敗に数える",
+          "change": "フックから走らせた場合も exit 2 を異常終了と読んで deny する（fail-closed）"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "検出器の `scan` が git を 4 種類呼び、判定を小さな関数に分けた。ストーリーの判定 `is_story` は `ts_sources.py` へ寄せ、既存の 2 本の検出器もそれを呼ぶ",
+    "text": "push 前フックは既存の `deny_on_violations` に検出器を渡すだけで、deny の組み立ては変えていない。`scan` は共通の祖先 → 差分 → HEAD の木 → 印の順に見る。story の題と doc コメントの検出器は、自前で持っていた `.stories.` の判定を `is_story` の呼び出しに置き換えた。",
+    "review": [
+      "`scan` が git の失敗をすべて exit 2 に流し、違反なしで終わる経路が無いか",
+      "`is_story` へ寄せた 2 本（story の題・doc コメント）の拾うファイルが変わっていないか"
+    ],
+    "boxes": [
+      {
+        "id": "hook-box",
+        "name": "pre-push-added-component-stories.sh",
+        "role": "push 前フック",
+        "module": ".claude/hooks/pre-push-added-component-stories.sh",
+        "status": "added",
+        "now": "`deny_on_violations` に検出器・検査の名前・直し方の一文を渡す"
+      },
+      {
+        "id": "deny-box",
+        "name": "deny_on_violations",
+        "role": "push 前フックの共通の関数",
+        "module": ".claude/hooks/lib/pre-push-detector.sh",
+        "now": "検出器を走らせ、違反か異常終了で deny の JSON を出す"
+      },
+      {
+        "id": "scan-box",
+        "name": "scan",
+        "role": "足したコンポーネントの違反を報告する入口",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "共通の祖先 → 差分 → HEAD の木 → 印の順に見て、違反があれば 1、無ければ 0、検査できなければ 2 を返す"
+      },
+      {
+        "id": "run-git",
+        "name": "run_git",
+        "role": "git を走らせる",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "終了コードと出力をそのまま返す（例外にしない）"
+      },
+      {
+        "id": "no-merge-base-box",
+        "name": "no_merge_base_message",
+        "role": "共通の祖先が無いときの文",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "理由と直し方（`git fetch`）に、git のエラーの 1 行目を次の行に添える"
+      },
+      {
+        "id": "git-failure-box",
+        "name": "git_failure_message",
+        "role": "git が失敗したときの文",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "失敗したコマンドと git のエラーの 1 行目に、docstring を添える"
+      },
+      {
+        "id": "changed-paths-box",
+        "name": "changed_paths",
+        "role": "差分の欄を組に並べ直す",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "`--name-status -z` の欄を（移動元, 移動先）の組にする。`R` の行だけが移動元を持つ"
+      },
+      {
+        "id": "is-added-box",
+        "name": "is_added_component",
+        "role": "足したと読むか",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "移動先がコンポーネントで、移動元がコンポーネントでなければ足したと読む"
+      },
+      {
+        "id": "is-component-box",
+        "name": "is_component",
+        "role": "コンポーネントか",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "`src/` で始まり、途中に `components` があり、名前が `index.tsx` か"
+      },
+      {
+        "id": "story-tags-box",
+        "name": "story_tags",
+        "role": "doc の印を集める",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "`/** */` の塊の中の行だけから `@story-none` / `@story-shown-in` を集め、値の空いた印を捨てる"
+      },
+      {
+        "id": "collect-box",
+        "name": "collect_violations",
+        "role": "印で種別に分ける",
+        "module": ".claude/hooks/lib/added-component-story-violations.py",
+        "status": "added",
+        "now": "印が無ければ missing、`@story-shown-in` の先が 1 つでも HEAD の木のストーリーでなければ dangling"
+      },
+      {
+        "id": "is-story-box",
+        "name": "is_story",
+        "role": "ストーリーのファイルか",
+        "module": ".claude/hooks/lib/ts_sources.py",
+        "status": "added",
+        "now": "パスの最後のセグメントが `.stories.`（`STORY_MARKER`）を含むか"
+      },
+      {
+        "id": "report-box",
+        "name": "report_violations",
+        "role": "違反を種別ごとに出す",
+        "module": ".claude/hooks/lib/ts_sources.py",
+        "now": "種別ごとに件数の見出しと行を出し、合計を返す"
+      },
+      {
+        "id": "title-scan-box",
+        "name": "scan",
+        "role": "story の題を検査する入口",
+        "module": ".claude/hooks/lib/story-title-violations.py",
+        "status": "changed",
+        "was": "`STORY_MARKER in path.rsplit(\"/\", 1)[-1]` でストーリーを拾っていた（`STORY_MARKER` もこのファイルが持っていた）",
+        "now": "`is_story(path)` でストーリーを拾う"
+      },
+      {
+        "id": "is-target-box",
+        "name": "is_target",
+        "role": "doc コメントを検査するファイルか",
+        "module": ".claude/hooks/lib/missing-doc-comments.py",
+        "status": "changed",
+        "was": "`\".stories.\" not in path.name` を直書きしていた",
+        "now": "`not is_story(path.name)` でストーリーを除く"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-hook-deny",
+        "from": "hook-box",
+        "to": "deny-box",
+        "code": "deny_on_violations \"$hook_dir/lib/added-component-story-violations.py\" \"追加されたコンポーネントのストーリー\" \"…\"",
+        "status": "added",
+        "now": "検出器のパスと検査の名前を渡す"
+      },
+      {
+        "id": "e-deny-scan",
+        "from": "deny-box",
+        "to": "scan-box",
+        "code": "detector_report '^\\[' \"$detector\"",
+        "status": "added",
+        "now": "引数なしで走らせる（base は `origin/main`）。報告の行なしの exit 2 は異常終了として deny"
+      },
+      {
+        "id": "e-scan-git",
+        "from": "scan-box",
+        "to": "run-git",
+        "code": "run_git([\"merge-base\", base, \"HEAD\"])",
+        "status": "added",
+        "now": "最初に共通の祖先を確かめ、続けて diff・ls-tree・show を呼ぶ"
+      },
+      {
+        "id": "e-scan-nmb",
+        "from": "scan-box",
+        "to": "no-merge-base-box",
+        "code": "print(no_merge_base_message(base, merged))",
+        "status": "added",
+        "now": "merge-base が失敗したら出して 2 を返す"
+      },
+      {
+        "id": "e-scan-gf",
+        "from": "scan-box",
+        "to": "git-failure-box",
+        "code": "print(git_failure_message(failed))",
+        "status": "added",
+        "now": "diff・ls-tree・show のどれかが失敗したら出して 2 を返す"
+      },
+      {
+        "id": "e-scan-cp",
+        "from": "scan-box",
+        "to": "changed-paths-box",
+        "code": "changed_paths(listed.stdout.split(\"\\0\"))",
+        "status": "added",
+        "now": "差分の出力を組にする"
+      },
+      {
+        "id": "e-scan-added",
+        "from": "scan-box",
+        "to": "is-added-box",
+        "code": "is_added_component(source, path)",
+        "status": "added",
+        "now": "組ごとに足したかを決める"
+      },
+      {
+        "id": "e-added-comp",
+        "from": "is-added-box",
+        "to": "is-component-box",
+        "code": "is_component(path) and not moved_component",
+        "status": "added",
+        "now": "移動先と移動元の両方に当てる"
+      },
+      {
+        "id": "e-scan-story",
+        "from": "scan-box",
+        "to": "is-story-box",
+        "code": "{os.path.dirname(path) for path in tree if is_story(path)}",
+        "status": "added",
+        "now": "HEAD の木からストーリーのあるフォルダを集める"
+      },
+      {
+        "id": "e-scan-tags",
+        "from": "scan-box",
+        "to": "story-tags-box",
+        "code": "story_tags(shown.stdout)",
+        "status": "added",
+        "now": "フォルダ直下にストーリーの無いものだけ読む"
+      },
+      {
+        "id": "e-scan-collect",
+        "from": "scan-box",
+        "to": "collect-box",
+        "code": "collect_violations({path: story_tags(shown.stdout) for path, shown in sources.items()}, tree)",
+        "status": "added",
+        "now": "印と HEAD の木から種別に分ける"
+      },
+      {
+        "id": "e-scan-report",
+        "from": "scan-box",
+        "to": "report-box",
+        "code": "report_violations(found)",
+        "status": "added",
+        "now": "missing、dangling の順で出す"
+      },
+      {
+        "id": "e-title-story",
+        "from": "title-scan-box",
+        "to": "is-story-box",
+        "code": "is_story(path)",
+        "status": "added",
+        "now": "自前の綴りの代わりに共有の判定を読む"
+      },
+      {
+        "id": "e-target-story",
+        "from": "is-target-box",
+        "to": "is-story-box",
+        "code": "not is_story(path.name)",
+        "status": "added",
+        "now": "直書きの `.stories.` の代わりに共有の判定を読む"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "phase": "prep",
+      "role": "判定表・骨組み・3 層の配線を先に置く",
+      "why": "flow:feature の第 1 工程として、仕様を判定表で先に固定した。骨組みの検出器は何も出さず exit 0 で終わるので、判定表の RED 27 行と種別照合 1 行だけが落ち、pre-push の失敗はこの判定表 1 本だけになる（実測）。配線も先に入れ、第 2 工程で検出器を実装した時点で 3 層が同時に効くようにした。",
+      "flows": [
+        "hook-push",
+        "ci",
+        "no-merge-base"
+      ],
+      "review": [
+        "判定表の 45 ケースが、Issue の「仕様として固定したい振る舞い」と計画 v3 の RED 表に一致しているか",
+        "`rules-check` の checkout を `fetch-depth: 0` にした理由のコメントが、検出器が共通の祖先を求めることと合っているか",
+        "pre-push で検出器を差分ベースの区間に置き、引数を省いて `origin/main` と比べる形に揃えたか"
+      ],
+      "before": [
+        {
+          "text": "push 前にも CI にも、足したコンポーネントのストーリーを見る検査が無い"
+        }
+      ],
+      "after": [
+        {
+          "text": "3 層から検出器と判定表を呼ぶが、検出器は骨組み（exit 0）なので判定表だけが落ちる",
+          "message": "githook-cases"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 9,
+          "end": 12,
+          "text": "一時リポジトリを組む理由。`diff.renames=false` を設定して、`-M` の渡し忘れを判定表で落とす"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 252,
+          "end": 298,
+          "text": "45 ケースの表。骨組みでは RED 27 行と種別照合 1 行が落ちる"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 9,
+          "end": 13,
+          "text": "種別の一覧を docstring に先に書く。判定表の種別照合がこの一覧と実装を突き合わせる"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 49,
+          "end": 52,
+          "text": "骨組みは何も出さず exit 0"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 139,
+          "end": 143,
+          "text": "`fetch-depth: 1` → `0`。三点差分の共通の祖先を求めるため"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 186,
+          "end": 189,
+          "text": "PR の base の sha を渡す"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 57,
+          "end": 62,
+          "text": "差分ベースの区間に置き、引数を省いて `origin/main` と比べる"
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "start": 17,
+          "end": 20,
+          "text": "`deny_on_violations` に渡すだけのフック（直し方の文は次のコミットで検出器へ寄せる）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 1,
+          "end": 323,
+          "feature": "table",
+          "text": "判定表の 45 ケースと一時リポジトリの操作を置いた"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 1,
+          "end": 52,
+          "feature": "detect",
+          "text": "docstring と exit 0 だけの骨組みを置いた"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 139,
+          "end": 143,
+          "feature": "wiring",
+          "text": "`rules-check` の checkout を全履歴にした"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 186,
+          "end": 189,
+          "feature": "wiring",
+          "text": "検出器のステップを足した"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 216,
+          "end": 217,
+          "feature": "wiring",
+          "text": "判定表のステップを足した"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 57,
+          "end": 66,
+          "feature": "wiring",
+          "text": "差分ベースの区間に検出器と判定表を足した"
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "start": 1,
+          "end": 20,
+          "feature": "wiring",
+          "text": "push 前フックを足した"
+        },
+        {
+          "path": ".claude/settings.json",
+          "start": 151,
+          "end": 154,
+          "feature": "wiring",
+          "text": "フックを登録した"
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "start": 8,
+          "end": 8,
+          "feature": "wiring",
+          "text": "使う側に新しいフックを足した"
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "start": 72,
+          "end": 73,
+          "feature": "wiring",
+          "text": "git の差分を見る検出器の約束（exit 2）を書いた"
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "start": 36,
+          "end": 37,
+          "feature": "shared",
+          "text": "写すファイルに `ts_sources.py` を足した"
+        }
+      ]
+    },
+    {
+      "sha": "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+      "phase": "core",
+      "role": "検出器を実装し、ストーリーの綴りを共通部分へ寄せる",
+      "why": "判定表で固定した 45 ケースを通す実装。作業ツリーではなく HEAD の木を読むのは、未コミットのストーリーや印で push が通り CI で初めて落ちるのを防ぐため。移動元がコンポーネントの rename は移動と読む（Q1=A: 既存のコンポーネントは通す）。印を doc のタグにしたのは、`//` にすると `missing-doc-comments.py` が宣言直前の `//` を doc と読み、doc の欠けが隠れるため（実測）。",
+      "flows": [
+        "hook-push",
+        "ci",
+        "no-merge-base"
+      ],
+      "review": [
+        "`is_added_component` が移動元を見て移動を通し、components の外から移したものと `index.ts` からの改名は足したと読むか",
+        "`DOC_BLOCK` と `STORY_TAG` が `/** */` の中だけを読み、`@story-none-foo` を印と読まないか",
+        "`STORY_MARKER` を移したあとも、story の題と doc コメントの検出器が拾うファイルが変わらないか"
+      ],
+      "before": [
+        {
+          "text": "検出器は骨組みで、判定表の RED 27 行と種別照合が落ちる"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表の 45 ケースと種別照合がすべて ok になる",
+          "message": "cases-run"
+        },
+        {
+          "text": "story の題・doc コメントの検出器は `ts_sources.py` の `STORY_MARKER` を読む"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 59,
+          "end": 64,
+          "text": "`DOC_BLOCK` は空の `/**/` を doc と読まず、`STORY_TAG` はタグの直後を空白か行末に限る"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 125,
+          "end": 144,
+          "text": "移動元がコンポーネントなら、フォルダ名を変えても移しただけと読む（Q1=A）"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 165,
+          "end": 173,
+          "text": "doc の塊の中の行だけから印を拾い、値の空いた印を捨てる"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 228,
+          "end": 231,
+          "text": "共通の祖先が無ければ exit 2。差分は三点で `-M` を渡す（`diff.renames=false` でも移動を組む）"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 238,
+          "end": 241,
+          "text": "HEAD の木でストーリーのあるフォルダを集め、無いものだけ中身を読む"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 35,
+          "end": 43,
+          "text": "`STORY_MARKER` を Why ごと移し、`COMPONENTS_DIR` を足した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 49,
+          "end": 253,
+          "feature": "detect",
+          "text": "検出器を実装した"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 9,
+          "end": 11,
+          "feature": "shared",
+          "text": "読む側に 2 本を足した"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 35,
+          "end": 43,
+          "feature": "shared",
+          "text": "`STORY_MARKER` と `COMPONENTS_DIR` を置いた"
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "start": 48,
+          "end": 48,
+          "feature": "shared",
+          "text": "`STORY_MARKER` と `COMPONENTS_DIR` を `ts_sources.py` から読む"
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "start": 85,
+          "end": 86,
+          "feature": "shared",
+          "text": "器のフォルダ名を `COMPONENTS_DIR` にした"
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "start": 49,
+          "end": 50,
+          "feature": "shared",
+          "text": "`STORY_MARKER` を読む"
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "start": 91,
+          "end": 91,
+          "feature": "shared",
+          "text": "`.stories.` の直書きを置き換えた"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 1,
+          "end": 250,
+          "feature": "wiring",
+          "text": "フック・検出器の行、本数、エスケープハッチを足した"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 1,
+          "end": 60,
+          "feature": "wiring",
+          "text": "検査の本数と差分ベースの区間を直した"
+        },
+        {
+          "path": ".storybook/main.ts",
+          "start": 6,
+          "end": 8,
+          "feature": "shared",
+          "text": "写している先を `ts_sources.py` に直した"
+        }
+      ]
+    },
+    {
+      "sha": "55c83c397ef3f75d2d09e0734c024c5c9809c109",
+      "phase": "revise",
+      "role": "第 1 周の指摘 11 件を反映し、改名の上限に左右されない判定にする",
+      "why": "`diff.renameLimit` を超えると、中身も変えた移動を git が組まず、移しただけのコンポーネントを足したと読んで止める（`renameLimit=1` で再現）。`-l0` で利用者の設定に依らず組ませた。merge-base の失敗を終了コードで分けず git のエラーの 1 行目を添えたのは、ref が無いとき（exit 128）にも fetch の案内を残すため。ストーリーの判定・直し方の文・`STORY_MARKER` を読む一覧は、それぞれ 1 か所にまとめた。",
+      "flows": [
+        "hook-push",
+        "no-merge-base"
+      ],
+      "review": [
+        "`-l0` を外すと `diff.renameLimit=1` のケースだけが落ちるか（ケースが渡し忘れを見分けるか）",
+        "直し方の文が検出器の `MISSING_GUIDANCE` 1 か所になり、フックはそれを指すだけになったか",
+        "判定表の既存の行を書き換えず、ケースを足しただけか"
+      ],
+      "before": [
+        {
+          "text": "`diff.renameLimit` を小さくした環境では、移しただけのコンポーネントを足したと読んで止まる"
+        },
+        {
+          "text": "merge-base が失敗すると、理由に関わらず「共通の祖先が無い」とだけ出す"
+        }
+      ],
+      "after": [
+        {
+          "text": "`-l0` で設定に関わらず移動を組む",
+          "message": "diff"
+        },
+        {
+          "text": "「共通の祖先が無い」の文に git のエラーの 1 行目を添える",
+          "message": "merge-base"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 70,
+          "end": 74,
+          "text": "直し方の文はここ 1 か所。`*.stories.ts` も書き、理由は印と同じ行にと示す"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 123,
+          "end": 131,
+          "text": "git のエラーの 1 行目を次の行に添える。終了コードで分けると、ref が無いとき（128）に fetch の案内が消える"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 240,
+          "end": 240,
+          "text": "`-l0` で `diff.renameLimit` の設定に左右されない"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 302,
+          "end": 302,
+          "text": "`-l0` の渡し忘れだけを見分けるケース（既存の行は書き換えない）"
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "start": 21,
+          "end": 21,
+          "text": "直し方は検出器が違反の行に添えたものを指すだけにした"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 124,
+          "end": 139,
+          "text": "`is_story` と `folder_of` を置いた（`folder_of` は次のコミットで消す）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 1,
+          "end": 260,
+          "feature": "detect",
+          "text": "`-l0`・git のエラー行・直し方の文・語を直した"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 1,
+          "end": 310,
+          "feature": "table",
+          "text": "`config:` 操作と `diff.renameLimit=1` のケースを足した"
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "start": 1,
+          "end": 21,
+          "feature": "wiring",
+          "text": "直し方の文を検出器へ寄せた"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 1,
+          "end": 140,
+          "feature": "shared",
+          "text": "`is_story` と `folder_of` を置いた"
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "start": 40,
+          "end": 110,
+          "feature": "shared",
+          "text": "`is_story` を読む"
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "start": 49,
+          "end": 91,
+          "feature": "shared",
+          "text": "`is_story` を読む"
+        },
+        {
+          "path": ".storybook/main.ts",
+          "start": 6,
+          "end": 7,
+          "feature": "shared",
+          "text": "読む検査の一覧を `ts_sources.py` に任せた"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 45,
+          "end": 190,
+          "feature": "wiring",
+          "text": "検出器の説明を docstring へ寄せた"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 59,
+          "end": 59,
+          "feature": "wiring",
+          "text": "経緯の参照先を `harness/records/pr-533.md` に直した"
+        }
+      ]
+    },
+    {
+      "sha": "86b89d4b38686470df8f632b8e4016197afe58aa",
+      "phase": "revise",
+      "role": "第 2 周の指摘 4 件を反映し、名前と語を揃える",
+      "why": "`folder_of` は同じモジュールの `resolve_import` が使う `os.path.dirname` と同じ事実を別の経路で引いていたので、標準に任せた（`src/` の 1217 パスで結果が変わらないことを確認）。`git_error_lines` は 1 行目しか返さないので `first_git_error_line` に改名した。この検査の文面に残っていた「部品」は、仕様書では `.dcmp` の部品定義を指すので「コンポーネント」に揃えた。",
+      "review": [
+        "`os.path.dirname` への置き換えで、ストーリーのあるフォルダの集合が変わらないか",
+        "この検査の文面に「部品」が `.dcmp` の部品定義以外の意味で残っていないか"
+      ],
+      "notes": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 105,
+          "end": 114,
+          "text": "1 行目しか返さないので単数の名前にした。並びで返す理由を doc に書いた"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 251,
+          "end": 254,
+          "text": "`folder_of` を `os.path.dirname` に置き換えた"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 35,
+          "end": 36,
+          "text": "読む検査の一覧は docstring の 1 か所だけに置く"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "start": 53,
+          "end": 254,
+          "feature": "detect",
+          "text": "`os.path.dirname` と `first_git_error_line` に置き換えた"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 1,
+          "end": 45,
+          "feature": "shared",
+          "text": "読む検査の一覧を docstring だけにした"
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "start": 133,
+          "end": 141,
+          "feature": "shared",
+          "text": "`folder_of` を消した",
+          "side": "old"
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "start": 44,
+          "end": 109,
+          "feature": "shared",
+          "text": "`os.path.dirname` を使う"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 21,
+          "end": 53,
+          "feature": "wiring",
+          "text": "「部品」を「コンポーネント」に揃えた"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 186,
+          "end": 186,
+          "feature": "wiring",
+          "text": "コメントの「部品」を「コンポーネント」に揃えた"
+        }
+      ]
+    },
+    {
+      "sha": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "phase": "hard",
+      "role": "ミューテーションで落ちなかった判断を、判定表の行で守る",
+      "why": "`test-reviewer` が、実装を壊しても判定表が落ちない判断を 7 件挙げた。中でも、git の失敗で exit 2 にする分岐を消すと新しいコンポーネントを見逃して exit 0 になる（fail-open）のが重い。足した各行は、対応する壊し方をした写しで 1 行だけ NG になり、戻すと ok になる（実測）。",
+      "flows": [
+        "no-merge-base"
+      ],
+      "review": [
+        "`corrupt:<ref>:<パス>` が blob を消して、diff 側・show 側の失敗をそれぞれ起こしているか",
+        "足した行が既存の行を書き換えていないか"
+      ],
+      "notes": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 31,
+          "end": 31,
+          "text": "`corrupt:` 操作。`<ref>` の木にある blob を消して git の失敗を起こす"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 185,
+          "end": 192,
+          "text": "判定表のリポジトリは gc しないので、blob は loose のまま `.git/objects` にある"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 316,
+          "end": 317,
+          "text": "diff 側・show 側の失敗で exit 2。分岐を消すと exit 0 で見逃す（fail-open）"
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 318,
+          "end": 323,
+          "text": "`-C`・`src/` の外・フォルダのストーリー優先・先のパス・git のエラー行・空の `/**/` を守る行"
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "start": 73,
+          "end": 76,
+          "text": "検査するファイルは空にして、doc の無い関数を隣のストーリーへ書く"
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "start": 122,
+          "end": 122,
+          "text": "ストーリーのファイルを報告しない"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "start": 1,
+          "end": 323,
+          "feature": "table",
+          "text": "ミューテーションで見つけた抜けを 8 行で守った"
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "start": 70,
+          "end": 122,
+          "feature": "table",
+          "text": "ストーリーを報告しないケースを足した"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "story-cases",
+      "label": "足したコンポーネントの判定表",
+      "file": ".claude/hooks/lib/added-component-story-cases.sh"
+    },
+    {
+      "id": "doc-cases",
+      "label": "doc コメントの判定表",
+      "file": ".claude/hooks/lib/missing-doc-comments-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-none-added",
+      "suite": "story-cases",
+      "name": "ブランチで何も足さなければ、ストーリーの無い既存のコンポーネントがあっても通す",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "既存のストーリー無しの 18 フォルダを巻き込まないため",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "何もせずに `trunk` と比べる",
+      "then": "違反なしで exit 0",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 270,
+        "end": 270,
+        "text": "pass|ブランチで何も足さなければ、ストーリーの無い既存のコンポーネントがあっても通す|trunk|-|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-missing",
+      "suite": "story-cases",
+      "name": "新しく足したコンポーネントのフォルダに、ストーリーも印も無ければ止める",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "この検査の中心の振る舞い",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`src/components/new-pane/index.tsx`（doc に印なし）を足してコミットする",
+      "then": "`[component-story-missing]` で exit 1",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 271,
+        "end": 271,
+        "text": "missing|新しく足したコンポーネントのフォルダに、ストーリーも印も無ければ止める|trunk|put:src/components/new-pane/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff",
+        "ls-tree",
+        "show",
+        "report"
+      ]
+    },
+    {
+      "id": "t-story",
+      "suite": "story-cases",
+      "name": "新しく足したコンポーネントのフォルダに index.stories.tsx があれば通す",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "ストーリーを足せば通ることが直し方の前提",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`new-pane/index.tsx` と同じフォルダの `index.stories.tsx` を足してコミットする",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 272,
+        "end": 272,
+        "text": "pass|新しく足したコンポーネントのフォルダに index.stories.tsx があれば通す|trunk|put:src/components/new-pane/index.tsx=plain put:src/components/new-pane/index.stories.tsx=story commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "ls-tree",
+        "is-story"
+      ]
+    },
+    {
+      "id": "t-story-ts",
+      "suite": "story-cases",
+      "name": "ストーリーが .stories.ts でも通す",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "Storybook の glob は `.stories.@(ts|tsx)` で、`.ts` のストーリーも拾う",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`index.stories.ts` を置いて足す",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 274,
+        "end": 274,
+        "text": "pass|ストーリーが .stories.ts でも通す|trunk|put:src/components/new-pane/index.tsx=plain put:src/components/new-pane/index.stories.ts=story commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "is-story"
+      ]
+    },
+    {
+      "id": "t-outside-comp",
+      "suite": "story-cases",
+      "name": "components の外に足した index.tsx は見ない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "対象は `components` の中だけ（Issue のスコープ外: `src/app/` など）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`src/app/new-module/index.tsx` を足す",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 275,
+        "end": 275,
+        "text": "pass|components の外に足した index.tsx は見ない|trunk|put:src/app/new-module/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-edit",
+      "suite": "story-cases",
+      "name": "既存のコンポーネントを書き換えても、ストーリーの有無を問わない",
+      "techniques": [
+        "state"
+      ],
+      "why": "足したものだけを見る。書き換え（`M`）は `--diff-filter=AR` で出ない",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`old-bare/index.tsx` に 1 行足す",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 277,
+        "end": 277,
+        "text": "pass|既存のコンポーネントを書き換えても、ストーリーの有無を問わない|trunk|addline:src/components/old-bare/index.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-nested-feature",
+      "suite": "story-cases",
+      "name": "子 feature の components に足したコンポーネントも見る",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "`components` は `src/` より後ろのどこにあってもよい",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`src/features/editor/features/canvas/components/new-pane/index.tsx` を足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 278,
+        "end": 278,
+        "text": "missing|子 feature の components に足したコンポーネントも見る|trunk|put:src/features/editor/features/canvas/components/new-pane/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff",
+        "show"
+      ]
+    },
+    {
+      "id": "t-subfolder-story",
+      "suite": "story-cases",
+      "name": "新しいコンポーネントの子フォルダにあるストーリーでは通さない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "ストーリーはフォルダ直下だけを数える（Issue の「対象のフォルダに」）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`new-pane/parts/index.stories.tsx` だけを置いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 280,
+        "end": 280,
+        "text": "missing|新しいコンポーネントの子フォルダにあるストーリーでは通さない|trunk|put:src/components/new-pane/index.tsx=plain put:src/components/new-pane/parts/index.stories.tsx=story commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "ls-tree",
+        "is-story"
+      ]
+    },
+    {
+      "id": "t-stories-dir",
+      "suite": "story-cases",
+      "name": "新しいコンポーネントの `__stories__/` にあるストーリーでは通さない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "共有のストーリー置き場は、そのコンポーネントのストーリーと言えない",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`new-pane/__stories__/index.stories.tsx` だけを置いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 281,
+        "end": 281,
+        "text": "missing|新しいコンポーネントの `__stories__/` にあるストーリーでは通さない|trunk|put:src/components/new-pane/index.tsx=plain put:src/components/new-pane/__stories__/index.stories.tsx=story commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "ls-tree",
+        "is-story"
+      ]
+    },
+    {
+      "id": "t-uncommitted-story",
+      "suite": "story-cases",
+      "name": "ストーリーを作業ツリーに置いただけでコミットしていなければ止める",
+      "techniques": [
+        "state"
+      ],
+      "why": "push に載るのはコミットだけ。作業ツリーで通すと CI で初めて落ちる（却下案 D）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "コンポーネントをコミットした後、ストーリーを作業ツリーにだけ置く",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 282,
+        "end": 282,
+        "text": "missing|ストーリーを作業ツリーに置いただけでコミットしていなければ止める|trunk|put:src/components/new-pane/index.tsx=plain commit put:src/components/new-pane/index.stories.tsx=story|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "ls-tree"
+      ]
+    },
+    {
+      "id": "t-copy",
+      "suite": "story-cases",
+      "name": "既存のコンポーネントを残したまま、中身を写して別名で足すと、足したと読む",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "`-C` を付けないので、写したものは `A` で出る（却下案 AA）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`old-bare/index.tsx` を `copied-bare/index.tsx` へ写す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 283,
+        "end": 283,
+        "text": "missing|既存のコンポーネントを残したまま、中身を写して別名で足すと、足したと読む|trunk|cp:src/components/old-bare/index.tsx=src/components/copied-bare/index.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff",
+        "show"
+      ]
+    },
+    {
+      "id": "t-none-ok",
+      "suite": "story-cases",
+      "name": "doc に @story-none と理由があれば通す",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "画面に出ないコンポーネントの逃げ道",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "doc に `@story-none 画面に出ない部品のため` を書いて足す",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 284,
+        "end": 284,
+        "text": "pass|doc に @story-none と理由があれば通す|trunk|put:src/components/new-pane/index.tsx=none commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-none-empty",
+      "suite": "story-cases",
+      "name": "複数行の doc の @story-none に理由が無ければ、印と読まずに止める",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "理由の無い印は逃げ道として認めない",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "doc に `@story-none` だけの行を書いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 285,
+        "end": 285,
+        "text": "missing|複数行の doc の @story-none に理由が無ければ、印と読まずに止める|trunk|put:src/components/new-pane/index.tsx=none-empty commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-line-comment",
+      "suite": "story-cases",
+      "name": "行コメント（//）に書いた印は読まない",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "`//` を印にすると `missing-doc-comments.py` が宣言直前の `//` を doc と読み、doc の欠けが隠れる（却下案 E）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`// @story-none 理由` と doc を書いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 287,
+        "end": 287,
+        "text": "missing|行コメント（//）に書いた印は読まない|trunk|put:src/components/new-pane/index.tsx=none-line commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-block-comment",
+      "suite": "story-cases",
+      "name": "JSDoc でない `/* */` の中に書いた印は読まない",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "印は doc の中だけ（行単位の読み方は却下案 AE）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`/* @story-none 理由 */` と doc を書いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 288,
+        "end": 288,
+        "text": "missing|JSDoc でない `/* */` の中に書いた印は読まない|trunk|put:src/components/new-pane/index.tsx=none-block commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-shown-ok",
+      "suite": "story-cases",
+      "name": "@story-shown-in が HEAD にあるストーリーのファイルを指せば通す",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "親のストーリーに写る子のコンポーネントの逃げ道",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "doc に `@story-shown-in src/components/old-shown/index.stories.tsx` を書いて足す",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 290,
+        "end": 290,
+        "text": "pass|@story-shown-in が HEAD にあるストーリーのファイルを指せば通す|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/index.stories.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-dangling-absent",
+      "suite": "story-cases",
+      "name": "@story-shown-in が実在しないファイルを指せば止める",
+      "techniques": [
+        "error"
+      ],
+      "why": "先の無いパスが doc に嘘として残らないように",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`@story-shown-in src/components/old-shown/absent.stories.tsx` を書いて足す",
+      "then": "`[component-story-dangling]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 295,
+        "end": 295,
+        "text": "dangling|@story-shown-in が実在しないファイルを指せば止める|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/absent.stories.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show",
+        "report"
+      ]
+    },
+    {
+      "id": "t-dangling-src",
+      "suite": "story-cases",
+      "name": "@story-shown-in のパスを src/ から書かなければ止める",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "パスはリポジトリのルートから書いた完全な綴りだけを認める（却下案 R）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`@story-shown-in components/old-shown/index.stories.tsx` を書いて足す",
+      "then": "`[component-story-dangling]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 297,
+        "end": 297,
+        "text": "dangling|@story-shown-in のパスを src/ から書かなければ止める|trunk|put:src/components/new-pane/index.tsx=shown:components/old-shown/index.stories.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-shown-worktree",
+      "suite": "story-cases",
+      "name": "@story-shown-in の先が作業ツリーにしか無ければ止める",
+      "techniques": [
+        "state"
+      ],
+      "why": "印の先も HEAD の木で見る",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "印の先のストーリーをコミットせずに作業ツリーにだけ置く",
+      "then": "`[component-story-dangling]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 298,
+        "end": 298,
+        "text": "dangling|@story-shown-in の先が作業ツリーにしか無ければ止める|trunk|put:src/components/new-pane/index.tsx=shown:src/components/host/index.stories.tsx commit put:src/components/host/index.stories.tsx=story|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "ls-tree",
+        "show"
+      ]
+    },
+    {
+      "id": "t-miss-shown",
+      "suite": "story-cases",
+      "name": "@story-shown-in の先がコンポーネントを写していなくても通る（意図した取りこぼし）",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "写しているかは描画を辿らないと決まらない（却下案 M）。取りこぼしを `miss` で固定する",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "コンポーネントを使っていない `variants.stories.tsx` を指して足す",
+      "then": "通る（`miss`）",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 301,
+        "end": 301,
+        "text": "miss|@story-shown-in の先がコンポーネントを写していなくても通る（意図した取りこぼし）|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/variants.stories.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-move",
+      "suite": "story-cases",
+      "name": "ストーリーの無い既存のコンポーネントを、フォルダ名を変えずに別の components へ移しただけなら通す（中身を 1 行足しても）",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "既存のコンポーネントは見ない。`diff.renames=false` の一時リポジトリでも `-M` で移動を組む",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`old-bare` を `src/features/editor/components/` へ `git mv` し、1 行足す",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 302,
+        "end": 302,
+        "text": "pass|ストーリーの無い既存のコンポーネントを、フォルダ名を変えずに別の components へ移しただけなら通す（中身を 1 行足しても）|trunk|mv:src/components/old-bare=src/features/editor/components/old-bare addline:src/features/editor/components/old-bare/index.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-rename",
+      "suite": "story-cases",
+      "name": "ストーリーの無い既存のコンポーネントのフォルダ名を変えても、移動と読んで通す",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "人の判断 Q1=A。既存のコンポーネントの改名で push を止めない",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`old-bare` を `renamed-bare` へ `git mv` する",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 303,
+        "end": 303,
+        "text": "pass|ストーリーの無い既存のコンポーネントのフォルダ名を変えても、移動と読んで通す|trunk|mv:src/components/old-bare=src/components/renamed-bare commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ],
+      "values": {
+        "columns": [
+          "移動元",
+          "移動先",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "`src/components/old-bare/index.tsx`",
+              "`src/components/renamed-bare/index.tsx`",
+              "通る（移動元がコンポーネント）"
+            ]
+          },
+          {
+            "cells": [
+              "`src/app/old-module/index.tsx`",
+              "`src/components/old-module/index.tsx`",
+              "止まる（移動元がコンポーネントでない）"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "`src/components/old-util/index.ts`",
+              "`src/components/old-util/index.tsx`",
+              "止まる（移動元の名前が `index.ts`）"
+            ],
+            "boundary": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "t-miss-similar",
+      "suite": "story-cases",
+      "name": "ストーリーの無い既存のコンポーネントを消し、似た中身の別名の部品を足すと、移動と読んで通る（意図した取りこぼし）",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "git からは改名と同じ形（R060）で、片方だけを止められない。人が Q1=A で受け入れた取りこぼしを `miss` で固定する",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "40 行の `old-similar` を消し、15 行を書き換えた `new-similar` を足す",
+      "then": "通る（`miss`）",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 304,
+        "end": 304,
+        "text": "miss|ストーリーの無い既存のコンポーネントを消し、似た中身の別名の部品を足すと、移動と読んで通る（意図した取りこぼし）|trunk|rm:src/components/old-similar put:src/components/new-similar/index.tsx=similar-new commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-outside-move",
+      "suite": "story-cases",
+      "name": "components の外の既存モジュールを components へ移すと、足したと読む",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "移動元がコンポーネントでなければ、新しくコンポーネントになった（却下案 O: `A` だけでは拾えない）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`src/app/old-module` を `src/components/old-module` へ `git mv` する",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 305,
+        "end": 305,
+        "text": "missing|components の外の既存モジュールを components へ移すと、足したと読む|trunk|mv:src/app/old-module=src/components/old-module commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-trunk-removed",
+      "suite": "story-cases",
+      "name": "分岐の後で base が消した既存のコンポーネントは、ブランチに残っていても足したと読まない",
+      "techniques": [
+        "state"
+      ],
+      "why": "三点差分にした理由そのもの（却下案 J）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "分岐の後で `trunk` 側から `old-bare` を消してコミットする",
+      "then": "違反なし",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 306,
+        "end": 306,
+        "text": "pass|分岐の後で base が消した既存のコンポーネントは、ブランチに残っていても足したと読まない|trunk|trunk-rm:src/components/old-bare|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff",
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-order",
+      "suite": "story-cases",
+      "name": "印の無いものと印の先が無いものを同時に足すと、missing、dangling の順で報告する",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "報告の順は docstring の一覧の順",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "印なしの `new-pane` と、先の無い印の `a-card` を足す",
+      "then": "`missing+dangling` の順で報告",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 307,
+        "end": 307,
+        "text": "missing+dangling|印の無いものと印の先が無いものを同時に足すと、missing、dangling の順で報告する|trunk|put:src/components/new-pane/index.tsx=plain put:src/components/a-card/index.tsx=shown:src/components/old-shown/absent.stories.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "report"
+      ]
+    },
+    {
+      "id": "t-default-base",
+      "suite": "story-cases",
+      "name": "引数を省くと origin/main を base に比べる",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "pre-push とフックは引数を省いて呼ぶ",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ（`refs/remotes/origin/main` を `trunk` に向ける）",
+      "when": "引数なしで走らせる",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 308,
+        "end": 308,
+        "text": "missing|引数を省くと origin/main を base に比べる|-|origin-main put:src/components/new-pane/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "githook-run",
+        "hook-detect"
+      ]
+    },
+    {
+      "id": "t-unrelated",
+      "suite": "story-cases",
+      "name": "共通の祖先が無い base なら、違反なしにせず「検査できない」で止める",
+      "techniques": [
+        "error"
+      ],
+      "why": "検査できないものを緑にしない（fail-closed）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリと、履歴を共有しないブランチ `unrelated`",
+      "when": "`unrelated` を base に走らせる",
+      "then": "報告の行なしで exit 2（`unchecked`）",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 309,
+        "end": 309,
+        "text": "unchecked|共通の祖先が無い base なら、違反なしにせず「検査できない」で止める|unrelated|orphan:unrelated put:src/components/new-pane/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-no-origin",
+      "suite": "story-cases",
+      "name": "引数を省き、origin/main が無ければ「検査できない」で止める",
+      "techniques": [
+        "error"
+      ],
+      "why": "`origin/main` を取っていない clone でも止まる",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ（`origin/main` なし）",
+      "when": "引数なしで走らせる",
+      "then": "exit 2（`unchecked`）",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 310,
+        "end": 310,
+        "text": "unchecked|引数を省き、origin/main が無ければ「検査できない」で止める|-|put:src/components/new-pane/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-guidance-fetch",
+      "suite": "story-cases",
+      "name": "検査できないときは、理由（共通の祖先）と直し方（git fetch）を出す",
+      "techniques": [
+        "error"
+      ],
+      "why": "フックの deny から走らせ直したときに、直し方に届くように（却下案 AD）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリと `unrelated`",
+      "when": "`unrelated` を base に走らせる",
+      "then": "出力に「共通の祖先」と「git fetch」が出る",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 311,
+        "end": 311,
+        "text": "contains|検査できないときは、理由（共通の祖先）と直し方（git fetch）を出す|unrelated|orphan:unrelated put:src/components/new-pane/index.tsx=plain commit|共通の祖先;git fetch"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-index-ts",
+      "suite": "story-cases",
+      "name": "components の中の index.ts を index.tsx に変えると、足したと読む",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "Issue の定義でコンポーネントは `index.tsx` のモジュール。`index.ts` からの改名は新しくコンポーネントになった",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`old-util/index.ts` を `index.tsx` へ `git mv` する",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 313,
+        "end": 313,
+        "text": "missing|components の中の index.ts を index.tsx に変えると、足したと読む|trunk|mv:src/components/old-util/index.ts=src/components/old-util/index.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-none-foo",
+      "suite": "story-cases",
+      "name": "`@story-none-foo` のような綴りは印と読まない",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "`\\b` だと `-` の手前で切れて印と読む。タグの直後を空白か行末に限る",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "doc に `@story-none-foo 理由` を書いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 314,
+        "end": 314,
+        "text": "missing|`@story-none-foo` のような綴りは印と読まない|trunk|put:src/components/new-pane/index.tsx=none-foo commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-rename-limit",
+      "suite": "story-cases",
+      "name": "diff.renameLimit=1 でも、ストーリーの無い既存のコンポーネント 2 つを移して 1 行ずつ足せば、移動と読んで通す",
+      "techniques": [
+        "regression",
+        "boundary"
+      ],
+      "why": "利用者の `diff.renameLimit` で Q1=A が崩れないように（`-l0`）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ（`diff.renameLimit=1`）",
+      "when": "`old-bare` と `old-pane` を移し、それぞれ 1 行足す",
+      "then": "違反なし（`-l0` を外すと `missing*2`）",
+      "commit": "55c83c397ef3f75d2d09e0734c024c5c9809c109",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 315,
+        "end": 315,
+        "text": "pass|diff.renameLimit=1 でも、ストーリーの無い既存のコンポーネント 2 つを移して 1 行ずつ足せば、移動と読んで通す|trunk|config:diff.renameLimit=1 mv:src/components/old-bare=src/features/editor/components/old-bare addline:src/features/editor/components/old-bare/index.tsx mv:src/features/editor/components/old-pane=src/components/old-pane addline:src/components/old-pane/index.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-diff-fail",
+      "suite": "story-cases",
+      "name": "git diff が失敗したら、違反なしにせず「検査できない」で止める",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "分岐を消すと新しいコンポーネントを見逃して exit 0（ミューテーション T1、中）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "移動を作ってから `trunk` 側の blob を `.git/objects` から消す",
+      "then": "exit 2（`unchecked`）",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 316,
+        "end": 316,
+        "text": "unchecked|git diff が失敗したら、違反なしにせず「検査できない」で止める|trunk|mv:src/components/old-similar=src/components/renamed-similar addline:src/components/renamed-similar/index.tsx put:src/components/new-pane/index.tsx=plain commit corrupt:trunk:src/components/old-similar/index.tsx|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-show-fail",
+      "suite": "story-cases",
+      "name": "足したコンポーネントの git show が失敗したら、違反なしにせず「検査できない」で止める",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "show 側の失敗も fail-open にしない（T1）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "コンポーネントを足してから `topic` 側の blob を消す",
+      "then": "exit 2（`unchecked`）",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 317,
+        "end": 317,
+        "text": "unchecked|足したコンポーネントの git show が失敗したら、違反なしにせず「検査できない」で止める|trunk|put:src/components/new-pane/index.tsx=none-empty commit corrupt:topic:src/components/new-pane/index.tsx|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-copy-modified",
+      "suite": "story-cases",
+      "name": "既存のコンポーネントを書き換えつつ中身を写して別名で足しても、足したと読む",
+      "techniques": [
+        "regression"
+      ],
+      "why": "移動元を書き換えた写しは `-C` で組まれる。`-C` を足しても落ちなかった抜け（T2）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`old-bare` を写し、元にも 1 行足す",
+      "then": "`[component-story-missing]`",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 318,
+        "end": 318,
+        "text": "missing|既存のコンポーネントを書き換えつつ中身を写して別名で足しても、足したと読む|trunk|cp:src/components/old-bare/index.tsx=src/components/copied-bare/index.tsx addline:src/components/old-bare/index.tsx commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-outside-src",
+      "suite": "story-cases",
+      "name": "src/ の外の components に足した index.tsx は見ない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`src/` の条件（`is_component` と pathspec）を外しても落ちなかった抜け（T3）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`docs/components/x/index.tsx` を足す",
+      "then": "違反なし",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 319,
+        "end": 319,
+        "text": "pass|src/ の外の components に足した index.tsx は見ない|trunk|put:docs/components/x/index.tsx=plain commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "diff"
+      ]
+    },
+    {
+      "id": "t-folder-wins",
+      "suite": "story-cases",
+      "name": "フォルダ直下にストーリーがあれば、先の無い @story-shown-in は読まない",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "ストーリーがあれば印を読まない判断を守る行が無かった（T4）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "先の無い印と同じフォルダのストーリーを両方置いて足す",
+      "then": "違反なし",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 320,
+        "end": 320,
+        "text": "pass|フォルダ直下にストーリーがあれば、先の無い @story-shown-in は読まない|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/absent.stories.tsx put:src/components/new-pane/index.stories.tsx=story commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "is-story",
+        "show"
+      ]
+    },
+    {
+      "id": "t-dangling-path",
+      "suite": "story-cases",
+      "name": "dangling の行に、先の無いパスが出る",
+      "techniques": [
+        "regression"
+      ],
+      "why": "直すべきパスを出力から消しても落ちなかった（T5）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "先の無い `@story-shown-in` を書いて足す",
+      "then": "出力に `src/components/new-pane` と `absent.stories.tsx` のパスが出る",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 321,
+        "end": 321,
+        "text": "contains|dangling の行に、先の無いパスが出る|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/absent.stories.tsx commit|src/components/new-pane;src/components/old-shown/absent.stories.tsx"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "report"
+      ]
+    },
+    {
+      "id": "t-merge-base-error",
+      "suite": "story-cases",
+      "name": "base の ref が無くて検査できないときは、git のエラーの 1 行目を添える",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "ref が無いのか、リポジトリでないのかを出力で見分けられるように（T5）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ（`origin/main` なし）",
+      "when": "引数なしで走らせる",
+      "then": "出力に `git のエラー: fatal` が出る",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 322,
+        "end": 322,
+        "text": "contains|base の ref が無くて検査できないときは、git のエラーの 1 行目を添える|-|put:src/components/new-pane/index.tsx=plain commit|git のエラー: fatal"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "merge-base"
+      ]
+    },
+    {
+      "id": "t-empty-doc",
+      "suite": "story-cases",
+      "name": "空の `/**/` は doc と読まず、後ろの `/* */` に書いた印も読まない",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`(?!/)` を外すと `/**/` から次の `*/` までを doc と読む（T6）",
+      "given": "`trunk` に既存のコンポーネント（ストーリー無しの `old-bare` など）を置き、`topic` へ分けた一時リポジトリ",
+      "when": "`/**/` の後ろに `/* @story-none 理由 */` を書いて足す",
+      "then": "`[component-story-missing]`",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/added-component-story-cases.sh",
+        "start": 323,
+        "end": 323,
+        "text": "missing|空の `/**/` は doc と読まず、後ろの `/* */` に書いた印も読まない|trunk|put:src/components/new-pane/index.tsx=none-after-empty commit|"
+      },
+      "targets": [
+        ".claude/hooks/lib/added-component-story-violations.py"
+      ],
+      "covers": [
+        "show"
+      ]
+    },
+    {
+      "id": "t-doc-story",
+      "suite": "doc-cases",
+      "name": "--all で走査しても、ストーリーのファイルの doc の無い関数は報告しない",
+      "techniques": [
+        "regression",
+        "equivalence"
+      ],
+      "why": "この PR が `is_story` に書き換えた除外を、変更前から守る行が無かった（T7）",
+      "given": "doc の無い関数を書いた `sample.stories.ts`",
+      "when": "`--all` で走査する",
+      "then": "報告しない",
+      "commit": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+      "excerpt": {
+        "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+        "start": 122,
+        "end": 122,
+        "text": "pass|all|story-function-undocumented|--all で走査しても、ストーリーのファイルの doc の無い関数は報告しない"
+      },
+      "targets": [
+        ".claude/hooks/lib/missing-doc-comments.py"
+      ],
+      "covers": [
+        "doc-is-story"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "コンポーネントを新しく足すと、ストーリーか印が揃うまで push と CI が止まる",
+    "lead": "使う人（PR を push するセッションと人）から見て変わったのは、新しいコンポーネントを足した push が、ストーリーか印を揃えるまで通らなくなったことです。既にあるコンポーネントの書き換えや移動は、これまでどおり通ります。",
+    "changed": {
+      "before": [
+        {
+          "text": "コンポーネントを新しく足してストーリーを置かなくても、push も CI も通っていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "新しく足したコンポーネントの同じフォルダにストーリーが無く、説明コメントに印も無ければ、push 前の検査と CI の必須チェックで止まる",
+          "message": "diff"
+        },
+        {
+          "text": "止まったときの出力に、コンポーネントの場所と直し方が並ぶ",
+          "message": "report"
+        },
+        {
+          "text": "印が指すストーリーがコミットされていなければ、指した場所を添えて止まる",
+          "message": "show"
+        }
+      ],
+      "text": "直し方は 2 つです。同じフォルダの直下にストーリーを足してコミットするか、コンポーネントの説明コメントに「ストーリーを置かない理由」か「写っている別のストーリーの場所（ソースの最上位フォルダから書いた完全な場所）」の印を書いてコミットします。理由は印と同じ行に書きます。",
+      "specs": [
+        {
+          "path": ".claude/hooks/README.md",
+          "locator": "「例外（エスケープハッチ）」の「編集時・push 前検査フック」の行",
+          "text": "新しく足したコンポーネントの検査の逃げ道は、コンポーネントの説明コメントに書く 2 種類の印だけだと書き足した",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "locator": "「何が走るか」の検査一覧の表",
+          "text": "差分で判定する検査の段に新しい検査と判定表を足し、全体を 48 本から 50 本にした",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1583,
+          "text": "この変更の Issue。既にあるコンポーネントの名前を変えた移動は通す（判断 Q1=A）と決めた"
+        }
+      ],
+      "primers": [
+        "added-component-rule",
+        "story-marker"
+      ]
+    },
+    "tables": [
+      {
+        "label": "変更の種類とストーリーの有無",
+        "gist": "止まるのは、新しくコンポーネントになったものにストーリーも印も無いときだけ。",
+        "text": "既にあるコンポーネントの行は、この変更に巻き込まれていないことを確かめています。",
+        "rowHeads": [
+          {
+            "id": "added",
+            "label": "新しく足した"
+          },
+          {
+            "id": "edited",
+            "label": "既にあるコンポーネントを書き換えた"
+          },
+          {
+            "id": "moved",
+            "label": "既にあるコンポーネントを移した・フォルダ名を変えた"
+          },
+          {
+            "id": "promoted",
+            "label": "コンポーネントでなかったものを移してコンポーネントにした",
+            "note": "コンポーネントのフォルダの外から移した、など"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "story",
+            "label": "同じフォルダの直下にストーリーがある"
+          },
+          {
+            "id": "none",
+            "label": "ストーリーも印も無い"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "added",
+            "columnHead": "story",
+            "result": "通る",
+            "tests": [
+              "t-story",
+              "t-story-ts"
+            ]
+          },
+          {
+            "rowHead": "added",
+            "columnHead": "none",
+            "result": "止まり、場所と直し方が出る",
+            "was": "通る",
+            "tests": [
+              "t-missing",
+              "t-nested-feature",
+              "t-copy"
+            ]
+          },
+          {
+            "rowHead": "edited",
+            "columnHead": "story",
+            "result": "通る"
+          },
+          {
+            "rowHead": "edited",
+            "columnHead": "none",
+            "result": "通る",
+            "tests": [
+              "t-edit",
+              "t-none-added"
+            ]
+          },
+          {
+            "rowHead": "moved",
+            "columnHead": "story",
+            "result": "通る"
+          },
+          {
+            "rowHead": "moved",
+            "columnHead": "none",
+            "result": "通る",
+            "tests": [
+              "t-move",
+              "t-rename",
+              "t-rename-limit"
+            ]
+          },
+          {
+            "rowHead": "promoted",
+            "columnHead": "story",
+            "result": "通る"
+          },
+          {
+            "rowHead": "promoted",
+            "columnHead": "none",
+            "result": "止まり、場所と直し方が出る",
+            "was": "通る",
+            "tests": [
+              "t-outside-move",
+              "t-index-ts"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "ストーリーの無い新しいコンポーネントに書いた印",
+        "gist": "印は説明コメントの中だけで読み、中身が空の印や、先の無い印では通らない。",
+        "rowHeads": [
+          {
+            "id": "none-reason",
+            "label": "置かない理由の印（同じ行に理由あり）"
+          },
+          {
+            "id": "none-empty",
+            "label": "置かない理由の印（理由なし、または次の行に理由）"
+          },
+          {
+            "id": "shown-ok",
+            "label": "写っている先の印（先がコミット済みのストーリー）"
+          },
+          {
+            "id": "shown-bad",
+            "label": "写っている先の印（先が無い・ストーリーでない・コミットしていない）"
+          },
+          {
+            "id": "plain-comment",
+            "label": "説明コメントでない普通のコメントに書いた印"
+          },
+          {
+            "id": "no-mark",
+            "label": "印なし"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "result",
+            "label": "push 前の検査と CI"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "none-reason",
+            "columnHead": "result",
+            "result": "通る",
+            "tests": [
+              "t-none-ok"
+            ]
+          },
+          {
+            "rowHead": "none-empty",
+            "columnHead": "result",
+            "result": "止まる",
+            "was": "通る",
+            "tests": [
+              "t-none-empty"
+            ]
+          },
+          {
+            "rowHead": "shown-ok",
+            "columnHead": "result",
+            "result": "通る",
+            "tests": [
+              "t-shown-ok"
+            ]
+          },
+          {
+            "rowHead": "shown-bad",
+            "columnHead": "result",
+            "result": "止まり、指した場所が出る",
+            "was": "通る",
+            "tests": [
+              "t-dangling-absent",
+              "t-dangling-src",
+              "t-shown-worktree",
+              "t-dangling-path"
+            ]
+          },
+          {
+            "rowHead": "plain-comment",
+            "columnHead": "result",
+            "result": "止まる",
+            "was": "通る",
+            "tests": [
+              "t-line-comment",
+              "t-block-comment",
+              "t-empty-doc"
+            ]
+          },
+          {
+            "rowHead": "no-mark",
+            "columnHead": "result",
+            "result": "止まる",
+            "was": "通る",
+            "tests": [
+              "t-missing",
+              "t-none-foo"
+            ]
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "検査できないとき",
+        "before": [],
+        "after": [
+          {
+            "text": "比べる先との共通の履歴が見つからない・取ってある履歴が浅いときは、違反なしにせず止まる",
+            "message": "merge-base"
+          },
+          {
+            "text": "git の push 前の検査の出力には、理由と、履歴を取り直す直し方が出る",
+            "message": "githook-run"
+          },
+          {
+            "text": "セッションの push 前の検査では「検査できませんでした」と出て、示されたコマンドを走らせると同じ理由と直し方が見られる",
+            "message": "hook-detect"
+          }
+        ],
+        "text": "履歴を取り直せば検査が走ります。",
+        "tests": [
+          "t-unrelated",
+          "t-no-origin",
+          "t-guidance-fetch",
+          "t-merge-base-error",
+          "t-diff-fail",
+          "t-show-fail"
+        ],
+        "primers": [
+          "fail-closed",
+          "git-merge-base"
+        ]
+      },
+      {
+        "label": "ストーリーを別の場所に置いたとき",
+        "before": [],
+        "after": [
+          {
+            "text": "子フォルダやストーリー専用の置き場のストーリーでは通らず、同じフォルダの直下に置くか印を書く",
+            "message": "is-story"
+          },
+          {
+            "text": "作業ツリーにあるだけで、コミットしていないストーリーや印では通らない",
+            "message": "ls-tree"
+          }
+        ],
+        "tests": [
+          "t-subfolder-story",
+          "t-stories-dir",
+          "t-uncommitted-story",
+          "t-shown-worktree"
+        ],
+        "primers": [
+          "git-tree-read"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "既にあるコンポーネントは、ストーリーが無くても書き換えや移動で止まらない",
+        "tests": [
+          "t-none-added",
+          "t-edit",
+          "t-move",
+          "t-rename"
+        ]
+      },
+      {
+        "text": "分かれた後で比べる先が消したコンポーネントは、ブランチに残っていても新しく足したと読まない",
+        "tests": [
+          "t-trunk-removed"
+        ]
+      },
+      {
+        "text": "似た中身の別名のコンポーネントに置き換えたときは、移動と読んで通る（意図した取りこぼし）",
+        "tests": [
+          "t-miss-similar"
+        ]
+      },
+      {
+        "text": "印が指すストーリーが、そのコンポーネントを本当に描いているかは見ない（意図した取りこぼし）",
+        "tests": [
+          "t-miss-shown"
+        ]
+      },
+      {
+        "text": "コンポーネントのフォルダの外や、ソースの最上位フォルダの外に足したものは見ない",
+        "tests": [
+          "t-outside-comp",
+          "t-outside-src"
+        ]
+      },
+      {
+        "text": "説明コメントの検査は、これまでどおりストーリーのファイルを見ない",
+        "tests": [
+          "t-doc-story"
+        ]
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": ".claude/hooks/README.md",
+        "locator": "「判定表をどの層へ置くか」の節",
+        "text": "判定表は CI と git の push 前の検査にだけ置き、セッションの push 前の検査には置かない決まりを変えていない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "git-diff-three-dot",
+      "category": "git · 差分",
+      "label": "`git diff A...B` と移動の検出",
+      "gist": "ブランチで変えたものだけを、[[共通の祖先|merge-base]]からの差分として取り出す書き方。`-M` で[[移動|rename]]を組ませ、`--diff-filter` で見たい種類だけに絞る。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`git diff A...B`（点 3 つ）は、A と B の[[共通の祖先|merge-base]]から B までの差分を出す。`git diff A B` は A の先端と B を直接比べるので、分岐の後で A 側が消したファイルが「B で足した」ように見える。この PR はブランチで足したものだけを見たいので点 3 つを使う。"
+        },
+        {
+          "kind": "declaration",
+          "code": "git diff -z --name-status -M -l0 --diff-filter=AR <base>...HEAD -- src"
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "-z",
+              "type": "フラグ",
+              "text": "区切りを [[NUL|nul]] にする。パスに空白や改行があっても欄を取り違えない"
+            },
+            {
+              "name": "--name-status",
+              "type": "フラグ",
+              "text": "中身の差分ではなく、状態（`A` 足した、`R<類似度>` 移した など）とパスだけを出す。`R` の行だけは移動元と移動先の 2 つのパスを持つ"
+            },
+            {
+              "name": "-M",
+              "type": "フラグ",
+              "text": "消したファイルと足したファイルの中身が似ていれば[[移動|rename]]として組む。設定 `diff.renames=false` でも組ませるために明示する",
+              "note": "既定の閾値は類似度 50%"
+            },
+            {
+              "name": "-l0",
+              "type": "フラグ",
+              "text": "移動を探す組み合わせの上限（設定 `diff.renameLimit`）を外す。上限を超えると、中身を変えた移動が組まれず、消したものと足したものに分かれる"
+            },
+            {
+              "name": "--diff-filter=AR",
+              "type": "フラグ",
+              "text": "出す状態を、足した（`A`）と移した（`R`）に絞る"
+            },
+            {
+              "name": "-- src",
+              "type": "パス",
+              "text": "[[パス指定|pathspec]]。`src/` の下だけを見る"
+            }
+          ]
+        },
+        {
+          "kind": "caution",
+          "text": "`-C`（コピーの検出）は付けない。付けると、既にあるコンポーネントを残したまま写した新しいものが「写した」と組まれ、足したものとして拾えなくなる。"
+        },
+        {
+          "kind": "memo",
+          "text": "似た中身の別のファイルへの置き換え（消して、似たものを足す）も、git からは[[移動|rename]]に見える。改名とどちらかだけを見分けることはできない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 244,
+            "end": 244
+          },
+          "text": "`scan` が足したパスと移動を取る",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "git-merge-base",
+        "added-component-rule"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "git-merge-base",
+      "category": "git · 履歴",
+      "label": "`git merge-base`",
+      "gist": "2 つのコミットの[[共通の祖先|merge-base]]を求めるコマンド。見つからなければ失敗の[[終了コード|exit-code]]で終わる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`git merge-base A B` は、A と B の両方から辿れる最も新しいコミットを出す。A という名前が無い（`origin/main` を取っていない）と 128、履歴を共有しない・[[浅い clone|shallow]]で辿りきれないと 1 で終わる。"
+        },
+        {
+          "kind": "caution",
+          "text": "[[浅い clone|shallow]]（`fetch-depth: 1` の checkout など）では祖先まで辿れず、共通の祖先が無いと答えることがある。CI の `rules-check` を `fetch-depth: 0` にしたのはこのため。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 240,
+            "end": 243
+          },
+          "text": "最初に共通の祖先を確かめ、失敗したら exit 2",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "lineRange": {
+            "start": 139,
+            "end": 143
+          },
+          "text": "共通の祖先を求めるため、履歴ごと取得する",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "git-diff-three-dot",
+        "actions-checkout",
+        "fail-closed"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "git-tree-read",
+      "category": "git · 木",
+      "label": "`git ls-tree` と `git show <rev>:<path>`",
+      "gist": "作業ツリーではなく、コミットに記録された[[木|tree]]とファイルの中身を読むためのコマンド。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`git ls-tree -r -z --name-only HEAD -- src` は、HEAD のコミットに入っているファイルのパスを再帰で並べる。`git show HEAD:<path>` は、HEAD に記録されたそのファイルの中身（[[blob|blob]]）を出す。どちらも作業ツリーやインデックスの状態を見ない。"
+        },
+        {
+          "kind": "memo",
+          "text": "push で相手に届くのはコミットだけ。作業ツリーで判定すると、コミットしていないストーリーで手元の検査が通り、CI で初めて落ちる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 245,
+            "end": 245
+          },
+          "text": "HEAD の木のパスを 1 回で取る",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 254,
+            "end": 254
+          },
+          "text": "ストーリーの無いコンポーネントだけ中身を読む",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "86b89d4b38686470df8f632b8e4016197afe58aa"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "story-marker"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "python-regex",
+      "category": "python · re",
+      "label": "`re` の最短一致と先読み",
+      "gist": "Python の正規表現で、塊の中身をできるだけ短く取る書き方（[[最短一致|non-greedy]]）と、その位置の後ろを確かめるだけで取り込まない書き方（[[先読み|lookahead]]）。",
+      "passages": [
+        {
+          "kind": "declaration",
+          "code": "DOC_BLOCK = re.compile(r\"/\\*\\*(?!/)(.*?)\\*/\", re.S)\nSTORY_TAG = re.compile(r\"@(story-none|story-shown-in)(?=\\s|$)(.*)\")"
+        },
+        {
+          "kind": "text",
+          "text": "`.*?` は `.*` の[[最短一致|non-greedy]]版で、最初に現れた `*/` で止まる。`re.S` を付けると `.` が改行にも当たり、複数行の doc を 1 つの塊として取れる。"
+        },
+        {
+          "kind": "text",
+          "text": "`(?!/)` は否定の[[先読み|lookahead]]で、直後が `/` でないことだけを確かめ、文字は取り込まない。これで空のコメント `/**/` を doc と読まない。`(?=\\s|$)` は肯定の先読みで、タグの直後が空白か行末であることを確かめる。"
+        },
+        {
+          "kind": "caution",
+          "text": "単語の境目 `\\b` で区切ると、`-` の手前も境目になり、`@story-none-foo` を `@story-none` と読んでしまう。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 63,
+            "end": 68
+          },
+          "text": "doc の塊と印のタグ",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "story-marker"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "actions-checkout",
+      "category": "GitHub Actions",
+      "label": "`actions/checkout` の `fetch-depth` と PR の base",
+      "gist": "CI のジョブでリポジトリを取り出すとき、何コミット分の履歴を取るかを決める入力。PR のイベントでは、比べる相手のコミットを `github.event.pull_request.base.sha` で受け取れる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`fetch-depth: 1` は最新の 1 コミットだけを取る[[浅い clone|shallow]]で、`0` は全ブランチ・全タグの全履歴を取る。`${{ github.event.pull_request.base.sha }}` は PR の base ブランチ側のコミットを指し、式はステップが走る前に値へ置き換わる。"
+        },
+        {
+          "kind": "caution",
+          "text": "全履歴を取ると checkout が延びる。`rules-check` では 2 秒から 15 秒になった（計画時の実測）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "lineRange": {
+            "start": 139,
+            "end": 143
+          },
+          "text": "`rules-check` の checkout を全履歴にした",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b"
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "lineRange": {
+            "start": 188,
+            "end": 189
+          },
+          "text": "PR の base の sha を検出器に渡す",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "git-merge-base",
+        "three-layers"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "claude-hooks",
+      "category": "Claude Code · フック",
+      "label": "PreToolUse フックの deny",
+      "gist": "Claude Code がツールを呼ぶ前に走らせるコマンド。標準出力に `permissionDecision` が `deny` の JSON を出すと、その呼び出しを止め、理由をセッションへ返す。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`.claude/settings.json` の `PreToolUse` に、Bash の呼び出しの前に走るコマンドを並べる。フックは標準入力で呼び出しの JSON を受け取る。この PR のフックは、`pre-push-detector.sh` の `is_git_push_input` で `git push` のときだけ検出器を走らせる。"
+        },
+        {
+          "kind": "caution",
+          "text": "フックは Claude Code の外（人が端末で打った `git push` など）では走らない。そのため同じ検出器を git の pre-push と CI にも置く。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/settings.json",
+          "lineRange": {
+            "start": 151,
+            "end": 154
+          },
+          "text": "story の題のフックの次に登録した",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b"
+          ]
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "lineRange": {
+            "start": 18,
+            "end": 21
+          },
+          "text": "`deny_on_violations` に渡すだけのフック",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "three-layers",
+        "fail-closed"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "added-component-rule",
+      "category": "harness · 検出器",
+      "label": "足したコンポーネントの判定",
+      "status": "added",
+      "gist": "コンポーネントは `src/` の下の `components` の中にある `index.tsx`。base との[[三点の差分|three-dot]]で足したもの（移動元がコンポーネントでない移動を含む）だけを見る。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`is_component` がコンポーネントかを決め、`is_added_component` が移動元を見る。移動元がコンポーネントなら、フォルダ名を変えていても移しただけと読む。移動元がコンポーネントでない移動（components の外から移したもの・`index.ts` を `index.tsx` に変えたもの）は、新しくコンポーネントになったので足したと読む。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".claude/hooks/lib/added-component-story-violations.py",
+            "start": 155,
+            "end": 174,
+            "emphasis": [
+              {
+                "start": 173,
+                "end": 174
+              }
+            ],
+            "text": "def is_component(path: str) -> bool:\n    \"\"\"コンポーネント（名前が `index.tsx` で、`src/` より後ろに `components` のセグメントを持つ）か。\n\n    @param path リポジトリのルートから書いたパス\n    @returns コンポーネントなら True\n    \"\"\"\n    parts = path.split(\"/\")\n    is_index = parts[-1] == \"index.tsx\"\n    return is_index and parts[0] == DEFAULT_ROOT and COMPONENTS_DIR in parts[1:-1]\n\n\ndef is_added_component(source: str | None, path: str) -> bool:\n    \"\"\"足したコンポーネントと読むか。移動元がコンポーネントの移動は、移しただけと読む。\n\n    @param source 移動元（足したものなら `None`）\n    @param path 移動先\n    @returns 移動先がコンポーネントで、移動元がコンポーネントでなければ True\n    \"\"\"\n    moved_component = source is not None and is_component(source)\n    return is_component(path) and not moved_component"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "既にあるコンポーネントは見ない。ストーリーの無い既存の 18 フォルダを巻き込まずに入れるため（Issue の「決めてよい範囲」）。"
+        },
+        {
+          "kind": "history",
+          "text": "計画 v2 ではフォルダ名が同じ移動だけを移動と読む案だったが、既存のコンポーネントの改名で push が止まるため、人の判断 Q1=A で移動元だけを見る形にした。"
+        },
+        {
+          "kind": "spec",
+          "text": "意図した取りこぼし（似た中身への置き換え・印の先が本当に描いているか・文字列の中の `/** */`）は検出器の docstring にある。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 155,
+            "end": 174
+          },
+          "text": "`is_component` と `is_added_component`",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 16,
+            "end": 22
+          },
+          "text": "足したかの決め方（docstring）",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "git-diff-three-dot",
+        "story-marker"
+      ],
+      "tests": [
+        "t-move",
+        "t-rename",
+        "t-outside-move",
+        "t-index-ts",
+        "t-miss-similar",
+        "t-copy",
+        "t-copy-modified",
+        "t-trunk-removed"
+      ],
+      "flows": [
+        "hook-push",
+        "ci"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "story-marker",
+      "category": "harness · 印",
+      "label": "ストーリーの印",
+      "status": "added",
+      "gist": "ストーリーを置かないコンポーネントは、doc（`/** */`）に `@story-none <理由>` か `@story-shown-in <パス>` を書く。印も印の先も[[コミット済みの木|tree]]で読む。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`story_tags` は `DOC_BLOCK` で doc の塊だけを取り出し、行頭の `*` を落としてから `STORY_TAG` を当てる。値が空の印は捨てる。`collect_violations` は、印が無ければ `component-story-missing`、`@story-shown-in` の先が 1 つでも HEAD の木のストーリーでなければ `component-story-dangling` にする。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".claude/hooks/lib/added-component-story-violations.py",
+            "start": 177,
+            "end": 206,
+            "text": "def story_tags(text: str) -> list[tuple[str, str]]:\n    \"\"\"doc に書いた印を集める。\n\n    @param text コンポーネントのソース\n    @returns 印のタグと、後ろに続く綴りの組の並び。綴りが空の印は含めない\n    \"\"\"\n    lines = (line.strip().removeprefix(\"*\") for block in DOC_BLOCK.findall(text) for line in block.splitlines())\n    tags = (match.groups() for match in map(STORY_TAG.search, lines) if match)\n    return [(tag, rest.strip()) for tag, rest in tags if rest.strip()]\n\n\ndef is_story_in(path: str, tree: frozenset[str]) -> bool:\n    \"\"\"そのパスが、HEAD の木にあるストーリーか。\n\n    @param path 印に書かれたパス\n    @param tree HEAD の木にあるファイルのパスの集合\n    @returns その綴りのまま木にあり、名前にストーリーの綴りを含めば True\n    \"\"\"\n    return is_story(path) and path in tree\n\n\ndef dangling_targets(tags: list[tuple[str, str]], tree: frozenset[str]) -> list[str]:\n    \"\"\"`@story-shown-in` のうち、HEAD の木にあるストーリーを指していないパスを集める。\n\n    @param tags コンポーネントの doc に書いた印\n    @param tree HEAD の木にあるファイルのパスの集合\n    @returns 先の無いパスの並び（印の最初の語）\n    \"\"\"\n    targets = [rest.split()[0] for tag, rest in tags if tag == \"story-shown-in\"]\n    return [target for target in targets if not is_story_in(target, tree)]"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "フォルダ直下にストーリーがあれば印は読まない。ストーリーは子フォルダや `__stories__/` に置いても数えない。"
+        },
+        {
+          "kind": "caution",
+          "text": "`@story-none` の理由は印と同じ行に書く。次の行に書くと理由が空と読み、印と読まずに止まる（直し方の文でも案内している）。"
+        },
+        {
+          "kind": "history",
+          "text": "印を `//` にする案は、`missing-doc-comments.py` が宣言直前の `//` を doc と読み、doc の欠けが隠れるので捨てた（実測）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 63,
+            "end": 68
+          },
+          "text": "doc の塊と印のタグの正規表現",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 177,
+            "end": 185
+          },
+          "text": "`story_tags`",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 219,
+            "end": 231
+          },
+          "text": "`collect_violations`",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "python-regex",
+        "git-tree-read"
+      ],
+      "tests": [
+        "t-none-ok",
+        "t-none-empty",
+        "t-line-comment",
+        "t-block-comment",
+        "t-empty-doc",
+        "t-none-foo",
+        "t-shown-ok",
+        "t-dangling-absent",
+        "t-folder-wins"
+      ],
+      "flows": [
+        "hook-push"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "fail-closed",
+      "category": "harness · 終了コード",
+      "label": "検査できないときは止める",
+      "status": "added",
+      "gist": "共通の祖先が無い・git が失敗したときは、違反なし（0）ではなく[[終了コード|exit-code]] 2 で終わる。3 層とも 2 を「止める」と読む。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`scan` は `git merge-base` が失敗したら `no_merge_base_message` を、`git diff`・`git ls-tree`・`git show` のどれかが失敗したら `git_failure_message` を出して 2 を返す。git の[[標準エラー|stderr]]の 1 行目を添えるので、ref が無いのか、リポジトリでないのかが分かる。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".claude/hooks/lib/added-component-story-violations.py",
+            "start": 234,
+            "end": 262,
+            "emphasis": [
+              {
+                "start": 241,
+                "end": 243
+              },
+              {
+                "start": 247,
+                "end": 249
+              },
+              {
+                "start": 256,
+                "end": 258
+              }
+            ],
+            "text": "def scan(base: str) -> int:\n    \"\"\"base から足したコンポーネントのストーリーの違反を報告する。\n\n    @param base 比べる base\n    @returns 違反があれば 1、無ければ 0。git が失敗して検査できなければ 2\n    \"\"\"\n    merged = run_git([\"merge-base\", base, \"HEAD\"])\n    if merged.returncode:\n        print(no_merge_base_message(base, merged))\n        return 2\n    listed = run_git([\"diff\", \"-z\", \"--name-status\", \"-M\", \"-l0\", \"--diff-filter=AR\", f\"{base}...HEAD\", \"--\", DEFAULT_ROOT])\n    tree_listed = run_git([\"ls-tree\", \"-r\", \"-z\", \"--name-only\", \"HEAD\", \"--\", DEFAULT_ROOT])\n    failed = first_failure([listed, tree_listed])\n    if failed:\n        print(git_failure_message(failed))\n        return 2\n    tree = frozenset(path for path in tree_listed.stdout.split(\"\\0\") if path)\n    story_dirs = {os.path.dirname(path) for path in tree if is_story(path)}\n    pairs = changed_paths(listed.stdout.split(\"\\0\"))\n    components = [path for source, path in pairs if is_added_component(source, path)]\n    sources = {path: run_git([\"show\", f\"HEAD:{path}\"]) for path in components if os.path.dirname(path) not in story_dirs}\n    failed = first_failure(list(sources.values()))\n    if failed:\n        print(git_failure_message(failed))\n        return 2\n    found = collect_violations({path: story_tags(shown.stdout) for path, shown in sources.items()}, tree)\n    total = report_violations(found)\n    print(f\"足したコンポーネントのストーリーの違反 {total} 件 / {len(components)} コンポーネント\")\n    return 1 if total else 0"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "層 3（push 前フック）は `deny_on_violations` が報告の行なしの 2 を異常終了と読んで deny する。層 2（git の pre-push）と層 1（CI）は 0 以外を失敗に数える。"
+        },
+        {
+          "kind": "history",
+          "text": "exit 2 のときフックだけ通す案（fail-open）は、既存の `deny_on_violations` の方針と、`origin/main` が無いと失敗する `check-added-*` の扱いと食い違うので捨てた。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "lineRange": {
+            "start": 240,
+            "end": 258
+          },
+          "text": "3 か所で 2 を返す",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "lineRange": {
+            "start": 87,
+            "end": 90
+          },
+          "text": "検出器の異常終了で deny する（既存）"
+        }
+      ],
+      "seeAlso": [
+        "git-merge-base",
+        "claude-hooks"
+      ],
+      "tests": [
+        "t-unrelated",
+        "t-no-origin",
+        "t-guidance-fetch",
+        "t-merge-base-error",
+        "t-diff-fail",
+        "t-show-fail"
+      ],
+      "flows": [
+        "no-merge-base"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "three-layers",
+      "category": "harness · 配線",
+      "label": "3 層への配線",
+      "status": "changed",
+      "gist": "同じ検出器を、CI の必須チェック（層 1）・git の pre-push（層 2）・Claude Code のフック（層 3）から呼ぶ。判定表は層 1 と層 2 にだけ置く。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "層 3 は push の前にセッションへすぐ返し、層 2 は Claude Code の外の push も拾い、層 1 は必須チェックとして最後に止める。どの層も同じ `added-component-story-violations.py` を呼ぶので判定は分かれない。層 1 だけは引数に PR の base を渡し、層 2・3 は引数を省いて `origin/main` と比べる。"
+        },
+        {
+          "kind": "rule",
+          "text": "判定表は層 3 に置かない（`.claude/hooks/README.md`「判定表をどの層へ置くか」）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "lineRange": {
+            "start": 186,
+            "end": 189
+          },
+          "text": "層 1: `rules-check` のステップ",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+            "86b89d4b38686470df8f632b8e4016197afe58aa"
+          ]
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "lineRange": {
+            "start": 57,
+            "end": 66
+          },
+          "text": "層 2: 差分ベースの区間",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "lineRange": {
+            "start": 18,
+            "end": 21
+          },
+          "text": "層 3: push 前フック",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "actions-checkout",
+        "claude-hooks"
+      ],
+      "flows": [
+        "hook-push",
+        "ci",
+        "no-merge-base"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "shared-story",
+      "category": "harness · 共有",
+      "label": "`is_story` と `COMPONENTS_DIR` の共有",
+      "status": "changed",
+      "gist": "ストーリーかの判定を `ts_sources.py` の `is_story` 1 か所にし、3 本の検出器が読む。綴りの元は `.storybook/main.ts` の glob。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`STORY_MARKER`（`.stories.`）は `story-title-violations.py` から移した。`is_story` はパスの最後のセグメント（ファイル名）だけを見る。`COMPONENTS_DIR` は、story の題の検出器が `title` に出さない器のフォルダ名と、足したコンポーネントの判定の両方に使う。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".claude/hooks/lib/ts_sources.py",
+            "start": 35,
+            "end": 44,
+            "text": "# `.storybook/main.ts` の glob（`../src/**/*.stories.@(ts|tsx)`）が拾う綴り。読む検査は `is_story` を通して\n# 読み、その一覧はモジュールの docstring にある。\n#\n# `main.ts` を Python から読んで導出はしない。TS の設定を解釈する処理そのものが、\n# どの検査も当たっていない推測になるため。代わりに `main.ts` 側へこのファイルを指す\n# コメントを置いて、glob を増やすときにここも増やす形にしてある。\nSTORY_MARKER = \".stories.\"\n\n# コンポーネントを入れるフォルダの名前。`src/components/` と `features/<x>/components/` の両方に現れる。\nCOMPONENTS_DIR = \"components\""
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "`main.ts` を Python から読んで導出はしない。TS の設定を解釈する処理そのものが検査の外になるため、`main.ts` 側にこのファイルを指すコメントを置いている。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "lineRange": {
+            "start": 124,
+            "end": 130
+          },
+          "text": "`is_story`",
+          "shas": [
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "lineRange": {
+            "start": 97,
+            "end": 97
+          },
+          "text": "story の題の検出器が読む",
+          "shas": [
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "lineRange": {
+            "start": 91,
+            "end": 91
+          },
+          "text": "doc コメントの検出器が読む",
+          "shas": [
+            "acfc80ecd4e6e00143934e4afd8e4810cb1ee064",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109"
+          ]
+        }
+      ],
+      "tests": [
+        "t-doc-story",
+        "t-story-ts"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "case-table",
+      "category": "harness · 判定表",
+      "label": "一時リポジトリの判定表",
+      "status": "added",
+      "gist": "判定表は 1 行 1 ケースで、ケースごとに[[一時リポジトリ|temp-repo]]を組み直し、操作を並べてから検出器を走らせる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`build_trunk` が `trunk` に既存のコンポーネントを置いて `topic` へ分け、操作（`put:`・`mv:`・`commit`・`orphan:`・`corrupt:` など）を順に行ってから `verdict` が検出器を走らせる。期待 `miss` は意図した取りこぼしで、止めるべきに見えるが通る行。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".claude/hooks/lib/added-component-story-cases.sh",
+            "start": 149,
+            "end": 163,
+            "text": "build_trunk() {\n  rm -rf \"$repo\"\n  git init -q -b trunk \"$repo\"\n  git_in config diff.renames false\n  put_file src/components/old-bare/index.tsx=plain\n  put_file src/components/old-shown/index.tsx=plain\n  put_file src/components/old-shown/index.stories.tsx=story\n  put_file src/components/old-shown/variants.stories.tsx=story\n  put_file src/components/old-similar/index.tsx=similar-old\n  put_file src/features/editor/components/old-pane/index.tsx=plain\n  put_file src/components/old-util/index.ts=plain\n  put_file src/app/old-module/index.tsx=plain\n  commit_all trunk\n  git_in checkout -q -b topic\n}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "第 1 工程で固定した行は、フェーズ 6 で書き換えない。足りない判断は行を足して守る。"
+        },
+        {
+          "kind": "caution",
+          "text": "`corrupt:<ref>:<パス>` は `.git/objects` から blob を消して git の失敗を起こす。判定表のリポジトリは gc しないので、blob が loose のまま置かれていることに頼る。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "lineRange": {
+            "start": 269,
+            "end": 325
+          },
+          "text": "54 ケースの表",
+          "shas": [
+            "eeb6c18b5f59412fc4d8ef05c2af8c4722d5e53b",
+            "55c83c397ef3f75d2d09e0734c024c5c9809c109",
+            "7a3ad5742578784f59a0a6cb69cb539376ef56a7"
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "lineRange": {
+            "start": 185,
+            "end": 192
+          },
+          "text": "`remove_blob`",
+          "shas": [
+            "7a3ad5742578784f59a0a6cb69cb539376ef56a7"
+          ]
+        }
+      ],
+      "tests": [
+        "t-diff-fail",
+        "t-show-fail",
+        "t-rename-limit"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "merge-base",
+      "label": "共通の祖先",
+      "text": "2 つのコミットの両方から履歴を遡って辿れる、最も新しいコミット。ブランチが分かれた点にあたる。"
+    },
+    {
+      "id": "rename",
+      "label": "移動",
+      "text": "git は移動を記録せず、差分を取るときに、消したファイルと足したファイルの中身の近さから「移した」と推測して組む。"
+    },
+    {
+      "id": "nul",
+      "label": "NUL",
+      "text": "値が 0 のバイト。パスには現れないので、どんなパスでも区切りとして安全に使える。"
+    },
+    {
+      "id": "pathspec",
+      "label": "パス指定",
+      "text": "git のコマンドの末尾で `--` の後ろに書く、対象のパスの絞り込み。"
+    },
+    {
+      "id": "tree",
+      "label": "木",
+      "text": "コミットが持つ、フォルダとファイルの一覧。作業ツリー（手元のファイル）とは別で、コミットした内容だけが入る。"
+    },
+    {
+      "id": "blob",
+      "label": "blob",
+      "text": "git がファイルの中身を保存する単位。`.git/objects` の下に、中身から計算した名前で置かれる。"
+    },
+    {
+      "id": "non-greedy",
+      "label": "最短一致",
+      "text": "正規表現の繰り返しを、後ろが合う中でできるだけ短く当てる読み方。`*` の後ろに `?` を付けて書く。"
+    },
+    {
+      "id": "lookahead",
+      "label": "先読み",
+      "text": "その位置の後ろが条件に合うかだけを確かめ、文字は取り込まない正規表現の書き方。`(?=…)` が肯定、`(?!…)` が否定。"
+    },
+    {
+      "id": "shallow",
+      "label": "浅い clone",
+      "text": "最新から決まった数のコミットだけを取った clone。それより古い履歴を辿れない。"
+    },
+    {
+      "id": "exit-code",
+      "label": "終了コード",
+      "text": "コマンドが終わるときに返す整数。0 が成功で、それ以外は失敗や別の結果を表す。"
+    },
+    {
+      "id": "stderr",
+      "label": "標準エラー",
+      "text": "コマンドがエラーの説明を書き出す出力。通常の出力（標準出力）とは別に受け取れる。"
+    },
+    {
+      "id": "three-dot",
+      "label": "三点の差分",
+      "text": "`git diff A...B` の形。A と B の共通の祖先から B までの差分を取る。"
+    },
+    {
+      "id": "temp-repo",
+      "label": "一時リポジトリ",
+      "text": "判定表が `mktemp -d` の下に `git init` で作り、終わると消すリポジトリ。本物のリポジトリに触れずに履歴を組める。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-move",
+      "kind": "choice",
+      "title": "移動の読み方",
+      "prompt": "同じフォルダにストーリーも印も無いとき、push が止まるのはどれですか。",
+      "options": [
+        "ストーリーの無い既存のコンポーネントのフォルダ名を変えた",
+        "既存のコンポーネントを書き換えた",
+        "`src/app/` のモジュールを `src/components/` へ移した",
+        "分岐の後で `main` 側が消したコンポーネントがブランチに残っている"
+      ],
+      "answer": 3,
+      "why": "移動元がコンポーネントでない移動は、新しくコンポーネントになったので足したと読む。改名は移動元がコンポーネントなので通り、書き換えは `--diff-filter=AR` に出ず、`main` 側が消したものは三点差分なので足したと読まない。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "is-added-box"
+        },
+        {
+          "kind": "message",
+          "id": "diff"
+        }
+      ]
+    },
+    {
+      "id": "q-worktree",
+      "kind": "yesno",
+      "title": "作業ツリーのストーリー",
+      "prompt": "同じフォルダにストーリーを作ったがまだコミットしていない場合でも、push 前の検査は通る。",
+      "holds": false,
+      "why": "ストーリーも印も HEAD の木で読む。push に載るのはコミットだけなので、作業ツリーで通すと CI で初めて落ちる。",
+      "go": [
+        {
+          "kind": "stepChange",
+          "flow": "hook-push",
+          "stepChange": 6
+        }
+      ]
+    },
+    {
+      "id": "q-order",
+      "kind": "order",
+      "title": "検出器の順",
+      "prompt": "検出器 `scan` が行う順に並べてください。",
+      "items": [
+        "`git merge-base` で共通の祖先を確かめる",
+        "`git diff` で足したパスと移動を取る",
+        "`git ls-tree` で HEAD の木を取り、ストーリーのあるフォルダを集める",
+        "ストーリーの無いコンポーネントだけ `git show` で中身を読む",
+        "印で種別に分けて報告する"
+      ],
+      "why": "共通の祖先が無ければ差分を取る前に exit 2 で止まる。中身を読むのはフォルダ直下にストーリーの無いものだけ。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "ci"
+        },
+        {
+          "kind": "callBox",
+          "id": "scan-box"
+        }
+      ]
+    },
+    {
+      "id": "q-exit2",
+      "kind": "choice",
+      "title": "検査できないとき",
+      "prompt": "共通の祖先が見つからず検出器が exit 2 で終わったとき、セッションの push 前フックはどうしますか。",
+      "options": [
+        "違反なしとして push を通す",
+        "deny して push を止め、検出器を走らせ直すよう案内する",
+        "自分で `git fetch origin main` を走らせてから検査し直す",
+        "警告だけ出して push を通す"
+      ],
+      "answer": 2,
+      "why": "`deny_on_violations` は報告の行なしの exit 2 を異常終了と読み、deny する（fail-closed）。走らせ直すと、検出器が理由と `git fetch` の直し方を出す。",
+      "go": [
+        {
+          "kind": "callEdge",
+          "id": "e-deny-scan"
+        },
+        {
+          "kind": "stepChange",
+          "flow": "no-merge-base",
+          "stepChange": 2
+        }
+      ]
+    },
+    {
+      "id": "q-similar",
+      "kind": "yesno",
+      "title": "似た中身への置き換え",
+      "prompt": "ストーリーの無い既存のコンポーネントを消し、似た中身の別名のコンポーネントを足すと、push は止まる。",
+      "holds": false,
+      "why": "git が移動と組むので、移しただけと読んで通る。改名と同じ形で片方だけを止められないため、人の判断 Q1=A で意図した取りこぼしとして判定表に `miss` で固定した。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "is-added-box"
+        }
+      ]
+    },
+    {
+      "id": "q-marker",
+      "kind": "choice",
+      "title": "印の書き方",
+      "prompt": "ストーリーを置かない新しいコンポーネントで、検査を通す印の書き方はどれですか。",
+      "options": [
+        "`// @story-none 画面に出ないため`",
+        "`/** @story-none */`",
+        "`/**` で始まる doc の中の行に `@story-none 画面に出ないため`",
+        "`/* @story-shown-in src/components/x/index.stories.tsx */`"
+      ],
+      "answer": 3,
+      "why": "印は `/** */` の中だけで読み、値の空いた印は捨てる。`//` と JSDoc でない `/* */` の中は読まない。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "story-tags-box"
+        }
+      ]
+    },
+    {
+      "id": "q-checkout",
+      "kind": "choice",
+      "title": "全履歴の checkout",
+      "prompt": "`rules-check` の checkout を `fetch-depth: 0` にした理由はどれですか。",
+      "options": [
+        "判定表が `git log` を読むため",
+        "検出器が PR の base との共通の祖先を求めるため",
+        "Storybook のビルドに全履歴が要るため",
+        "pre-push と同じ `origin/main` を取るため"
+      ],
+      "answer": 2,
+      "why": "三点差分は共通の祖先を求める。浅い clone では辿れず、検出器が exit 2 で止まる。",
+      "go": [
+        {
+          "kind": "module",
+          "path": ".github/workflows/frontend.yml"
+        }
+      ]
+    }
+  ]
+}
