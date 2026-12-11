@@ -108,7 +108,7 @@ pattern rendering_function() {
 }
 
 // 型に書いた関数のうち、子要素ヘルパーでないもの。描画用かどうかは見ない。
-pattern rendering_signature() {
+pattern checked_signature() {
   signature_type() as $signature where { not $signature <: wide_child_element_helper() }
 }
 
@@ -116,7 +116,7 @@ or {
   rendering_function() as $fn where {
     $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)
   },
-  rendering_signature() as $signature where {
+  checked_signature() as $signature where {
     or {
       $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {
         $hit <: contains react_node_return_annotation()
