@@ -1,0 +1,1604 @@
+{
+  "version": 1,
+  "pr": 1591,
+  "sha": "61832052fa3ca682c69bbaf43658b6c5de863f62",
+  "issue": 1585,
+  "overview": {
+    "title": "記録 PR の auto-merge を `pull_request` で走らせる",
+    "lead": "`record-auto-merge.yml` の起動イベントを `pull_request_target` から `pull_request` に替え、public リポジトリの既定ポリシーで run が `startup_failure` になって記録 PR に auto-merge が付かなかった不具合を直す。あわせて `pull_request_target` を前提にした Why を書き直し、フォーク判定の位置を守るケースを判定表に 1 件足した。",
+    "before": [
+      {
+        "text": "記録 PR を出すと `pull_request_target` の run が既定ポリシーで止まり、`startup_failure` でジョブが 1 つも始まらなかった",
+        "message": "trigger-target"
+      },
+      {
+        "text": "記録 PR でない PR でも同じく run が始まらず、人以外が付けた auto-merge は外されなかった",
+        "message": "trigger-target"
+      },
+      {
+        "text": "判定表は 20 件で、フォーク判定を解除の枝の後ろへ移しても落ちなかった（M7）",
+        "message": "cases-run"
+      }
+    ],
+    "after": [
+      {
+        "text": "記録 PR を出すと `pull_request` の run が PR のマージコミットのスクリプトで走り、`enablePullRequestAutoMerge`（`MERGE`）を呼ぶ見込み（マージ後の記録 PR で確かめる）",
+        "message": "enable"
+      },
+      {
+        "text": "記録 PR でない PR では run が走り、人（`User`）以外が付けた auto-merge を外す",
+        "message": "disable"
+      },
+      {
+        "text": "フォークから出た PR は `isCrossRepository` 判定で対象外のまま。トークンも読み取り専用になる",
+        "message": "query-pr"
+      },
+      {
+        "text": "判定表は 21 件。フォーク判定を解除の枝の後ろへ移すと新ケースだけが `NG expected=skipped/1/0 got=disabled/1/1` で落ちる",
+        "message": "cases-run"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "権限が広がらない理由",
+        "text": "`pull_request` では push できる人が判定を書き換えられる。それでも権限が広がらないという論理（冒頭 8〜9 行）がこの PR の要",
+        "go": {
+          "kind": "file",
+          "path": ".github/workflows/record-auto-merge.yml"
+        }
+      },
+      {
+        "title": "起動イベントの付け替え",
+        "text": "`pull_request_target` から `pull_request` へ替えた線。`types` と `branches: [main]` は据え置き",
+        "go": {
+          "kind": "callEdge",
+          "id": "pr-to-job"
+        }
+      },
+      {
+        "title": "フォークの PR を対象外にする位置",
+        "text": "読み取り専用トークンでは解除も拒まれるので、フォーク判定が解除の枝より前にあることの意味が重くなった",
+        "go": {
+          "kind": "stepChange",
+          "flow": "fork-pr",
+          "stepChange": 4
+        }
+      },
+      {
+        "title": "修正後の確かめ方",
+        "text": "判定表は起動イベントを読まない。修正の効果はこの PR 自身の run（`pull_request`/`success`）と、マージ後の記録 PR でしか確かめられない",
+        "go": {
+          "kind": "flow",
+          "id": "record-pr"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "trigger",
+      "label": "起動イベント",
+      "role": "記録 PR の auto-merge のワークフローを、どのイベントで起こすか",
+      "review": [
+        "`pull_request` にしても push できる人以上の権限が生まれない、という冒頭の論理が成り立つか"
+      ]
+    },
+    {
+      "id": "fork",
+      "label": "フォークの除外",
+      "role": "フォークから出た PR を対象外にする判定と、その理由",
+      "review": [
+        "`isCrossRepository` 判定の Why が、読み取り専用トークン前提の「見込み」として書けているか"
+      ]
+    },
+    {
+      "id": "cases",
+      "label": "判定表",
+      "role": "付け外しのスクリプトの振る舞いを 1 コマンドで確かめる表",
+      "review": [
+        "足したケースが、フォーク判定の位置を変える改変で落ちる形になっているか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "記録 PR の auto-merge を付け外しするワークフローとスクリプト、およびその判定表"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/workflows/record-auto-merge.yml",
+      "name": "記録 PR の auto-merge のワークフロー",
+      "role": "PR のイベントで起き、付け外しのスクリプトを走らせる",
+      "feature": "trigger",
+      "change": "`on:` を `pull_request_target:` から `pull_request:` に替え、冒頭の Why を書き直した",
+      "icon": "widget"
+    },
+    {
+      "path": ".github/scripts/sync-record-auto-merge.sh",
+      "name": "付け外しのスクリプト",
+      "role": "PR を問い合わせ、記録 PR なら auto-merge を有効にし、そうでなければ人以外が付けた auto-merge を外す",
+      "feature": "fork",
+      "change": "`isCrossRepository` 判定の Why だけを読み取り専用トークン前提に書き直した（判定そのものは変えていない）"
+    },
+    {
+      "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "name": "判定表",
+      "role": "`gh` を差し替えて付け外しのスクリプトを走らせ、`<結果>/<問い合わせ回数>/<変更回数>` を比べる",
+      "feature": "cases",
+      "change": "フォーク PR でこのワークフローが付けた auto-merge を外さないケースを足した（20 → 21 件）",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "CI のルール検査",
+      "role": "`rules-check` ジョブで判定表を走らせる（必須チェック）"
+    },
+    {
+      "path": ".github/scripts/lib/record-pull-request.sh",
+      "name": "記録 PR の形の定義",
+      "role": "`harness/records/` の 1 ファイルを足すだけの PR かを判定する",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "author",
+      "label": "PR を出す人",
+      "role": "記録 PR を出すハーネスのセッション、または PR を出す管理者",
+      "icon": "person"
+    },
+    {
+      "id": "fork-author",
+      "label": "フォークの投稿者",
+      "role": "フォークしたリポジトリから PR を出す外部の人",
+      "icon": "person"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "role": "PR のイベントでワークフローを起こし、PR の状態と auto-merge を持つ",
+      "icon": "store"
+    }
+  ],
+  "messages": [
+    {
+      "id": "open-pr",
+      "from": "author",
+      "to": "github",
+      "kind": "cmd",
+      "name": "PR を出す・push する",
+      "code": "PR の opened / synchronize / reopened",
+      "via": "http"
+    },
+    {
+      "id": "fork-open",
+      "from": "fork-author",
+      "to": "github",
+      "kind": "cmd",
+      "name": "フォークから PR を出す",
+      "code": "フォークの PR の opened",
+      "via": "http"
+    },
+    {
+      "id": "trigger-target",
+      "from": "github",
+      "to": ".github/workflows/record-auto-merge.yml",
+      "kind": "evt",
+      "name": "pull_request_target で起こす",
+      "code": "on: pull_request_target",
+      "via": "exec",
+      "payload": "main のワークフロー定義・書き込み権限のトークン",
+      "returns": "既定ポリシーで止まり startup_failure",
+      "status": "removed"
+    },
+    {
+      "id": "trigger-pr",
+      "from": "github",
+      "to": ".github/workflows/record-auto-merge.yml",
+      "kind": "evt",
+      "name": "pull_request で起こす",
+      "code": "on: pull_request",
+      "via": "exec",
+      "payload": "PR のマージコミットのワークフロー定義・同じリポジトリなら書き込み権限、フォークなら読み取り専用のトークン",
+      "status": "added"
+    },
+    {
+      "id": "run-script",
+      "from": ".github/workflows/record-auto-merge.yml",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "kind": "cmd",
+      "name": "付け外しのスクリプトを走らせる",
+      "code": "bash .github/scripts/sync-record-auto-merge.sh",
+      "via": "exec",
+      "payload": "`GH_TOKEN`・`PR_NUMBER`"
+    },
+    {
+      "id": "query-pr",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": "github",
+      "kind": "qry",
+      "name": "PR の形と auto-merge を問い合わせる",
+      "code": "gh api graphql（pullRequest { isCrossRepository autoMergeRequest files }）",
+      "via": "http",
+      "returns": "`isCrossRepository`・`autoMergeRequest`・変更ファイル"
+    },
+    {
+      "id": "enable",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": "github",
+      "kind": "cmd",
+      "name": "auto-merge を有効にする",
+      "code": "enablePullRequestAutoMerge(mergeMethod: MERGE, expectedHeadOid)",
+      "via": "http"
+    },
+    {
+      "id": "disable",
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": "github",
+      "kind": "cmd",
+      "name": "auto-merge を外す",
+      "code": "disablePullRequestAutoMerge",
+      "via": "http"
+    },
+    {
+      "id": "ci-run",
+      "from": "github",
+      "to": ".github/workflows/frontend.yml",
+      "kind": "evt",
+      "name": "CI を起こす",
+      "code": "on: pull_request",
+      "via": "exec"
+    },
+    {
+      "id": "rules-check",
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "kind": "cmd",
+      "name": "判定表を走らせる",
+      "code": "bash .github/scripts/sync-record-auto-merge-cases.sh",
+      "via": "exec"
+    },
+    {
+      "id": "cases-run",
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "kind": "qry",
+      "name": "差し替えた gh でスクリプトを走らせる",
+      "code": "verdict <jq 式>",
+      "via": "exec",
+      "returns": "`<結果>/<問い合わせ回数>/<変更回数>`",
+      "status": "changed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "record-pr",
+      "label": "記録 PR を出したとき",
+      "gist": "run が起動に失敗して止まっていたのが、スクリプトまで届いて auto-merge を付けるようになった",
+      "text": "ハーネスのセッションが `harness/records/pr-<番号>.md` だけを足した PR を main へ出すと、GitHub がワークフローを起こす。",
+      "steps": [
+        "open-pr",
+        "trigger-pr",
+        "run-script",
+        "query-pr",
+        "enable"
+      ],
+      "beforeSteps": [
+        "open-pr",
+        "trigger-target"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "removed",
+          "beforeStep": 2,
+          "beforeText": "既定ポリシーで run が `startup_failure` になり、ジョブが始まらない",
+          "change": "`pull_request_target` をやめた",
+          "beforeCost": "skipped"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "PR のマージコミットのワークフロー定義で run が始まる",
+          "change": "`pull_request` で起こすようにした"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "ジョブがスクリプトを走らせる",
+          "change": "変更前はここまで届かなかった（呼び出しそのものは同じ）"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "PR が記録 PR の形で、同じリポジトリから出たことを確かめる",
+          "change": "変更前はここまで届かなかった"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "マージコミットでの auto-merge を有効にする（見込み。マージ後の記録 PR で確かめる）",
+          "change": "変更前はここまで届かなかった"
+        }
+      ],
+      "measure": {
+        "what": "記録 PR 1 件で始まるジョブ",
+        "before": "0（`startup_failure`）",
+        "after": "1"
+      }
+    },
+    {
+      "id": "normal-pr",
+      "label": "記録でない PR に push したとき",
+      "gist": "人以外が付けた auto-merge を外す枝まで届くようになった",
+      "steps": [
+        "open-pr",
+        "trigger-pr",
+        "run-script",
+        "query-pr",
+        "disable"
+      ],
+      "beforeSteps": [
+        "open-pr",
+        "trigger-target"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "removed",
+          "beforeStep": 2,
+          "beforeText": "既定ポリシーで run が止まる",
+          "change": "`pull_request_target` をやめた",
+          "beforeCost": "skipped"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "run が始まり、チェック欄に「記録 PR の auto-merge の付け外し」が出る（必須チェックではない）",
+          "change": "`pull_request` で起こすようにした"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "ジョブがスクリプトを走らせる",
+          "change": "変更前はここまで届かなかった"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "記録 PR の形でないと分かる",
+          "change": "変更前はここまで届かなかった"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "人（`User`）以外が付けた auto-merge があれば外す。無ければ対象外で終わる",
+          "change": "変更前はここまで届かなかった"
+        }
+      ]
+    },
+    {
+      "id": "fork-pr",
+      "label": "フォークから PR が出たとき",
+      "gist": "run は始まるが読み取り専用トークンで走り、スクリプトが対象外として終える",
+      "text": "フォークの PR に `pull_request` が渡すのは読み取り専用の `GITHUB_TOKEN` なので、auto-merge の付け外しはどちらも拒まれる。",
+      "steps": [
+        "fork-open",
+        "trigger-pr",
+        "run-script",
+        "query-pr"
+      ],
+      "beforeSteps": [
+        "fork-open",
+        "trigger-target"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "removed",
+          "beforeStep": 2,
+          "beforeText": "既定ポリシーで run が止まる（動いていれば書き込み権限のトークンだった）",
+          "change": "`pull_request_target` をやめた",
+          "beforeCost": "skipped"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "読み取り専用のトークンで run が始まる（初回投稿者なら承認待ち）",
+          "change": "`pull_request` で起こすようにした"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "ジョブがスクリプトを走らせる",
+          "change": "変更前はここまで届かなかった"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "`isCrossRepository` が真なので、付け外しの枝より前で対象外として終える",
+          "change": "判定は変えていない。Why を読み取り専用トークン前提に書き直し、位置を判定表で守った"
+        }
+      ],
+      "measure": {
+        "what": "run のトークンの権限",
+        "before": "書き込み（ただし起動しない）",
+        "after": "読み取り専用"
+      }
+    },
+    {
+      "id": "rules-check",
+      "label": "CI で判定表を走らせたとき",
+      "gist": "判定表が 21 件になり、フォーク判定の位置も守るようになった",
+      "steps": [
+        "ci-run",
+        "rules-check",
+        "cases-run"
+      ],
+      "beforeSteps": [
+        "ci-run",
+        "rules-check",
+        "cases-run"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2
+        },
+        {
+          "status": "changed",
+          "beforeStep": 3,
+          "afterStep": 3,
+          "beforeText": "20 件を走らせる",
+          "afterText": "21 件を走らせる",
+          "change": "フォーク PR にこのワークフローが付けた auto-merge があっても外さないケースを足した"
+        }
+      ],
+      "measure": {
+        "what": "判定表のケース",
+        "before": "20 件",
+        "after": "21 件"
+      }
+    }
+  ],
+  "calls": {
+    "gist": "ワークフローを起こすイベントを付け替えただけで、ジョブとスクリプトの呼び出しは変わらない",
+    "text": "変更前は `pull_request_target` が sync ジョブを起こす線だったが、public リポジトリの既定ポリシーで run が止まり、ジョブまで届かなかった。変更後は `pull_request` が同じジョブを起こす。ジョブからスクリプトへの呼び出し、スクリプト内の判定の並びは変えていない。",
+    "review": [
+      "`types: [opened, synchronize, reopened]` と `branches: [main]` が新しい起動イベントの下にそのまま残っているか"
+    ],
+    "boxes": [
+      {
+        "id": "on-pr-target",
+        "name": "on: pull_request_target",
+        "role": "main のワークフロー定義で、書き込み権限のトークンで起こす",
+        "module": ".github/workflows/record-auto-merge.yml",
+        "status": "removed",
+        "was": "public リポジトリの既定ポリシーで止められ、`startup_failure` になっていた"
+      },
+      {
+        "id": "on-pr",
+        "name": "on: pull_request",
+        "role": "PR のマージコミットのワークフロー定義で起こす",
+        "module": ".github/workflows/record-auto-merge.yml",
+        "status": "added",
+        "now": "同じリポジトリの PR は書き込み権限、フォークの PR は読み取り専用のトークンで起こす"
+      },
+      {
+        "id": "sync-job",
+        "name": "sync ジョブ",
+        "role": "記録 PR の auto-merge の付け外し",
+        "module": ".github/workflows/record-auto-merge.yml",
+        "now": "権限（`contents: write`・`pull-requests: write`）は変えずに、スクリプトを走らせる"
+      },
+      {
+        "id": "sync-script",
+        "name": "sync-record-auto-merge.sh",
+        "role": "問い合わせて、有効化か解除か対象外かを決める",
+        "module": ".github/scripts/sync-record-auto-merge.sh",
+        "now": "判定の並びは変えていない（フォーク判定 → 記録でない PR の解除 → 既に有効 → 有効化）"
+      }
+    ],
+    "edges": [
+      {
+        "id": "target-to-job",
+        "from": "on-pr-target",
+        "to": "sync-job",
+        "code": "pull_request_target: types [opened, synchronize, reopened] branches [main]",
+        "status": "removed",
+        "was": "run が始まらず、ジョブに届かなかった"
+      },
+      {
+        "id": "pr-to-job",
+        "from": "on-pr",
+        "to": "sync-job",
+        "code": "pull_request: types [opened, synchronize, reopened] branches [main]",
+        "status": "added",
+        "now": "PR のイベントでジョブが始まる"
+      },
+      {
+        "id": "job-to-script",
+        "from": "sync-job",
+        "to": "sync-script",
+        "code": "bash .github/scripts/sync-record-auto-merge.sh",
+        "now": "`GH_TOKEN`・`PR_NUMBER` だけを渡して走らせる"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+      "phase": "core",
+      "role": "起動イベントを `pull_request` に替え、Why を書き直す",
+      "why": "public リポジトリでは GitHub が既定のポリシーで `pull_request_target` を止める（2026-12-02 から強制）。記録 PR #1584・通常 PR #1587 の run がどちらも `startup_failure` で、auto-merge が付かなかった。直し方は Issue で人が `pull_request` を選んだ（Actions ポリシーで許可する案は人が却下）。",
+      "flows": [
+        "record-pr",
+        "normal-pr",
+        "fork-pr"
+      ],
+      "review": [
+        "冒頭の Why が「push できる人は判定を書き換えられるが、もともと自分でマージできるので権限は広がらない」と読めるか",
+        "消した pwn request の段落（PR の head を checkout しない）の前提が、`pull_request` ではもう要らないことに納得できるか",
+        "`isCrossRepository` 判定を消さずに残したこと（消すと記録形のフォーク PR でジョブが赤になる見込み）"
+      ],
+      "before": [
+        {
+          "text": "`pull_request_target` で main の定義を書き込み権限で走らせる前提の Why",
+          "message": "trigger-target"
+        }
+      ],
+      "after": [
+        {
+          "text": "`pull_request` で PR のマージコミットの定義を走らせ、フォークは読み取り専用になる前提の Why",
+          "message": "trigger-pr"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 6,
+          "end": 7,
+          "text": "安全の根拠を「ルールセットの現状」ではなく「auto-merge も同じ要件を待つ」に置いた（計画 v2〜v3 の指摘で一時的な事実を外した）"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "side": "old",
+          "start": 9,
+          "end": 11,
+          "text": "pwn request の説明。`pull_request` は PR のマージコミットのコードを走らせる前提になったので消した"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 26,
+          "end": 26,
+          "text": "変更はこの 1 行だけ。`types` と `branches` は据え置き"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 46,
+          "end": 47,
+          "text": "判定は残し、理由を「外部の PR が main へ入る」から「読み取り専用で有効化が拒まれ赤になる」へ替えた"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 4,
+          "end": 8,
+          "feature": "trigger",
+          "text": "`pull_request` を選んだ理由に書き直した"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 26,
+          "end": 26,
+          "feature": "trigger",
+          "text": "起動イベントを `pull_request` に替えた"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 10,
+          "end": 12,
+          "feature": "fork",
+          "text": "フォークの PR は読み取り専用トークンで書き込めない、という Why に置き換えた"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 46,
+          "end": 47,
+          "feature": "fork",
+          "text": "フォーク除外の Why を読み取り専用トークン前提に書き直した"
+        }
+      ]
+    },
+    {
+      "sha": "f439d46997dc278005076b7a127242eb8690aa99",
+      "phase": "revise",
+      "role": "却下案の Why not を足し、推論を「見込み」に弱める",
+      "why": "comment-reviewer の C-1〜C-3。却下案が Issue にしか無いと、次の保守者が `startup_failure` を見て Actions ポリシーでの許可を再提案しうる。「有効化が拒まれ赤になる」は読み取り専用トークンからの推論で実測していない。",
+      "review": [
+        "Actions ポリシーで許可する案を採らない理由が 1 文で読めるか",
+        "スクリプト側の「見込み」と、ワークフロー側の「書き込めない」の確度の違いが、主張の違い（推論か、権限から導けるか）に沿っているか"
+      ],
+      "notes": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 6,
+          "end": 6,
+          "text": "却下案の Why not。次のコミットで 2 行に折る"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 47,
+          "end": 47,
+          "text": "推論の強さを #1572 の段落と同じ「見込み」に揃えた"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 6,
+          "end": 6,
+          "feature": "trigger",
+          "text": "Actions ポリシーで許可する案の Why not を足した"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 11,
+          "end": 12,
+          "feature": "fork",
+          "text": "フォークの理由を 3 行から 2 行に詰めた"
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "start": 47,
+          "end": 47,
+          "feature": "fork",
+          "text": "「赤になる」を「赤になる見込み」に弱めた"
+        }
+      ]
+    },
+    {
+      "sha": "c9f66e20d6b08067a8beb5f63960706bb5facc2f",
+      "phase": "revise",
+      "role": "長い却下案の行を 2 行に折る",
+      "why": "comment-reviewer の C-6。足した行が表示幅 147 列で、同じ段の既存行（70〜124 列）から突出していた。文言は変えずに読点で折る。",
+      "review": [
+        "文言が前のコミットから変わっていないか"
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 6,
+          "end": 7,
+          "feature": "trigger",
+          "text": "却下案の行を文言を変えずに 2 行へ折った"
+        }
+      ]
+    },
+    {
+      "sha": "61832052fa3ca682c69bbaf43658b6c5de863f62",
+      "phase": "hard",
+      "role": "フォーク判定の位置を守るケースを判定表に足す",
+      "why": "test-reviewer のミューテーション M7：フォーク判定を解除の枝より後ろへ移しても 20 件すべて ok だった。`pull_request` 化で解除の mutation もフォークでは読み取り専用トークンに拒まれるので、判定の位置の意味が重くなった。",
+      "flows": [
+        "rules-check",
+        "fork-pr"
+      ],
+      "review": [
+        "新ケースが「記録の形でない」「Bot が付けた auto-merge がある」「フォーク」の 3 条件を同時に満たしているか",
+        "フォーク判定を解除の枝の後ろへ移すと、このケースだけが `disabled/1/1` で落ちること"
+      ],
+      "before": [
+        {
+          "text": "フォーク判定の位置を変えても判定表は全件 ok",
+          "message": "cases-run"
+        }
+      ],
+      "after": [
+        {
+          "text": "位置を変えると新ケースが `NG expected=skipped/1/0 got=disabled/1/1` で落ちる",
+          "message": "cases-run"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 218,
+          "end": 219,
+          "text": "解除の枝に入るはずの入力に `isCrossRepository = true` だけを重ねた"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "start": 218,
+          "end": 219,
+          "feature": "cases",
+          "text": "フォーク PR の auto-merge を外さないケースを足した"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "cases",
+      "label": "記録 PR の auto-merge の判定表",
+      "file": ".github/scripts/sync-record-auto-merge-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "fork-keeps-auto-merge",
+      "suite": "cases",
+      "name": "フォークから出た PR は、このワークフローが付けた auto-merge があっても外さない",
+      "techniques": [
+        "regression",
+        "equivalence"
+      ],
+      "why": "フォークの run は読み取り専用トークンなので、解除を試みると拒まれてジョブが赤になる。フォーク判定が解除の枝より前にあることを守る",
+      "given": "記録 PR の形でなく、github-actions（`Bot`）が付けた auto-merge があり、`isCrossRepository` が真の PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`（問い合わせ 1 回・変更 0 回で対象外）",
+      "commit": "61832052fa3ca682c69bbaf43658b6c5de863f62",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 218,
+        "end": 219,
+        "text": "report skipped/1/0 \"$(verdict \"$(not_record_with_auto_merge_by \"$workflow_actor\") | .isCrossRepository = true\")\" \\\n  'フォークから出た PR は、このワークフローが付けた auto-merge があっても外さない'"
+      },
+      "values": {
+        "columns": [
+          "スクリプト",
+          "判定表の結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "そのまま",
+              "21 件 ok"
+            ]
+          },
+          {
+            "cells": [
+              "フォーク判定を解除の枝の後ろへ移す（M7）",
+              "このケースだけ `NG expected=skipped/1/0 got=disabled/1/1`"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "cases-run",
+        "query-pr"
+      ]
+    },
+    {
+      "id": "fork-record-skipped",
+      "suite": "cases",
+      "name": "フォークから出た PR は、記録 PR の形でも何もしない",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "フォークの記録形の PR に有効化を試みると、読み取り専用トークンで拒まれる見込み",
+      "given": "記録 PR の形で、`isCrossRepository` が真の PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`skipped/1/0`",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 172,
+        "end": 173,
+        "text": "report skipped/1/0 \"$(verdict '.isCrossRepository = true')\" \\\n  'フォークから出た PR は、記録 PR の形でも何もしない'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "query-pr"
+      ]
+    },
+    {
+      "id": "record-enabled",
+      "suite": "cases",
+      "name": "記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "記録 PR に auto-merge が付くことがこのワークフローの目的",
+      "given": "同じリポジトリのブランチから出た、`harness/records/` の 1 ファイルを足すだけの PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`enabled/1/1`（問い合わせた PR と head に、マージコミットで有効化）",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 170,
+        "end": 171,
+        "text": "report enabled/1/1 \"$(verdict '.')\" \\\n  '記録 PR の形で同じリポジトリのブランチから出た PR は、マージコミットで auto-merge を有効にする'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "query-pr",
+        "enable"
+      ]
+    },
+    {
+      "id": "non-record-disabled",
+      "suite": "cases",
+      "name": "記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す",
+      "techniques": [
+        "state"
+      ],
+      "why": "記録でない変更がレビューなしで main へ入らないようにする",
+      "given": "記録 PR の形でなく、github-actions が付けた auto-merge がある同じリポジトリの PR",
+      "when": "付け外しのスクリプトを走らせる",
+      "then": "`disabled/1/1`",
+      "excerpt": {
+        "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+        "start": 200,
+        "end": 201,
+        "text": "report disabled/1/1 \"$(verdict \"$(not_record_with_auto_merge_by \"$workflow_actor\")\")\" \\\n  '記録 PR の形でなくなった PR からは、このワークフローが付けた auto-merge を外す'"
+      },
+      "targets": [
+        ".github/scripts/sync-record-auto-merge.sh"
+      ],
+      "covers": [
+        "query-pr",
+        "disable"
+      ]
+    },
+    {
+      "id": "trigger-starts",
+      "suite": "cases",
+      "name": "記録 PR を出すと、ワークフローが起動して auto-merge が付く",
+      "techniques": [
+        "regression"
+      ],
+      "why": "判定表は `on:` を読まないので、起動イベントの誤りは自動テストで再現できない。この PR 自身の run と、マージ後の記録 PR の run 一覧で確かめる",
+      "given": "main にこの PR がマージされた後の記録 PR",
+      "when": "PR を出す",
+      "then": "run が `pull_request`/`success` で、`merge_method == merge` の auto-merge が付き、必須チェック後に Bot がマージする",
+      "todo": true,
+      "targets": [
+        ".github/workflows/record-auto-merge.yml"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "記録 PR を出すと、auto-merge が付くようになった",
+    "lead": "記録 PR を出すハーネスのセッションとリポジトリ管理者から見て変わるのは、記録 PR を出したあとに管理者のマージを待たずに済むようになること（見込み）と、Actions の実行一覧から起動失敗が消えることです。",
+    "changed": {
+      "before": [
+        {
+          "text": "記録 PR を出すと、Actions の実行一覧に起動に失敗した実行が並び、ジョブは 1 つも始まらなかった",
+          "message": "trigger-target"
+        },
+        {
+          "text": "記録 PR に auto-merge は付かず、管理者が手でマージしていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "記録 PR を出すと実行が始まり、PR にマージコミットでの auto-merge が付く",
+          "message": "enable"
+        },
+        {
+          "text": "必須チェックがそろうと、人の操作なしで main に入る（マージ後の最初の記録 PR で確かめる）"
+        }
+      ],
+      "text": "この PR 自身の実行は、新しいイベントで起動して成功したことを確かめています。記録 PR で auto-merge が付いてマージされるところは、マージ後に出る記録 PR で初めて確かめられます。",
+      "specs": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "locator": "冒頭の「どのイベントで走らせるか」の段",
+          "text": "main の定義で走らせる理由を、PR の中の定義で走らせても権限が広がらない理由に書き直した",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+            "f439d46997dc278005076b7a127242eb8690aa99",
+            "c9f66e20d6b08067a8beb5f63960706bb5facc2f"
+          ]
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "locator": "冒頭の「フォークから出た PR では書き込めない」の段",
+          "text": "PR のコードを走らせないという段を、フォークの PR は読み取り専用で書き込めないという段に置き換えた",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+            "f439d46997dc278005076b7a127242eb8690aa99"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1585,
+          "text": "この不具合の報告と、直し方を人が選んだ記録"
+        },
+        {
+          "issue": 1579,
+          "text": "記録 PR の auto-merge のワークフローを入れた回"
+        },
+        {
+          "issue": 1584,
+          "text": "起動に失敗して auto-merge が付かなかった記録 PR"
+        },
+        {
+          "issue": 1572,
+          "text": "auto-merge でマージされたあとに後片付けのワークフローが起きない件（今回は扱わない）"
+        }
+      ],
+      "primers": [
+        "pull-request-event",
+        "actions-policy",
+        "auto-merge"
+      ]
+    },
+    "tables": [
+      {
+        "label": "PR を出したときの結果",
+        "gist": "結果を決めるのは、PR が記録 PR の形か、どこから出たかの 2 つ。",
+        "text": "変更前はどのマスも起動に失敗していた。フォークの段は、変更後も何もしないことを確かめています。",
+        "rowHeads": [
+          {
+            "id": "record",
+            "label": "記録 PR の形",
+            "note": "記録ファイル 1 件を足すだけ"
+          },
+          {
+            "id": "other",
+            "label": "記録 PR の形でない",
+            "note": "人以外が付けた auto-merge がある"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "same",
+            "label": "同じリポジトリのブランチから"
+          },
+          {
+            "id": "fork",
+            "label": "フォークから"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "record",
+            "columnHead": "same",
+            "result": "実行が始まり、auto-merge が付く",
+            "was": "起動に失敗し、何も付かない",
+            "tests": [
+              "record-enabled"
+            ]
+          },
+          {
+            "rowHead": "record",
+            "columnHead": "fork",
+            "result": "実行は始まるが、対象外として何もしない",
+            "was": "起動に失敗し、何もしない",
+            "tests": [
+              "fork-record-skipped"
+            ]
+          },
+          {
+            "rowHead": "other",
+            "columnHead": "same",
+            "result": "実行が始まり、付いていた auto-merge を外す",
+            "was": "起動に失敗し、付いた auto-merge が残る",
+            "tests": [
+              "non-record-disabled"
+            ]
+          },
+          {
+            "rowHead": "other",
+            "columnHead": "fork",
+            "result": "実行は始まるが、付いていた auto-merge も外さない",
+            "was": "起動に失敗し、何もしない",
+            "note": "外そうとしても権限が無く、実行が失敗する",
+            "tests": [
+              "fork-keeps-auto-merge"
+            ]
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "通常の PR のチェック欄",
+        "before": [],
+        "after": [
+          {
+            "text": "記録 PR でない PR のチェック欄にも「記録 PR の auto-merge の付け外し」が出る。必須チェックではないので、マージは止めない",
+            "message": "trigger-pr"
+          }
+        ],
+        "text": "管理者は、この項目が並んでいても気にせずマージしてよい。"
+      },
+      {
+        "label": "この修正がマージされるまでの間",
+        "before": [],
+        "after": [
+          {
+            "text": "PR を出すと、起動に失敗した実行と、成功した実行が 1 件ずつ並ぶ",
+            "message": "trigger-target"
+          }
+        ],
+        "text": "古いイベントは main にある定義で起動するので、この修正が main に入るまでは起動失敗も出続ける。マージ後は成功した実行だけになる見込みです。",
+        "primers": [
+          "pull-request-event"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "フォークから出た PR には、記録 PR の形でも auto-merge を付けない",
+        "tests": [
+          "fork-record-skipped",
+          "fork-keeps-auto-merge"
+        ]
+      },
+      {
+        "text": "人が付けた auto-merge は外さない"
+      },
+      {
+        "text": "auto-merge が待つ必須チェックの顔ぶれは変わらない"
+      },
+      {
+        "text": "main 以外へ向けた PR では起動しない"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": ".github/scripts/sync-record-auto-merge.sh",
+        "locator": "冒頭の振る舞いの説明",
+        "text": "人が付けた auto-merge・フォークから出た PR・既に有効な記録 PR には何もしない、という振る舞いは変えていない"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "pull-request-event",
+      "category": "github actions · イベント",
+      "label": "`pull_request` と `pull_request_target`",
+      "gist": "どちらも PR が開かれた・push されたときに[[ワークフロー|workflow]]を起こすイベント。違いは「どの版の定義で走るか」と「どんな権限の[[トークン|token]]を渡すか」。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`pull_request` は PR の[[マージコミット|merge-commit]]（PR の head を base に仮にマージした結果）のワークフロー定義とファイルで走る。PR の中で書き換えたワークフローやスクリプトが、そのままその PR の run に効く。同じリポジトリのブランチから出た PR には、ワークフローの `permissions` どおりの[[トークン|token]]が渡り、[[フォーク|fork]]から出た PR には読み取り専用のトークンしか渡らない。"
+        },
+        {
+          "kind": "text",
+          "text": "`pull_request_target` は PR の向け先（base、ここでは main）のワークフロー定義で走り、フォークの PR にも書き込み権限のトークンを渡す。PR の中でワークフローを書き換えても、その PR の run には効かない。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/workflows/record-auto-merge.yml",
+            "start": 26,
+            "end": 30,
+            "emphasis": [
+              {
+                "start": 27,
+                "end": 27
+              }
+            ],
+            "text": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    # 絞らないと、main 以外へ向けた記録形の PR にも auto-merge を有効にする\n    branches: [main]"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "`pull_request_target` で PR の head を checkout して走らせると、PR を出した人が書き込み権限のトークンを使える（[[pwn request|pwn-request]]）。変更前の定義が「PR の head を checkout しない」と書いていたのはこのため。"
+        },
+        {
+          "kind": "memo",
+          "text": "`types` と `branches` はどちらのイベントにも同じ意味で書ける。`branches` は PR の向け先のブランチに当てる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 26,
+            "end": 30
+          },
+          "text": "起動イベントを `pull_request` に替えた",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3"
+          ]
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 8,
+            "end": 10
+          },
+          "text": "PR のマージコミットの定義で走ることと、その結果を書いた Why",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "actions-policy",
+        "github-token",
+        "record-auto-merge"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "actions-policy",
+      "category": "github actions · 設定",
+      "label": "Actions ポリシーと `startup_failure`",
+      "gist": "リポジトリや組織が「どのワークフローを、どのイベントで走らせてよいか」を決める設定。許されないイベントで起きた run は、ジョブを 1 つも始めずに `startup_failure` で終わる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "GitHub は public リポジトリで `pull_request_target` を既定のポリシーで止めるようにした（2026-12-02 から強制）。止められた run は実行一覧に `startup_failure` として残り、エラー文は \"GitHub restricts `pull_request_target` on public repositories by default.\"。"
+        },
+        {
+          "kind": "spec",
+          "text": "GitHub の文書「Securely using pull_request_target」は、secrets が要らないなら `pull_request` を使うよう勧めている。"
+        },
+        {
+          "kind": "history",
+          "text": "#1579 でこのワークフローを入れた時点では `pull_request_target` を選んでいたが、記録 PR #1584 と通常 PR #1587 の run がどちらも `startup_failure` で、一度もジョブが始まらなかった。"
+        },
+        {
+          "kind": "rule",
+          "text": "ポリシーで `pull_request_target` を許可する案は採らない。書き込み権限の[[トークン|token]]で走るイベントを public リポジトリで開けたままにするため（人が却下）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 4,
+            "end": 7
+          },
+          "text": "既定ポリシーで止まる事実と、ポリシーで許可する案の Why not",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+            "f439d46997dc278005076b7a127242eb8690aa99",
+            "c9f66e20d6b08067a8beb5f63960706bb5facc2f"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "pull-request-event"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "github-token",
+      "category": "github actions · 権限",
+      "label": "`GITHUB_TOKEN` の権限",
+      "gist": "run ごとに GitHub が自動で発行する[[トークン|token]]。ワークフローの `permissions` で何をしてよいかを絞り、run が終わると失効する。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`permissions` はワークフロー全体とジョブごとに書け、ジョブの指定が優先される。このワークフローは全体を `contents: read` にし、sync ジョブだけ `contents: write`・`pull-requests: write` を与える。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/workflows/record-auto-merge.yml",
+            "start": 36,
+            "end": 46,
+            "text": "permissions:\n  contents: read\n\njobs:\n  sync:\n    name: 記録 PR の auto-merge の付け外し\n    runs-on: ubuntu-24.04\n    timeout-minutes: 5\n    permissions:\n      contents: write\n      pull-requests: write"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "`pull_request` では、[[フォーク|fork]]から出た PR の run に渡るトークンは `permissions` に何を書いても読み取り専用になる。auto-merge の有効化も解除も書き込みなので、フォークの run からはどちらも拒まれる。"
+        },
+        {
+          "kind": "memo",
+          "text": "このトークンで起こした操作（auto-merge によるマージ等）は、ほかのワークフローを起こさない。その影響は #1572 で扱う。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 12,
+            "end": 13
+          },
+          "text": "フォークの PR では読み取り専用で書き込めない、という Why",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+            "f439d46997dc278005076b7a127242eb8690aa99"
+          ]
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 44,
+            "end": 46
+          },
+          "text": "sync ジョブの権限（この PR では変えていない）"
+        }
+      ],
+      "seeAlso": [
+        "pull-request-event",
+        "cross-repository"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "auto-merge",
+      "category": "github · PR",
+      "label": "auto-merge",
+      "gist": "PR に「条件がそろったら自動でマージする」予約を付ける GitHub の機能。マージの要件（[[必須チェック|required-check]]等）を満たした時点で GitHub がマージする。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "付けるときにマージ方法（マージコミット・squash・rebase）を選ぶ。付けた主体（人か Bot か）は PR に記録され、GraphQL の `autoMergeRequest.enabledBy` で読める。"
+        },
+        {
+          "kind": "text",
+          "text": "auto-merge は[[ルールセット|ruleset]]の要件を飛ばさない。そのため、PR の中のスクリプトで判定を書き換えて auto-merge を付けられても、push できる人がもともと自分でマージできる範囲を越えない。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/sync-record-auto-merge.sh",
+            "start": 97,
+            "end": 107,
+            "emphasis": [
+              {
+                "start": 103,
+                "end": 103
+              }
+            ],
+            "text": "head_oid=\"$(jq -r '.data.repository.pullRequest.headRefOid' <<<\"$result\")\"\ngh api graphql \\\n  -f id=\"$pull_request_id\" \\\n  -f head=\"$head_oid\" \\\n  -f query='\n    mutation($id: ID!, $head: GitObjectID!) {\n      enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: MERGE, expectedHeadOid: $head}) {\n        pullRequest { number }\n      }\n    }' >/dev/null\necho \"記録 PR の auto-merge(マージコミット)を有効にした: $(record_pull_request_file_path \"$result\")\""
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "必須チェックが 1 つも無いと有効化が拒まれる。このジョブ自体は必須チェックにしない。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 8,
+            "end": 9
+          },
+          "text": "auto-merge を付けられても権限が広がらない理由",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3"
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 98,
+            "end": 106
+          },
+          "text": "マージコミット（`MERGE`）で auto-merge を有効にする呼び出し（この PR では変えていない）"
+        }
+      ],
+      "seeAlso": [
+        "record-auto-merge"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "cross-repository",
+      "category": "github · graphql",
+      "label": "`isCrossRepository`",
+      "gist": "GitHub の GraphQL で PR が持つ真偽値。PR の head が別のリポジトリ（[[フォーク|fork]]）にあると真になる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "スキーマ上は null を取らない真偽値なので、`= true` で比べれば足りる（`!= false` に緩める改変 M5 が判定表で落ちないのはこのため、と検証で判断した）。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/sync-record-auto-merge.sh",
+            "start": 46,
+            "end": 51,
+            "text": "# フォークから出た PR は除く。そのトークンは読み取り専用で(record-auto-merge.yml の冒頭)、除かないと記録形の\n# フォークの PR で有効化が拒まれ、このジョブが赤になる見込み。\nif [ \"$(jq -r '.data.repository.pullRequest.isCrossRepository' <<<\"$result\")\" = true ]; then\n  echo \"フォークから出た PR のため対象外\"\n  exit 0\nfi"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 46,
+            "end": 51
+          },
+          "text": "フォークから出た PR を対象外にする判定と、その Why",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+            "f439d46997dc278005076b7a127242eb8690aa99"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "github-token",
+        "verdict-table"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "record-auto-merge",
+      "category": "harness · CI",
+      "label": "記録 PR の auto-merge の付け外し",
+      "gist": "`harness-record` が出す記録 PR に auto-merge を付け、記録でない PR からは人以外が付けた auto-merge を外す仕組み。ワークフローは起こすだけで、判定はスクリプトにある。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "スクリプトは PR を 1 回問い合わせ、フォーク判定 → 記録 PR の形でなければ解除（人以外が付けたときだけ）→ 既に有効なら何もしない → 有効化、の順に決める。"
+        },
+        {
+          "kind": "rule",
+          "text": "判定はスクリプトの 1 か所に置き、ジョブの `if:` には分けない（`if:` は判定表で覆えないため）。"
+        },
+        {
+          "kind": "history",
+          "text": "変更前は main の定義で走らせ、PR の head を checkout しないことで安全を保つ前提だった。変更後は PR のマージコミットの定義で走り、push できる人の権限を越えないことを安全の根拠にする。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "lineRange": {
+            "start": 1,
+            "end": 13
+          },
+          "text": "冒頭の Why（起動イベント・却下案・フォーク）",
+          "shas": [
+            "f61eefca7eb2fb5fbd88f26f5156baf230b2baa3",
+            "f439d46997dc278005076b7a127242eb8690aa99",
+            "c9f66e20d6b08067a8beb5f63960706bb5facc2f"
+          ]
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "lineRange": {
+            "start": 3,
+            "end": 6
+          },
+          "text": "スクリプトの振る舞いの説明（この PR では変えていない）"
+        }
+      ],
+      "seeAlso": [
+        "pull-request-event",
+        "auto-merge",
+        "verdict-table"
+      ],
+      "tests": [
+        "record-enabled",
+        "non-record-disabled",
+        "fork-record-skipped",
+        "trigger-starts"
+      ],
+      "flows": [
+        "record-pr",
+        "normal-pr",
+        "fork-pr"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "verdict-table",
+      "category": "harness · 判定表",
+      "label": "判定表",
+      "gist": "`gh` を差し替え、問い合わせ結果を模した JSON を置いてスクリプトを走らせ、`<結果>/<問い合わせ回数>/<変更回数>` が期待どおりかを 1 行ずつ確かめる表。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "各ケースは、記録 PR の問い合わせ結果に jq 式を 1 つ当てて作る。今回のケースは「記録の形でなく Bot が付けた auto-merge がある」入力に `isCrossRepository = true` を重ねたもの。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+            "start": 218,
+            "end": 219,
+            "text": "report skipped/1/0 \"$(verdict \"$(not_record_with_auto_merge_by \"$workflow_actor\") | .isCrossRepository = true\")\" \\\n  'フォークから出た PR は、このワークフローが付けた auto-merge があっても外さない'"
+          }
+        },
+        {
+          "kind": "caution",
+          "text": "判定表はワークフローの `on:` を読まない。起動イベントの誤り（今回の `startup_failure`）はここでは再現できず、Actions の run 一覧で確かめる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "lineRange": {
+            "start": 218,
+            "end": 219
+          },
+          "text": "足したケース",
+          "shas": [
+            "61832052fa3ca682c69bbaf43658b6c5de863f62"
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "lineRange": {
+            "start": 272,
+            "end": 272
+          },
+          "text": "`rules-check` ジョブが判定表を走らせる"
+        }
+      ],
+      "seeAlso": [
+        "record-auto-merge",
+        "cross-repository"
+      ],
+      "tests": [
+        "fork-keeps-auto-merge",
+        "trigger-starts"
+      ],
+      "flows": [
+        "rules-check"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "workflow",
+      "label": "ワークフロー",
+      "text": "GitHub Actions で、どのイベントで何を走らせるかを書いた YAML ファイル。`.github/workflows/` に置く。"
+    },
+    {
+      "id": "token",
+      "label": "トークン",
+      "text": "run が GitHub を操作するときに使う合言葉。持つ権限（読み取りだけか、書き込みもできるか）が決まっている。"
+    },
+    {
+      "id": "merge-commit",
+      "label": "マージコミット",
+      "text": "ここでは、PR の head を向け先のブランチへ仮にマージした結果のコミット。`pull_request` の run はこの中身で走る。"
+    },
+    {
+      "id": "fork",
+      "label": "フォーク",
+      "text": "他人のリポジトリを自分のアカウントに複製したもの。そこから元のリポジトリへ PR を出せるが、元のリポジトリへの書き込み権限は持たない。"
+    },
+    {
+      "id": "pwn-request",
+      "label": "pwn request",
+      "text": "書き込み権限のトークンで走るワークフローが PR のコードを実行してしまい、PR を出した人にそのトークンを使われる攻撃。"
+    },
+    {
+      "id": "required-check",
+      "label": "必須チェック",
+      "text": "マージの前に成功していなければならないと指定された CI のジョブ。このリポジトリでは 2 つ。"
+    },
+    {
+      "id": "ruleset",
+      "label": "ルールセット",
+      "text": "ブランチへのマージや push に課す条件（必須チェック等）をまとめた GitHub の設定。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "why-startup-failure",
+      "kind": "choice",
+      "title": "起動に失敗した理由",
+      "prompt": "変更前、記録 PR を出しても auto-merge が付かなかった直接の理由はどれですか。",
+      "options": [
+        "public リポジトリでは `pull_request_target` が既定のポリシーで止められ、run が `startup_failure` になったから",
+        "sync ジョブの `permissions` が足りず、有効化が拒まれたから",
+        "判定表が落ちて必須チェックがそろわなかったから",
+        "記録 PR の形の判定が記録ファイルを見落としていたから"
+      ],
+      "answer": 1,
+      "why": "run 48571686662（#1584）と 48677926197（#1587）はどちらもジョブが 1 つも始まらない `startup_failure` だった。ジョブの権限はこの PR でも変えていない。",
+      "go": [
+        {
+          "kind": "stepChange",
+          "flow": "record-pr",
+          "stepChange": 2
+        }
+      ]
+    },
+    {
+      "id": "fork-token",
+      "kind": "yesno",
+      "title": "フォークの PR のトークン",
+      "prompt": "変更後、フォークから出た PR の run には書き込み権限のトークンが渡る。",
+      "holds": false,
+      "why": "`pull_request` はフォークの PR に読み取り専用の `GITHUB_TOKEN` しか渡さない。そのため auto-merge の有効化も解除も拒まれ、スクリプトはフォーク判定で先に対象外として終える。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "fork-pr"
+        },
+        {
+          "kind": "file",
+          "path": ".github/workflows/record-auto-merge.yml"
+        }
+      ]
+    },
+    {
+      "id": "before-merge-runs",
+      "kind": "yesno",
+      "title": "マージ前の実行一覧",
+      "prompt": "この PR が main にマージされるまでは、PR を出すと `startup_failure` の run も 1 件並ぶ。",
+      "holds": true,
+      "why": "`pull_request_target` は向け先（main）の定義で走るので、main がまだ古い定義のうちは止められた run が出続ける。この PR の head `6183205` でも、`pull_request`/`success` と `pull_request_target`/`startup_failure` の 2 件が並んだ。",
+      "go": [
+        {
+          "kind": "callEdge",
+          "id": "target-to-job"
+        }
+      ]
+    },
+    {
+      "id": "script-order",
+      "kind": "order",
+      "title": "付け外しの判定の順",
+      "prompt": "付け外しのスクリプトが PR を判定する順に並べてください。",
+      "items": [
+        "PR の形と auto-merge を問い合わせる",
+        "フォークから出た PR なら対象外で終える",
+        "記録 PR の形でなければ、人以外が付けた auto-merge を外す",
+        "記録 PR の形で auto-merge がまだ無ければ、有効にする"
+      ],
+      "why": "フォーク判定が解除の枝より前にあるので、フォークの PR では読み取り専用トークンで解除を試みずに済む。この位置を守るのが今回足したケース。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "sync-script"
+        },
+        {
+          "kind": "flow",
+          "id": "normal-pr"
+        }
+      ]
+    },
+    {
+      "id": "m7-case",
+      "kind": "choice",
+      "title": "足したケースが守るもの",
+      "prompt": "判定表に足した「フォークから出た PR は、このワークフローが付けた auto-merge があっても外さない」が落ちるのは、スクリプトをどう変えたときですか。",
+      "options": [
+        "フォーク判定を、記録 PR の形でない PR の解除の枝より後ろへ移したとき",
+        "問い合わせの再試行回数を 3 回から 2 回に減らしたとき",
+        "有効化のマージ方法を `MERGE` から `SQUASH` に変えたとき",
+        "記録ファイルのパスの判定を緩めたとき"
+      ],
+      "answer": 1,
+      "why": "test-reviewer のミューテーション M7。足す前は 20 件すべて ok だったが、足した後は新ケースだけが `NG expected=skipped/1/0 got=disabled/1/1` で落ちることを実測した。",
+      "go": [
+        {
+          "kind": "module",
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh"
+        },
+        {
+          "kind": "stepChange",
+          "flow": "rules-check",
+          "stepChange": 3
+        }
+      ]
+    }
+  ]
+}
