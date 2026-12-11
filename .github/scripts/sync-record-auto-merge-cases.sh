@@ -215,5 +215,7 @@ report skipped/1/0 "$(verdict "$(auto_merge_enabled_by "$person_actor") | .autoM
   '人が別のマージ方法で付けた auto-merge がある記録 PR には、有効化を重ねない'
 report disabled/1/1 "$(verdict "$(not_record_with_auto_merge_by '{ __typename: "Mannequin", login: "imported-user" }')")" \
   '人(User)以外の主体が付けた auto-merge は、Bot でなくても記録 PR の形でない PR からは外す'
+report skipped/1/0 "$(verdict "$(not_record_with_auto_merge_by "$workflow_actor") | .isCrossRepository = true")" \
+  'フォークから出た PR は、このワークフローが付けた auto-merge があっても外さない'
 
 exit "$cases_failed"
