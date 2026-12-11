@@ -10,6 +10,8 @@
 # ブランチ `trunk` に既存の部品を置き、そこから分けた `topic` でケースの操作をしてから、`topic` で
 # 検出器を走らせる。リポジトリには `diff.renames=false` を設定する。検出器が `-M` を渡し忘れると、
 # 移動が消したものと足したものに分かれ、移しただけの部品を足したと読む。
+# `diff.renameLimit` は `config:` を置いたケースだけ 1 にする。検出器が `-l0` を渡し忘れると、中身を
+# 変えた移動が 2 つ以上あるときに組まれず、移しただけの部品を足したと読む。
 #
 # 表は `期待|ケース名|base|操作|出力に含む綴り` の 1 行 1 ケース。base は検出器に渡す引数で、`-` なら
 # 引数を省く。操作は空白区切りで、上から順に行う（`-` なら何もしない）。
@@ -25,6 +27,7 @@
 # | `trunk-rm:<パス>` | 分岐の後で、`trunk` 側から消してコミットする |
 # | `orphan:<名前>` | 履歴を共有しないブランチを作る |
 # | `origin-main` | `refs/remotes/origin/main` を `trunk` に向ける |
+# | `config:<キー>=<値>` | 一時リポジトリの git の設定を足す |
 #
 # 中身の綴りは `render_body` が持つ。期待は次のとおり。
 #
@@ -193,6 +196,7 @@ apply_operation() {
     trunk-rm) remove_on_trunk "$arg" ;;
     orphan) create_orphan "$arg" ;;
     origin-main) git_in update-ref refs/remotes/origin/main trunk ;;
+    config) git_in config "${arg%%=*}" "${arg#*=}" ;;
     *) echo "判定表: 知らない操作 $1" >&2; return 1 ;;
   esac
 }
@@ -295,6 +299,7 @@ contains|検査できないときは、理由（共通の祖先）と直し方�
 contains|違反の行に、コンポーネントのパスと直し方（@story-none）が出る|trunk|put:src/components/new-pane/index.tsx=plain commit|src/components/new-pane;@story-none
 missing|components の中の index.ts を index.tsx に変えると、足したと読む|trunk|mv:src/components/old-util/index.ts=src/components/old-util/index.tsx commit|
 missing|`@story-none-foo` のような綴りは印と読まない|trunk|put:src/components/new-pane/index.tsx=none-foo commit|
+pass|diff.renameLimit=1 でも、ストーリーの無い既存のコンポーネント 2 つを移して 1 行ずつ足せば、移動と読んで通す|trunk|config:diff.renameLimit=1 mv:src/components/old-bare=src/features/editor/components/old-bare addline:src/features/editor/components/old-bare/index.tsx mv:src/features/editor/components/old-pane=src/components/old-pane addline:src/components/old-pane/index.tsx commit|
 CASES
 )"
 

@@ -47,7 +47,7 @@
 | `lib/test-rules-scan.sh` | `pre-push-test-rules.sh` / `harness/githooks/pre-push` | 指定ルート配下の全 `*.test.ts(x)` を検査（違反時 exit 1） |
 | `lib/lint-suppressions.py` | `block-lint-suppress.sh` / `.github/scripts/check-added-lint-suppressions.sh` | 未許可の lint 抑制コメント行を報告（例外判定を共有） |
 | `lib/import-rule-violations.py` | `pre-push-import-rules.sh` / `harness/githooks/pre-push` / `frontend.yml` | import 規約の違反を報告（種別は docstring 参照） |
-| `lib/ts_sources.py` | `import-rule-violations.py` / `story-title-violations.py` / `named-path-violations.py` / `added-component-story-violations.py` / `missing-doc-comments.py` | `src/` 走査・報告形式・CLI 引数・`feature_of()`（Python import 名のためアンダースコア区切り） |
+| `lib/ts_sources.py` | `src/` を見る Python の検出器ほか（読む側と読むものは docstring 参照） | `src/` 走査・報告形式・CLI 引数・`feature_of()`（Python import 名のためアンダースコア区切り） |
 | `lib/named-path-violations.py` | `pre-push-named-paths.sh` / `harness/githooks/pre-push` / `frontend.yml` | `.ts` / `.tsx` コメントと `.md` 全文の実在しないパス参照を報告（種別は docstring 参照） |
 | `lib/story-title-violations.py` | `pre-push-story-titles.sh` / `harness/githooks/pre-push` / `frontend.yml` | story の `title` 違反を報告（種別は docstring 参照） |
 | `lib/added-component-story-violations.py` | `pre-push-added-component-stories.sh` / `harness/githooks/pre-push` / `frontend.yml` | base から足した部品のストーリーと印の違反を報告（種別は docstring 参照） |
@@ -186,7 +186,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 - **`pre-push-typecheck.sh` / `pre-push-lint.sh`**: `node_modules` 未導入時はスキップする
 - **`lib/import-rule-violations.py`**: feature 間 deep import・循環参照・モジュール内部 deep import を検査（判定根拠は docstring 参照）。エスケープハッチは置かない
 - **`lib/story-title-violations.py`**: 葉（表示名）は検査外とし、エスケープハッチは置かない。`title` は story id でもあるためフォルダ移動時は VRT ベースラインと `iframe.html?id=` への影響を計画へ織り込む
-- **`lib/added-component-story-violations.py` / `pre-push-added-component-stories.sh`**: base から足した部品（`components` の下の `index.tsx`）にストーリーを置かないときは、部品の doc（`/** */`）に `@story-none <理由>` か `@story-shown-in <src/ から書いたストーリーのパス>` を書く（例: `@story-shown-in src/components/<親>/index.stories.tsx`）。ストーリーと印はコミット済みの HEAD で読む。移動元が部品の移動はフォルダ名を変えても移しただけと読み、components の外から移したものと `index.ts` を `index.tsx` に変えたものは足したと読む。部品を消して似た中身の別名で足す置き換えは移動と組まれて取りこぼす。base と HEAD の共通の祖先が無ければ層 2・層 3 とも止まり、直し方（`git fetch`）は検出器が出す
+- **`lib/added-component-story-violations.py` / `pre-push-added-component-stories.sh`**: エスケープハッチは足したコンポーネントの doc に書く印（`@story-none` / `@story-shown-in`）。印の書き方と判定根拠（読む木・移動の扱い・取りこぼし）は docstring 参照
 
 ### `named-path-violations.py`
 

@@ -45,7 +45,7 @@ import re
 import sys
 from pathlib import Path
 
-from ts_sources import COMPONENTS_DIR, STORY_MARKER, feature_of, report_violations, run, source_files
+from ts_sources import COMPONENTS_DIR, feature_of, folder_of, is_story, report_violations, run, source_files
 
 # 既定 export のメタが持つ `title: "..."`。テンプレートリテラル・定数参照は拾わない
 # （取れないものを黙って通すと、この検査を外す抜け道になる）。
@@ -93,7 +93,7 @@ def scan(root: Path) -> int:
     @param root 走査を始めるフォルダ
     @returns 違反があれば 1、無ければ 0
     """
-    paths = [path for path in source_files(root) if STORY_MARKER in path.rsplit("/", 1)[-1]]
+    paths = [path for path in source_files(root) if is_story(path)]
     mismatched: list[str] = []
     unreadable: list[str] = []
 
@@ -105,7 +105,7 @@ def scan(root: Path) -> int:
             continue
         title = titles[0].split("/")
         # 葉（最後のセグメント）は表示名なので比べない。
-        tree = tree_segments(path.rsplit("/", 1)[0])
+        tree = tree_segments(folder_of(path))
         if title[:-1] != tree:
             expected = "/".join(tree + ["<表示名>"])
             mismatched.append(f"{path}: {'/'.join(title)}（フォルダからの導出は {expected}）")

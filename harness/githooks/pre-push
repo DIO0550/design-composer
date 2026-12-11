@@ -56,7 +56,7 @@ run_check "Issue の作業の種類の判定表" bash .claude/hooks/lib/issue-fl
 
 # base との差分で判定する検査。CI (frontend.yml の lint-suppress / rules-check ジョブ) と同じ判定を、
 # push の前にも通す。どれも引数を省くと origin/main を base に比べる。check-added-* をここへ下ろした
-# 経緯は .claude/skills/harness-growth/SKILL.md「3. フックにする」。
+# 経緯は harness/records/pr-533.md。
 run_check "追加された lint 抑制" bash .github/scripts/check-added-lint-suppressions.sh
 run_check "追加されたテストヘルパーの重複" bash .github/scripts/check-added-test-helper-duplication.sh
 run_check "追加されたコンポーネントのストーリー" python3 .claude/hooks/lib/added-component-story-violations.py
