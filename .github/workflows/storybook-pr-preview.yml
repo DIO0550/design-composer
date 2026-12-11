@@ -32,8 +32,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
-      # 記録 PR(形は .github/scripts/lib/record-pull-request.sh)には置かず、置いたものを消す。理由はスクリプトの冒頭
-      - name: Decide gh-pages treatment
+      # 置くか消すかの判定と理由は .github/scripts/select-pr-pages-treatment.sh の冒頭
+      - name: Decide Storybook gh-pages treatment
         id: pages
         env:
           GH_TOKEN: ${{ github.token }}

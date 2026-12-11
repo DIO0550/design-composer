@@ -58,7 +58,7 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ�
 | `change-map.json` | 変更の地図 | Actions が push のたびに配置 |
 | `explain.json` | 解説 | セッションが `put-explain` で配置 |
 
-- URL は `https://dio0550.github.io/design-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない。記録 PR（形は `.github/scripts/lib/record-pull-request.sh`）には固定コメントを出さないので、解説の URL も載らない
+- URL は `https://dio0550.github.io/design-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない（載らない PR は `.github/workflows/pr-explain.yml` の冒頭）
 - **解説は PR ブランチにも main にもコミットしない**（main に溜まり Files changed にも混ざるため）
 - #1394 のマージ以降に閉じた PR は、マージ・クローズ後もフォルダを消さず同じ URL で閲覧できる
 - 解説ページの一覧は `https://dio0550.github.io/design-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が `PR Explain` 完了時と main への push 時に自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される

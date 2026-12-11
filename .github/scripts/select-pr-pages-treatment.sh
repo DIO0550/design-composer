@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # PR の Storybook プレビューと VRT レポートを gh-pages に置く(`publish`)か、置いたものを消す(`remove`)かを
-# 1 語で標準出力に出す。閉じた PR と記録 PR(形の定義は `lib/record-pull-request.sh`)は `remove`、
-# それ以外は `publish`。
+# 1 語で標準出力に出す。`closed` イベントでは PR の状態を問い合わせずに `remove`、それ以外のイベントでは
+# 記録 PR(形の定義は `lib/record-pull-request.sh`)なら `remove`、そうでなければ `publish`。
+# 対象は Storybook プレビュー(`pr-preview/pr-N`)と VRT レポート(`visual-regression/pr-N`)だけで、PR 解説ページ(`pr-explain/pr-N`)は扱わない。
 #
 # 使い方:
 #   PR_ACTION=<イベント種別> GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> \
@@ -13,18 +14,18 @@
 #   GITHUB_REPOSITORY     問い合わせる PR のリポジトリ(`<owner>/<repo>`)。`closed` 以外で必須
 #   PR_NUMBER             対象の PR の番号。`closed` 以外で必須
 #   PR_PAGES_RETRY_WAIT   問い合わせを再試行する前の待ちの単位(秒。既定 5)。判定表が待ちを 0 にするための差し替え口
-#   PR_PAGES_FILES_WAIT   変更ファイルが未反映のとき問い合わせ直す前の待ちの単位(秒。既定 10)。同上
+#   PR_PAGES_FILES_WAIT   問い合わせ結果が変更ファイルを持たないとき問い合わせ直す前の待ちの単位(秒。既定 10)。同上
 #
 # 終了コード:
 #   0       `publish` か `remove` を出した
 #   0 以外  PR_ACTION・GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した /
-#           問い合わせ直しを尽くしても変更ファイルが揃わない。何も出さない
+#           問い合わせ直しを尽くしても問い合わせ結果が変更ファイルを持たない。何も出さない
 #
 # **記録 PR を closed の後片付けに任せない。** 記録 PR は `record-auto-merge.yml` が GITHUB_TOKEN で
-# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み
-# (GITHUB_TOKEN が起こしたイベントはワークフローを起こさない)。開いている間に置かず、置いたものを消す。
+# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み(理由は
+# `.github/workflows/record-auto-merge.yml` の冒頭)。開いている間に置かず、置いたものを消す。
 #
-# **変更ファイルが未反映のままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に
+# **問い合わせ結果が変更ファイルを持たないままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に
 # 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。
 #
 # 振る舞いは判定表 `select-pr-pages-treatment-cases.sh` が固定する。
@@ -59,7 +60,7 @@ fetch_pull_request_files() {
       }'
 }
 
-# 問い合わせ結果に変更ファイルが揃っているか。`pullRequest` が null・`files` が無い・0 件なら揃っていない。
+# 問い合わせ結果が変更ファイルを持つか。`pullRequest` が null・`files` が無い・0 件なら持たない。
 # 記録 PR の形かどうかは見ない(形の判定は `is_record_pull_request` だけが持つ)。
 #
 # $1 問い合わせ結果の JSON
@@ -67,14 +68,14 @@ has_pull_request_files() {
   [ "$(jq -r '(.data.repository.pullRequest.files.totalCount // 0) > 0' <<<"$1")" = true ]
 }
 
-# 変更ファイルが揃うまで、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。
+# 変更ファイルを持つまで(`has_pull_request_files`)、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。
 #
 # $1 最初の問い合わせ結果の JSON
-refetch_until_files_reflected() {
+refetch_until_has_files() {
   local result="$1" attempt
   for attempt in 1 2 3; do
     has_pull_request_files "$result" && break
-    printf '変更ファイルがまだ反映されていない(%s 回目)。待って問い合わせ直す\n' "$attempt" >&2
+    printf '問い合わせ結果がまだ変更ファイルを持たない(%s 回目)。反映を待って問い合わせ直す\n' "$attempt" >&2
     sleep $((attempt * ${PR_PAGES_FILES_WAIT:-10}))
     result="$(fetch_pull_request_files)" || return 1
   done
@@ -82,9 +83,9 @@ refetch_until_files_reflected() {
 }
 
 result="$(fetch_pull_request_files)"
-result="$(refetch_until_files_reflected "$result")"
+result="$(refetch_until_has_files "$result")"
 if ! has_pull_request_files "$result"; then
-  echo "問い合わせ直しを尽くしても PR #${PR_NUMBER} の変更ファイルが揃わない。置くとも消すとも決めずに止める" >&2
+  echo "問い合わせ直しを尽くしても PR #${PR_NUMBER} の問い合わせ結果が変更ファイルを持たない。置くとも消すとも決めずに止める" >&2
   exit 1
 fi
 

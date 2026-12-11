@@ -271,7 +271,7 @@ jobs:
       - name: 記録 PR の auto-merge の付け外しの判定表
         run: bash .github/scripts/sync-record-auto-merge-cases.sh
 
-      - name: PR の gh-pages の置き方の判定表
+      - name: Storybook プレビューと VRT レポートの置き方の判定表
         run: bash .github/scripts/select-pr-pages-treatment-cases.sh
 
       - name: sticky コメントの投稿・差し替えの判定表

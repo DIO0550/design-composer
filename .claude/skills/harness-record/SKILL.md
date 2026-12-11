@@ -105,7 +105,7 @@ ls "${TMPDIR:-/tmp}"/design-composer-firings-*.log
 - PR 本文には記録した分類の一覧を書く
 - **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）
 - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする
-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外・下の自動マージ・Storybook プレビューと VRT レポートを gh-pages に置かないこと（`.github/scripts/select-pr-pages-treatment.sh`）は、いずれも記録 PR の形の判定に従う（定義は `.github/scripts/lib/record-pull-request.sh`）。2 ファイル以上必要になった場合は、その判定を直す
+- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは記録 PR の形の判定に従う（定義と、判定に従うものの一覧は `.github/scripts/lib/record-pull-request.sh` の冒頭）。2 ファイル以上必要になった場合は、その判定を直す
 - **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブのコメント）が揃った時点で main へ入る。人のマージは待たない。止まるのは必須チェックが赤のときだけで、それ以外のチェックが赤でもマージされる。必須チェックが赤なら原因を直して push する
 - 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが人の付けたもの以外の auto-merge を外す。外れるまでに新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない。ただし、このジョブ（`記録 PR の auto-merge の付け外し`）が赤のときは auto-merge が残っている可能性があるので、人が外す
 
