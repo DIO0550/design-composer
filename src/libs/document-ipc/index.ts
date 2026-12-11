@@ -103,6 +103,12 @@ export type DocumentCommand =
 const DocumentChangedEvent = "document-changed";
 
 /**
+ * `document-changed` で届く値の形（Rust 側の `DocumentChanged` と対）。パスはまだ
+ * `FilePath` として読んでいない綴りのまま。
+ */
+type DocumentChangedPayload = Readonly<{ path: string; content: string }>;
+
+/**
  * ドキュメントの永続化 I/O と、その I/O に渡すパスの綴りを寄せる口。IPC を渡るのは常に
  * 生の JSON 文字列で、パース・検証・マイグレーションは呼び出し側（`DocumentJson`）の担当。
  */
@@ -161,6 +167,22 @@ function toDocumentIpcError(reason: unknown): DocumentIpcError {
 }
 
 /**
+ * 監視から届いた値が、パスと中身をどちらも文字列で持つか。
+ *
+ * @param payload 監視イベントで届いた値
+ * @returns `path` と `content` がどちらも文字列なら true
+ */
+function isDocumentChangedPayload(
+  payload: unknown,
+): payload is DocumentChangedPayload {
+  if (!ObjectEx.isObject(payload)) {
+    return false;
+  }
+  const { path, content } = payload;
+  return typeof path === "string" && typeof content === "string";
+}
+
+/**
  * 監視から届いた値を、パスと中身を持つ通知として読む。
  *
  * @param payload 監視イベントで届いた値
@@ -168,13 +190,10 @@ function toDocumentIpcError(reason: unknown): DocumentIpcError {
  *   ときは `none`
  */
 function toDocumentChanged(payload: unknown): Option<DocumentChanged> {
-  if (!ObjectEx.isObject(payload)) {
+  if (!isDocumentChangedPayload(payload)) {
     return Option.none;
   }
   const { path, content } = payload;
-  if (typeof path !== "string" || typeof content !== "string") {
-    return Option.none;
-  }
   return Option.map(FilePath.create(path), (filePath) => ({
     path: filePath,
     content,

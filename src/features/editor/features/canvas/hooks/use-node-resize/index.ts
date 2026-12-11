@@ -200,10 +200,14 @@ export function useNodeResize(
           params.view,
         ),
     );
-    // 名前を付けた変数にすると narrowing が効かないので、条件はここへ直に書く
-    if (!Option.isSome(bounds) || !Option.isSome(rotated)) {
+    if (!Option.isSome(bounds)) {
       return false;
     }
+
+    if (!Option.isSome(rotated)) {
+      return false;
+    }
+
     const grabbed = NodeResize.grabAt(
       params.resizable,
       rotated.value,
@@ -212,6 +216,7 @@ export function useNodeResize(
     if (!Option.isSome(grabbed)) {
       return false;
     }
+
     continuitySequence.restart();
     dispatch({
       type: "grab",

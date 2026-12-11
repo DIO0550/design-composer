@@ -275,15 +275,9 @@ Issue: #<番号>
 
 「実行されるコード」は `src/` `src-tauri/` `.claude/hooks/` `.github/scripts/` `harness/githooks/` と `harness/records/*.sh` を指す。設定ファイル（`.storybook/` `vite.config.ts` `.github/workflows/`）は、壊したときに落ちるのが vitest や判定表ではなくビルド・CI そのものになるため対象外とする。
 
-パスと語は次のコマンドで抽出する。コミット前の新規ファイルも含め、語は大文字・小文字を区別しない（`dangerouslySetInnerHTML` も `innerHTML` として拾う）。件数が 0 ならその語の条件には当たらない。
+パスと語の当てはめは `bash .github/scripts/select-reviewers.sh` で行う（範囲と失敗時の振る舞いは冒頭の doc を参照）。`第 1 段:` の行が初回に並列起動するエージェント、`第 2 段:` の行が `test-reviewer` の要否（`無し` なら対象外）で、第 2 段は第 1 段が収束してから走らせ直した出力で読む。上の表または「実行されるコード」の段落を変えるときは、`reviewer_conditions` / `executed_code_paths` も直す（食い違うと `select-reviewers-cases.sh` が落ちる）。
 
-```bash
-base=$(git merge-base origin/main HEAD)
-{ git diff --name-only "$base"; git ls-files --others --exclude-standard; } | sort -u
-diff_text() { git diff "$base"; git ls-files --others --exclude-standard -z | xargs -0 cat; }
-diff_text | grep -ciE 'innerhtml|url\('              # security-reviewer の語
-diff_text | grep -ciE 'UI 案|Design Composer\.html'   # ui-reviewer の語
-```
+周回の扱いと、その背景は次のとおり。
 
 - **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る
 - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う

@@ -48,6 +48,22 @@ test("子ノードは階層のまま読み込まれる", () => {
   });
 });
 
+test.each([
+  ["数値", 120],
+  ["真偽値", false],
+] as const)("%sの prop 値は JSON からそのまま読める", (_kind, value) => {
+  const node = Result.unwrap(
+    Node.fromJson(
+      Json.create(
+        { name: "box", type: "Box", props: { width: value } },
+        "node",
+      ),
+    ),
+  );
+
+  expect(node).toEqual({ name: "box", type: "Box", props: { width: value } });
+});
+
 test("プリミティブノードは name・type・props・children の順で書き出される", () => {
   const written = Node.toJson({
     name: "box",

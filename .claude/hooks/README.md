@@ -58,7 +58,7 @@
 | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |
 | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
 | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |
-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 28 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 30 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
 | `lib/cases-fixtures.sh` | 判定表 10 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
 | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |
 | `lib/*-cases.sh`（18 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
@@ -94,9 +94,9 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、実際の投稿は検査しない） |
 | `block-git-add-all.sh` | **無し**（ステージ手段はコミットに残らない） |
 | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |
-| `block-protected-branch-edit.sh` | **無し**（ブランチ保護未設定） |
+| `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。このフックは編集ツールだけを止め、ローカルの main へのコミットはフックが発火していても止めない。GitHub 側は main のルールセットに必須チェックがあり（一覧は `frontend.yml` の `check` ジョブのコメント）、push 時の GitHub 側の拒否は未確認） |
 
-仮引数の上限は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこの検査を実行しない。
+仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。
 
 各フックが発火する環境でも残る主な穴:
 
@@ -126,7 +126,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 
 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。
 
-- **層 1・層 2 の両方に置く（計 33 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
+- **層 1・層 2 の両方に置く（計 36 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
 - **層 1（CI）のみに置く（計 3 本）**:
   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する
   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する
@@ -204,6 +204,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 ### `biome-plugins/` の GritQL プラグイン
 
 - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
+- **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ
 - **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ
 
 ## 動作確認
@@ -212,7 +213,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 
 ### 判定表・全体検査（推奨）
 
-まず `pre-push` で層 2 対象の全 45 本（判定表 33 本を含む）を一括確認する。
+まず `pre-push` で層 2 対象の全 48 本（判定表 36 本を含む）を一括確認する。
 
 ```bash
 PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo "exit=$?"
@@ -283,7 +284,7 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts
 
 | スキル | 内容 | フックとの関わり |
 | --- | --- | --- |
-| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `track-verification-agent-activity.sh` |
+| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `track-verification-agent-activity.sh` / `select-reviewers-cases.sh`（`select-reviewers.sh` の判定表） |
 | `.claude/skills/commit/` | コミットメッセージと分割 | `block-git-add-all.sh` / `block-commit-md-heading.sh` |
 | `.claude/skills/pull-request/` | PR 作成と本文テンプレート | — |
 | `.claude/skills/harness-record/` | マージ後の評価記録 | `post-merge-review.sh`（入口）/ `record-firings.sh`（発火ログ） |

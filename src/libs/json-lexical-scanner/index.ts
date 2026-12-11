@@ -220,12 +220,23 @@ function scanString(text: string, position: number): StringScanOutcome {
  */
 function scanNumber(text: string, position: number): ScanOutcome {
   const match = NumberPattern.exec(text.slice(position));
-  if (match === null || match[0].length === 0) {
+  if (match === null) {
     return fail(position, [
       { kind: "syntax-error", message: "invalid number", position },
     ]);
   }
+
   return ok(position + match[0].length);
+}
+
+/**
+ * その文字から JSON の数値が始まりうるか。
+ *
+ * @param ch 見る 1 文字
+ * @returns `-` か数字なら `true`
+ */
+function isNumberStart(ch: string): boolean {
+  return ch === "-" || StringEx.isDigit(ch);
 }
 
 /**
@@ -399,7 +410,7 @@ function scanValue(text: string, position: number): ScanOutcome {
       ? ok(result.position, result.errors)
       : fail(result.position, result.errors);
   }
-  if (ch === "-" || StringEx.isDigit(ch)) {
+  if (isNumberStart(ch)) {
     return scanNumber(text, pos);
   }
 

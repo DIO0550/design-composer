@@ -165,3 +165,7 @@ vitest-report.json
 
 # 検査スクリプト(.claude/hooks/lib/)が共有モジュールを import したときの中間ファイル
 __pycache__/
+
+# Claude Code のプラグインがセッションごとに書き出す会話ログ(プロンプトの全文を含む)
+# sessions/ に絞らないのは、プラグインの旧版(v1.x)が書く approved-commands/・session-logs/ も同じディレクトリに置かれ、移行後も消されずに残るため
+.claude/plugin-workspace/

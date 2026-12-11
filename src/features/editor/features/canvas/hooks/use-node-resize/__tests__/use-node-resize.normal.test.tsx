@@ -321,3 +321,79 @@ test("離して掴み直すと、そこからまた別のまとまりとして�
     EditContinuities.Separate,
   ]);
 });
+
+/**
+ * 2 軸とも固定した `panel` を `rotation` 度回したドキュメントと、それを選んだ選択。
+ *
+ * @param rotation `panel` の向き（度）
+ * @returns `panel` を選んだ選択
+ */
+function rotatedPanelSelection(rotation: number): DocumentSelection {
+  const designDocument = DesignDocument.create({
+    artboards: [
+      {
+        name: "home",
+        width: 360,
+        height: 240,
+        children: [
+          {
+            name: "panel",
+            type: "Box",
+            props: {
+              widthMode: "fixed",
+              width: 200,
+              heightMode: "fixed",
+              height: 100,
+              rotation,
+            },
+            children: [],
+          },
+        ],
+      },
+    ],
+  });
+  return DocumentSelection.fromNames(designDocument, ["panel"]);
+}
+
+/**
+ * 名前の属性を HTML の要素でないもの（svg）に持たせた器。svg はレイアウトの大きさ
+ * （`offsetWidth` / `offsetHeight`）を持たないので、回っていると回る前の大きさが測れない。
+ */
+function SvgNodeResizeHarness({
+  selection,
+}: Readonly<{ selection: DocumentSelection }>) {
+  const [grabbedText, setGrabbedText] = useState("押していない");
+  const nodeResize = useNodeResize({
+    resizable: NodeResize.resizable(selection),
+    selection,
+    view: CanvasView.create(),
+    onResize: vi.fn(),
+  });
+
+  return (
+    <div
+      onPointerDown={(event) =>
+        setGrabbedText(nodeResize.grabAt(event) ? "掴んだ" : "掴んでいない")
+      }
+    >
+      <svg data-name="panel" data-testid="panel" aria-hidden="true" />
+      <p data-testid="grabbed">{grabbedText}</p>
+    </div>
+  );
+}
+
+test("回る前の大きさを測れない要素でも、回っていなければ辺を押すとハンドルを掴む", () => {
+  render(<SvgNodeResizeHarness selection={rotatedPanelSelection(0)} />);
+
+  pressPointer(panel(), { x: 298, y: 100 });
+
+  expect(grabbed()).toBe("掴んだ");
+});
+
+test("回っていて回る前の大きさを測れないときは、辺を押してもハンドルは掴まない", () => {
+  render(<SvgNodeResizeHarness selection={rotatedPanelSelection(30)} />);
+
+  pressPointer(panel(), { x: 298, y: 100 });
+
+  expect(grabbed()).toBe("掴んでいない");
+});

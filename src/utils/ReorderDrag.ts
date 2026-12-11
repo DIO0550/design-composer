@@ -100,9 +100,14 @@ export const ReorderDrag = {
    * @returns その行が落ちる先ならどちら側か。落ちる先でなければ `none`
    */
   dropSideAt(drag: ReorderDrag, index: number): Option<DropSide> {
-    if (drag.kind !== "dragging" || drag.toIndex !== index) {
+    if (drag.kind !== "dragging") {
       return Option.none;
     }
+
+    if (drag.toIndex !== index) {
+      return Option.none;
+    }
+
     return Option.some(drag.toIndex < drag.fromIndex ? "before" : "after");
   },
 } as const;

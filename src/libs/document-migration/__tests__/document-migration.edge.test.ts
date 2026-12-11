@@ -72,3 +72,7 @@ test("formatVersion が major.minor 形式でない入力はそのまま通る",
 test("オブジェクトでない入力はそのまま通る", () => {
   expect(DocumentMigration.toCurrent([])).toEqual(Result.ok([]));
 });
+
+test("null はマイグレーションでそのまま通る", () => {
+  expect(DocumentMigration.toCurrent(null)).toEqual(Result.ok(null));
+});

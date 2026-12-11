@@ -59,3 +59,19 @@ test("複数選択の件数は選ばれている名前の数になる", () => {
 
   expect(SelectionState.count(selection)).toBe(3);
 });
+
+test("複数選択のときは選ばれている件数を取り出せる", () => {
+  const selection = SelectionState.create([
+    "home-login",
+    "settings-login",
+    "about-login",
+  ]);
+
+  expect(SelectionState.multipleCount(selection)).toEqual(Option.some(3));
+});
+
+test("単一選択のときは複数選択の件数を取り出せない", () => {
+  const selection = SelectionState.create(["home-title"]);
+
+  expect(Option.isSome(SelectionState.multipleCount(selection))).toBe(false);
+});

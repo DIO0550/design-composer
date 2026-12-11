@@ -52,3 +52,10 @@ test("綴りが途中で切れたリテラルは、その位置の構文エラ�
     { kind: "syntax-error", message: "unexpected token", position: 5 },
   ]);
 });
+
+test("- の後に数字がない値は invalid number の構文エラーとして検出される", () => {
+  const errors = JsonLexicalScanner.scan('{"a":-}');
+  expect(errors).toEqual([
+    { kind: "syntax-error", message: "invalid number", position: 5 },
+  ]);
+});

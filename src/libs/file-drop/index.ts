@@ -28,14 +28,21 @@ function toDroppedPaths(payload: unknown): Option<readonly FilePath[]> {
   if (!ObjectEx.isObject(payload)) {
     return Option.none;
   }
+
   const { paths } = payload;
-  if (!Array.isArray(paths) || !paths.every((p) => typeof p === "string")) {
+  if (!Array.isArray(paths)) {
     return Option.none;
   }
+
+  if (!paths.every((p) => typeof p === "string")) {
+    return Option.none;
+  }
+
   const filePaths = paths.flatMap((path) => {
     const filePath = FilePath.create(path);
     return Option.isSome(filePath) ? [filePath.value] : [];
   });
+
   return filePaths.length > 0 ? Option.some(filePaths) : Option.none;
 }
 

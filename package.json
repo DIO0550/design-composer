@@ -51,10 +51,5 @@
     "typescript": "~5.8.3",
     "vite": "^8.0.5",
     "vitest": "^4.1.4"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "odiff-bin"
-    ]
   }
 }

@@ -1,3 +1,4 @@
+import type { TwoOrMoreArray } from "@/types/TwoOrMoreArray";
 import type { ValueOf } from "@/types/ValueOf";
 import { type AdjacentPair, ArrayEx } from "@/utils/ArrayEx";
 import { Interop } from "@/utils/Interop";
@@ -258,7 +259,7 @@ function stopGapOf(pair: AdjacentPair<GradientStop>, index: number): StopGap {
  * @returns 差し込んだ並び。並べ替えない
  */
 function withStopInWidestGap(
-  stops: readonly [GradientStop, GradientStop, ...GradientStop[]],
+  stops: TwoOrMoreArray<GradientStop>,
 ): readonly GradientStop[] {
   const [first, second] = stops;
   const gaps = ArrayEx.adjacentPairs(stops).map(stopGapOf);
