@@ -21,9 +21,8 @@
 #   0 以外  PR_ACTION・GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した /
 #           問い合わせ直しを尽くしても問い合わせ結果が変更ファイルを持たない。何も出さない
 #
-# **記録 PR を closed の後片付けに任せない。** 記録 PR は `record-auto-merge.yml` が GITHUB_TOKEN で
-# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み(理由は
-# `.github/workflows/record-auto-merge.yml` の冒頭)。開いている間に置かず、置いたものを消す。
+# **記録 PR を closed の後片付けに任せない。** 記録 PR のマージでは closed を受けて走るワークフローが
+# 起きない見込み(`.github/workflows/record-auto-merge.yml` の冒頭)。開いている間に置かず、置いたものを消す。
 #
 # **問い合わせ結果が変更ファイルを持たないままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に
 # 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。
@@ -68,10 +67,10 @@ has_pull_request_files() {
   [ "$(jq -r '(.data.repository.pullRequest.files.totalCount // 0) > 0' <<<"$1")" = true ]
 }
 
-# 変更ファイルを持つまで(`has_pull_request_files`)、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。
+# 変更ファイルを持たない間(`has_pull_request_files` が偽の間)だけ、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。
 #
 # $1 最初の問い合わせ結果の JSON
-refetch_until_has_files() {
+refetch_while_lacking_files() {
   local result="$1" attempt
   for attempt in 1 2 3; do
     has_pull_request_files "$result" && break
@@ -83,7 +82,7 @@ refetch_until_has_files() {
 }
 
 result="$(fetch_pull_request_files)"
-result="$(refetch_until_has_files "$result")"
+result="$(refetch_while_lacking_files "$result")"
 if ! has_pull_request_files "$result"; then
   echo "問い合わせ直しを尽くしても PR #${PR_NUMBER} の問い合わせ結果が変更ファイルを持たない。置くとも消すとも決めずに止める" >&2
   exit 1
