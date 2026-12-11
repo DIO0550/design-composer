@@ -1,0 +1,2685 @@
+{
+  "version": 1,
+  "pr": 1593,
+  "sha": "120dcb1374f232d66b449f1e960358f49268a2ef",
+  "issue": 1572,
+  "overview": {
+    "title": "記録 PR には Storybook プレビューと VRT レポートを置かない",
+    "lead": "記録 PR（`harness/records/pr-<番号>.md` の新規 1 ファイルだけの PR）では、Storybook プレビュー（`pr-preview/pr-N`）と VRT レポート（`visual-regression/pr-N`）を gh-pages に置かず、置いてあれば消す。closed イベントの後片付けに頼らないので、GITHUB_TOKEN の auto-merge でマージされて closed のワークフローが起きなくても、gh-pages に残らない。",
+    "before": [
+      {
+        "text": "2 本のワークフローは `github.event.action != 'closed'` なら置き、closed なら消していた。記録 PR かどうかは見ていなかった",
+        "message": "publish-preview"
+      },
+      {
+        "text": "記録 PR にもプレビューを置き、`Comment preview URL` の固定コメントを貼っていた（記録 PR #1584 の run 48571687200 / 48571687194 で配置まで success）",
+        "message": "comment-preview"
+      },
+      {
+        "text": "記録 PR は GITHUB_TOKEN の auto-merge でマージされるため、closed で走る後片付けが起きず、置いたものが残る見込みだった"
+      }
+    ],
+    "after": [
+      {
+        "text": "Checkout の直後の `Decide Storybook gh-pages treatment` ステップが `select-pr-pages-treatment.sh` を呼び、`publish` か `remove` を `steps.pages.outputs.treatment` に出す",
+        "message": "decide-preview"
+      },
+      {
+        "text": "closed イベントでは問い合わせずに `remove`。リポジトリと PR 番号が渡らなくても `remove`",
+        "message": "decide-preview"
+      },
+      {
+        "text": "それ以外は PR の変更ファイルを GraphQL で問い合わせ、`is_record_pull_request` が真なら `remove`、偽なら `publish`",
+        "message": "judge-record"
+      },
+      {
+        "text": "問い合わせが 5xx なら間を空けて 3 回まで試し、3 回とも失敗したら exit 1（何も置かず何も消さない）",
+        "message": "query-files"
+      },
+      {
+        "text": "問い合わせ結果が変更ファイルを持たない（`pullRequest` が null・0 件）なら 10・20・30 秒空けて 3 回まで問い合わせ直し、それでも持たなければ exit 1",
+        "message": "refetch-files"
+      },
+      {
+        "text": "`publish` のときだけビルド・撮影・固定コメントを行い、`remove` なら gh-pages の `pr-preview/pr-N`・`visual-regression/pr-N` を消す（無ければ変更なし）",
+        "message": "publish-preview"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "変更ファイルが返らないときに赤にする判断",
+        "text": "publish にも remove にも倒さず exit 1 にした。`files` の反映遅れは未実測（guess）で、フェーズ 6 の over-guard の指摘 O1 を不採用にして残した判断",
+        "go": {
+          "kind": "stepChange",
+          "flow": "unreflected",
+          "stepChange": 4
+        }
+      },
+      {
+        "title": "VRT レポートを消す条件",
+        "text": "`Publish visual report to gh-pages` の `if:` は `== 'remove' || steps.verify-report.outcome == 'success'`。判定が失敗したときは前のステップの失敗で skip される",
+        "go": {
+          "kind": "callEdge",
+          "id": "publish-report-reads"
+        }
+      },
+      {
+        "title": "置き方の判定の入口",
+        "text": "記録 PR の形の判定は書き写さず、lib の `is_record_pull_request` を呼ぶだけ",
+        "go": {
+          "kind": "callBox",
+          "id": "select"
+        }
+      },
+      {
+        "title": "判定表が覆えない配線",
+        "text": "VRT の `if:` 14 か所と後片付けの条件の置き換えは判定表では落ちない。この PR 自身の run とマージ後の最初の記録 PR で目視する",
+        "go": {
+          "kind": "file",
+          "path": ".github/workflows/storybook-visual-regression.yml"
+        }
+      },
+      {
+        "title": "記録 PR で消える手順",
+        "text": "記録 PR にはプレビューの固定コメントが付かなくなり、相乗りしている PR 解説の URL も載らない",
+        "go": {
+          "kind": "stepChange",
+          "flow": "record",
+          "stepChange": 6
+        }
+      },
+      {
+        "title": "ハーネスの層",
+        "text": "変更はすべてハーネスの層（スクリプト・ワークフロー・判定表・説明）にあり、`src/` は変わらない",
+        "go": {
+          "kind": "layer",
+          "layer": "ハーネス"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "decide",
+      "label": "置き方の判定",
+      "role": "PR のイベントと変更ファイルから、gh-pages に置くか消すかを 1 語で決める",
+      "review": [
+        "closed の近道が必須変数の検査より前にあるか（閉じた PR ではリポジトリと PR 番号が無くても `remove`）",
+        "変更ファイルを持たない応答を `publish` にも `remove` にもしていないか",
+        "記録 PR の形の判定を書き写さず `is_record_pull_request` だけに任せているか"
+      ]
+    },
+    {
+      "id": "wiring",
+      "label": "ワークフローの配線",
+      "role": "2 本のワークフローが判定の結果でビルド・配置・削除・コメントを分ける",
+      "review": [
+        "`github.event.action != 'closed'` と `CLOSED` が残らず置き換わっているか",
+        "`always()` 付きのステップが判定の失敗時に `== 'publish'` の偽で skip されるか",
+        "判定を `treatment=\"$(…)\"` で受けてから `$GITHUB_OUTPUT` へ書き、失敗を隠していないか"
+      ]
+    },
+    {
+      "id": "cases",
+      "label": "判定表とスタブ",
+      "role": "判定の振る舞いを 16 行の表で固定し、gh のスタブを 2 本の判定表で共有する",
+      "review": [
+        "期待値の `<結果>/<gh の呼び出し回数>` が「問い合わせない」「3 回まで試す」「問い合わせ直す」をテスト名どおりに固定しているか",
+        "共通化した後も `check-pr-closing-issue-cases.sh` の 20 行が変わらず ok か"
+      ]
+    },
+    {
+      "id": "docs",
+      "label": "説明と件数",
+      "role": "記録 PR の形に従うものの一覧・件数・固定コメントの説明を実体に合わせ、書き写しを参照にする",
+      "review": [
+        "件数（49 本・37 本・31 本・11 本）が実物と合っているか",
+        "closed が起きない理由の本文が `record-auto-merge.yml` の 1 か所だけか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "gh-pages への置き方を決めるスクリプトと、それを呼ぶワークフロー・判定表・説明"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/scripts/select-pr-pages-treatment.sh",
+      "name": "置き方の判定",
+      "role": "PR の Storybook プレビューと VRT レポートを gh-pages に置く（`publish`）か消す（`remove`）かを 1 語で出す",
+      "feature": "decide",
+      "change": "新しく作った（第 1 工程は doc と `exit 0` だけの骨組み）",
+      "icon": "scan"
+    },
+    {
+      "path": ".github/scripts/lib/record-pull-request.sh",
+      "name": "記録 PR の形",
+      "role": "記録 PR の形の定義と `is_record_pull_request`。形に従うものの一覧の正本",
+      "feature": "decide",
+      "change": "形に従うものに「gh-pages に置かない対象」を足し、使う側に判定スクリプトを足した（判定は不変）"
+    },
+    {
+      "path": ".github/scripts/lib/graphql-retry.sh",
+      "name": "問い合わせの再試行",
+      "role": "`gh api graphql` を 5xx に備えて間を空けて 3 回まで試す",
+      "feature": "decide",
+      "change": "使う側に判定スクリプトを足した（処理は不変）"
+    },
+    {
+      "path": ".github/workflows/storybook-pr-preview.yml",
+      "name": "プレビューの配置",
+      "role": "PR ごとの Storybook プレビューを gh-pages の `pr-preview/pr-N` に置き、固定コメントを貼る",
+      "feature": "wiring",
+      "change": "判定のステップを足し、`!= 'closed'` 4 か所と `CLOSED` を判定の結果に置き換えた",
+      "icon": "widget"
+    },
+    {
+      "path": ".github/workflows/storybook-visual-regression.yml",
+      "name": "VRT レポートの配置",
+      "role": "Storybook を撮影して比べ、レポートを gh-pages の `visual-regression/pr-N` に置く",
+      "feature": "wiring",
+      "change": "判定のステップを足し、`!= 'closed'` 14 か所・後片付けの条件・`CLOSED` を判定の結果に置き換えた",
+      "icon": "widget"
+    },
+    {
+      "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "name": "置き方の判定表",
+      "role": "gh を差し替えて判定を走らせ、出した語と gh の呼び出し回数を 16 行で確かめる",
+      "feature": "cases",
+      "change": "新しく作った（15 行。のちに 1 行足して 16 行）"
+    },
+    {
+      "path": ".claude/hooks/lib/cases-fixtures.sh",
+      "name": "判定表の共通の前提",
+      "role": "判定表が共有するスタブ・入力の組み立て",
+      "feature": "cases",
+      "change": "呼ばれるたびに決めた応答を返す gh のスタブ `place_gh_reply_stub` を足した"
+    },
+    {
+      "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "name": "閉じる Issue の判定表",
+      "role": "PR が閉じる Issue の検査の判定表",
+      "feature": "cases",
+      "change": "自前の gh スタブを `place_gh_reply_stub` の呼び出しに置き換えた（ケースと期待値は不変）"
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "push 前の検査",
+      "role": "push の前に判定表などの検査をまとめて走らせる",
+      "feature": "cases",
+      "change": "jq の区間に新しい判定表の `run_check` を足した"
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "CI の規約検査",
+      "role": "`rules-check` ジョブで判定表を走らせる",
+      "feature": "cases",
+      "change": "新しい判定表のステップを足した"
+    },
+    {
+      "path": ".github/workflows/record-auto-merge.yml",
+      "name": "記録 PR の自動マージ",
+      "role": "記録 PR に GITHUB_TOKEN で auto-merge を付ける。closed が起きない見込みの理由の正本",
+      "feature": "docs",
+      "change": "「#1572 で扱う」を、判定スクリプトで扱うという説明に差し替えた",
+      "graph": false
+    },
+    {
+      "path": ".github/workflows/pr-explain.yml",
+      "name": "解説ページの地図の配置",
+      "role": "PR 解説ページの枠と地図を置く",
+      "feature": "docs",
+      "change": "記録 PR には固定コメントが出ず解説の URL も載らないことを書き足した",
+      "graph": false
+    },
+    {
+      "path": "harness/githooks/README.md",
+      "name": "push 前検査の説明",
+      "role": "`pre-push` が呼ぶ検査の一覧と件数",
+      "feature": "docs",
+      "change": "48→49 本、判定表 36→37 本、検査名とパスを足した",
+      "graph": false
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "name": "フックの説明",
+      "role": "フックと判定表の部品・件数",
+      "feature": "docs",
+      "change": "30→31 本、10→11 本、36→37 本、48→49 本",
+      "graph": false
+    },
+    {
+      "path": ".claude/skills/harness-record/SKILL.md",
+      "name": "記録のスキル",
+      "role": "記録 PR の出し方",
+      "feature": "docs",
+      "change": "記録 PR の形に従うものの一覧を lib の冒頭へ任せる書き方にした",
+      "graph": false
+    },
+    {
+      "path": ".claude/skills/pr-explain/SKILL.md",
+      "name": "解説のスキル",
+      "role": "PR 解説ページの書き方と置き方",
+      "feature": "docs",
+      "change": "URL が固定コメントに載らない PR は `pr-explain.yml` の冒頭を見る、と書き足した",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "author",
+      "label": "PR を出す人",
+      "role": "PR を開く・push する・ラベルを付け外しする・閉じる（記録 PR ではセッションと auto-merge）",
+      "icon": "person"
+    },
+    {
+      "id": "github-api",
+      "label": "GitHub の問い合わせ口",
+      "role": "PR の変更ファイルの総数と 1 件目を返す",
+      "icon": "cache"
+    },
+    {
+      "id": "gh-pages",
+      "label": "gh-pages",
+      "role": "プレビューと VRT レポートを配信するブランチ",
+      "icon": "store"
+    },
+    {
+      "id": "pr-thread",
+      "label": "PR の会話欄",
+      "role": "プレビューと PR 解説の URL を載せた固定コメントが貼られる",
+      "icon": "widget"
+    }
+  ],
+  "messages": [
+    {
+      "id": "event-preview",
+      "from": "author",
+      "to": ".github/workflows/storybook-pr-preview.yml",
+      "kind": "evt",
+      "name": "プレビューを起こすイベント",
+      "code": "on: pull_request: types: [opened, reopened, synchronize, closed]",
+      "via": "http"
+    },
+    {
+      "id": "event-vrt",
+      "from": "author",
+      "to": ".github/workflows/storybook-visual-regression.yml",
+      "kind": "evt",
+      "name": "VRT を起こすイベント",
+      "code": "on: pull_request: types: [opened, reopened, synchronize, closed, labeled, unlabeled]",
+      "via": "http"
+    },
+    {
+      "id": "decide-preview",
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "kind": "qry",
+      "name": "プレビューの置き方を決める",
+      "code": "treatment=\"$(bash .github/scripts/select-pr-pages-treatment.sh)\"",
+      "via": "exec",
+      "payload": "`PR_ACTION`・`GITHUB_REPOSITORY`・`PR_NUMBER`（`github.event.number`）",
+      "returns": "`publish` か `remove`（`steps.pages.outputs.treatment`）。失敗なら空",
+      "status": "added"
+    },
+    {
+      "id": "decide-vrt",
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "kind": "qry",
+      "name": "VRT レポートの置き方を決める",
+      "code": "treatment=\"$(bash .github/scripts/select-pr-pages-treatment.sh)\"",
+      "via": "exec",
+      "payload": "`PR_ACTION`・`GITHUB_REPOSITORY`・`PR_NUMBER`（`github.event.pull_request.number`）",
+      "returns": "`publish` か `remove`。失敗なら空",
+      "status": "added"
+    },
+    {
+      "id": "query-files",
+      "from": ".github/scripts/select-pr-pages-treatment.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "kind": "qry",
+      "name": "変更ファイルを問い合わせる",
+      "code": "query_graphql_with_retry \"${PR_PAGES_RETRY_WAIT:-5}\" -F owner=… -F repo=… -F number=… -f query=…",
+      "via": "call",
+      "payload": "`record_pull_request_files_selection` を埋めたクエリ",
+      "returns": "問い合わせ結果の JSON。3 回とも失敗なら 1",
+      "status": "added"
+    },
+    {
+      "id": "graphql",
+      "from": ".github/scripts/lib/graphql-retry.sh",
+      "to": "github-api",
+      "kind": "qry",
+      "name": "問い合わせを送る",
+      "code": "gh api graphql \"$@\"",
+      "via": "http",
+      "payload": "クエリと変数",
+      "returns": "`files { totalCount nodes { path changeType } }`"
+    },
+    {
+      "id": "refetch-files",
+      "from": ".github/scripts/select-pr-pages-treatment.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "kind": "qry",
+      "name": "変更ファイルを問い合わせ直す",
+      "code": "refetch_while_lacking_files \"$result\"",
+      "via": "call",
+      "payload": "最初の問い合わせ結果",
+      "returns": "最後の問い合わせ結果（10・20・30 秒空けて 3 回まで）",
+      "status": "added"
+    },
+    {
+      "id": "judge-record",
+      "from": ".github/scripts/select-pr-pages-treatment.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "kind": "qry",
+      "name": "記録 PR か確かめる",
+      "code": "is_record_pull_request \"$result\"",
+      "via": "call",
+      "payload": "変更ファイルを持つ問い合わせ結果",
+      "returns": "真（総数 1・ADDED・`harness/records/pr-<番号>.md`）なら 0",
+      "status": "added"
+    },
+    {
+      "id": "publish-preview",
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "gh-pages",
+      "kind": "cmd",
+      "name": "プレビューを置く・消す",
+      "code": "REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }} … rm -rf \"pr-preview/pr-$PR\"; if [ \"$REMOVE\" != \"true\" ]; then cp -r …; fi",
+      "via": "http",
+      "payload": "`pr-preview/pr-N`",
+      "status": "changed"
+    },
+    {
+      "id": "publish-vrt",
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "gh-pages",
+      "kind": "cmd",
+      "name": "VRT レポートを置く・消す",
+      "code": "if: steps.pages.outputs.treatment == 'remove' || steps.verify-report.outcome == 'success'",
+      "via": "http",
+      "payload": "`visual-regression/pr-N`",
+      "status": "changed"
+    },
+    {
+      "id": "comment-preview",
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pr-thread",
+      "kind": "cmd",
+      "name": "プレビューの URL を貼る",
+      "code": "if: steps.pages.outputs.treatment == 'publish'",
+      "via": "http",
+      "payload": "プレビューと PR 解説の URL",
+      "status": "changed"
+    },
+    {
+      "id": "run-cases",
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "kind": "qry",
+      "name": "判定を差し替えた gh で走らせる",
+      "code": "PATH=\"$work/bin:$PATH\" STUB_DIR=… STUB_COUNT_FILE=… STUB_REPLIES=… bash \"$script\"",
+      "via": "exec",
+      "returns": "`<結果>/<gh の呼び出し回数>`",
+      "status": "added"
+    },
+    {
+      "id": "place-stub",
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "kind": "cmd",
+      "name": "応答を返すスタブを置く",
+      "code": "place_gh_reply_stub \"$work\" other",
+      "via": "call",
+      "payload": "置き場と、語が尽きたときの語",
+      "status": "added"
+    },
+    {
+      "id": "place-stub-closing",
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "kind": "cmd",
+      "name": "共通のスタブに置き換える",
+      "code": "place_gh_reply_stub \"$dir\" linked",
+      "via": "call",
+      "payload": "置き場と `linked`",
+      "status": "added"
+    },
+    {
+      "id": "pre-push-run",
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "kind": "cmd",
+      "name": "push 前に判定表を走らせる",
+      "code": "run_check \"Storybook プレビューと VRT レポートの置き方の判定表\" bash .github/scripts/select-pr-pages-treatment-cases.sh",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "ci-run",
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "kind": "cmd",
+      "name": "CI で判定表を走らせる",
+      "code": "run: bash .github/scripts/select-pr-pages-treatment-cases.sh",
+      "via": "exec",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "record",
+      "label": "記録 PR に push したとき",
+      "gist": "記録 PR と分かった時点で、プレビューを置かずに消すようになった",
+      "text": "セッションが記録 PR を開く・push すると、プレビューのワークフローが起きる。VRT のワークフローも同じ判定で同じように分かれる。",
+      "steps": [
+        "event-preview",
+        "decide-preview",
+        "query-files",
+        "judge-record",
+        "publish-preview"
+      ],
+      "beforeSteps": [
+        "event-preview",
+        "publish-preview",
+        "comment-preview"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1,
+          "afterText": "opened / reopened / synchronize で起きる（変わらない）"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "Checkout の直後に置き方を決める",
+          "change": "この PR で足したステップ。変更前は closed かどうかだけで分けていた"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "変更ファイルの総数と 1 件目を問い合わせる",
+          "change": "記録 PR かどうかを知るために足した問い合わせ"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "総数 1・ADDED・`harness/records/pr-<番号>.md` なので記録 PR。`remove` を出す",
+          "change": "lib の判定をそのまま使う"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 5,
+          "beforeText": "Storybook をビルドして `pr-preview/pr-N` に置いていた",
+          "afterText": "ビルドせず、`pr-preview/pr-N` を消す（無ければ変更なし）",
+          "change": "条件が `github.event.action == 'closed'` から `treatment == 'remove'` に変わった",
+          "beforeCost": "heavy",
+          "afterCost": "skipped"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 3,
+          "beforeText": "プレビューと PR 解説の URL を固定コメントに貼っていた",
+          "change": "`publish` のときだけ貼るので、記録 PR には貼らない"
+        }
+      ],
+      "measure": {
+        "what": "記録 PR のマージ後に gh-pages に残るもの",
+        "before": "プレビューと VRT レポート（closed の後片付けが起きない見込み）",
+        "after": "なし（開いている間に消してある）"
+      }
+    },
+    {
+      "id": "normal",
+      "label": "普通の PR に push したとき",
+      "gist": "問い合わせが 1 回増えるが、置く・貼るは変わらない",
+      "steps": [
+        "event-preview",
+        "decide-preview",
+        "query-files",
+        "judge-record",
+        "publish-preview",
+        "comment-preview"
+      ],
+      "beforeSteps": [
+        "event-preview",
+        "publish-preview",
+        "comment-preview"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "置き方を決める",
+          "change": "この PR で足したステップ"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "変更ファイルを問い合わせる（5xx なら 3 回まで試す）",
+          "change": "記録 PR かどうかを知るための問い合わせ"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "記録 PR の形でないので `publish` を出す",
+          "change": "lib の判定をそのまま使う"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 5,
+          "beforeText": "closed 以外なのでビルドして置く",
+          "afterText": "`publish` なのでビルドして置く",
+          "change": "置く条件が closed かどうかから判定の結果に変わった。普通の PR では結果は同じ"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 3,
+          "afterStep": 6,
+          "beforeText": "closed 以外なので貼る",
+          "afterText": "`publish` なので貼る",
+          "change": "貼る条件を判定の結果に置き換えた"
+        }
+      ],
+      "measure": {
+        "what": "GraphQL の問い合わせ回数",
+        "before": "0 回",
+        "after": "1 回（5xx なら最大 3 回）"
+      }
+    },
+    {
+      "id": "closed",
+      "label": "PR を閉じたとき",
+      "gist": "閉じたときは変更前と同じく、問い合わせずに消す",
+      "text": "人が閉じた・マージしたときの closed イベント。GITHUB_TOKEN の auto-merge ではこのイベントが起きない見込み。",
+      "steps": [
+        "event-preview",
+        "decide-preview",
+        "publish-preview"
+      ],
+      "beforeSteps": [
+        "event-preview",
+        "publish-preview"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "`PR_ACTION=closed` なので問い合わせずに `remove`（リポジトリと PR 番号が空でもよい）",
+          "change": "closed の近道を必須変数の検査より前に置いた"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 3,
+          "beforeText": "`CLOSED` が true なので消していた",
+          "afterText": "`REMOVE` が true なので消す",
+          "change": "消す条件の変数を `CLOSED` から `REMOVE` に置き換えた。閉じた PR での結果は同じ"
+        }
+      ],
+      "measure": {
+        "what": "閉じたときの問い合わせ回数",
+        "before": "0 回",
+        "after": "0 回"
+      }
+    },
+    {
+      "id": "unreflected",
+      "label": "変更ファイルが返らないままのとき",
+      "gist": "変更ファイルを持たない応答では、置くとも消すとも決めずに赤にする",
+      "text": "`pullRequest` が null・`files` が無い・0 件の応答。反映遅れの実在は未実測で、`closingIssuesReferences` の遅れからの類推で備えた。",
+      "steps": [
+        "event-preview",
+        "decide-preview",
+        "query-files",
+        "refetch-files"
+      ],
+      "beforeSteps": [
+        "event-preview",
+        "publish-preview",
+        "comment-preview"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "置き方を決めるステップを起こす",
+          "change": "この PR で足したステップ"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "変更ファイルを持たない応答が返る",
+          "change": "記録 PR かどうかを知るための問い合わせ"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "10・20・30 秒空けて 3 回まで問い合わせ直し、それでも持たなければ exit 1。ステップとジョブが赤になる",
+          "change": "v1 は `publish` に倒していたが、記録 PR に置いたまま残りうるので赤にした（plan-reviewer の P3）",
+          "afterCost": "heavy"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 2,
+          "beforeText": "変更ファイルを見ずに置いていた",
+          "change": "判定が失敗すると以降のステップは skip され、何も置かず何も消さない"
+        },
+        {
+          "status": "removed",
+          "beforeStep": 3,
+          "beforeText": "固定コメントを貼っていた",
+          "change": "同じく skip される"
+        }
+      ],
+      "measure": {
+        "what": "赤になるまでの待ち",
+        "before": "なし（赤にならない）",
+        "after": "約 60 秒（10 + 20 + 30 秒）"
+      }
+    }
+  ],
+  "calls": {
+    "gist": "2 本のワークフローが、closed の判定の代わりに `select-pr-pages-treatment.sh` の出力を読むようにした",
+    "text": "変更前は各ステップの `if:` と `CLOSED` が `github.event.action` を直接見ていた。変更後は Checkout 直後の `Decide Storybook gh-pages treatment`（`id: pages`）が判定スクリプトを呼び、後続はすべて `steps.pages.outputs.treatment` を読む。判定スクリプトは lib の問い合わせと記録 PR の判定を呼ぶだけで、形の判定を持たない。",
+    "review": [
+      "判定のステップが失敗したとき、`always()` 付きのステップも含めて何も置かず何も消さないか",
+      "判定表と `check-pr-closing-issue-cases.sh` が同じ `place_gh_reply_stub` を使っているか"
+    ],
+    "boxes": [
+      {
+        "id": "decide-preview-step",
+        "name": "Decide Storybook gh-pages treatment",
+        "role": "置き方を決めて `treatment` に出す",
+        "module": ".github/workflows/storybook-pr-preview.yml",
+        "status": "added",
+        "now": "判定スクリプトの出力を変数で受けてから `$GITHUB_OUTPUT` へ書く"
+      },
+      {
+        "id": "update-pages",
+        "name": "Update gh-pages",
+        "role": "`pr-preview/pr-N` を置き直す・消す",
+        "module": ".github/workflows/storybook-pr-preview.yml",
+        "status": "changed",
+        "was": "`CLOSED`（closed イベント）なら消し、それ以外は置く",
+        "now": "`REMOVE`（判定が `remove`）なら消し、それ以外は置く"
+      },
+      {
+        "id": "comment-preview-step",
+        "name": "Comment preview URL",
+        "role": "プレビューと PR 解説の URL を固定コメントに貼る",
+        "module": ".github/workflows/storybook-pr-preview.yml",
+        "status": "changed",
+        "was": "closed 以外で貼る",
+        "now": "判定が `publish` のときだけ貼る"
+      },
+      {
+        "id": "decide-vrt-step",
+        "name": "Decide Storybook gh-pages treatment",
+        "role": "置き方を決めて `treatment` に出す（VRT 側）",
+        "module": ".github/workflows/storybook-visual-regression.yml",
+        "status": "added",
+        "now": "PR 番号だけ `github.event.pull_request.number` で渡す"
+      },
+      {
+        "id": "publish-report",
+        "name": "Publish visual report to gh-pages",
+        "role": "`visual-regression/pr-N` を置き直す・消す",
+        "module": ".github/workflows/storybook-visual-regression.yml",
+        "status": "changed",
+        "was": "closed イベントか、レポートの検証が成功したら走る",
+        "now": "判定が `remove` か、レポートの検証が成功したら走る"
+      },
+      {
+        "id": "select",
+        "name": "select-pr-pages-treatment.sh",
+        "role": "`publish` か `remove` を 1 語で出す",
+        "module": ".github/scripts/select-pr-pages-treatment.sh",
+        "status": "added",
+        "now": "closed なら即 `remove`、それ以外は問い合わせて記録 PR なら `remove`"
+      },
+      {
+        "id": "fetch",
+        "name": "fetch_pull_request_files",
+        "role": "変更ファイルを問い合わせる",
+        "module": ".github/scripts/select-pr-pages-treatment.sh",
+        "status": "added",
+        "now": "`record_pull_request_files_selection` を埋めたクエリを再試行つきで送る"
+      },
+      {
+        "id": "refetch",
+        "name": "refetch_while_lacking_files",
+        "role": "変更ファイルを持たない間だけ問い合わせ直す",
+        "module": ".github/scripts/select-pr-pages-treatment.sh",
+        "status": "added",
+        "now": "3 回まで。名前は `refetch_until_files_reflected` → `refetch_until_has_files` → 今の名前と 2 回改めた"
+      },
+      {
+        "id": "has-files",
+        "name": "has_pull_request_files",
+        "role": "問い合わせ結果が変更ファイルを持つか",
+        "module": ".github/scripts/select-pr-pages-treatment.sh",
+        "status": "added",
+        "now": "`(.data.repository.pullRequest.files.totalCount // 0) > 0`"
+      },
+      {
+        "id": "retry",
+        "name": "query_graphql_with_retry",
+        "role": "`gh api graphql` を 3 回まで試す",
+        "module": ".github/scripts/lib/graphql-retry.sh",
+        "now": "n 回目の失敗の後に n × 待ちの単位だけ待つ（変更なし）"
+      },
+      {
+        "id": "is-record",
+        "name": "is_record_pull_request",
+        "role": "記録 PR の形かを判定する",
+        "module": ".github/scripts/lib/record-pull-request.sh",
+        "now": "総数 1・ADDED・パスが `harness/records/pr-<番号>.md`（変更なし）"
+      },
+      {
+        "id": "cases",
+        "name": "select-pr-pages-treatment-cases.sh",
+        "role": "判定を 16 通りの入力で走らせる",
+        "module": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "status": "added",
+        "now": "`<結果>/<gh の呼び出し回数>` を期待値と比べる"
+      },
+      {
+        "id": "stub",
+        "name": "place_gh_reply_stub",
+        "role": "呼び出しごとに応答を変える gh のスタブを置く",
+        "module": ".claude/hooks/lib/cases-fixtures.sh",
+        "status": "added",
+        "now": "`STUB_REPLIES` の n 語目を n 回目の応答にし、尽きたら引数の語"
+      },
+      {
+        "id": "closing-cases",
+        "name": "run_fetch_case",
+        "role": "閉じる Issue の検査の問い合わせ周りのケースを走らせる",
+        "module": ".github/scripts/check-pr-closing-issue-cases.sh",
+        "status": "changed",
+        "was": "gh のスタブを引用付きヒアドキュメントで自前に書いていた",
+        "now": "`place_gh_reply_stub \"$dir\" linked` の 1 行で置く"
+      }
+    ],
+    "edges": [
+      {
+        "id": "decide-preview-calls",
+        "from": "decide-preview-step",
+        "to": "select",
+        "code": "treatment=\"$(bash .github/scripts/select-pr-pages-treatment.sh)\"",
+        "status": "added",
+        "now": "失敗をステップの失敗として残すため、`echo` の中で直接呼ばない"
+      },
+      {
+        "id": "update-pages-reads",
+        "from": "update-pages",
+        "to": "decide-preview-step",
+        "code": "REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}",
+        "status": "added",
+        "now": "判定の結果で消すかを決める。判定が失敗したら前のステップの失敗で skip"
+      },
+      {
+        "id": "comment-reads",
+        "from": "comment-preview-step",
+        "to": "decide-preview-step",
+        "code": "if: steps.pages.outputs.treatment == 'publish'",
+        "status": "added",
+        "now": "`publish` のときだけ貼る"
+      },
+      {
+        "id": "decide-vrt-calls",
+        "from": "decide-vrt-step",
+        "to": "select",
+        "code": "treatment=\"$(bash .github/scripts/select-pr-pages-treatment.sh)\"",
+        "status": "added",
+        "now": "プレビューと同じ呼び方"
+      },
+      {
+        "id": "publish-report-reads",
+        "from": "publish-report",
+        "to": "decide-vrt-step",
+        "code": "if: steps.pages.outputs.treatment == 'remove' || steps.verify-report.outcome == 'success'",
+        "status": "added",
+        "now": "消すときと、置くレポートの検証が通ったときに走る"
+      },
+      {
+        "id": "select-fetch",
+        "from": "select",
+        "to": "fetch",
+        "code": "result=\"$(fetch_pull_request_files)\"",
+        "status": "added",
+        "now": "closed 以外で 1 回目の問い合わせ"
+      },
+      {
+        "id": "select-refetch",
+        "from": "select",
+        "to": "refetch",
+        "code": "result=\"$(refetch_while_lacking_files \"$result\")\"",
+        "status": "added",
+        "now": "変更ファイルを持つまで最大 3 回問い合わせ直す"
+      },
+      {
+        "id": "refetch-has",
+        "from": "refetch",
+        "to": "has-files",
+        "code": "has_pull_request_files \"$result\" && break",
+        "status": "added",
+        "now": "持てば問い合わせ直しをやめる"
+      },
+      {
+        "id": "refetch-fetch",
+        "from": "refetch",
+        "to": "fetch",
+        "code": "result=\"$(fetch_pull_request_files)\" || return 1",
+        "status": "added",
+        "now": "問い合わせ直しの途中の失敗はそのまま赤にする"
+      },
+      {
+        "id": "select-has",
+        "from": "select",
+        "to": "has-files",
+        "code": "if ! has_pull_request_files \"$result\"; then … exit 1",
+        "status": "added",
+        "now": "尽きても持たなければ置くとも消すとも決めずに止める"
+      },
+      {
+        "id": "select-is-record",
+        "from": "select",
+        "to": "is-record",
+        "code": "if is_record_pull_request \"$result\"; then echo remove",
+        "status": "added",
+        "now": "記録 PR なら `remove`、そうでなければ `publish`"
+      },
+      {
+        "id": "fetch-retry",
+        "from": "fetch",
+        "to": "retry",
+        "code": "query_graphql_with_retry \"${PR_PAGES_RETRY_WAIT:-5}\" …",
+        "status": "added",
+        "now": "5xx に備えて 3 回まで試す"
+      },
+      {
+        "id": "cases-select",
+        "from": "cases",
+        "to": "select",
+        "code": "PATH=\"$work/bin:$PATH\" … bash \"$script\"",
+        "status": "added",
+        "now": "差し替えた gh で走らせ、出力と終了コードから結果を出す"
+      },
+      {
+        "id": "cases-stub",
+        "from": "cases",
+        "to": "stub",
+        "code": "place_gh_reply_stub \"$work\" other",
+        "status": "added",
+        "now": "語が尽きたら記録 PR でない応答を返す"
+      },
+      {
+        "id": "closing-stub",
+        "from": "closing-cases",
+        "to": "stub",
+        "code": "place_gh_reply_stub \"$dir\" linked",
+        "status": "added",
+        "now": "語が尽きたら閉じる Issue ありの応答を返す（元の既定と同じ）"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "phase": "prep",
+      "role": "判定表 15 行と骨組みを置き、すべて RED にする（第 1 工程: 仕様の固定）",
+      "why": "flow:feature では、振る舞いを先に判定表で固定してから実装する。判定表は `<結果>/<gh の呼び出し回数>` で比べ、「問い合わせない」「3 回まで試す」「問い合わせ直す」を回数で落とせるようにした（plan-reviewer の P2）。呼び出しごとに応答を変える gh のスタブは `check-pr-closing-issue-cases.sh` に同じものがあったので、写さずに `cases-fixtures.sh` へ移した。",
+      "flows": [
+        "record",
+        "unreflected"
+      ],
+      "review": [
+        "骨組みが doc と `exit 0` だけで、15 行すべてが `got=empty/0` で落ちるか",
+        "`place_gh_reply_stub` が語の尽きたときの既定を `printf %q` で 2 行目に書き、本体を引用付きヒアドキュメントのまま保っているか",
+        "共通化した後も `check-pr-closing-issue-cases.sh` のケースと期待値が変わっていないか"
+      ],
+      "before": [
+        {
+          "text": "呼び出しごとに応答を変える gh のスタブは `check-pr-closing-issue-cases.sh` の中にだけあった"
+        }
+      ],
+      "after": [
+        {
+          "text": "`select-pr-pages-treatment-cases.sh` が 15 行の判定表を持ち、骨組みに対して 15 行とも NG になる",
+          "message": "run-cases"
+        },
+        {
+          "text": "スタブは `cases-fixtures.sh` の `place_gh_reply_stub` になり、2 本の判定表が使う",
+          "message": "place-stub"
+        },
+        {
+          "text": "pre-push と CI の `rules-check` が判定表を走らせる",
+          "message": "pre-push-run"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 1,
+          "end": 31,
+          "text": "骨組みは doc と `exit 0` だけ。第 2 工程で末尾の `exit 0` だけを本体に置き換える"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "start": 39,
+          "end": 44,
+          "text": "応答は 6 種類。`unreflected`（0 件）と `no-pull-request`（null）が問い合わせ直しの行に使われる"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "start": 47,
+          "end": 55,
+          "text": "結果は exit 0 以外なら `failed`、exit 0 なら標準出力（空なら `empty`）。それに gh の呼び出し回数を付ける"
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "start": 65,
+          "end": 84,
+          "text": "尽きたときの語だけを展開して書き、本体は展開しない。本体を展開付きにすると `$calls` などをすべてエスケープする必要が出る"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "start": 96,
+          "end": 96,
+          "text": "元の heredoc 13 行をこの 1 行に置き換えた。語が尽きたときの `linked` は元の既定と同じ"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 129,
+          "end": 129,
+          "text": "jq を使う区間に置いた。jq が無い環境では後続と一緒に飛ばされる"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 1,
+          "end": 31,
+          "feature": "decide",
+          "text": "doc と `exit 0` だけの骨組み"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "start": 1,
+          "end": 102,
+          "feature": "cases",
+          "text": "判定表 15 行（すべて RED）"
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "start": 1,
+          "end": 84,
+          "feature": "cases",
+          "text": "呼び出しごとに応答を変える gh のスタブを足した"
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "start": 20,
+          "end": 100,
+          "feature": "cases",
+          "text": "自前のスタブを共通のスタブに置き換えた"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 115,
+          "end": 135,
+          "feature": "cases",
+          "text": "push 前に判定表を走らせる"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 270,
+          "end": 280,
+          "feature": "cases",
+          "text": "CI で判定表を走らせる"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 1,
+          "end": 70,
+          "feature": "docs",
+          "text": "検査の件数（48→49・36→37）と一覧"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 55,
+          "end": 220,
+          "feature": "docs",
+          "text": "部品と判定表の件数"
+        }
+      ]
+    },
+    {
+      "sha": "d955f27ec347a71e1c76a19479769ffc9fb1a048",
+      "phase": "core",
+      "role": "判定を実装し、2 本のワークフローの closed 分岐を判定の結果に置き換える（第 2 工程: 仕様の実現）",
+      "why": "記録 PR のマージは GITHUB_TOKEN の auto-merge で行われ、closed で走る後片付けが起きない見込み（#1570 Q2）。closed に頼らず、記録 PR と分かった時点で置かずに消す。skip ではなく remove にしたのは、記録の形になる前に置いたものも消すため。",
+      "flows": [
+        "record",
+        "normal",
+        "closed",
+        "unreflected"
+      ],
+      "review": [
+        "閉じた PR の近道が `GITHUB_REPOSITORY`・`PR_NUMBER` の必須検査より前にあるか",
+        "VRT の `Publish visual report to gh-pages` の条件が `== 'remove' || steps.verify-report.outcome == 'success'` になっているか",
+        "`always()` 付きの 4 ステップが判定失敗時に `== 'publish'` の偽で skip されるか",
+        "判定の出力を `treatment=\"$(…)\"` で受けてから書いているか（`echo \"treatment=$(…)\"` の 1 行は失敗を隠す）"
+      ],
+      "before": [
+        {
+          "text": "`if: github.event.action != 'closed'` で置き、`CLOSED` が true なら消していた",
+          "message": "publish-preview"
+        }
+      ],
+      "after": [
+        {
+          "text": "`Decide Storybook gh-pages treatment`（この時点の名前は `Decide gh-pages treatment`）が `publish` か `remove` を出す",
+          "message": "decide-preview"
+        },
+        {
+          "text": "記録 PR なら `remove`、それ以外は `publish`",
+          "message": "judge-record"
+        },
+        {
+          "text": "変更ファイルを持たない応答は 3 回まで問い合わせ直し、尽きたら exit 1",
+          "message": "refetch-files"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 33,
+          "end": 41,
+          "text": "closed の判定を必須変数の検査より前に置く。閉じた PR では問い合わせないので、リポジトリと PR 番号は要らない"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 66,
+          "end": 68,
+          "text": "揃ったかだけを見て、記録 PR の形は見ない。`// 0` で null・`files` なしを 0 件と同じに扱う"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 73,
+          "end": 82,
+          "text": "待ちは 1・2・3 × `PR_PAGES_FILES_WAIT`（既定 10 秒）。この時点の名前は `refetch_until_files_reflected`"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 84,
+          "end": 95,
+          "text": "`set -e` の下で代入するので、問い合わせが 3 回とも失敗したらここで exit する"
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "start": 35,
+          "end": 44,
+          "text": "出力を変数で受けてから書く。`echo \"treatment=$(…)\"` の 1 行だと `bash -eo pipefail` でも失敗が隠れ exit 0 になる（計画 v2 で実測）"
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "start": 64,
+          "end": 73,
+          "text": "`if:` の無い `Update gh-pages` は、判定が失敗すると暗黙の `success()` が偽になって skip される"
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "start": 163,
+          "end": 169,
+          "text": "後片付けの条件。closed イベントの代わりに判定の `remove` を見る"
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "start": 131,
+          "end": 131,
+          "text": "`always()` 付きなので判定が失敗しても評価されるが、出力が空なので `== 'publish'` が偽になり skip"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 16,
+          "end": 19,
+          "text": "closed が起きない見込みの説明（方式の根拠）は残し、「#1572 で扱う」だけを差し替えた"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 31,
+          "end": 95,
+          "feature": "decide",
+          "text": "閉じた PR の近道・問い合わせ・問い合わせ直し・記録 PR の判定"
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "start": 1,
+          "end": 20,
+          "feature": "docs",
+          "text": "形に従うものに gh-pages に置かない対象を足した"
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "start": 1,
+          "end": 12,
+          "feature": "docs",
+          "text": "使う側を足した"
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "start": 1,
+          "end": 130,
+          "feature": "wiring",
+          "text": "判定のステップと、`!= 'closed'`・`CLOSED` の置き換え"
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "start": 38,
+          "end": 352,
+          "feature": "wiring",
+          "text": "判定のステップと、14 か所の `if:`・後片付けの条件・`CLOSED` の置き換え"
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "start": 14,
+          "end": 20,
+          "feature": "docs",
+          "text": "「#1572 で扱う」を差し替えた"
+        },
+        {
+          "path": ".github/workflows/pr-explain.yml",
+          "start": 1,
+          "end": 10,
+          "feature": "docs",
+          "text": "記録 PR には固定コメントが出ないことを書き足した"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 100,
+          "end": 112,
+          "feature": "docs",
+          "text": "記録 PR の形に従うものの説明"
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "start": 55,
+          "end": 65,
+          "feature": "docs",
+          "text": "解説の URL が固定コメントに載らない PR"
+        }
+      ]
+    },
+    {
+      "sha": "452a1352cfbd682eb19ba1467337a190d02761cb",
+      "phase": "revise",
+      "role": "名前と説明を実体（closed イベントで判定・Storybook の 2 つだけが対象）に揃える",
+      "why": "フェーズ 6 第 1 周の指摘を受けた。doc が「閉じた PR」と PR の状態で判定するように読めた（S1）、検査名・ステップ名が gh-pages の PR ページ全体を指して読めた（N1）、「揃う」と「持つ」の語が混ざっていた（N2）、同じ理由や一覧を書き写していた（D3）。振る舞いは変えない。",
+      "review": [
+        "doc が「`closed` イベントでは」と書き、PR の状態ではなくイベントで判定すると読めるか",
+        "ファイル名と `PR_PAGES_*` を据え置いた理由（第 1 工程の判定表が持つ名前）に納得できるか"
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 3,
+          "end": 6,
+          "text": "対象が Storybook プレビューと VRT レポートだけで、PR 解説ページは扱わないことを明記した"
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "start": 35,
+          "end": 36,
+          "text": "ステップ名に Storybook を入れ、コメントは「理由はスクリプトの冒頭」だけにした（D3 (4)）"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 70,
+          "end": 73,
+          "text": "`refetch_until_files_reflected` を `refetch_until_has_files` に改めた（次のコミットでもう一度改める）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 1,
+          "end": 95,
+          "feature": "decide",
+          "text": "doc と問い合わせ直しの名前"
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "start": 30,
+          "end": 40,
+          "feature": "wiring",
+          "text": "ステップ名とコメント"
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "start": 38,
+          "end": 45,
+          "feature": "wiring",
+          "text": "ステップ名とコメント"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 270,
+          "end": 278,
+          "feature": "cases",
+          "text": "検査名に Storybook を入れた"
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "start": 118,
+          "end": 132,
+          "feature": "cases",
+          "text": "検査名とコメント"
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "start": 25,
+          "end": 60,
+          "feature": "docs",
+          "text": "検査名"
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "start": 100,
+          "end": 112,
+          "feature": "docs",
+          "text": "一覧を書き写さず lib の冒頭を指す"
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "start": 55,
+          "end": 65,
+          "feature": "docs",
+          "text": "`pr-explain.yml` の冒頭を指す"
+        }
+      ]
+    },
+    {
+      "sha": "7450334ceb70f717aa5252858206a97994361944",
+      "phase": "revise",
+      "role": "問い合わせ直しを while 形の名前にし、closed が起きない理由の本文を 1 か所にする",
+      "why": "フェーズ 6 第 2 周の指摘を受けた。`until` は「持つまで続ける」と読めるが 3 回で止まる（N2'）。同形の前例 `refetch_until_linked` → `refetch_while_awaiting_link`（pr-797 指摘 9）に揃えた。スクリプト冒頭に残っていた「GITHUB_TOKEN で付けるので」の因果を外し、結論と `record-auto-merge.yml` への参照だけにした（D3 (1)）。",
+      "review": [
+        "`refetch_while_lacking_files` の doc が「偽の間だけ 3 回まで」と回数の上限を書いているか"
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 24,
+          "end": 25,
+          "text": "理由の本文は `record-auto-merge.yml` の 16〜18 行目だけに置き、ここは結論と参照だけ"
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 70,
+          "end": 73,
+          "text": "既存の `refetch_while_awaiting_link` と同じ while 形"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "start": 1,
+          "end": 95,
+          "feature": "decide",
+          "text": "名前と doc の直し"
+        }
+      ]
+    },
+    {
+      "sha": "120dcb1374f232d66b449f1e960358f49268a2ef",
+      "phase": "revise",
+      "role": "閉じた PR ではリポジトリと PR 番号が無くても消すことを判定表で固定する",
+      "why": "test-reviewer がミューテーションで、closed の判定を必須変数の検査の後ろへ移しても判定表が落ちないことを見つけた（T1）。doc は `GITHUB_REPOSITORY`・`PR_NUMBER` を「`closed` 以外で必須」と約束しているので、その約束を 1 行で固定する。",
+      "review": [
+        "closed の判定を必須検査の後ろへ移すと、この行が `got=failed/0` で落ちるか"
+      ],
+      "after": [
+        {
+          "text": "判定表が 16 行になり、closed の近道の位置を固定する",
+          "message": "run-cases"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "start": 73,
+          "end": 74,
+          "text": "変異で `NG   expected=remove/0 got=failed/0` になり、戻すと 16 件 ok（implementer が実測）"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "start": 73,
+          "end": 74,
+          "feature": "cases",
+          "text": "判定表に 1 行足した"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "treatment",
+      "label": "置き方の判定表",
+      "file": ".github/scripts/select-pr-pages-treatment-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "closed",
+      "suite": "treatment",
+      "name": "閉じた PR は、問い合わせずに置いたものを消す",
+      "techniques": [
+        "state",
+        "equivalence"
+      ],
+      "why": "closed で走る後片付けは、変更前と同じく問い合わせずに消す",
+      "given": "gh は記録 PR でない応答を返す",
+      "when": "`PR_ACTION=closed` で走らせる",
+      "then": "`remove/0`（gh を呼ばずに `remove`）",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 69,
+        "end": 72,
+        "emphasis": [
+          {
+            "start": 71,
+            "end": 71
+          }
+        ],
+        "text": "export GITHUB_REPOSITORY=owner/repo PR_NUMBER=1 PR_ACTION=synchronize PR_PAGES_RETRY_WAIT=0 PR_PAGES_FILES_WAIT=0\n\nreport remove/0 \"$(PR_ACTION=closed verdict)\" \\\n  '閉じた PR は、問い合わせずに置いたものを消す'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "decide-preview"
+      ]
+    },
+    {
+      "id": "closed-no-env",
+      "suite": "treatment",
+      "name": "閉じた PR では、リポジトリと PR 番号が渡らなくても問い合わせずに消す",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "doc は 2 つの変数を「`closed` 以外で必須」と約束する。closed の判定を必須検査の後ろへ移す変異を落とすため（T1）",
+      "given": "`GITHUB_REPOSITORY` と `PR_NUMBER` が空",
+      "when": "`PR_ACTION=closed` で走らせる",
+      "then": "`remove/0`",
+      "commit": "120dcb1374f232d66b449f1e960358f49268a2ef",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 73,
+        "end": 74,
+        "text": "report remove/0 \"$(PR_ACTION=closed GITHUB_REPOSITORY='' PR_NUMBER='' verdict)\" \\\n  '閉じた PR では、リポジトリと PR 番号が渡らなくても問い合わせずに消す'"
+      },
+      "values": {
+        "columns": [
+          "closed の判定の位置",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "必須検査より前（今の実装）",
+              "`remove/0`"
+            ]
+          },
+          {
+            "cells": [
+              "必須検査より後ろ（変異）",
+              "`failed/0`"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "decide-preview"
+      ]
+    },
+    {
+      "id": "no-action",
+      "suite": "treatment",
+      "name": "イベント種別が渡らなければ、問い合わせずに赤にする",
+      "techniques": [
+        "error"
+      ],
+      "why": "ワークフローの env の配線漏れで黙って置かないため",
+      "given": "`PR_ACTION` が空",
+      "when": "走らせる",
+      "then": "`failed/0`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 75,
+        "end": 76,
+        "text": "report failed/0 \"$(PR_ACTION='' verdict)\" \\\n  'イベント種別が渡らなければ、問い合わせずに赤にする'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "decide-preview"
+      ]
+    },
+    {
+      "id": "no-repo",
+      "suite": "treatment",
+      "name": "閉じていない PR で GITHUB_REPOSITORY が渡らなければ、問い合わせずに赤にする",
+      "techniques": [
+        "error"
+      ],
+      "why": "問い合わせ先が分からないまま置き方を決めないため",
+      "given": "`GITHUB_REPOSITORY` が空、`PR_ACTION=synchronize`",
+      "when": "走らせる",
+      "then": "`failed/0`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 77,
+        "end": 78,
+        "text": "report failed/0 \"$(GITHUB_REPOSITORY='' verdict)\" \\\n  '閉じていない PR で GITHUB_REPOSITORY が渡らなければ、問い合わせずに赤にする'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "decide-preview"
+      ]
+    },
+    {
+      "id": "no-number",
+      "suite": "treatment",
+      "name": "閉じていない PR で PR 番号が渡らなければ、問い合わせずに赤にする",
+      "techniques": [
+        "error"
+      ],
+      "why": "問い合わせ先が分からないまま置き方を決めないため",
+      "given": "`PR_NUMBER` が空、`PR_ACTION=synchronize`",
+      "when": "走らせる",
+      "then": "`failed/0`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 79,
+        "end": 80,
+        "text": "report failed/0 \"$(PR_NUMBER='' verdict)\" \\\n  '閉じていない PR で PR 番号が渡らなければ、問い合わせずに赤にする'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "decide-preview"
+      ]
+    },
+    {
+      "id": "not-record",
+      "suite": "treatment",
+      "name": "記録 PR の形でない PR には置く",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "普通の PR のプレビューを変わらず置く",
+      "given": "gh は `AGENTS.md` を MODIFIED した 1 件の応答を返す",
+      "when": "既定（`synchronize`）で走らせる",
+      "then": "`publish/1`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 81,
+        "end": 82,
+        "text": "report publish/1 \"$(verdict)\" \\\n  '記録 PR の形でない PR には置く'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh",
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "query-files",
+        "judge-record"
+      ]
+    },
+    {
+      "id": "record",
+      "suite": "treatment",
+      "name": "記録 PR には置かず、置いたものを消す",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "この PR のゴール。記録 PR のプレビューを gh-pages に残さない",
+      "given": "gh は `harness/records/pr-1.md` を ADDED した 1 件の応答を返す",
+      "when": "`STUB_REPLIES=record` で走らせる",
+      "then": "`remove/1`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 83,
+        "end": 84,
+        "text": "report remove/1 \"$(STUB_REPLIES=record verdict)\" \\\n  '記録 PR には置かず、置いたものを消す'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh",
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "query-files",
+        "judge-record"
+      ]
+    },
+    {
+      "id": "labeled",
+      "suite": "treatment",
+      "name": "承認ラベルの付け外しで走っても、記録 PR には置かない",
+      "techniques": [
+        "state"
+      ],
+      "why": "VRT は labeled / unlabeled でも走る。closed 以外のどのイベントでも記録 PR には置かない",
+      "given": "記録 PR の応答",
+      "when": "`PR_ACTION=labeled` で走らせる",
+      "then": "`remove/1`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 85,
+        "end": 86,
+        "text": "report remove/1 \"$(PR_ACTION=labeled STUB_REPLIES=record verdict)\" \\\n  '承認ラベルの付け外しで走っても、記録 PR には置かない'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "decide-vrt",
+        "judge-record"
+      ]
+    },
+    {
+      "id": "record-and-more",
+      "suite": "treatment",
+      "name": "1 件目が記録でも、2 ファイル以上ある PR には置く",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "記録 PR の形は 1 ファイルだけ。1 件目だけを見て記録 PR と読まない",
+      "given": "総数 2、1 件目は `harness/records/pr-1.md` の ADDED",
+      "when": "`STUB_REPLIES=record-and-more` で走らせる",
+      "then": "`publish/1`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 87,
+        "end": 88,
+        "text": "report publish/1 \"$(STUB_REPLIES=record-and-more verdict)\" \\\n  '1 件目が記録でも、2 ファイル以上ある PR には置く'"
+      },
+      "values": {
+        "columns": [
+          "変更ファイルの総数",
+          "1 件目",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "1",
+              "記録ファイルの ADDED",
+              "`remove/1`"
+            ]
+          },
+          {
+            "cells": [
+              "2",
+              "記録ファイルの ADDED",
+              "`publish/1`"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "judge-record"
+      ]
+    },
+    {
+      "id": "record-modified",
+      "suite": "treatment",
+      "name": "記録ファイルの変更だけの PR には置く",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "記録 PR の形は新規（ADDED）だけ。既存の記録を書き換える PR は記録 PR ではない",
+      "given": "総数 1、`harness/records/pr-1.md` の MODIFIED",
+      "when": "`STUB_REPLIES=record-modified` で走らせる",
+      "then": "`publish/1`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 89,
+        "end": 90,
+        "text": "report publish/1 \"$(STUB_REPLIES=record-modified verdict)\" \\\n  '記録ファイルの変更だけの PR には置く'"
+      },
+      "targets": [
+        ".github/scripts/lib/record-pull-request.sh"
+      ],
+      "covers": [
+        "judge-record"
+      ]
+    },
+    {
+      "id": "retry-then-record",
+      "suite": "treatment",
+      "name": "問い合わせの一時的な 5xx は再試行し、記録 PR なら消す",
+      "techniques": [
+        "error",
+        "state"
+      ],
+      "why": "一時的な障害で記録 PR に置いたままにしない",
+      "given": "1 回目は 502、2 回目は記録 PR の応答",
+      "when": "`STUB_REPLIES='fail record'` で走らせる",
+      "then": "`remove/2`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 91,
+        "end": 92,
+        "text": "report remove/2 \"$(STUB_REPLIES='fail record' verdict)\" \\\n  '問い合わせの一時的な 5xx は再試行し、記録 PR なら消す'"
+      },
+      "targets": [
+        ".github/scripts/lib/graphql-retry.sh"
+      ],
+      "covers": [
+        "query-files",
+        "graphql"
+      ]
+    },
+    {
+      "id": "retry-exhausted",
+      "suite": "treatment",
+      "name": "問い合わせが 3 回とも失敗したら、置くとも消すとも決めずに赤にする",
+      "techniques": [
+        "error",
+        "boundary"
+      ],
+      "why": "障害を「記録 PR でない」と読んで置かない。3 回で止まり 4 回目を呼ばない",
+      "given": "3 回とも 502",
+      "when": "`STUB_REPLIES='fail fail fail'` で走らせる",
+      "then": "`failed/3`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 93,
+        "end": 94,
+        "text": "report failed/3 \"$(STUB_REPLIES='fail fail fail' verdict)\" \\\n  '問い合わせが 3 回とも失敗したら、置くとも消すとも決めずに赤にする'"
+      },
+      "targets": [
+        ".github/scripts/lib/graphql-retry.sh"
+      ],
+      "covers": [
+        "query-files",
+        "graphql"
+      ]
+    },
+    {
+      "id": "unreflected-record",
+      "suite": "treatment",
+      "name": "変更ファイルが 0 件と返っても、問い合わせ直して揃えば記録 PR から消す",
+      "techniques": [
+        "state"
+      ],
+      "why": "PR を開いた直後の反映遅れで記録 PR に置かない（計画 v1 への P3）",
+      "given": "1 回目は 0 件、2 回目は記録 PR の応答",
+      "when": "`STUB_REPLIES='unreflected record'` で走らせる",
+      "then": "`remove/2`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 95,
+        "end": 96,
+        "text": "report remove/2 \"$(STUB_REPLIES='unreflected record' verdict)\" \\\n  '変更ファイルが 0 件と返っても、問い合わせ直して揃えば記録 PR から消す'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "refetch-files"
+      ]
+    },
+    {
+      "id": "no-pull-request-record",
+      "suite": "treatment",
+      "name": "PR が見つからないと返っても、問い合わせ直して揃えば記録 PR から消す",
+      "techniques": [
+        "state",
+        "equivalence"
+      ],
+      "why": "`pullRequest: null` も 0 件と同じく問い合わせ直す（`// 0` の帰結。実際は NOT_FOUND で gh が非 0 終了し届かない見込み）",
+      "given": "1 回目は `pullRequest: null`、2 回目は記録 PR の応答",
+      "when": "`STUB_REPLIES='no-pull-request record'` で走らせる",
+      "then": "`remove/2`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 97,
+        "end": 98,
+        "text": "report remove/2 \"$(STUB_REPLIES='no-pull-request record' verdict)\" \\\n  'PR が見つからないと返っても、問い合わせ直して揃えば記録 PR から消す'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "refetch-files"
+      ]
+    },
+    {
+      "id": "unreflected-exhausted",
+      "suite": "treatment",
+      "name": "問い合わせ直しを尽くして変更ファイルが揃わなければ、置かずに赤にする",
+      "techniques": [
+        "boundary",
+        "error"
+      ],
+      "why": "publish に倒すと記録 PR に残り、remove に倒すと普通の PR のプレビューを黙って消すため、赤にする",
+      "given": "4 回とも 0 件",
+      "when": "`STUB_REPLIES='unreflected unreflected unreflected unreflected'` で走らせる",
+      "then": "`failed/4`（最初の 1 回 + 問い合わせ直し 3 回）",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 99,
+        "end": 100,
+        "text": "report failed/4 \"$(STUB_REPLIES='unreflected unreflected unreflected unreflected' verdict)\" \\\n  '問い合わせ直しを尽くして変更ファイルが揃わなければ、置かずに赤にする'"
+      },
+      "values": {
+        "columns": [
+          "0 件の応答の回数",
+          "その後",
+          "結果"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "1",
+              "記録 PR",
+              "`remove/2`"
+            ]
+          },
+          {
+            "cells": [
+              "4",
+              "（尽きる）",
+              "`failed/4`"
+            ],
+            "boundary": true
+          }
+        ]
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh"
+      ],
+      "covers": [
+        "refetch-files"
+      ]
+    },
+    {
+      "id": "unreflected-then-5xx",
+      "suite": "treatment",
+      "name": "問い合わせ直しの途中で 5xx が 3 回続いたら赤にする",
+      "techniques": [
+        "error"
+      ],
+      "why": "問い合わせ直しの中の失敗を握りつぶして、前の 0 件の結果で進まないため",
+      "given": "1 回目は 0 件、その後 502 が 3 回",
+      "when": "`STUB_REPLIES='unreflected fail fail fail'` で走らせる",
+      "then": "`failed/4`",
+      "commit": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "excerpt": {
+        "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+        "start": 101,
+        "end": 102,
+        "text": "report failed/4 \"$(STUB_REPLIES='unreflected fail fail fail' verdict)\" \\\n  '問い合わせ直しの途中で 5xx が 3 回続いたら赤にする'"
+      },
+      "targets": [
+        ".github/scripts/select-pr-pages-treatment.sh",
+        ".github/scripts/lib/graphql-retry.sh"
+      ],
+      "covers": [
+        "refetch-files",
+        "query-files"
+      ]
+    },
+    {
+      "id": "workflow-wiring",
+      "suite": "treatment",
+      "name": "記録 PR の run で、ビルドと固定コメントが skipped になり gh-pages の後片付けが success になる",
+      "techniques": [
+        "state"
+      ],
+      "why": "ワークフローの `if:` の配線は判定表では覆えない。マージ後の最初の記録 PR で観測する（フェーズ 8 の後 2）",
+      "given": "このブランチがマージされた後の最初の記録 PR",
+      "when": "プレビューと VRT の run が走る",
+      "then": "`pr-preview/pr-N`・`visual-regression/pr-N` が 404、gh-pages の該当パスの commits が 0 件",
+      "todo": true,
+      "targets": [
+        ".github/workflows/storybook-pr-preview.yml",
+        ".github/workflows/storybook-visual-regression.yml"
+      ],
+      "covers": [
+        "publish-preview",
+        "publish-vrt",
+        "comment-preview"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "記録 PR のプレビューと VRT レポートが gh-pages に残らなくなった",
+    "lead": "使う人（記録 PR を出すセッションと、PR を読むレビュアー）から見て変わるのは、記録 PR にプレビューと VRT レポートが置かれず、プレビューの URL のコメントも付かなくなることです。普通の PR の見え方は変わりません。",
+    "changed": {
+      "before": [
+        {
+          "text": "記録 PR にもプレビューと VRT レポートが置かれ、プレビューの URL のコメントが付いていた",
+          "message": "comment-preview"
+        },
+        {
+          "text": "記録 PR は自動マージで閉じられるため、閉じたときの後片付けが起きず、置いたものが残る見込みだった"
+        }
+      ],
+      "after": [
+        {
+          "text": "記録 PR と分かった時点で、プレビューも VRT レポートも置かず、置いてあれば消す",
+          "message": "judge-record"
+        },
+        {
+          "text": "記録 PR には、プレビューと PR 解説の URL を載せたコメントが付かない",
+          "message": "comment-preview"
+        },
+        {
+          "text": "自動マージで閉じられても、開いている間に消してあるので何も残らない"
+        }
+      ],
+      "text": "閉じたときの後片付けが起きるかどうか（まだ実測していない）に左右されません。PR 解説ページそのものは記録 PR でも置かれます。",
+      "specs": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "locator": "「Step 3: 記録の PR を出す」の、記録 PR に Issue を立てない行",
+          "text": "記録 PR の形に従うものを列挙せず、形の定義と従うものの一覧を定義ファイルの冒頭に任せる書き方にした",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048",
+            "452a1352cfbd682eb19ba1467337a190d02761cb"
+          ]
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "locator": "「配置と公開」の解説ページの場所の行",
+          "text": "解説ページの場所が固定コメントに載らない PR があることと、その説明の置き場を書き足した",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048",
+            "452a1352cfbd682eb19ba1467337a190d02761cb"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1570,
+          "text": "記録 PR の自動マージ。そのマージでは閉じたときの後片付けが起きない見込みと判断した（判断の結果 Q2）"
+        },
+        {
+          "issue": 1591,
+          "text": "自動マージのワークフローの起動を切り替える PR。説明の同じ段落に触れる"
+        },
+        {
+          "issue": 1592,
+          "text": "問い合わせの組み立てと問い合わせ直しの共通化を、この PR から切り出した"
+        }
+      ],
+      "primers": [
+        "treatment-script",
+        "step-output"
+      ]
+    },
+    "tables": [
+      {
+        "label": "PR の種類とイベントごとの置き方",
+        "gist": "変わったのは、記録 PR を開いている間の扱いだけです。",
+        "text": "閉じたときは、どの PR でも変更前と同じく消します。下の 2 行は記録 PR に似ていても記録 PR ではない形で、巻き込まれずに置かれることを確かめています。",
+        "rowHeads": [
+          {
+            "id": "normal",
+            "label": "普通の PR"
+          },
+          {
+            "id": "record",
+            "label": "記録 PR",
+            "note": "記録ファイル 1 つを新しく足すだけ"
+          },
+          {
+            "id": "record-plus",
+            "label": "記録ファイルとほかのファイルを足す PR"
+          },
+          {
+            "id": "record-edit",
+            "label": "既存の記録ファイルを書き換える PR"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "open",
+            "label": "開いた・push した・ラベルを付け外ししたとき"
+          },
+          {
+            "id": "closed",
+            "label": "閉じたとき"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "normal",
+            "columnHead": "open",
+            "result": "プレビューと VRT レポートを置き、URL のコメントを付ける",
+            "tests": [
+              "not-record"
+            ]
+          },
+          {
+            "rowHead": "record",
+            "columnHead": "open",
+            "result": "置かず、置いてあれば消す。URL のコメントも付けない",
+            "was": "プレビューと VRT レポートを置き、URL のコメントを付けていた",
+            "tests": [
+              "record",
+              "labeled"
+            ]
+          },
+          {
+            "rowHead": "record-plus",
+            "columnHead": "open",
+            "result": "プレビューと VRT レポートを置く",
+            "tests": [
+              "record-and-more"
+            ]
+          },
+          {
+            "rowHead": "record-edit",
+            "columnHead": "open",
+            "result": "プレビューと VRT レポートを置く",
+            "tests": [
+              "record-modified"
+            ]
+          },
+          {
+            "rowHead": "normal",
+            "columnHead": "closed",
+            "result": "問い合わせずに消す",
+            "tests": [
+              "closed"
+            ]
+          },
+          {
+            "rowHead": "record",
+            "columnHead": "closed",
+            "result": "問い合わせずに消す（自動マージではこの処理が起きない見込みだが、開いている間に消してある）",
+            "tests": [
+              "closed",
+              "closed-no-env"
+            ]
+          },
+          {
+            "rowHead": "record-plus",
+            "columnHead": "closed",
+            "result": "問い合わせずに消す",
+            "tests": [
+              "closed"
+            ]
+          },
+          {
+            "rowHead": "record-edit",
+            "columnHead": "closed",
+            "result": "問い合わせずに消す",
+            "tests": [
+              "closed"
+            ]
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "変更ファイルがまだ返ってこないとき",
+        "before": [],
+        "after": [
+          {
+            "text": "10・20・30 秒の間を空けて 3 回まで問い合わせ直し、返ってくれば普段どおり決める",
+            "message": "refetch-files"
+          },
+          {
+            "text": "それでも返らなければ、置くことも消すこともせずに赤くなる（約 60 秒後）"
+          }
+        ],
+        "text": "置く側に倒すと記録 PR に残り、消す側に倒すと普通の PR のプレビューを黙って消すため、どちらにも倒しません。2 本とも必須のチェックではないので、記録 PR の自動マージは止まりません。",
+        "tests": [
+          "unreflected-record",
+          "no-pull-request-record",
+          "unreflected-exhausted",
+          "unreflected-then-5xx"
+        ],
+        "primers": [
+          "treatment-script"
+        ]
+      },
+      {
+        "label": "変更ファイルの問い合わせが失敗したとき",
+        "before": [],
+        "after": [
+          {
+            "text": "間を空けて 3 回まで試し、途中で成功すれば普段どおり決める",
+            "message": "query-files"
+          },
+          {
+            "text": "3 回とも失敗すれば、置くことも消すこともせずに赤くなる"
+          }
+        ],
+        "tests": [
+          "retry-then-record",
+          "retry-exhausted"
+        ]
+      },
+      {
+        "label": "判定に要る値が渡らないとき",
+        "before": [],
+        "after": [
+          {
+            "text": "閉じていない PR でイベントの種類・リポジトリ・PR 番号のどれかが渡らなければ、問い合わせずに赤くなる"
+          },
+          {
+            "text": "閉じた PR では、リポジトリと PR 番号が渡らなくても消す"
+          }
+        ],
+        "tests": [
+          "no-action",
+          "no-repo",
+          "no-number",
+          "closed-no-env"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "普通の PR には、これまでどおりプレビューと VRT レポートが置かれ、URL のコメントが付く",
+        "tests": [
+          "not-record"
+        ]
+      },
+      {
+        "text": "閉じた PR では、これまでどおり問い合わせずに消す",
+        "tests": [
+          "closed"
+        ]
+      },
+      {
+        "text": "PR 解説ページは記録 PR でも置かれる（このページを置く仕組みは別で、今回の判定の対象外）"
+      },
+      {
+        "text": "閉じた普通の PR にラベルを付け外しすると VRT レポートが置き直されるのは、変更前と同じ（イベントで判定しているため。今回は見送った）"
+      },
+      {
+        "text": "すでに gh-pages に残っている過去の記録 PR のフォルダは消さない（Issue で「必ず聞く」とされた一括削除に当たるため）"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "step-output",
+      "category": "github actions",
+      "label": "ステップの出力と `if:`",
+      "gist": "[[ワークフロー|workflow]]の中で、前の[[ステップ|step]]が決めた値を後ろのステップの実行条件に使うための仕組み。ステップに `id` を付け、[[`$GITHUB_OUTPUT`|github-output]] へ `名前=値` を書くと、後ろから `steps.<id>.outputs.<名前>` で読める。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`if:` はステップを走らせるかの条件式。状態関数（`success()`・`always()` など）を書かないと、`success() && 条件` として扱われ、前のステップがどれか失敗していれば条件を見ずに skip される。`always()` を書くと前のステップが失敗しても条件を評価する。"
+        },
+        {
+          "kind": "declaration",
+          "code": "- id: pages\n  run: |\n    treatment=\"$(bash …)\"\n    echo \"treatment=$treatment\" >> \"$GITHUB_OUTPUT\"\n- if: steps.pages.outputs.treatment == 'publish'"
+        },
+        {
+          "kind": "caution",
+          "text": "出力を書かずに失敗したステップの出力は空文字になる。空は `'publish'` とも `'remove'` とも等しくないので、`always() && steps.pages.outputs.treatment == 'publish'` も偽になり skip される。"
+        },
+        {
+          "kind": "memo",
+          "text": "`${{ … }}` の中で比べた結果は `true` / `false` の文字列として env に入る。`REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}` はシェルからは `\"true\"` と比べる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "lineRange": {
+            "start": 35,
+            "end": 44
+          },
+          "text": "判定のステップ（`id: pages`）",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048",
+            "452a1352cfbd682eb19ba1467337a190d02761cb"
+          ]
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "lineRange": {
+            "start": 131,
+            "end": 131
+          },
+          "text": "`always()` 付きで出力を読むステップ",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "lineRange": {
+            "start": 165,
+            "end": 169
+          },
+          "text": "後片付けの条件と `REMOVE`",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "errexit-substitution",
+        "treatment-script"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "errexit-substitution",
+      "category": "bash",
+      "label": "`set -e` とコマンド置換",
+      "gist": "[[`set -e`|errexit]] は、失敗したコマンドがあればそこでシェルを止めるための設定。ただし、失敗が「どのコマンドの終了コードとして見えるか」で止まる・止まらないが分かれる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`x=\"$(cmd)\"` のように代入だけの行では、行の終了コードは `cmd` の終了コードになるので、`cmd` が失敗すれば止まる。`echo \"x=$(cmd)\"` では行の終了コードは `echo` のもの（0）になり、`cmd` が失敗しても止まらない。"
+        },
+        {
+          "kind": "caution",
+          "text": "`pipefail` を足しても、コマンド置換の中の失敗は外の `echo` の終了コードに出ないので止まらない。判定のステップが出力を変数で受けてから書くのはこのため（`bash -eo pipefail -c 'echo \"t=$(false)\"'` は 0 で終わる）。"
+        },
+        {
+          "kind": "text",
+          "text": "`: \"${VAR:?メッセージ}\"` は、`VAR` が未設定か空ならメッセージを出してシェルを止める書き方。`:` は何もしないコマンドで、展開だけを起こすために置く。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "lineRange": {
+            "start": 42,
+            "end": 44
+          },
+          "text": "出力を変数で受けてから `$GITHUB_OUTPUT` へ書く",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "lineRange": {
+            "start": 31,
+            "end": 41
+          },
+          "text": "`set -euo pipefail` と必須変数の検査",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "lineRange": {
+            "start": 84,
+            "end": 85
+          },
+          "text": "問い合わせの失敗で止まる代入",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "step-output"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "quoted-heredoc",
+      "category": "bash",
+      "label": "引用付きヒアドキュメントと `printf %q`",
+      "gist": "[[ヒアドキュメント|heredoc]]は、複数行の文字列をそのままコマンドの入力に渡す書き方。区切りの語を `'STUB'` のように引用すると、中の `$…` を展開せずに書いたまま渡す。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "スタブの本体には `$calls` や `$STUB_REPLIES` など、スタブが呼ばれたときに展開してほしい変数が並ぶ。引用付きにすれば書いたまま書き出せる。一方、語が尽きたときの既定だけは書き出す時点の値を埋め込みたいので、別の行で `printf 'exhausted_reply=%q\\n' \"$2\"` と書く。"
+        },
+        {
+          "kind": "text",
+          "text": "`printf` の `%q` は、値をシェルが読み戻せる形に引用して出す書式。空白や記号を含む語でも、書き出したスクリプトの中で同じ値に戻る。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".claude/hooks/lib/cases-fixtures.sh",
+            "start": 65,
+            "end": 84,
+            "emphasis": [
+              {
+                "start": 70,
+                "end": 71
+              }
+            ],
+            "text": "place_gh_reply_stub() {\n  local dir=\"$1\" exhausted=\"$2\"\n  mkdir -p \"$dir/bin\"\n  {\n    printf '#!/usr/bin/env bash\\n'\n    printf 'exhausted_reply=%q\\n' \"$exhausted\"\n    cat <<'STUB'\ncalls=$(( $(cat \"$STUB_COUNT_FILE\" 2>/dev/null || echo 0) + 1 ))\necho \"$calls\" >\"$STUB_COUNT_FILE\"\nread -ra replies <<<\"$STUB_REPLIES\"\nreply=\"${replies[$((calls - 1))]:-$exhausted_reply}\"\nif [ \"$reply\" = fail ]; then\n  echo \"gh: HTTP 502\" >&2\n  exit 1\nfi\ncat \"$STUB_DIR/$reply.json\"\nSTUB\n  } >\"$dir/bin/gh\"\n  chmod +x \"$dir/bin/gh\"\n}"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "本体を引用なしにすると、`$calls` などをすべて `\\$calls` とエスケープする必要が出る。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "lineRange": {
+            "start": 65,
+            "end": 84
+          },
+          "text": "`place_gh_reply_stub`",
+          "shas": [
+            "bf1488e4216a0857d5b4abf0de49682e48a9c538"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "reply-stub"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "treatment-script",
+      "category": "harness · gh-pages",
+      "label": "置き方の判定",
+      "gist": "PR の Storybook プレビューと VRT レポートを gh-pages に置く（`publish`）か消す（`remove`）かを 1 語で出すスクリプト。2 本のワークフローが Checkout の直後に呼ぶ。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "closed イベントなら問い合わせずに `remove`。それ以外は [[GraphQL|graphql]] で変更ファイルの総数と 1 件目を問い合わせ、記録 PR なら `remove`、そうでなければ `publish`。変更ファイルを持たない応答は 3 回まで問い合わせ直し、それでも持たなければ何も出さずに exit 1。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/select-pr-pages-treatment.sh",
+            "start": 84,
+            "end": 95,
+            "text": "result=\"$(fetch_pull_request_files)\"\nresult=\"$(refetch_while_lacking_files \"$result\")\"\nif ! has_pull_request_files \"$result\"; then\n  echo \"問い合わせ直しを尽くしても PR #${PR_NUMBER} の問い合わせ結果が変更ファイルを持たない。置くとも消すとも決めずに止める\" >&2\n  exit 1\nfi\n\nif is_record_pull_request \"$result\"; then\n  echo remove\n  exit 0\nfi\necho publish"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "記録 PR の形は `lib/record-pull-request.sh` の `is_record_pull_request` だけが判定する。このスクリプトの `has_pull_request_files` は揃ったかだけを見て、形を書き写さない。"
+        },
+        {
+          "kind": "spec",
+          "text": "閉じた PR では `GITHUB_REPOSITORY`・`PR_NUMBER` が無くても `remove`（doc の「`closed` 以外で必須」）。"
+        },
+        {
+          "kind": "history",
+          "text": "計画 v1 は変更ファイルを持たない応答を `publish` に倒していた。反映遅れがあると記録 PR に置いたまま残るので、v2 で問い合わせ直しと赤に変えた。出力名は `action`（イベント種別と紛れる）→ `disposition`（記録の「採否」と紛れる）→ `treatment` と 2 回改めた。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "lineRange": {
+            "start": 33,
+            "end": 38
+          },
+          "text": "closed の近道",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "lineRange": {
+            "start": 66,
+            "end": 82
+          },
+          "text": "`has_pull_request_files` と `refetch_while_lacking_files`",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048",
+            "452a1352cfbd682eb19ba1467337a190d02761cb",
+            "7450334ceb70f717aa5252858206a97994361944"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "record-shape",
+        "step-output",
+        "errexit-substitution"
+      ],
+      "tests": [
+        "closed",
+        "closed-no-env",
+        "record",
+        "unreflected-exhausted",
+        "retry-exhausted"
+      ],
+      "flows": [
+        "record",
+        "unreflected"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "record-shape",
+      "category": "harness · 記録 PR",
+      "label": "記録 PR の形",
+      "gist": "記録 PR は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」の PR。この形の判定は `lib/record-pull-request.sh` が正本で、閉じる Issue の検査の例外・auto-merge の対象に加え、この PR で gh-pages に置かない対象にも使われる。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/lib/record-pull-request.sh",
+            "start": 26,
+            "end": 35,
+            "text": "is_record_pull_request() {\n  local verdict\n  verdict=\"$(\n    jq -r '.data.repository.pullRequest.files\n           | .totalCount == 1\n             and .nodes[0].changeType == \"ADDED\"\n             and (.nodes[0].path | test(\"\\\\Aharness/records/pr-[0-9]+\\\\.md\\\\z\"))' <<<\"$1\"\n  )\"\n  [ \"$verdict\" = \"true\" ]\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "総数（`totalCount`）が 1、1 件目が ADDED、パスが `\\A`〜`\\z` で全体一致することを [[jq|jq]] で見る。1 件目だけを見ても総数で 2 ファイル以上の PR を除ける。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "lineRange": {
+            "start": 7,
+            "end": 17
+          },
+          "text": "形に従うものの一覧に gh-pages に置かない対象を足した",
+          "shas": [
+            "d955f27ec347a71e1c76a19479769ffc9fb1a048"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "treatment-script"
+      ],
+      "tests": [
+        "record",
+        "record-and-more",
+        "record-modified"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "reply-stub",
+      "category": "harness · 判定表",
+      "label": "呼び出しごとに応答を変える gh のスタブ",
+      "gist": "判定表が本物の gh の代わりに置く[[スタブ|stub]]。n 回目の呼び出しに `STUB_REPLIES` の n 語目の応答を返し、呼ばれた回数を数える。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "語が `fail` なら `gh: HTTP 502` を出して exit 1、それ以外は `$STUB_DIR/<語>.json` を出す。語が尽きたら `place_gh_reply_stub` の 2 つ目の引数の語を使う。クエリは読まないので、クエリの中身とワークフローの配線はこのスタブでは確かめられない。"
+        },
+        {
+          "kind": "rule",
+          "text": "同じスタブを 2 つの判定表に写さず、`cases-fixtures.sh` に 1 つだけ置く（「同じ処理が 2 箇所に現れたら共通化する」）。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "lineRange": {
+            "start": 29,
+            "end": 29
+          },
+          "text": "語が尽きたら `other`（記録 PR でない応答）",
+          "shas": [
+            "bf1488e4216a0857d5b4abf0de49682e48a9c538"
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "lineRange": {
+            "start": 96,
+            "end": 96
+          },
+          "text": "語が尽きたら `linked`（元の既定と同じ）",
+          "shas": [
+            "bf1488e4216a0857d5b4abf0de49682e48a9c538"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "quoted-heredoc"
+      ],
+      "tests": [
+        "retry-exhausted",
+        "unreflected-exhausted"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "workflow",
+      "label": "ワークフロー",
+      "text": "GitHub Actions で、イベント（PR を開いた等）を受けて走る処理の定義。`.github/workflows/` の YAML ファイル 1 つが 1 本。"
+    },
+    {
+      "id": "step",
+      "label": "ステップ",
+      "text": "ワークフローのジョブの中で順に走る 1 つの処理。`run:` のシェルか、`uses:` のアクションを 1 つ持つ。"
+    },
+    {
+      "id": "github-output",
+      "label": "$GITHUB_OUTPUT",
+      "text": "ステップの出力を書き込むファイルのパスを持つ環境変数。`名前=値` の行を追記すると、そのステップの出力になる。"
+    },
+    {
+      "id": "errexit",
+      "label": "set -e",
+      "text": "失敗したコマンドがあればシェルを止める bash の設定。`set -euo pipefail` は未定義の変数とパイプの途中の失敗も止める。"
+    },
+    {
+      "id": "heredoc",
+      "label": "ヒアドキュメント",
+      "text": "`<<語` から次の行の `語` までの複数行を、そのままコマンドの標準入力に渡す書き方。"
+    },
+    {
+      "id": "graphql",
+      "label": "GraphQL",
+      "text": "取りたい項目をクエリに書いて問い合わせる API の形式。ここでは `gh api graphql` で PR の変更ファイルを問い合わせる。"
+    },
+    {
+      "id": "jq",
+      "label": "jq",
+      "text": "JSON を読み、式で値を取り出したり判定したりするコマンド。`//` は左が null か false のとき右の値を使う。"
+    },
+    {
+      "id": "stub",
+      "label": "スタブ",
+      "text": "テストで本物のコマンドの代わりに置く、決まった応答だけを返す偽物。PATH の先頭に置いて本物より先に見つかるようにする。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "why-not-closed",
+      "kind": "choice",
+      "title": "閉じたときの後片付けに頼らない理由",
+      "prompt": "記録 PR のプレビューを、閉じたときの後片付けではなく開いている間に消すようにしたのはなぜですか。",
+      "options": [
+        "記録 PR は GITHUB_TOKEN の auto-merge でマージされ、閉じたときのワークフローが起きない見込みだから",
+        "閉じたときのワークフローは Storybook のビルドを待つので遅いから",
+        "gh-pages の既存ディレクトリを一括で削除したいから",
+        "記録 PR は下書きのまま閉じられるから"
+      ],
+      "answer": 1,
+      "why": "GITHUB_TOKEN が起こしたイベントはワークフローを起こさないため、auto-merge のマージでは closed の後片付けが起きない見込み（#1570 Q2）。一括削除は Issue で「必ず聞く」とされ、この PR では行わない。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "record"
+        }
+      ]
+    },
+    {
+      "id": "unreflected-result",
+      "kind": "choice",
+      "title": "変更ファイルが返らないときの結果",
+      "prompt": "問い合わせ直しを 3 回尽くしても変更ファイルが 0 件のままのとき、判定スクリプトはどうしますか。",
+      "options": [
+        "`publish` を出す",
+        "`remove` を出す",
+        "何も出さず exit 1 にする",
+        "4 回目以降も成功するまで問い合わせ続ける"
+      ],
+      "answer": 3,
+      "why": "`publish` に倒すと記録 PR に置いたまま残り、`remove` に倒すと普通の PR のプレビューを黙って消すため、どちらにも倒さず赤にする。判定表では `failed/4`。",
+      "go": [
+        {
+          "kind": "stepChange",
+          "flow": "unreflected",
+          "stepChange": 4
+        }
+      ]
+    },
+    {
+      "id": "closed-no-env",
+      "kind": "yesno",
+      "title": "閉じた PR での必須変数",
+      "prompt": "`PR_ACTION=closed` のとき、`GITHUB_REPOSITORY` と `PR_NUMBER` が空でも判定スクリプトは `remove` を出す。",
+      "holds": true,
+      "why": "closed の判定は必須変数の検査より前にある。test-reviewer の T1 で、この順序を固定する行を判定表に足した（120dcb1）。",
+      "go": [
+        {
+          "kind": "stepChange",
+          "flow": "closed",
+          "stepChange": 2
+        }
+      ]
+    },
+    {
+      "id": "record-modified",
+      "kind": "yesno",
+      "title": "既存の記録ファイルを書き換える PR",
+      "prompt": "既存の `harness/records/pr-<番号>.md` を書き換えるだけの PR では、プレビューを置かない。",
+      "holds": false,
+      "why": "記録 PR の形は新規（ADDED）1 ファイルだけ。MODIFIED は記録 PR ではないので `publish` になる（判定表の `record-modified`）。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "is-record"
+        }
+      ]
+    },
+    {
+      "id": "echo-one-line",
+      "kind": "choice",
+      "title": "判定のステップの書き方",
+      "prompt": "判定のステップで `echo \"treatment=$(bash …)\" >> \"$GITHUB_OUTPUT\"` の 1 行にしなかったのはなぜですか。",
+      "options": [
+        "`$GITHUB_OUTPUT` は 1 行しか受け付けないから",
+        "スクリプトが失敗しても `echo` の終了コード 0 になり、ステップが緑になるから",
+        "`bash` を 2 回起動してしまうから",
+        "出力に改行が混ざるから"
+      ],
+      "answer": 2,
+      "why": "コマンド置換の中の失敗は外の `echo` の終了コードに出ない。変数への代入にすると `set -e` で止まり、ステップとジョブが赤になる。",
+      "go": [
+        {
+          "kind": "callEdge",
+          "id": "decide-preview-calls"
+        }
+      ]
+    },
+    {
+      "id": "record-order",
+      "kind": "order",
+      "title": "記録 PR に push したときの順",
+      "prompt": "記録 PR に push したときにプレビューのワークフローで起きることを、起きる順に並べてください。",
+      "items": [
+        "pull_request イベントでワークフローが起きる",
+        "判定のステップが置き方の判定スクリプトを呼ぶ",
+        "変更ファイルの総数と 1 件目を問い合わせる",
+        "記録 PR の形と判定して remove を出す",
+        "gh-pages の pr-preview/pr-N を消す"
+      ],
+      "why": "判定は Checkout の直後に走り、後続のステップは判定の出力だけを見る。`remove` なのでビルドと固定コメントは skip され、`Update gh-pages` が消す。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "record"
+        },
+        {
+          "kind": "callBox",
+          "id": "select"
+        }
+      ]
+    },
+    {
+      "id": "stub-shared",
+      "kind": "yesno",
+      "title": "共通のスタブの置き場",
+      "prompt": "呼び出しごとに応答を変える gh のスタブは、新しい判定表の中に `check-pr-closing-issue-cases.sh` から写して置いた。",
+      "holds": false,
+      "why": "写さず `cases-fixtures.sh` の `place_gh_reply_stub` に移し、2 本の判定表が同じものを使う。既存の判定表は共通化の後も 20 行 ok のまま。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "stub"
+        }
+      ]
+    }
+  ]
+}
