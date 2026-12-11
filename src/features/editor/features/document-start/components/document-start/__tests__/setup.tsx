@@ -1,7 +1,6 @@
 import { render } from "@testing-library/react";
-import type { ReactNode } from "react";
-import type { DocumentError } from "@/domains/session/document-error";
 import type { FilePath } from "@/domains/unit/file-path";
+import type { RenderDocumentErrors } from "@/features/editor/features/document-start/components/document-open-failure";
 import { DocumentStart } from "@/features/editor/features/document-start/components/document-start";
 import { OpenAttempt } from "@/features/editor/features/document-start/domains/document-session";
 import type {
@@ -13,7 +12,7 @@ import { MacOsNavigatorPlatform } from "@/libs/operating-system/fake";
 import { Option } from "@/utils/Option";
 
 /** エラーの一覧を出さない状態を見るときの、渡す描き方。 */
-function renderNothing(): ReactNode {
+function renderNothing(): null {
   return null;
 }
 
@@ -63,7 +62,7 @@ export type StartOverrides = Readonly<{
   recentPaths?: readonly FilePath[];
   recentFilesFailure?: Option<string>;
   commandFailure?: Option<CommandSourceFailure>;
-  renderErrors?: (errors: readonly DocumentError[]) => ReactNode;
+  renderErrors?: RenderDocumentErrors;
   /** アプリが動いている OS。省くと macOS。 */
   operatingSystem?: OperatingSystem;
 }>;

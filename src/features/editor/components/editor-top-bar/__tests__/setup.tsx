@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import {
   DocumentAccessFailure,
   DocumentAccessFailureReasons,
@@ -16,7 +16,7 @@ import {
 } from "../index";
 
 /** 倍率の並びを、実物の表示（`useCanvasView`）に繋いで描く。 */
-function ZoomWithView(): ReactNode {
+function ZoomWithView(): ReactElement {
   const { view, zoomIn, zoomOut, reset } = useCanvasView();
   return (
     <EditorTopBar.Zoom
