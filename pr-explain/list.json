@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1593,
+      "title": "✨ [New Feature]: #1572 記録 PR には Storybook プレビューと VRT レポートを置かない"
+    },
+    {
       "pr": 1591,
       "title": "🐛 [Bug Fix]: #1585 記録 PR の auto-merge を pull_request で走らせる"
     },
