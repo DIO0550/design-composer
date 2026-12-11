@@ -1,0 +1,3007 @@
+{
+  "version": 1,
+  "pr": 1590,
+  "sha": "63ee2bc4df5fe874fed9144cb480543cff094457",
+  "issue": 1549,
+  "overview": {
+    "title": "描画の戻り値の `ReactNode` を Biome の GritQL プラグインで報告する",
+    "lead": "新しいプラグイン `biome-plugins/react-node-return.grit` が、コンポーネント・描画用の関数・型に書いた関数の戻り値の `ReactNode` を lint で報告する。子要素を受け取る側と子要素ヘルパーは報告せず、見る範囲は判定表 `biome-plugin-cases.sh` の deny / pass / miss 行が仕様として持つ。PR レビューの後、誤検知 4 形を外し、走査を戻り値の注釈の節から始める形にして lint の増分を約 10.5 秒から約 0.24 秒にした。",
+    "before": [
+      {
+        "text": "`rules/coding.md`「列挙した状態の網羅を型で強制する」は戻り値を `ReactElement` と書くよう求めていたが、`function Y(): ReactNode` は lint を素通りしていた"
+      },
+      {
+        "text": "`RenderDocumentErrors` は `=> ReactNode`、`RecentFileList` は `ReactNode`、`ViewGlyphs` の対応表は `() => ReactNode` で、src に違反が残っていた"
+      },
+      {
+        "text": "判定表 `biome-plugin-cases.sh` は `object-null-guard.grit` と `inline-non-empty-tuple.grit` の 25 行だった(後者は PR を出した後に main へ入り、`e220792` で取り込んだ)"
+      }
+    ],
+    "after": [
+      {
+        "text": "`pnpm exec biome check`(編集後フック・pre-push・CI)が、描画の戻り値の最上位(union の各要素を含む)に書いた `ReactNode` を `plugin` の診断として報告する",
+        "message": "m-report"
+      },
+      {
+        "text": "`children: ReactNode` のような受け取り側、`childrenOf(e: ReactElement): ReactNode` のような子要素ヘルパー、`Option<ReactNode>`・配列・タプル・オブジェクト型の中の `ReactNode` は報告しない",
+        "message": "m-plugin"
+      },
+      {
+        "text": "`const Y: FC = () => <div />` のように関数を代入した変数の `FC` / `FunctionComponent` / `ComponentType` 注釈も報告する",
+        "message": "m-plugin"
+      },
+      {
+        "text": "`RenderDocumentErrors` と `RecentFileList` は `ReactElement | null`、`ViewGlyphs` は `() => ReactElement` に絞った。src の報告は 0 件",
+        "message": "m-render-errors"
+      },
+      {
+        "text": "判定表に react-node-return の 97 行(deny 35 / pass 46 / miss 16)が加わり、pre-push と CI で 122 行すべてが `ok` になる",
+        "message": "m-cases-lint"
+      },
+      {
+        "text": "引数や戻り値のオブジェクト型に書いた子要素ヘルパーのメソッド、関数型が返す子要素ヘルパーの関数型、大文字の配列に入れた子要素を取り出す関数は、外側の関数・型の違反にしない(PR レビューの指摘で `63ee2bc` に直した)",
+        "message": "m-plugin"
+      },
+      {
+        "text": "`src` 1,216 ファイルの lint はプラグイン無しの 0.99 秒に対して 1.21〜1.25 秒(レビュー前の形では 11.47 秒)",
+        "message": "m-lint"
+      },
+      {
+        "text": "取りこぼし(入れ子の関数の中にだけ JSX がある小文字の描画関数など)は miss 行で明示し、規範は `rules/coding.md` に残した"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "大文字のコンポーネントと JSX を組む関数で除外の範囲が違う",
+        "text": "大文字のコンポーネントは自分の引数リストの直下だけ、JSX を組む関数は既定値の関数の引数まで見て子要素ヘルパーとして外す。違いは第 1 工程の miss 行を書き換えないための選択で、判定表の pass / miss 行と合っているかを見てほしい",
+        "go": {
+          "kind": "callBox",
+          "id": "b-rendering"
+        }
+      },
+      {
+        "title": "走査を候補から始める形",
+        "text": "最上位の 3 枝を `TsReturnTypeAnnotation` / `TsFunctionType` / `JsVariableDeclarator` の節の種類から始め、描画かどうか・子要素ヘルパーかどうかの重い判定は `within` で見つけた祖先にだけ掛ける。性能のための形で、判定を読み替えていないかを見てほしい",
+        "go": {
+          "kind": "callBox",
+          "id": "b-top"
+        }
+      },
+      {
+        "title": "意図した取りこぼし",
+        "text": "miss 16 行は「報告しない」ことを固定している。規範とレビューで受け止められる範囲かを確かめてほしい",
+        "go": {
+          "kind": "feature",
+          "id": "cases"
+        }
+      },
+      {
+        "title": "見送った注釈の枝",
+        "text": "関数を代入した変数の `FC` 系注釈の枝は規約を削る前提で入れたもの。撤去は第 1 工程の deny 行を書き換えるため #1588 に回した",
+        "go": {
+          "kind": "callBox",
+          "id": "b-fc"
+        }
+      },
+      {
+        "title": "何も描かない描き方の型",
+        "text": "`RenderDocumentErrors` を `ReactElement` だけにしなかった理由(空の Fragment が `noUselessFragments` に止められる)を確かめてほしい",
+        "go": {
+          "kind": "file",
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx"
+        }
+      },
+      {
+        "title": "判定表に足した行",
+        "text": "ミューテーション(grit 61 本・src 11 本)で落ちなかった 3 か所に 4 行、PR レビューの誤検知 4 形に pass 7 行を、既存行を変えずに足した",
+        "go": {
+          "kind": "stepChange",
+          "flow": "cases",
+          "stepChange": 2
+        }
+      },
+      {
+        "title": "絞った型の層",
+        "text": "src の変更は型と import だけで、表示は変えていない",
+        "go": {
+          "kind": "layer",
+          "layer": "features / editor/features/document-start"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "detector",
+      "label": "戻り値の検出",
+      "role": "描画の戻り値の `ReactNode` を Biome の GritQL プラグインで報告し、`biome.json` の `plugins` に登録する",
+      "review": [
+        "`child_element_helper` の除外が、コンポーネント(props のオブジェクトを受け取る)の検出を落としていないか",
+        "診断文だけで、何をどう直せばよいかが分かるか(規約の節名と代わりに書く型が入っているか)",
+        "戻り値の注釈を探す範囲が `JsParameters` と戻り値の中の `TsObjectType` で止まり、引数や戻り値のオブジェクト型のメソッドを外側の違反にしていないか"
+      ]
+    },
+    {
+      "id": "cases",
+      "label": "判定表",
+      "role": "`biome-plugin-cases.sh` の deny / pass / miss 行で、プラグインが見る範囲と取りこぼしを固定する",
+      "review": [
+        "ラベルが条件の一般化でなく、その行の入力を名指しているか",
+        "miss 行が「意図した取りこぼし」として受け入れられる形か"
+      ]
+    },
+    {
+      "id": "narrowing",
+      "label": "既存の型の絞り込み",
+      "role": "src とテストに残っていた `ReactNode` の戻り値を、表示を変えずに `ReactElement` / `ReactElement | null` に絞る",
+      "review": [
+        "`RecentFileList` が 0 件のとき `null` を返して枠ごと出さない振る舞いが残っているか"
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "その他",
+      "role": "新しい GritQL プラグイン本体と、それを読み込む `biome.json`"
+    },
+    {
+      "layer": "ハーネス",
+      "role": "プラグインの判定表とフックの説明。判定表は pre-push と CI が走らせる"
+    },
+    {
+      "layer": "features / editor/features/document-start",
+      "role": "開始画面と、開けなかったときの表示。描き方の型と最近使ったファイルの一覧の戻り値を絞った"
+    },
+    {
+      "layer": "features / editor/features/sidebar",
+      "role": "左ペインのレール。行き先ごとの図形の対応表の型を絞った"
+    },
+    {
+      "layer": "features / editor",
+      "role": "編集画面。上部バーのテスト準備の戻り値の型を絞った"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "biome-plugins/react-node-return.grit",
+      "name": "戻り値の検出プラグイン",
+      "role": "描画の戻り値に書いた `ReactNode` を構文から探して診断を出す",
+      "feature": "detector",
+      "change": "新しく作った(第 1 工程は何も報告しない骨組み)",
+      "icon": "scan"
+    },
+    {
+      "path": "biome.json",
+      "name": "Biome の設定",
+      "role": "lint・format の設定と、読み込むプラグインの並び",
+      "feature": "detector",
+      "change": "`plugins` に `react-node-return.grit` を足した(main から来た `inline-non-empty-tuple.grit` の後ろ)",
+      "icon": "store"
+    },
+    {
+      "path": ".github/scripts/biome-plugin-cases.sh",
+      "name": "プラグインの判定表",
+      "role": "ケースごとに 1 ファイルを置いて実物の Biome で lint し、deny / pass / miss を突き合わせる",
+      "feature": "cases",
+      "change": "react-node-return の 97 行を足した",
+      "icon": "scan"
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "push 前検査",
+      "role": "push 前に判定表を含む検査を走らせる"
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "name": "フックの説明",
+      "role": "フックと GritQL プラグインの一覧",
+      "feature": "detector",
+      "change": "プラグインの一覧に 1 項目を足した",
+      "graph": false
+    },
+    {
+      "path": "rules/coding.md",
+      "name": "コーディング規約",
+      "role": "「列挙した状態の網羅を型で強制する」で戻り値を `ReactElement` と書くよう求める",
+      "change": "変えていない(規範は残した)",
+      "graph": false
+    },
+    {
+      "path": "src/features/editor/components/editor-screen/index.tsx",
+      "name": "編集画面",
+      "role": "開始画面に、解釈できなかったファイルのエラー一覧の描き方を渡す",
+      "icon": "widget"
+    },
+    {
+      "path": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "name": "開始画面",
+      "role": "ドキュメントを開く前の画面。最近使ったファイルの一覧と、開けなかった理由を出す",
+      "feature": "narrowing",
+      "change": "`RecentFileList` の戻り値を `ReactElement | null` にした",
+      "icon": "widget"
+    },
+    {
+      "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "name": "開けなかったときの表示",
+      "role": "開けなかった理由の 1 行と、解釈できなかったときのエラー一覧を出す",
+      "feature": "narrowing",
+      "change": "`RenderDocumentErrors` の戻り値を `ReactElement | null` にした",
+      "icon": "widget"
+    },
+    {
+      "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "name": "左ペインのレール",
+      "role": "左ペインの行き先を選ぶ縦レール",
+      "feature": "narrowing",
+      "change": "`ViewGlyphs` の `satisfies` を `() => ReactElement` にした",
+      "icon": "widget"
+    },
+    {
+      "path": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "name": "開始画面のテスト準備",
+      "role": "開始画面を既定の値で描くテスト用の準備",
+      "feature": "narrowing",
+      "change": "`renderNothing(): null`、`renderErrors?: RenderDocumentErrors` にした",
+      "graph": false
+    },
+    {
+      "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+      "name": "開けなかったときのテスト",
+      "role": "開けなかった理由ごとの表示を確かめる",
+      "feature": "narrowing",
+      "change": "`renderMessages` の戻り値を Fragment で包んだ(期待値は不変)",
+      "graph": false
+    },
+    {
+      "path": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "name": "上部バーのテスト準備",
+      "role": "上部バーのズームを実物の表示状態に繋いで描く",
+      "feature": "narrowing",
+      "change": "`ZoomWithView(): ReactElement` にした",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "dev",
+      "label": "開発者・エージェント",
+      "role": "コードを編集し、編集後フック・push・CI を通して lint を走らせる",
+      "icon": "person"
+    },
+    {
+      "id": "biome",
+      "label": "Biome",
+      "role": "設定に登録されたプラグインを読み込み、ファイルを lint して診断を出す",
+      "icon": "scan"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m-lint",
+      "from": "dev",
+      "to": "biome",
+      "kind": "cmd",
+      "name": "lint を走らせる",
+      "code": "pnpm exec biome check",
+      "via": "exec",
+      "payload": "編集したファイル・`src` 全体"
+    },
+    {
+      "id": "m-config",
+      "from": "biome",
+      "to": "biome.json",
+      "kind": "qry",
+      "name": "プラグインの並びを読む",
+      "code": "\"plugins\": [\"./biome-plugins/object-null-guard.grit\", \"./biome-plugins/inline-non-empty-tuple.grit\", \"./biome-plugins/react-node-return.grit\"]",
+      "via": "file",
+      "returns": "読み込むプラグインの並び(2 本から 3 本に)",
+      "status": "changed"
+    },
+    {
+      "id": "m-plugin",
+      "from": "biome",
+      "to": "biome-plugins/react-node-return.grit",
+      "kind": "qry",
+      "name": "描画の戻り値を検査する",
+      "code": "TsReturnTypeAnnotation() / TsFunctionType() / JsVariableDeclarator() から始める 3 枝の or",
+      "via": "file",
+      "payload": "lint する各ファイルの構文木",
+      "returns": "`register_diagnostic(span=$hit, …)` で示す、戻り値の `ReactNode`(または `FC` 系注釈)の位置",
+      "status": "added"
+    },
+    {
+      "id": "m-report",
+      "from": "biome",
+      "to": "dev",
+      "kind": "evt",
+      "name": "描画の戻り値の診断を出す",
+      "code": "<path>:<line>:<col> plugin 描画の戻り値を `ReactNode` と書かないでください。…",
+      "via": "log",
+      "payload": "理由(`undefined` を含むので TS2366 が効かない)と、代わりに書く型(`ReactElement` / `ReactElement | null`)",
+      "status": "added"
+    },
+    {
+      "id": "m-prepush",
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "kind": "cmd",
+      "name": "判定表を走らせる",
+      "code": "run_check \"Biome のプラグインの判定表\" bash .github/scripts/biome-plugin-cases.sh",
+      "via": "exec"
+    },
+    {
+      "id": "m-cases-lint",
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "biome",
+      "kind": "qry",
+      "name": "ケースごとに lint する",
+      "code": "\"$biome_bin\" lint --max-diagnostics=none \"$path\"",
+      "via": "exec",
+      "payload": "1 ケース分の入力ファイル(react-node-return の 97 行が増えた)",
+      "returns": "終了コードと `plugin` 見出しの診断",
+      "status": "changed"
+    },
+    {
+      "id": "m-screen-start",
+      "from": "src/features/editor/components/editor-screen/index.tsx",
+      "to": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "kind": "qry",
+      "name": "開始画面を描く",
+      "code": "<DocumentStart renderErrors={(errors) => (<DocumentErrorList errors={errors} … />)} … />",
+      "via": "call",
+      "payload": "エラー一覧の描き方"
+    },
+    {
+      "id": "m-start-notice",
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "kind": "qry",
+      "name": "開けなかった理由を描く",
+      "code": "<DocumentOpenFailureNotice failure={failure.value} renderErrors={renderErrors} />",
+      "via": "call",
+      "payload": "開けなかった理由と描き方"
+    },
+    {
+      "id": "m-render-errors",
+      "from": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "to": "src/features/editor/components/editor-screen/index.tsx",
+      "kind": "qry",
+      "name": "エラーの一覧を描かせる",
+      "code": "renderErrors(failure.errors)",
+      "via": "call",
+      "payload": "解釈できなかった理由の並び",
+      "returns": "`ReactElement | null`(変更前は `ReactNode`)",
+      "status": "changed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "lint",
+      "label": "lint を走らせたとき",
+      "gist": "読み込むプラグインが 2 本になり、描画の戻り値の `ReactNode` に診断が出るようになった",
+      "text": "編集後フック・pre-push・CI はどれも `pnpm exec biome check` を走らせる。Biome は `biome.json` の `plugins` を読み、各ファイルの構文木にプラグインを当てる。プラグインは戻り値の注釈・関数型・変数の節から当てはめを始めるので、全関数を探索しない。",
+      "steps": [
+        "m-lint",
+        "m-config",
+        "m-plugin",
+        "m-report"
+      ],
+      "beforeSteps": [
+        "m-lint",
+        "m-config"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "`object-null-guard.grit` と `inline-non-empty-tuple.grit` を読んでいた",
+          "afterText": "`react-node-return.grit` も読む",
+          "change": "`plugins` に 1 本足した"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "戻り値の注釈・関数型・変数のどれかの節に当たり、祖先が描画用の関数か子要素ヘルパーでない型なら `$hit` を報告する",
+          "change": "この PR で足したプラグイン。レビュー後に走査の起点を節の種類にし、増分を約 10.5 秒から約 0.24 秒にした"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "戻り値の注釈の位置に、理由と代わりの型を書いた診断が出る",
+          "change": "src の既存違反を絞ったので、main の src では 0 件"
+        }
+      ],
+      "measure": {
+        "what": "`src` 1,216 ファイルの `biome lint` の時間(3 回ずつ実測)",
+        "before": "0.99 秒(このプラグイン無し)",
+        "after": "1.21〜1.25 秒(PR レビュー前の形では 11.47 秒)"
+      }
+    },
+    {
+      "id": "cases",
+      "label": "判定表を走らせたとき",
+      "gist": "react-node-return の 90 行が加わり、各行が実物の Biome とプラグインで判定される",
+      "text": "pre-push と CI の「Biome のプラグインの判定表」は、行ごとに一時フォルダへ `biome.json` と `biome-plugins/` を写し、入力を 1 ファイル置いて lint する。",
+      "steps": [
+        "m-prepush",
+        "m-cases-lint",
+        "m-plugin"
+      ],
+      "beforeSteps": [
+        "m-prepush",
+        "m-cases-lint"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "`object-null-guard`・`inline-non-empty-tuple` の 25 行を lint していた",
+          "afterText": "react-node-return の 97 行も lint する。うち 4 行はミューテーションで落ちなかった条件、7 行は PR レビューの誤検知 4 形を固定するために足した",
+          "change": "deny 35 / pass 46 / miss 16 を足した"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "写した `biome-plugins/` の新しいプラグインが各行の入力に当たる",
+          "change": "第 1 工程では骨組み(何も報告しない)だったので deny 32 行が落ちた"
+        }
+      ],
+      "measure": {
+        "what": "判定表の行数",
+        "before": "25 行",
+        "after": "122 行(すべて ok)"
+      }
+    },
+    {
+      "id": "render-errors",
+      "label": "解釈できないファイルを開いたとき",
+      "gist": "エラー一覧の描き方の戻り値の型だけが `ReactElement | null` に絞られ、手順と表示は変わらない",
+      "text": "編集画面が描き方を開始画面に渡し、開始画面が開けなかったときの表示へ渡し、そこから解釈できなかったときだけ呼び戻す。",
+      "steps": [
+        "m-screen-start",
+        "m-start-notice",
+        "m-render-errors"
+      ],
+      "beforeSteps": [
+        "m-screen-start",
+        "m-start-notice",
+        "m-render-errors"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2
+        },
+        {
+          "status": "changed",
+          "beforeStep": 3,
+          "afterStep": 3,
+          "beforeText": "戻り値は `ReactNode`",
+          "afterText": "戻り値は `ReactElement | null`",
+          "change": "型だけを絞った。渡している `DocumentErrorList` の要素は両方の型に収まる"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "プラグインは 3 つの枝(戻り値の注釈・関数型・`FC` 系注釈の変数)の or で、節の種類から当てはめを始め、描画かどうかと子要素ヘルパーの除外は見つけた候補の祖先にだけ掛ける",
+    "text": "最上位の or は `TsReturnTypeAnnotation`・`TsFunctionType`・`JsVariableDeclarator` の節から始まる 3 枝。戻り値の注釈の枝は `within` で祖先を探し、引数リストと戻り値のオブジェクト型を越えない範囲で包む関数が `rendering_function` か、包む型のメソッド・呼び出しシグネチャが `checked_signature` かを見る。`rendering_function` は大文字のコンポーネントか JSX を組む関数で、大文字の枝だけ探索の境界が `own_parameter_boundary`(自分の引数リストの直下)、JSX の枝と型の枝は `wide_child_element_helper`(既定値の関数の引数まで)。src 側は型を絞っただけで、呼び出しの形は変わらない。",
+    "review": [
+      "大文字の枝と JSX の枝で境界が違う理由(第 1 工程の miss 行を残す)が、grit 103 行目のコメントと判定表の行で読めるか",
+      "`checked_signature` が描画かどうかを見ずに型の戻り値を見ることが、冒頭の文と一致しているか",
+      "節の種類から始めて `within` で祖先を探す形が、関数から本体を探索していた形と同じ判定になっているか(判定表 122 件 ok、src 0 件)"
+    ],
+    "boxes": [
+      {
+        "id": "b-top",
+        "name": "最上位の or",
+        "role": "戻り値の注釈・関数型・変数の 3 種の節から始め、条件に合えば `register_diagnostic` で報告する",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "節の種類から始め、重い判定は `ReactNode` を書いた候補の祖先にだけ掛ける(レビュー前は関数から本体を探索していた)"
+      },
+      {
+        "id": "b-rendering",
+        "name": "rendering_function",
+        "role": "描画用と構文で言える関数を選ぶ",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "大文字のコンポーネントは狭い境界、JSX を組む関数は広い境界で子要素ヘルパーを外す"
+      },
+      {
+        "id": "b-capital",
+        "name": "capitalized_component",
+        "role": "名前が大文字で始まる関数宣言、または大文字の変数に直接入れた関数",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "オブジェクトリテラル・配列式・入れ子の関数で探索を止める"
+      },
+      {
+        "id": "b-jsx",
+        "name": "jsx_building_function",
+        "role": "入れ子の関数を除いた本体で JSX を組む関数",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "`.map` の中だけに JSX がある関数は当たらない(miss 行)"
+      },
+      {
+        "id": "b-helper",
+        "name": "child_element_helper",
+        "role": "引数の最上位に `ReactNode` / `ReactElement` を取る関数・関数型",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "探索の境界 `$boundary` を引数で受け取る"
+      },
+      {
+        "id": "b-wide",
+        "name": "wide_child_element_helper",
+        "role": "既定値に置いた関数の引数まで見る子要素ヘルパー",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "`child_element_helper(boundary=parameter_type_boundary())`"
+      },
+      {
+        "id": "b-checked",
+        "name": "checked_signature",
+        "role": "型のメソッド・呼び出しシグネチャ・関数型のうち子要素ヘルパーでないもの",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "描画かどうかは見ずに戻り値の最上位を見る。関数型は戻り値の中の別の関数型へ降りない"
+      },
+      {
+        "id": "b-annotation",
+        "name": "react_node_return_annotation",
+        "role": "戻り値の注釈の最上位(union の各要素)にある `ReactNode`",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "オブジェクト型・型引数・配列・タプル・関数型の中は見ない"
+      },
+      {
+        "id": "b-fc",
+        "name": "JsVariableDeclarator の枝",
+        "role": "`FC` / `FunctionComponent` / `ComponentType` で注釈した変数に関数を直接代入した定義",
+        "module": "biome-plugins/react-node-return.grit",
+        "status": "added",
+        "now": "注釈そのものを報告する(撤去は #1588)"
+      },
+      {
+        "id": "b-notice",
+        "name": "DocumentOpenFailureNotice",
+        "role": "開けなかった理由と、解釈できなかったときのエラー一覧を出す",
+        "module": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+        "now": "解釈できなかったときだけ `renderErrors` を呼ぶ"
+      },
+      {
+        "id": "b-render-errors",
+        "name": "RenderDocumentErrors",
+        "role": "エラー一覧の描き方(呼び出し側が渡す)",
+        "module": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+        "status": "changed",
+        "was": "`(errors) => ReactNode`",
+        "now": "`(errors) => ReactElement | null`"
+      },
+      {
+        "id": "b-start",
+        "name": "DocumentStart",
+        "role": "ドキュメントを開く前の画面",
+        "module": "src/features/editor/features/document-start/components/document-start/index.tsx",
+        "now": "最近使ったファイルの一覧を並べる"
+      },
+      {
+        "id": "b-recent",
+        "name": "RecentFileList",
+        "role": "最近使ったファイルの一覧。0 件なら枠ごと出さない",
+        "module": "src/features/editor/features/document-start/components/document-start/index.tsx",
+        "status": "changed",
+        "was": "戻り値 `ReactNode`",
+        "now": "戻り値 `ReactElement | null`"
+      },
+      {
+        "id": "b-rail",
+        "name": "LeftPaneRail",
+        "role": "左ペインの行き先を選ぶ縦レール",
+        "module": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+        "now": "行き先ごとに `ViewGlyphs[view]` の図形を描く"
+      },
+      {
+        "id": "b-glyphs",
+        "name": "ViewGlyphs",
+        "role": "行き先ごとの図形の対応表",
+        "module": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+        "status": "changed",
+        "was": "`satisfies Readonly<Record<LeftPaneView, () => ReactNode>>`",
+        "now": "`satisfies Readonly<Record<LeftPaneView, () => ReactElement>>`"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-top-rendering",
+        "from": "b-top",
+        "to": "b-rendering",
+        "code": "$hit <: within function_like() as $fn where { $fn <: contains $hit until or { nested_function(outer=$fn), JsParameters(), TsObjectType() }, $fn <: rendering_function() }",
+        "status": "added",
+        "now": "見つけた戻り値の注釈を包む関数が描画用かを見る。引数・戻り値のオブジェクト型の中の注釈はその関数のものとしない"
+      },
+      {
+        "id": "e-top-annotation",
+        "from": "b-top",
+        "to": "b-annotation",
+        "code": "TsReturnTypeAnnotation() as $hit where { $hit <: react_node_return_annotation(), … }",
+        "status": "added",
+        "now": "戻り値の注釈の節から始める"
+      },
+      {
+        "id": "e-top-checked",
+        "from": "b-top",
+        "to": "b-checked",
+        "code": "$signature <: checked_signature() / TsFunctionType() as $hit where { $hit <: checked_signature() }",
+        "status": "added",
+        "now": "型のメソッド・呼び出しシグネチャは引数とオブジェクト型を越えずに注釈を包むもの、関数型は戻り値の中の別の関数型で止めて自分の最上位を見る"
+      },
+      {
+        "id": "e-top-fc",
+        "from": "b-top",
+        "to": "b-fc",
+        "code": "JsVariableDeclarator() as $typed_declarator where { … }",
+        "status": "added",
+        "now": "初期化子そのものが関数のときだけ報告する"
+      },
+      {
+        "id": "e-rendering-capital",
+        "from": "b-rendering",
+        "to": "b-capital",
+        "code": "$fn <: capitalized_component()",
+        "status": "added",
+        "now": "大文字のコンポーネントか"
+      },
+      {
+        "id": "e-rendering-own",
+        "from": "b-rendering",
+        "to": "b-helper",
+        "code": "not $fn <: child_element_helper(boundary=own_parameter_boundary())",
+        "status": "added",
+        "now": "大文字の枝は自分の引数リストの直下だけを見て外す(既定値に置いた関数の引数は見ない)"
+      },
+      {
+        "id": "e-rendering-jsx",
+        "from": "b-rendering",
+        "to": "b-jsx",
+        "code": "$fn <: jsx_building_function()",
+        "status": "added",
+        "now": "JSX を組む関数か"
+      },
+      {
+        "id": "e-rendering-wide",
+        "from": "b-rendering",
+        "to": "b-wide",
+        "code": "not $fn <: wide_child_element_helper()",
+        "status": "added",
+        "now": "JSX の枝は既定値の関数の引数まで見て外す"
+      },
+      {
+        "id": "e-checked-wide",
+        "from": "b-checked",
+        "to": "b-wide",
+        "code": "not $signature <: wide_child_element_helper()",
+        "status": "added",
+        "now": "型の側は既定値を持たないので、どちらの境界でも結果は同じ"
+      },
+      {
+        "id": "e-wide-helper",
+        "from": "b-wide",
+        "to": "b-helper",
+        "code": "child_element_helper(boundary=parameter_type_boundary())",
+        "status": "added",
+        "now": "境界はオブジェクト型と関数型だけ"
+      },
+      {
+        "id": "e-notice-render",
+        "from": "b-notice",
+        "to": "b-render-errors",
+        "code": "renderErrors(failure.errors)",
+        "status": "changed",
+        "was": "戻り値を `ReactNode` として受けていた",
+        "now": "戻り値を `ReactElement | null` として受ける"
+      },
+      {
+        "id": "e-start-recent",
+        "from": "b-start",
+        "to": "b-recent",
+        "code": "<RecentFileList paths={recentPaths} onOpen={…} />",
+        "now": "0 件のときは `null` が返り、枠ごと出ない"
+      },
+      {
+        "id": "e-rail-glyphs",
+        "from": "b-rail",
+        "to": "b-glyphs",
+        "code": "const Glyph = ViewGlyphs[view];",
+        "now": "どの図形も `ReactElement` を返す"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "02192e61919b2df11d473b0197becd1367074da7",
+      "phase": "prep",
+      "role": "判定表の 79 行と、何も報告しない骨組みのプラグインで仕様を先に固定する",
+      "why": "flow:feature の第 1 工程。判定表を先に落ちる形で置くと、本体を入れたときに deny 32 行だけが `ok` に変わることで実現を確かめられる。lint は `__tests__` にも掛ける(判断 Q2=A)ので、テスト側の既存の違反も、main の型でも絞った後の型でも通る形にここで合わせた。",
+      "flows": [
+        "cases"
+      ],
+      "review": [
+        "骨組みの grit が本当に何も報告せず、deny 32 行だけが `expected=deny got=pass` で落ちる形か",
+        "テスト側の書き換えが型とスタブの形だけで、期待値・入力・テスト名を変えていないか"
+      ],
+      "before": [
+        {
+          "text": "判定表は `object-null-guard` の行だけだった"
+        }
+      ],
+      "after": [
+        {
+          "text": "react-node-return の deny 32 / pass 32 / miss 15 が並び、deny 32 行が落ちる",
+          "message": "m-cases-lint"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 73,
+          "end": 73,
+          "text": "最初の deny 行。`RecentFileList` の形をそのまま入力にした"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 4,
+          "text": "骨組み。当たらないスニペットだけなので何も報告しない"
+        },
+        {
+          "path": "biome.json",
+          "start": 18,
+          "end": 21,
+          "text": "1 行の配列だと format で落ちるので複数行にした"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+          "start": 30,
+          "end": 36,
+          "text": "配列を返すと `ReactElement | null` に収まらないので Fragment で包んだ"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 73,
+          "end": 151,
+          "feature": "cases",
+          "text": "deny 32 / pass 32 / miss 15 の 79 行を足した"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 4,
+          "feature": "detector",
+          "text": "何も報告しない骨組みを置いた"
+        },
+        {
+          "path": "biome.json",
+          "start": 18,
+          "end": 21,
+          "feature": "detector",
+          "text": "`plugins` に登録した"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+          "start": 30,
+          "end": 36,
+          "feature": "narrowing",
+          "text": "スタブの戻り値を Fragment にした"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+          "start": 1,
+          "end": 17,
+          "feature": "narrowing",
+          "text": "`renderNothing(): null` と描き方の型の import"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+          "start": 65,
+          "end": 65,
+          "feature": "narrowing",
+          "text": "`renderErrors?` を `RenderDocumentErrors` で受ける"
+        },
+        {
+          "path": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+          "start": 2,
+          "end": 19,
+          "feature": "narrowing",
+          "text": "`ZoomWithView(): ReactElement` にした"
+        }
+      ]
+    },
+    {
+      "sha": "97cb757d6f33f354c75d78ed0d05c77da304a91c",
+      "phase": "core",
+      "role": "プラグインの本体を入れ、src の既存違反 3 件の型を絞る",
+      "why": "誤検知 0 を優先し、構文だけで描画用と言える範囲に絞った。見る範囲と取りこぼしは判定表に任せ、冒頭コメントは目的と規範の所在だけにした(条件を文章で書き写すと挙動とずれることが計画の検証で繰り返し見つかったため)。規範の 1 行を削る案は、コンポーネント定義になりうる取りこぼしが残るため採らなかった。",
+      "flows": [
+        "lint",
+        "render-errors"
+      ],
+      "review": [
+        "`RenderDocumentErrors` を `ReactElement` だけにせず `ReactElement | null` にした理由が doc コメントで読めるか",
+        "`FC` 系の注釈の枝が、props で受け取る側(`icon: ComponentType<…>`)を報告しないか"
+      ],
+      "before": [
+        {
+          "text": "src の 3 件(`RenderDocumentErrors`・`RecentFileList`・`ViewGlyphs`)が `ReactNode` を返すと書いていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表の deny 32 行が `ok` になり、src の報告は 0 件",
+          "message": "m-report"
+        }
+      ],
+      "notes": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 11,
+          "end": 13,
+          "text": "最上位(union の各要素)だけを見る。容器と関数型で探索を止める"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 29,
+          "end": 43,
+          "text": "関数の枝。JSX を組むか、名前が大文字のときに描画用とみなす"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 50,
+          "end": 57,
+          "text": "関数を代入した変数の `FC` 系注釈。初期化子そのものが関数のときだけ"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+          "start": 13,
+          "end": 21,
+          "text": "空の Fragment は `noUselessFragments` に止められるので、何も描かない描き方のために `null` を残した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 60,
+          "feature": "detector",
+          "text": "本体を入れた"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 207,
+          "end": 207,
+          "feature": "detector",
+          "text": "プラグインの一覧に 1 項目"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+          "start": 1,
+          "end": 21,
+          "feature": "narrowing",
+          "text": "描き方の戻り値を `ReactElement | null` に"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/index.tsx",
+          "start": 1,
+          "end": 174,
+          "feature": "narrowing",
+          "text": "`RecentFileList` の戻り値を `ReactElement | null` に"
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+          "start": 1,
+          "end": 96,
+          "feature": "narrowing",
+          "text": "図形の対応表を `() => ReactElement` に"
+        }
+      ]
+    },
+    {
+      "sha": "bcd0630e64be42eb1f03136c830c9742fbec3fa8",
+      "phase": "revise",
+      "role": "子要素ヘルパーの誤検知を外し、判定に名前を付ける",
+      "why": "実装の検証(第 1 周)で、型注釈や大文字の定数に入れた子要素ヘルパーが報告されると分かった(OG1・OG2)。コンポーネントは props のオブジェクトを受け取り、ヘルパーは要素そのものを受け取るので、「引数の最上位に要素型を取る関数」を全枝で外しても第 1 工程の行の結果は変わらない。",
+      "review": [
+        "要素型を引数に取る大文字の関数(`function Wrap(child: ReactElement): ReactNode`)を報告しなくなる点を受け入れてよいか"
+      ],
+      "before": [
+        {
+          "text": "`childrenOf: (e: ReactElement) => ReactNode` や `freeze((child: ReactNode): ReactNode => child)` が報告されていた"
+        }
+      ],
+      "after": [
+        {
+          "text": "子要素ヘルパーは関数・型のどの枝でも報告されない",
+          "message": "m-plugin"
+        }
+      ],
+      "notes": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 40,
+          "end": 45,
+          "text": "子要素ヘルパーの判定。関数・型の 4 種すべてに 1 つの pattern で掛ける"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 36,
+          "end": 38,
+          "text": "引数付き pattern。pattern を渡すときは名前付き引数でないとコンパイルできない"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 115,
+          "end": 119,
+          "text": "指摘された形を pass 行で固定した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 89,
+          "feature": "detector",
+          "text": "子要素ヘルパーの除外と名前付き pattern"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 115,
+          "end": 119,
+          "feature": "cases",
+          "text": "pass 5 行"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 207,
+          "end": 207,
+          "feature": "detector",
+          "text": "1 文目を広げた"
+        }
+      ]
+    },
+    {
+      "sha": "dab5a8aefe9873a660a1c5489dc55898ccd6a552",
+      "phase": "revise",
+      "role": "描画関数の判定に名前を付け、大文字のコンポーネントの取りこぼしを塞ぐ",
+      "why": "前周の除外を全枝に掛けた結果、分割代入の既定値に `(n: ReactNode) => n` を置いた大文字のコンポーネントが報告されなくなった(OG3)。探索全体を入れ子の関数で止めると第 1 工程の miss 行が deny に変わるので、大文字の枝だけ境界を狭くした。",
+      "review": [
+        "大文字の枝だけ境界が狭いことで、第 1 工程の行が 1 行も変わっていないか(判定表 103 件 ok)"
+      ],
+      "before": [
+        {
+          "text": "`function Card({ wrap = (n: ReactNode) => n, label }: P): ReactNode` が報告されなかった"
+        }
+      ],
+      "after": [
+        {
+          "text": "`Card` の形は報告され、既定値のアロー関数の引数に `ReactNode` を書いた小文字の描画関数は miss のまま",
+          "message": "m-plugin"
+        }
+      ],
+      "notes": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 78,
+          "end": 93,
+          "text": "`rendering_function`。大文字の枝と JSX の枝で境界を引数で変える"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 10,
+          "end": 15,
+          "text": "`child_type` は `react_node_type` を使い、`ReactNode` の認識を 1 か所に寄せた"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 80,
+          "end": 80,
+          "text": "OG3 の `Card` の形を deny で固定"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 147,
+          "end": 147,
+          "text": "要素を引数に取り JSX を返す大文字の関数は miss"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 120,
+          "feature": "detector",
+          "text": "`rendering_function`・`callable`・`child_type` に整理"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 80,
+          "end": 80,
+          "feature": "cases",
+          "text": "deny 1 行"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 147,
+          "end": 147,
+          "feature": "cases",
+          "text": "miss 1 行"
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "start": 207,
+          "end": 207,
+          "feature": "detector",
+          "text": "範囲を言い切らない文にした"
+        }
+      ]
+    },
+    {
+      "sha": "3386e16b9abd6bffb9ae21b05f630673502fa243",
+      "phase": "revise",
+      "role": "除外と型の枝に名前を付け、冒頭の文を実物に合わせる",
+      "why": "検証の上限(第 3 周)で、除外の範囲の違いの理由が読めない(DP4)・型の側の組み合わせに名前が無い(N-a)・冒頭の文が実物と合わない(C2)が残った。依頼者が上限を 1 回超える修正として認めた。挙動は変えず、判定表 103 件の出力が修正前後で一致する。",
+      "review": [
+        "103 行目のコメントが、JSX の枝を広い境界にしている理由を正しく言っているか"
+      ],
+      "notes": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 51,
+          "end": 54,
+          "text": "狭い境界に名前を付けた"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 70,
+          "end": 73,
+          "text": "広い境界の子要素ヘルパー"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 103,
+          "end": 103,
+          "text": "狭い範囲に差し替えると miss 行 1 本だけが deny に変わることで理由を確かめた"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 4,
+          "text": "型に書いた関数は描画かどうかを見ずに戻り値を見る、と言い直した"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 1,
+          "end": 139,
+          "feature": "detector",
+          "text": "名前付き pattern とコメントだけの整理"
+        }
+      ]
+    },
+    {
+      "sha": "2f3bc7a3c23d0b42c90d9ff0d5125e9bd79095d8",
+      "phase": "revise",
+      "role": "`rendering_signature` を `checked_signature` に改名する",
+      "why": "`rendering_` は「描画用の」と読めるが、この pattern は型に書いた関数を描画かどうか見ずに対象にする(N-c)。対の `rendering_function` は実際に描画用かを判定するので据え置いた。",
+      "notes": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 111,
+          "end": 111,
+          "text": "改名した定義"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 119,
+          "end": 119,
+          "text": "参照 1 か所"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 111,
+          "end": 119,
+          "feature": "detector",
+          "text": "改名だけ(判定は不変)"
+        }
+      ]
+    },
+    {
+      "sha": "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+      "phase": "hard",
+      "role": "ミューテーションで落ちなかった条件を判定表の 4 行で固定する",
+      "why": "test-reviewer のミューテーション(grit 61 本・src 11 本)で、`child_type` の型引数(G04)・`React.` の部分(G04b)・`own_parameter_boundary` の `parameter_type_boundary`(G15)は外してもどの行も落ちなかった。既存行は書き換えず行を足し、足した行が対応するミューテーションでだけ NG になり戻すと ok になることを実測した。",
+      "review": [
+        "G15 の deny 2 行が JSX を返さない形になっているか(JSX を返すと JSX の枝で報告され、大文字の枝の条件を固定できない)"
+      ],
+      "before": [
+        {
+          "text": "判定表は 102 行(react-node-return は 86 行)で、3 つの条件が守られていなかった"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表は 106 行すべて ok で、3 つの条件のどれを外しても 1 行以上が NG になる",
+          "message": "m-cases-lint"
+        }
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 80,
+          "end": 81,
+          "text": "G15 用。JSX を返さない大文字のコンポーネント"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 120,
+          "end": 121,
+          "text": "G04・G04b 用。型のメソッドで型引数付き・名前空間付きの要素型を取る"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 80,
+          "end": 81,
+          "feature": "cases",
+          "text": "deny 2 行"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 120,
+          "end": 121,
+          "feature": "cases",
+          "text": "pass 2 行"
+        }
+      ]
+    },
+    {
+      "sha": "e2207920f7ca7bfa7b7b0c406186f4c438b10819",
+      "phase": "hard",
+      "role": "main を取り込み、プラグインの登録・判定表・README の衝突を解消する",
+      "why": "PR を出した後、main に別の GritQL プラグイン `inline-non-empty-tuple.grit` が入り、`biome.json` の `plugins`・判定表のケース・README の一覧の 3 か所で衝突した。どちらも独立した検査なので両方残し、main の項目を先に、このブランチの項目を後ろに置いた。判定表は両側のケース行の和集合 115 行と一致し、src への報告は 0 件。",
+      "review": [
+        "`plugins` の並びと判定表のケースが両側の和集合になっていて、どちらかの行が落ちていないか"
+      ],
+      "before": [
+        {
+          "text": "このブランチの判定表は 106 行、`plugins` は 2 本だった"
+        }
+      ],
+      "after": [
+        {
+          "text": "判定表は 115 行、`plugins` は 3 本になった",
+          "message": "m-config"
+        }
+      ]
+    },
+    {
+      "sha": "63ee2bc4df5fe874fed9144cb480543cff094457",
+      "phase": "revise",
+      "role": "PR レビューの誤検知 4 形を外し、走査を候補から始めて速くする",
+      "why": "Codex・Devin のレビューで誤検知 3 件(引数のオブジェクト型のメソッド、関数型が返す関数型、大文字の配列に入れたコールバック)と性能(src の lint が約 0.5 秒から約 7 秒)の指摘を受け、修正中に戻り値のオブジェクト型の中のメソッドも同じ形で誤検知すると分かった。どれも探索の止め先の不足が原因なので止め先を足し、性能は関数を起点に描画判定してから本体を探す形をやめ、戻り値の注釈の節から始めて祖先を `within` で探す形にした。",
+      "flows": [
+        "lint",
+        "cases"
+      ],
+      "review": [
+        "足した止め先(`JsParameters`・戻り値の中の `TsObjectType`・内側の `TsFunctionType`・`JsArrayExpression`)が、それぞれ対応する pass 行だけで固定されているか",
+        "根元を節の種類にしたことで、既存 115 行の判定が 1 行も変わっていないか"
+      ],
+      "before": [
+        {
+          "text": "`function Y(traversal: { childrenOf(e: ReactElement): ReactNode }): ReactElement` が `childrenOf` の戻り値で報告され、src の lint は 11.47 秒かかった"
+        }
+      ],
+      "after": [
+        {
+          "text": "誤検知 4 形は報告されず、src の lint は 1.21〜1.25 秒",
+          "message": "m-plugin"
+        }
+      ],
+      "notes": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 87,
+          "end": 87,
+          "text": "大文字の変数からの探索の境界に `JsArrayExpression` を足した(Devin 4884442505)"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 115,
+          "end": 116,
+          "text": "根元を節の種類で書く理由。パターン呼び出しにすると全ノードで評価され、関数から探索すると全関数に探索が掛かる"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 118,
+          "end": 131,
+          "text": "戻り値の注釈から始め、`within` で包む関数・型を探す。引数と戻り値のオブジェクト型を越えない(Codex 4884431034 と修正中の発見)"
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 132,
+          "end": 136,
+          "text": "関数型は戻り値の中の別の関数型で止める(Devin 4884442498)"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 131,
+          "end": 133,
+          "text": "引数のオブジェクト型のメソッドを外側の違反にしない 3 形"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 135,
+          "end": 137,
+          "text": "関数型が返す関数型と、戻り値のオブジェクト型のメソッド"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 140,
+          "end": 140,
+          "text": "大文字の定数の配列に入れた、props の子要素を取り出す関数"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "start": 87,
+          "end": 136,
+          "feature": "detector",
+          "text": "止め先を足し、走査を節の種類から始める形にした"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 131,
+          "end": 133,
+          "feature": "cases",
+          "text": "pass 3 行"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 135,
+          "end": 137,
+          "feature": "cases",
+          "text": "pass 3 行"
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "start": 140,
+          "end": 140,
+          "feature": "cases",
+          "text": "pass 1 行"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "s-cases",
+      "label": "描画の戻り値の判定表",
+      "file": ".github/scripts/biome-plugin-cases.sh"
+    },
+    {
+      "id": "s-failure",
+      "label": "開けなかったときのテスト",
+      "file": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx"
+    },
+    {
+      "id": "s-edge",
+      "label": "開始画面の境界のテスト",
+      "file": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.edge.test.tsx"
+    },
+    {
+      "id": "s-rail",
+      "label": "左ペインのレールのテスト",
+      "file": "src/features/editor/features/sidebar/components/left-pane-rail/__tests__/left-pane-rail.normal.test.tsx"
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-deny-recent",
+      "suite": "s-cases",
+      "name": "コンポーネントの戻り値を `ReactNode` と書いた(#1549 の RecentFileList の形)",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "直した既存違反の形が再び書かれたら止まること",
+      "given": "`export function Y(): ReactNode { return <div />; }` を `src/features/x/components/y/index.tsx` に置く",
+      "when": "一時フォルダで実物の Biome で lint する",
+      "then": "`plugin` の診断が出る(deny)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 82,
+        "end": 82,
+        "text": "deny|コンポーネントの戻り値を `ReactNode` と書いた(#1549 の RecentFileList の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode {\\n  return <div />;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin",
+        "m-report"
+      ]
+    },
+    {
+      "id": "t-deny-render-type",
+      "suite": "s-cases",
+      "name": "描画コールバックの型(#1549 の RenderDocumentErrors の形)",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "型に書いた関数(関数型)の戻り値も描画用として見ること",
+      "given": "引数を複数行に割った関数型 `(errors: readonly string[]) => ReactNode`",
+      "when": "lint する",
+      "then": "deny(関数型の戻り値の最上位の `ReactNode` を報告)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 112,
+        "end": 112,
+        "text": "deny|描画コールバックの型(#1549 の RenderDocumentErrors の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Render = (\\n  errors: readonly string[],\\n) => ReactNode;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-deny-glyphs",
+      "suite": "s-cases",
+      "name": "対応表の satisfies に書いた描画関数の型(#1549 の ViewGlyphs の形)",
+      "techniques": [
+        "equivalence",
+        "regression"
+      ],
+      "why": "型引数の中にある関数型の戻り値も、関数型自身の最上位として見ること",
+      "given": "`satisfies Readonly<Record<\"a\", () => ReactNode>>`",
+      "when": "lint する",
+      "then": "deny(型引数の中でも関数型の戻り値は見る)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 114,
+        "end": 114,
+        "text": "deny|対応表の satisfies に書いた描画関数の型(#1549 の ViewGlyphs の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nconst A = () => <span />;\\nexport const Glyphs = { a: A } as const satisfies Readonly<Record<\"a\", () => ReactNode>>;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-deny-fc",
+      "suite": "s-cases",
+      "name": "`FC` で注釈して定義したコンポーネント",
+      "techniques": [
+        "equivalence"
+      ],
+      "why": "戻り値の注釈を書かずに `FC` で注釈すると、戻り値が `ReactNode` のまま定義できてしまうため",
+      "given": "`export const Y: FC = () => <div />;`",
+      "when": "lint する",
+      "then": "deny(注釈 `: FC` の位置を報告)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 95,
+        "end": 95,
+        "text": "deny|`FC` で注釈して定義したコンポーネント|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC = () => <div />;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-deny-card",
+      "suite": "s-cases",
+      "name": "分割代入の既定値に `ReactNode` を取るアロー関数を置いた大文字のコンポーネント",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "子要素ヘルパーの除外が、既定値に置いた関数の引数を自分の引数と取り違えてコンポーネントを外さないこと(OG3)",
+      "given": "`function Card({ wrap = (n: ReactNode) => n, label }: P): ReactNode`",
+      "when": "lint する",
+      "then": "deny(大文字の枝は自分の引数リストの直下だけを見るので、既定値の関数の引数では外れない)",
+      "commit": "dab5a8aefe9873a660a1c5489dc55898ccd6a552",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 91,
+        "end": 91,
+        "text": "deny|分割代入の既定値に `ReactNode` を取るアロー関数を置いた大文字のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype P = Readonly<{ wrap?: (n: ReactNode) => ReactNode; label: string }>;\\nexport function Card({ wrap = (n: ReactNode) => n, label }: P): ReactNode {\\n  return <div>{wrap(label)}</div>;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-deny-children-no-jsx",
+      "suite": "s-cases",
+      "name": "子要素を受け取り JSX を返さないコンポーネントの戻り値を `ReactNode` と書いた",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "props のオブジェクト型の中の `children: ReactNode` を、子要素ヘルパーの引数と取り違えないこと(G15)",
+      "given": "`function Y({ children }: Readonly<{ children: ReactNode }>): ReactNode { return children; }`",
+      "when": "lint する",
+      "then": "deny。`own_parameter_boundary` から `parameter_type_boundary()` を外すとこの行が NG になる",
+      "commit": "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 89,
+        "end": 90,
+        "emphasis": [
+          {
+            "start": 89,
+            "end": 89
+          }
+        ],
+        "text": "deny|子要素を受け取り JSX を返さないコンポーネントの戻り値を `ReactNode` と書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactNode {\\n  return children;\\n}\\n\ndeny|`ReactNode` を取る関数を引数に受け取り JSX を返さないコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(wrap: (n: ReactNode) => void): ReactNode {\\n  void wrap;\\n  return \"text\";\\n}\\n"
+      },
+      "values": {
+        "columns": [
+          "ミューテーション",
+          "外した条件",
+          "固定した行"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "G15",
+              "`own_parameter_boundary` の `parameter_type_boundary()`",
+              "deny 2 行(この行と次の行)"
+            ],
+            "boundary": true
+          },
+          {
+            "cells": [
+              "G04",
+              "`child_type` の `(?:\\s*<.*>)?`(型引数)",
+              "pass「型引数付きの `ReactElement`」"
+            ]
+          },
+          {
+            "cells": [
+              "G04b",
+              "`child_type` の `(?:React\\s*\\.\\s*)?`",
+              "pass「名前空間付きの `React.ReactElement`」"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-deny-wrap-param",
+      "suite": "s-cases",
+      "name": "`ReactNode` を取る関数を引数に受け取り JSX を返さないコンポーネント",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "引数の関数型 `(n: ReactNode) => void` の中の注釈を、自分の引数の注釈と取り違えないこと(G15)",
+      "given": "`function Y(wrap: (n: ReactNode) => void): ReactNode { void wrap; return \"text\"; }`",
+      "when": "lint する",
+      "then": "deny。JSX を返さない形にしたのは、JSX を返すと JSX の枝で報告され大文字の枝の条件を固定できないため",
+      "commit": "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 90,
+        "end": 90,
+        "text": "deny|`ReactNode` を取る関数を引数に受け取り JSX を返さないコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(wrap: (n: ReactNode) => void): ReactNode {\\n  void wrap;\\n  return \"text\";\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-props",
+      "suite": "s-cases",
+      "name": "子要素を受け取る props の型",
+      "techniques": [
+        "error",
+        "equivalence"
+      ],
+      "why": "受け取り側の `children: ReactNode` は正しい使い方なので誤検知しないこと",
+      "given": "`function Y({ children }: Readonly<{ children: ReactNode }>): ReactElement`",
+      "when": "lint する",
+      "then": "報告されない(pass)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 119,
+        "end": 119,
+        "text": "pass|子要素を受け取る props の型|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactElement {\\n  return <div>{children}</div>;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-childrenof",
+      "suite": "s-cases",
+      "name": "子要素を取り出すヘルパー(#1549 の childrenOf の形)",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "`ContextMenu` の子要素走査で使うヘルパーを誤検知しないこと(Issue の変えない振る舞い)",
+      "given": "`function childrenOf(element: ReactElement): ReactNode`",
+      "when": "lint する",
+      "then": "報告されない(pass)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 120,
+        "end": 120,
+        "text": "pass|子要素を取り出すヘルパー(#1549 の childrenOf の形)|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function childrenOf(element: ReactElement): ReactNode {\\n  return (element as ReactElement<{ children?: ReactNode }>).props.children;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-type-method",
+      "suite": "s-cases",
+      "name": "型のメソッドとして書いた、子要素を取り出すヘルパー",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "型の側の枝でも子要素ヘルパーを外すこと(OG1)",
+      "given": "`type Traversal = Readonly<{ childrenOf(e: ReactElement): ReactNode }>`",
+      "when": "lint する",
+      "then": "報告されない(pass)",
+      "commit": "bcd0630e64be42eb1f03136c830c9742fbec3fa8",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 128,
+        "end": 128,
+        "text": "pass|型のメソッドとして書いた、子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type Traversal = Readonly<{ childrenOf(e: ReactElement): ReactNode }>;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-generic-element",
+      "suite": "s-cases",
+      "name": "型のメソッドとして書いた、型引数付きの `ReactElement` から子要素を取り出すヘルパー",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`ReactElement<…>` も子要素の型として認めること(G04)",
+      "given": "`childrenOf(e: ReactElement<{ a: 1 }>): ReactNode` の型メソッド",
+      "when": "lint する",
+      "then": "報告されない(pass)。`child_type` の型引数の部分を消すとこの行が NG になる",
+      "commit": "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 129,
+        "end": 129,
+        "text": "pass|型のメソッドとして書いた、型引数付きの `ReactElement` から子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type T = Readonly<{ childrenOf(e: ReactElement<{ a: 1 }>): ReactNode }>;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-namespaced-element",
+      "suite": "s-cases",
+      "name": "型のメソッドとして書いた、名前空間付きの `React.ReactElement` から子要素を取り出すヘルパー",
+      "techniques": [
+        "boundary",
+        "regression"
+      ],
+      "why": "`React.ReactElement` も子要素の型として認めること(G04b)",
+      "given": "`childrenOf(e: React.ReactElement): React.ReactNode` の型メソッド",
+      "when": "lint する",
+      "then": "報告されない(pass)。`child_type` の `React.` の部分を消すとこの行が NG になる",
+      "commit": "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 130,
+        "end": 130,
+        "text": "pass|型のメソッドとして書いた、名前空間付きの `React.ReactElement` から子要素を取り出すヘルパー|src/components/y/index.tsx|import type * as React from \"react\";\\nexport type T = Readonly<{ childrenOf(e: React.ReactElement): React.ReactNode }>;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-option",
+      "suite": "s-cases",
+      "name": "JSX を包んだ `Option` を返す関数の `Option<ReactNode>`",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "型引数の中の `ReactNode` は戻り値の最上位ではないので見ないこと",
+      "given": "`function note(): Option<ReactNode> { return { some: <p /> }; }`",
+      "when": "lint する",
+      "then": "報告されない(pass)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 142,
+        "end": 142,
+        "text": "pass|JSX を包んだ `Option` を返す関数の `Option<ReactNode>`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype Option<T> = { some: T } | { none: true };\\nexport function note(): Option<ReactNode> {\\n  return { some: <p /> };\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-fc-props",
+      "suite": "s-cases",
+      "name": "コンポーネントを受け取る props の型の `FC`",
+      "techniques": [
+        "error"
+      ],
+      "why": "`FC` の枝が受け取る側(props の型)を誤検知しないこと",
+      "given": "`type Props = Readonly<{ icon: FC<{ size: number }> }>`",
+      "when": "lint する",
+      "then": "報告されない(pass)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 155,
+        "end": 155,
+        "text": "pass|コンポーネントを受け取る props の型の `FC`|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport type Props = Readonly<{ icon: FC<{ size: number }> }>;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-param-object",
+      "suite": "s-cases",
+      "name": "子要素を取り出すメソッドを持つオブジェクト型を引数に取るコンポーネント",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "引数の型の中のメソッドの戻り値を、外側のコンポーネントの戻り値と取り違えないこと(Codex 4884431034)",
+      "given": "`function Y(traversal: { childrenOf(e: ReactElement): ReactNode }): ReactElement`",
+      "when": "lint する",
+      "then": "報告されない(pass)。戻り値の注釈の探索から `JsParameters` の止め先を外すとこの行だけが NG になる",
+      "commit": "63ee2bc4df5fe874fed9144cb480543cff094457",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 131,
+        "end": 131,
+        "text": "pass|子要素を取り出すメソッドを持つオブジェクト型を引数に取るコンポーネント|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(traversal: { childrenOf(e: ReactElement): ReactNode }): ReactElement {\\n  void traversal;\\n  return <div />;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-fn-returns-fn",
+      "suite": "s-cases",
+      "name": "子要素を取り出す関数型を返す関数型",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "外側の関数型が返す内側の関数型の `ReactNode` を、外側の違反にしないこと(Devin 4884442498)",
+      "given": "`type GetChildrenOf = () => (element: ReactElement) => ReactNode`",
+      "when": "lint する",
+      "then": "報告されない(pass)。内側の関数型は自分の引数で子要素ヘルパーと判定される",
+      "commit": "63ee2bc4df5fe874fed9144cb480543cff094457",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 135,
+        "end": 135,
+        "text": "pass|子要素を取り出す関数型を返す関数型|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type GetChildrenOf = () => (element: ReactElement) => ReactNode;\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-return-object",
+      "suite": "s-cases",
+      "name": "子要素を取り出すメソッドを持つオブジェクト型を返す、大文字の関数",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "戻り値のオブジェクト型の中のメソッドの戻り値を、外側の関数の戻り値と取り違えないこと(修正中の発見)",
+      "given": "`function Traversal(): { childrenOf(e: ReactElement): ReactNode }`",
+      "when": "lint する",
+      "then": "報告されない(pass)。戻り値の中の `TsObjectType` の止め先を外すとこの行だけが NG になる",
+      "commit": "63ee2bc4df5fe874fed9144cb480543cff094457",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 137,
+        "end": 137,
+        "text": "pass|子要素を取り出すメソッドを持つオブジェクト型を返す、大文字の関数|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Traversal(): { childrenOf(e: ReactElement): ReactNode } {\\n  return { childrenOf: (e: ReactElement) => e };\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-pass-array-picker",
+      "suite": "s-cases",
+      "name": "大文字の定数の配列に入れた、props の `ReactNode` を取り出す関数",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "大文字の変数名の判定が配列の要素の関数まで届かないこと(Devin 4884442505)",
+      "given": "`const TitlePickers = [(props: Readonly<{ title: ReactNode }>): ReactNode => props.title]`",
+      "when": "lint する",
+      "then": "報告されない(pass)。`JsArrayExpression` の境界を外すとこの行だけが NG になる",
+      "commit": "63ee2bc4df5fe874fed9144cb480543cff094457",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 140,
+        "end": 140,
+        "text": "pass|大文字の定数の配列に入れた、props の `ReactNode` を取り出す関数|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const TitlePickers = [(props: Readonly<{ title: ReactNode }>): ReactNode => props.title];\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-miss-map",
+      "suite": "s-cases",
+      "name": "JSX を入れ子の関数の中にだけ持つ小文字の描画関数(アロー関数。意図した取りこぼし)",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "JSX の探索を入れ子の関数で止めた結果の取りこぼしを、意図したものとして固定すること",
+      "given": "`const renderList = (xs: readonly number[]): ReactNode => xs.map((x) => <li key={x} />);`",
+      "when": "lint する",
+      "then": "報告されない(miss)。探索を入れ子まで降ろすと `childrenOf` 形のヘルパーを誤検知する",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 164,
+        "end": 164,
+        "text": "miss|JSX を入れ子の関数の中にだけ持つ小文字の描画関数(アロー関数。意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const renderList = (xs: readonly number[]): ReactNode =>\\n  xs.map((x) => <li key={x} />);\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-miss-default",
+      "suite": "s-cases",
+      "name": "既定値のアロー関数の引数に `ReactNode` を書いた描画関数(意図した取りこぼし)",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "JSX の枝は既定値の関数の引数まで見て外す、という選択を固定すること。大文字の枝との境界の違いはこの行のため",
+      "given": "`function renderRow(wrap = (n: ReactNode) => n): ReactNode { void wrap; return <p />; }`",
+      "when": "lint する",
+      "then": "報告されない(miss)",
+      "commit": "02192e61919b2df11d473b0197becd1367074da7",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 173,
+        "end": 173,
+        "text": "miss|既定値のアロー関数の引数に `ReactNode` を書いた描画関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function renderRow(wrap = (n: ReactNode) => n): ReactNode {\\n  void wrap;\\n  return <p />;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-miss-wrap",
+      "suite": "s-cases",
+      "name": "`ReactElement` を引数に取り JSX を返す大文字の関数(意図した取りこぼし)",
+      "techniques": [
+        "boundary"
+      ],
+      "why": "要素を引数に取る関数は子要素ヘルパーと構文で見分けられないので、誤検知 0 に倒した結果を固定すること",
+      "given": "`function Wrap(child: ReactElement): ReactNode { return <div>{child}</div>; }`",
+      "when": "lint する",
+      "then": "報告されない(miss)",
+      "commit": "dab5a8aefe9873a660a1c5489dc55898ccd6a552",
+      "excerpt": {
+        "path": ".github/scripts/biome-plugin-cases.sh",
+        "start": 167,
+        "end": 167,
+        "text": "miss|`ReactElement` を引数に取り JSX を返す大文字の関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Wrap(child: ReactElement): ReactNode {\\n  return <div>{child}</div>;\\n}\\n"
+      },
+      "targets": [
+        "biome-plugins/react-node-return.grit"
+      ],
+      "covers": [
+        "m-plugin"
+      ]
+    },
+    {
+      "id": "t-failure-list",
+      "suite": "s-failure",
+      "name": "解釈できなかったファイルのときは、そのエラーが一覧に渡される",
+      "techniques": [
+        "state"
+      ],
+      "why": "描き方の戻り値の型を絞っても、エラーが描き方に渡って画面に出ること",
+      "given": "壊れた JSON を開こうとして解釈できなかった状態と、渡されたエラーを Fragment の中に並べるスタブ",
+      "when": "開始画面を描く",
+      "then": "「unexpected end of JSON input」が画面に出る",
+      "excerpt": {
+        "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+        "start": 29,
+        "end": 37,
+        "text": "function renderMessages(errors: readonly DocumentError[]) {\n  return (\n    <>\n      {errors.map((error) => (\n        <p key={error.message}>{error.message}</p>\n      ))}\n    </>\n  );\n}"
+      },
+      "targets": [
+        "src/features/editor/features/document-start/components/document-open-failure/index.tsx"
+      ],
+      "covers": [
+        "m-render-errors"
+      ]
+    },
+    {
+      "id": "t-recent-empty",
+      "suite": "s-edge",
+      "name": "最近使ったファイルが 1 件も無ければ、枠ごと出さない",
+      "techniques": [
+        "boundary",
+        "state"
+      ],
+      "why": "`RecentFileList` を `ReactElement | null` にしても、0 件で `null` を返して枠ごと消えること",
+      "given": "最近使ったファイルが 0 件",
+      "when": "開始画面を描く",
+      "then": "「最近使ったファイル」の navigation が無い",
+      "excerpt": {
+        "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.edge.test.tsx",
+        "start": 28,
+        "end": 34,
+        "text": "test(\"最近使ったファイルが 1 件も無ければ、枠ごと出さない\", () => {\n  renderDocumentStart({ recentPaths: [] });\n\n  expect(\n    screen.queryByRole(\"navigation\", { name: \"最近使ったファイル\" }),\n  ).toBeNull();\n});"
+      },
+      "targets": [
+        "src/features/editor/features/document-start/components/document-start/index.tsx"
+      ]
+    },
+    {
+      "id": "t-rail-select",
+      "suite": "s-rail",
+      "name": "別の行き先を押すとその行き先が伝わる",
+      "techniques": [
+        "state"
+      ],
+      "why": "図形の対応表の型を絞っても、レールの切り替えが変わらないこと",
+      "given": "レイヤーを見ているレール",
+      "when": "別の行き先のボタンを押す",
+      "then": "押した行き先が呼び出し側へ伝わる",
+      "excerpt": {
+        "path": "src/features/editor/features/sidebar/components/left-pane-rail/__tests__/left-pane-rail.normal.test.tsx",
+        "start": 30,
+        "end": 43,
+        "text": "test(\"別の行き先を押すとその行き先が伝わる\", async () => {\n  const user = userEvent.setup();\n  const selected: string[] = [];\n  render(\n    <LeftPaneRail\n      current={LeftPaneViews.Layers}\n      onSelect={(view) => selected.push(view)}\n    />,\n  );\n\n  await user.click(screen.getByRole(\"button\", { name: \"Assets\" }));\n\n  expect(selected).toEqual([\"assets\"]);\n});"
+      },
+      "targets": [
+        "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "描画の戻り値に広い型を書くと、lint が知らせるようになった",
+    "lead": "使う人(このリポジトリで lint を走らせる開発者とエージェント)から見て変わったのは、画面を描く関数の戻り値に、何も描かない値まで含む広い型を書いたときに、編集後・push 前・CI の lint が止めるようになったことです。アプリの画面の振る舞いは変わりません。",
+    "changed": {
+      "before": [
+        {
+          "text": "画面を描く関数の戻り値に広い型を書いても、lint は何も言わなかった。規約に書いてあるだけで、レビューで見つけるしかなかった"
+        }
+      ],
+      "after": [
+        {
+          "text": "コンポーネント、画面の部品を組む関数、描く手順を表す型の戻り値に広い型を書くと、lint が報告する",
+          "message": "m-report"
+        },
+        {
+          "text": "報告には、なぜいけないか(書き漏れた分岐が型の検査で見つからなくなる)と、代わりに書く型(要素の型、何も出さない分岐があるなら「なし」との合併)が添えられる",
+          "message": "m-report"
+        },
+        {
+          "text": "子要素を受け取る引数や、子要素を取り出す・加工する手伝いの関数に書いた広い型は、これまでどおり通る",
+          "message": "m-plugin"
+        },
+        {
+          "text": "検査を足しても、全体の lint の時間は 1 秒ほどから 0.2〜0.3 秒延びるだけ",
+          "message": "m-lint"
+        }
+      ],
+      "text": "書いた直後の編集後フックで知らせるので、push してから気づくことが減ります。",
+      "specs": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "locator": "判定表の deny / pass / miss の行",
+          "text": "描画の戻り値について、報告する形・報告しない形・意図して見逃す形を 97 行足した。どこまで見るかの仕様はこの表が持つ",
+          "shas": [
+            "02192e61919b2df11d473b0197becd1367074da7",
+            "bcd0630e64be42eb1f03136c830c9742fbec3fa8",
+            "dab5a8aefe9873a660a1c5489dc55898ccd6a552",
+            "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+            "63ee2bc4df5fe874fed9144cb480543cff094457"
+          ]
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "locator": "プラグインの一覧の 3 つ目の項目",
+          "text": "新しいプラグインの項目を足し、見る範囲と見逃しは判定表を見るよう書いた",
+          "shas": [
+            "97cb757d6f33f354c75d78ed0d05c77da304a91c",
+            "bcd0630e64be42eb1f03136c830c9742fbec3fa8",
+            "dab5a8aefe9873a660a1c5489dc55898ccd6a552",
+            "e2207920f7ca7bfa7b7b0c406186f4c438b10819"
+          ]
+        }
+      ],
+      "relatedIssues": [
+        {
+          "issue": 1452,
+          "text": "親の課題。三つの検査のうち、戻り値の型の検査だけをここで扱った"
+        },
+        {
+          "issue": 1545,
+          "text": "プラグインの置き場と判定表を入れた変更。その上に載せた"
+        },
+        {
+          "issue": 1588,
+          "text": "関数を入れる変数の注釈を見る枝を外すかは、こちらで扱う"
+        },
+        {
+          "issue": 1589,
+          "text": "判定表がどのプラグインの報告かを見分けない件は、こちらで扱う"
+        }
+      ],
+      "primers": [
+        "react-node-element",
+        "ts2366",
+        "biome-plugin",
+        "root-by-node-kind"
+      ]
+    },
+    "tables": [
+      {
+        "label": "どこに広い型を書いたら報告されるか",
+        "gist": "報告されるかを決めるのは、書いた場所と、書いた型の 2 つ。",
+        "text": "受け取る側と手伝いの関数の行は、巻き込まれて止められないことを確かめています。",
+        "rowHeads": [
+          {
+            "id": "component",
+            "label": "コンポーネントの戻り値",
+            "note": "名前が大文字の関数"
+          },
+          {
+            "id": "builder",
+            "label": "画面の部品を組む関数の戻り値"
+          },
+          {
+            "id": "signature",
+            "label": "描く手順を表す型の戻り値",
+            "note": "引数として渡す描き方の型など"
+          },
+          {
+            "id": "receiver",
+            "label": "子要素を受け取る引数"
+          },
+          {
+            "id": "helper-method",
+            "label": "引数や戻り値のオブジェクト型に書いた、子要素を取り出すメソッド"
+          },
+          {
+            "id": "helper",
+            "label": "子要素を取り出す手伝いの関数の戻り値"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "wide",
+            "label": "広い型で書いた"
+          },
+          {
+            "id": "element",
+            "label": "要素の型で書いた"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "component",
+            "columnHead": "wide",
+            "result": "lint が報告する",
+            "was": "何も言わない",
+            "tests": [
+              "t-deny-recent",
+              "t-deny-card"
+            ]
+          },
+          {
+            "rowHead": "component",
+            "columnHead": "element",
+            "result": "通る"
+          },
+          {
+            "rowHead": "builder",
+            "columnHead": "wide",
+            "result": "lint が報告する",
+            "was": "何も言わない",
+            "note": "部品を組むのが中の別の関数だけなら見逃す",
+            "tests": [
+              "t-miss-map"
+            ]
+          },
+          {
+            "rowHead": "builder",
+            "columnHead": "element",
+            "result": "通る"
+          },
+          {
+            "rowHead": "signature",
+            "columnHead": "wide",
+            "result": "lint が報告する",
+            "was": "何も言わない",
+            "tests": [
+              "t-deny-render-type",
+              "t-deny-glyphs"
+            ]
+          },
+          {
+            "rowHead": "signature",
+            "columnHead": "element",
+            "result": "通る"
+          },
+          {
+            "rowHead": "receiver",
+            "columnHead": "wide",
+            "result": "通る",
+            "tests": [
+              "t-pass-props"
+            ]
+          },
+          {
+            "rowHead": "receiver",
+            "columnHead": "element",
+            "result": "通る"
+          },
+          {
+            "rowHead": "helper-method",
+            "columnHead": "wide",
+            "result": "通る",
+            "tests": [
+              "t-pass-param-object",
+              "t-pass-return-object"
+            ]
+          },
+          {
+            "rowHead": "helper-method",
+            "columnHead": "element",
+            "result": "通る"
+          },
+          {
+            "rowHead": "helper",
+            "columnHead": "wide",
+            "result": "通る",
+            "tests": [
+              "t-pass-childrenof",
+              "t-pass-type-method",
+              "t-pass-fn-returns-fn",
+              "t-pass-array-picker"
+            ]
+          },
+          {
+            "rowHead": "helper",
+            "columnHead": "element",
+            "result": "通る"
+          }
+        ]
+      }
+    ],
+    "added": [
+      {
+        "label": "意図して見逃す書き方",
+        "before": [],
+        "after": [
+          {
+            "text": "部品を組むのが中の別の関数だけの小文字の関数や、要素を引数に取って部品を組む関数などは、報告しない。見逃す形は判定表の 16 行に並んでいる",
+            "message": "m-plugin"
+          }
+        ],
+        "text": "誤って止めないことを優先したためです。見逃した分は規約とレビューで受け止めます。",
+        "tests": [
+          "t-miss-map",
+          "t-miss-default",
+          "t-miss-wrap"
+        ],
+        "primers": [
+          "child-helper"
+        ]
+      },
+      {
+        "label": "push 前と CI で判定表を走らせたとき",
+        "before": [
+          {
+            "text": "プラグインの判定表は 25 行だった"
+          }
+        ],
+        "after": [
+          {
+            "text": "新しいプラグインの 97 行も走り、122 行すべてが期待どおりかを確かめる",
+            "message": "m-cases-lint"
+          }
+        ],
+        "tests": [
+          "t-deny-children-no-jsx",
+          "t-pass-generic-element",
+          "t-pass-namespaced-element",
+          "t-pass-param-object",
+          "t-pass-fn-returns-fn"
+        ],
+        "primers": [
+          "cases-table"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "アプリの画面の振る舞いは変わらない。変えたのは型の書き方だけ"
+      },
+      {
+        "text": "最近使ったファイルが 1 件も無ければ、一覧は枠ごと出ない",
+        "tests": [
+          "t-recent-empty"
+        ]
+      },
+      {
+        "text": "解釈できなかったファイルを開いたときのエラーの一覧は、これまでどおり出る",
+        "tests": [
+          "t-failure-list"
+        ]
+      },
+      {
+        "text": "左ペインの行き先の切り替えは変わらない",
+        "tests": [
+          "t-rail-select"
+        ]
+      },
+      {
+        "text": "前からある 2 つの検査(オブジェクトかどうかの判定の書き写しと、空でない並びの型の書き写しを止めるもの)はそのまま"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "rules/coding.md",
+        "locator": "「列挙した状態の網羅を型で強制する」の、コンポーネントの戻り値の行",
+        "text": "機械で見逃す書き方が残るので、規約の文は削らずに残した"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "language",
+      "id": "react-node-element",
+      "category": "react · 型",
+      "label": "`ReactNode` と `ReactElement`",
+      "gist": "React で「画面に置けるもの」を表す 2 つの型。`ReactNode` は[[JSX|jsx]]の要素に加えて文字列・数値・`null`・`undefined`・真偽値・それらの並びまで含む広い型で、`ReactElement` は JSX が作る要素 1 つだけを表す狭い型。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`ReactNode` は「子要素として受け取れるもの」を表すために作られた型で、`children` のような[[props|props]]の受け取り側に書くのが本来の用途。戻り値に書くと `undefined` まで返してよいことになる。"
+        },
+        {
+          "kind": "declaration",
+          "code": "type ReactNode = ReactElement | string | number | bigint | Iterable<ReactNode> | ReactPortal | boolean | null | undefined | Promise<AwaitedReactNode> | …"
+        },
+        {
+          "kind": "text",
+          "text": "`ReactElement` は `<div />` のような JSX 式を評価した結果のオブジェクト(`type`・`props`・`key` を持つ)。何も描かない分岐があるときは `ReactElement | null` と書く。"
+        },
+        {
+          "kind": "caution",
+          "text": "戻り値を `ReactNode` にすると、`switch` で書き漏れた分岐が `undefined` を返しても型が通ってしまう。仕組みは [[TS2366|ts2366-term]] の節を参照。"
+        },
+        {
+          "kind": "memo",
+          "text": "同じ値を 2 回包む `<></>`([[Fragment|fragment]])で `null` の代わりにしようとすると、Biome の `noUselessFragments` 規則が中身の無い Fragment として止める。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+          "lineRange": {
+            "start": 13,
+            "end": 21
+          },
+          "text": "`RenderDocumentErrors` の戻り値を `ReactElement | null` にした理由",
+          "shas": [
+            "97cb757d6f33f354c75d78ed0d05c77da304a91c"
+          ]
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/index.tsx",
+          "lineRange": {
+            "start": 168,
+            "end": 177
+          },
+          "text": "0 件なら `null` を返す `RecentFileList`",
+          "shas": [
+            "97cb757d6f33f354c75d78ed0d05c77da304a91c"
+          ]
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+          "lineRange": {
+            "start": 92,
+            "end": 96
+          },
+          "text": "図形の対応表を `() => ReactElement` で縛る",
+          "shas": [
+            "97cb757d6f33f354c75d78ed0d05c77da304a91c"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "ts2366",
+        "satisfies"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "ts2366",
+      "category": "typescript · 型検査",
+      "label": "TS2366(戻り値の書き漏れ)",
+      "gist": "関数の最後に `return` が無い経路があるのに、戻り値の型が `undefined` を含まないときに TypeScript が出すエラー。[[直和|union]]の値を `switch` で分けるとき、`default` を置かずにこのエラーで分岐の書き漏れを見つけられる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`switch (kind) { case \"a\": return …; case \"b\": return …; }` のように全ての値に `return` を書くと、TypeScript は `switch` の後に来ないと分かるのでエラーにしない。値が増えて `case` が足りなくなると、`switch` の後に抜ける経路ができて TS2366 になる。"
+        },
+        {
+          "kind": "caution",
+          "text": "戻り値の型が `undefined` を含むと、抜けた経路が `undefined` を返すとみなされてエラーにならない。`ReactNode` は `undefined` を含むので、戻り値に書くとこの網羅の仕組みが効かなくなる。"
+        },
+        {
+          "kind": "spec",
+          "text": "`rules/coding.md`「列挙した状態の網羅を型で強制する」が、戻り値を `ReactElement` と書くよう求める理由。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "lineRange": {
+            "start": 146,
+            "end": 146
+          },
+          "text": "診断文が、`ReactNode` では TS2366 にならないことを理由に挙げる"
+        }
+      ],
+      "seeAlso": [
+        "react-node-element"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "satisfies",
+      "category": "typescript · 型検査",
+      "label": "`satisfies`",
+      "gist": "値がある型に合っているかを確かめつつ、変数の型は値から推論したままにする演算子。対応表の全キーが揃っているかを確かめるのに使う。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`const ViewGlyphs = { … } as const satisfies Readonly<Record<LeftPaneView, () => ReactElement>>` は、キーが `LeftPaneView` の全値と一致し、各値が `ReactElement` を返す関数であることを確かめる。行き先を足して図形を足し忘れるとコンパイルエラーになる。"
+        },
+        {
+          "kind": "memo",
+          "text": "`satisfies` の右に書いた関数型 `() => ReactNode` もプラグインの対象になる(型に書いた関数は描画かどうかを見ずに戻り値を見る)。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+          "lineRange": {
+            "start": 96,
+            "end": 96
+          },
+          "text": "`() => ReactNode` から `() => ReactElement` に絞った行",
+          "shas": [
+            "97cb757d6f33f354c75d78ed0d05c77da304a91c"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "react-node-element"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "biome-plugin",
+      "category": "biome · 設定",
+      "label": "Biome のプラグイン(`plugins`)",
+      "gist": "Biome は[[lint|lint]]と整形をまとめて行う道具で、`biome.json` の `plugins` に並べた GritQL のファイルを読み込み、組み込み規則と同じ流れで[[診断|diagnostic]]を出す。プラグインの診断は見出しが `plugin` になる。",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "biome.json",
+            "start": 18,
+            "end": 22,
+            "text": "  \"plugins\": [\n    \"./biome-plugins/object-null-guard.grit\",\n    \"./biome-plugins/inline-non-empty-tuple.grit\",\n    \"./biome-plugins/react-node-return.grit\"\n  ],"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`pnpm exec biome check` を走らせる場所(このリポジトリでは編集後フック・pre-push・CI)にそのまま乗るので、配線を足さなくてよい。"
+        },
+        {
+          "kind": "caution",
+          "text": "パターンの綴りを誤っても Biome はエラーを出さず、何も報告しないだけになる。そのため実物の Biome で走らせる判定表で、報告されるべき入力が報告されることを確かめる。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "biome.json",
+          "lineRange": {
+            "start": 18,
+            "end": 22
+          },
+          "text": "3 本目のプラグインとして登録した(main から来た `inline-non-empty-tuple.grit` の後ろ)",
+          "shas": [
+            "02192e61919b2df11d473b0197becd1367074da7",
+            "e2207920f7ca7bfa7b7b0c406186f4c438b10819"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "gritql",
+        "cases-table"
+      ]
+    },
+    {
+      "kind": "language",
+      "id": "gritql",
+      "category": "biome · gritql",
+      "label": "GritQL の `pattern` と `<:`",
+      "gist": "GritQL はコードを文字列ではなく[[構文木|syntax-tree]]として検索する言語。`pattern 名前($引数) { … }` で名前付きの検索条件を作り、`$x <: 条件` で「`$x` が条件に当たるか」を書く。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`TsReturnTypeAnnotation()` のような名前は Biome の構文木のノードの種類で、そのノードに当たる。`as $x` で当たったノードに名前を付け、`where { … }` でそのノードへの追加の条件を書く。`or { … }`・`and { … }`・`not` で条件を組み合わせる。"
+        },
+        {
+          "kind": "text",
+          "text": "`contains P until Q` は子孫の中から `P` を探すが、`Q` に当たったノードの中へは降りない。`within P` は祖先に `P` があるかを見る。`r\"…\"` は[[正規表現|regex]]で、ノードのソースの文字列に当てる。 逆向きの `$x <: within P` は祖先に `P` があるかを見るので、子孫を全部たどるより安く済むことが多い。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "biome-plugins/react-node-return.grit",
+            "start": 56,
+            "end": 68,
+            "emphasis": [
+              {
+                "start": 59,
+                "end": 59
+              },
+              {
+                "start": 66,
+                "end": 66
+              }
+            ],
+            "text": "// 引数の注釈の最上位に子要素の型を書いた引数リスト。$boundary で探索を止める位置を決める。\npattern child_parameters($boundary) {\n  JsParameters() as $child_params where {\n    $child_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=child_type()) } until $boundary\n  }\n}\n\n// 引数の最上位に子要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。\npattern child_element_helper($boundary) {\n  callable() as $callable where {\n    $callable <: contains child_parameters(boundary=$boundary) until or { TsObjectType(), nested_function(outer=$callable) }\n  }\n}"
+          }
+        },
+        {
+          "kind": "parameters",
+          "parameters": [
+            {
+              "name": "$boundary",
+              "type": "pattern",
+              "text": "`child_parameters` に渡す、探索を止める位置の条件。`contains … until $boundary` の `until` に入る"
+            },
+            {
+              "name": "span",
+              "type": "node",
+              "text": "`register_diagnostic` に渡す、[[診断|diagnostic]]を付ける位置のノード",
+              "note": "Biome 固有の関数"
+            }
+          ]
+        },
+        {
+          "kind": "caution",
+          "text": "pattern を引数として渡すときは `child_element_helper(boundary=parameter_type_boundary())` のように名前付き引数で書く。位置だけで渡すとコンパイルできない(Biome 2.4.10 で実測)。"
+        },
+        {
+          "kind": "memo",
+          "text": "最上位に置いた式が当たると、`where { register_diagnostic(span=$hit, message=…) }` で診断を出す。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "lineRange": {
+            "start": 117,
+            "end": 147
+          },
+          "text": "最上位の or と `register_diagnostic`",
+          "shas": [
+            "63ee2bc4df5fe874fed9144cb480543cff094457"
+          ]
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "lineRange": {
+            "start": 22,
+            "end": 24
+          },
+          "text": "`contains … until …` で容器と関数型の中へ降りない",
+          "shas": [
+            "bcd0630e64be42eb1f03136c830c9742fbec3fa8"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "biome-plugin",
+        "child-helper",
+        "root-by-node-kind"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "cases-table",
+      "category": "harness · 判定表",
+      "label": "判定表の deny / pass / miss",
+      "gist": "`biome-plugin-cases.sh` は 1 行 1 ケースの表で、各行の入力を一時フォルダに置いて実物の Biome で lint し、期待(`deny` 報告する / `pass` 報告しない / `miss` 意図して見逃す)と結果を突き合わせる。このプラグインの見る範囲の仕様はこの表が持つ。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/biome-plugin-cases.sh",
+            "start": 16,
+            "end": 22,
+            "text": "# 表は `期待|ケース名|置くパス|中身` の 1 行 1 ケース。\n#\n# | 期待 | 意味 |\n# | --- | --- |\n# | `deny` | プラグインの診断として報告してほしい |\n# | `pass` | 報告してはいけない（誤検知したら信用を失う側） |\n# | `miss` | **意図した取りこぼし。** プラグインが見ない書き方 |"
+          }
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/biome-plugin-cases.sh",
+            "start": 37,
+            "end": 44,
+            "text": "verdict() {\n  local path=\"$1\" body=\"$2\" output status\n  rm -rf \"${work:?}/src\"\n  mkdir -p \"$work/$(dirname \"$path\")\"\n  printf '%b' \"$body\" >\"$work/$path\"\n  output=\"$(cd \"$work\" && \"$biome_bin\" lint --max-diagnostics=none \"$path\" 2>&1)\" && status=0 || status=$?\n  decide \"$output\" \"$status\" \"^${path}:[0-9]+:[0-9]+ plugin \"\n}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "ラベルは条件を一般化して言い換えず、その行の入力を名指す。言い換えるたびに入らない形・言い過ぎる形が見つかったため(前提の再確認 3 回目)。"
+        },
+        {
+          "kind": "history",
+          "text": "計画 v1 では 18 行だった。検証で取りこぼしと誤検知が見つかるたびに行が増え、第 1 工程で 79 行、PR を出した時点で 90 行、PR レビューの誤検知 4 形に pass 7 行を足して 97 行になった。条件を 1 つずつ外す[[ミューテーション|mutation]]で落ちる行が無かった 3 か所には 4 行を足した。"
+        },
+        {
+          "kind": "caution",
+          "text": "deny の判定は見出し `plugin` だけを見ていて、どのプラグインの報告かは見分けない(#1589)。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "lineRange": {
+            "start": 82,
+            "end": 178
+          },
+          "text": "react-node-return の 97 行",
+          "shas": [
+            "02192e61919b2df11d473b0197becd1367074da7",
+            "63ee2bc4df5fe874fed9144cb480543cff094457"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "biome-plugin",
+        "child-helper"
+      ],
+      "tests": [
+        "t-deny-recent",
+        "t-deny-children-no-jsx",
+        "t-pass-childrenof",
+        "t-miss-map",
+        "t-pass-param-object"
+      ],
+      "flows": [
+        "cases"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "child-helper",
+      "category": "harness · 検出",
+      "label": "子要素ヘルパーの見分けと 2 つの境界",
+      "gist": "引数の最上位に `ReactNode` / `ReactElement` を取る関数を子要素ヘルパーとして報告から外す。コンポーネントは[[props|props]]のオブジェクトを受け取るので、この見分けでコンポーネントの検出は落ちない。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "biome-plugins/react-node-return.grit",
+            "start": 46,
+            "end": 73,
+            "text": "// 引数の型の中のオブジェクト型・関数型に書いた注釈は、子要素を取る引数の注釈ではない。\npattern parameter_type_boundary() {\n  or { TsObjectType(), TsFunctionType() }\n}\n\n// 自分の引数リストの直下だけを見る境界。引数の既定値に置いた関数の引数も見ない。\npattern own_parameter_boundary() {\n  or { parameter_type_boundary(), function_like() }\n}\n\n// 引数の注釈の最上位に子要素の型を書いた引数リスト。$boundary で探索を止める位置を決める。\npattern child_parameters($boundary) {\n  JsParameters() as $child_params where {\n    $child_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=child_type()) } until $boundary\n  }\n}\n\n// 引数の最上位に子要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。\npattern child_element_helper($boundary) {\n  callable() as $callable where {\n    $callable <: contains child_parameters(boundary=$boundary) until or { TsObjectType(), nested_function(outer=$callable) }\n  }\n}\n\n// 引数の既定値に置いた関数の引数まで見て外す子要素ヘルパー。\npattern wide_child_element_helper() {\n  child_element_helper(boundary=parameter_type_boundary())\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "探索を止める境界は 2 通り。`own_parameter_boundary` は自分の引数リストの直下だけを見て、既定値に置いた関数の引数では外さない。`parameter_type_boundary` だけを境界にする `wide_child_element_helper` は、既定値の関数の引数まで見て外す。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "biome-plugins/react-node-return.grit",
+            "start": 93,
+            "end": 108,
+            "emphasis": [
+              {
+                "start": 99,
+                "end": 99
+              },
+              {
+                "start": 104,
+                "end": 104
+              }
+            ],
+            "text": "// 大文字のコンポーネントは自分の引数リストの直下だけを見て外し、引数の既定値に置いた関数が子要素を取っても報告する。\npattern rendering_function() {\n  function_like() as $fn where {\n    or {\n      and {\n        $fn <: capitalized_component(),\n        not $fn <: child_element_helper(boundary=own_parameter_boundary())\n      },\n      and {\n        $fn <: jsx_building_function(),\n        // 既定値の関数の引数まで見て外すのは、判定表の miss 行「既定値のアロー関数の引数に `ReactNode` を書いた描画関数」を残すため。\n        not $fn <: wide_child_element_helper()\n      }\n    }\n  }\n}"
+          }
+        },
+        {
+          "kind": "rule",
+          "text": "大文字のコンポーネントには狭い境界を掛け、`function Card({ wrap = (n: ReactNode) => n }: P): ReactNode` を報告する。JSX を組む関数には広い境界を掛け、判定表の miss 行「既定値のアロー関数の引数に `ReactNode` を書いた描画関数」を残す。"
+        },
+        {
+          "kind": "history",
+          "text": "第 1 周の検証で子要素ヘルパーの誤検知(OG1・OG2)を外すために全枝へ広い除外を掛けたところ、`Card` が報告されなくなった(OG3)。大文字の枝だけ狭くして塞いだ。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "lineRange": {
+            "start": 63,
+            "end": 73
+          },
+          "text": "`child_element_helper` と `wide_child_element_helper`",
+          "shas": [
+            "bcd0630e64be42eb1f03136c830c9742fbec3fa8",
+            "3386e16b9abd6bffb9ae21b05f630673502fa243"
+          ]
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "lineRange": {
+            "start": 94,
+            "end": 108
+          },
+          "text": "`rendering_function` が 2 つの境界を使い分ける",
+          "shas": [
+            "dab5a8aefe9873a660a1c5489dc55898ccd6a552"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "gritql",
+        "cases-table"
+      ],
+      "tests": [
+        "t-deny-card",
+        "t-deny-children-no-jsx",
+        "t-deny-wrap-param",
+        "t-pass-type-method",
+        "t-miss-default",
+        "t-miss-wrap"
+      ],
+      "flows": [
+        "lint"
+      ]
+    },
+    {
+      "kind": "codebase",
+      "id": "root-by-node-kind",
+      "category": "harness · 検出",
+      "label": "節の種類から始める走査",
+      "gist": "最上位の 3 枝を戻り値の注釈・関数型・変数の節の種類から始め、描画かどうか・子要素ヘルパーかどうかの重い判定は、`ReactNode` を書いた候補から[[構文木|syntax-tree]]の祖先をたどって見つけた関数・型にだけ掛ける。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "biome-plugins/react-node-return.grit",
+            "start": 115,
+            "end": 136,
+            "emphasis": [
+              {
+                "start": 118,
+                "end": 118
+              },
+              {
+                "start": 120,
+                "end": 120
+              },
+              {
+                "start": 123,
+                "end": 123
+              }
+            ],
+            "text": "// 各枝の根元は節の種類で書き、描画かどうか・子要素ヘルパーかどうかの判定は `ReactNode` を書いた戻り値の候補にだけ掛ける。\n// 根元をパターン呼び出しにすると全ノードで評価され、関数から本体を探索する順にすると全関数に探索が掛かり、src の lint が数秒遅くなる。\nor {\n  TsReturnTypeAnnotation() as $hit where {\n    $hit <: react_node_return_annotation(),\n    $hit <: within or {\n      function_like() as $fn where {\n        // 引数の型の中・戻り値のオブジェクト型の中に書いたメソッドの戻り値は、その関数の戻り値ではない。\n        $fn <: contains $hit until or { nested_function(outer=$fn), JsParameters(), TsObjectType() },\n        $fn <: rendering_function()\n      },\n      or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {\n        $signature <: contains $hit until or { JsParameters(), TsObjectType() },\n        $signature <: checked_signature()\n      }\n    }\n  },\n  TsFunctionType() as $hit where {\n    // 戻り値の中の関数型は、その関数型自身の引数で子要素ヘルパーかどうかを見るので、外側からは降りない。\n    $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters(), TsFunctionType() as $inner where { not $inner <: $hit } },\n    $hit <: checked_signature()\n  },"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "戻り値の注釈を見つけたら、`within` で包む関数・型を探す。`contains $hit until or { …, JsParameters(), TsObjectType() }` で、引数の型や戻り値のオブジェクト型の中に書かれたメソッドの注釈は、その関数自身の戻り値として扱わない。"
+        },
+        {
+          "kind": "rule",
+          "text": "根元はパターン呼び出しではなく節の種類で書く。パターン呼び出しにすると全ノードで評価され、関数から本体を探索する順にすると全関数に探索が掛かる(根元のコメント)。"
+        },
+        {
+          "kind": "history",
+          "text": "PR を出した時点では関数を起点に描画判定してから本体を探していて、`src` 1,216 ファイルの lint がプラグイン無しの 0.99 秒に対して 11.47 秒かかった(Devin の指摘)。条件の順序の入れ替えだけでは 4.1 秒、根元をパターン呼び出しにすると 3.45 秒で、節の種類から始める形で 1.21〜1.25 秒になった。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "lineRange": {
+            "start": 115,
+            "end": 136
+          },
+          "text": "根元の 3 枝と止め先",
+          "shas": [
+            "63ee2bc4df5fe874fed9144cb480543cff094457"
+          ]
+        }
+      ],
+      "seeAlso": [
+        "gritql",
+        "child-helper"
+      ],
+      "tests": [
+        "t-pass-param-object",
+        "t-pass-fn-returns-fn",
+        "t-pass-return-object"
+      ],
+      "flows": [
+        "lint"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "id": "jsx",
+      "label": "JSX",
+      "text": "`<div>…</div>` のように HTML に似た書き方で React の要素を作る構文。TypeScript では `.tsx` のファイルで書ける。"
+    },
+    {
+      "id": "props",
+      "label": "props",
+      "text": "コンポーネントが呼び出し側から受け取る値をまとめたオブジェクト。`children`(中に書かれた子要素)もその 1 つ。"
+    },
+    {
+      "id": "fragment",
+      "label": "Fragment",
+      "text": "`<>…</>` と書く、余計な要素を増やさずに複数の子要素をまとめる React の要素。"
+    },
+    {
+      "id": "ts2366-term",
+      "label": "TS2366",
+      "text": "TypeScript のエラー番号の 1 つ。戻り値の型が `undefined` を含まないのに `return` の無い経路があると出る。"
+    },
+    {
+      "id": "union",
+      "label": "直和",
+      "text": "`A | B` のように「どれか 1 つ」を表す型(union 型)。`switch` で値ごとに分けて扱う。"
+    },
+    {
+      "id": "lint",
+      "label": "lint",
+      "text": "コードを動かさずに読み、書き方の誤りや規約違反を見つける検査。"
+    },
+    {
+      "id": "diagnostic",
+      "label": "診断",
+      "text": "lint が見つけた問題 1 件ごとの報告。ファイル・行・列と見出し・説明文を持つ。"
+    },
+    {
+      "id": "syntax-tree",
+      "label": "構文木",
+      "text": "ソースコードを「関数」「引数」「型注釈」のような部品の入れ子として表した木。検索は文字列でなくこの部品の単位で行う。"
+    },
+    {
+      "id": "regex",
+      "label": "正規表現",
+      "text": "`(?:React\\s*\\.\\s*)?ReactNode` のように、文字列の形を記号で表す書き方。"
+    },
+    {
+      "id": "mutation",
+      "label": "ミューテーション",
+      "text": "実装の条件を 1 つずつ壊し、テストが落ちるかを確かめる方法。落ちなければ、その条件を守るテストが無いと分かる。"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-which-reported",
+      "kind": "choice",
+      "title": "報告される書き方",
+      "prompt": "変更後、プラグインが報告するのはどれですか。",
+      "options": [
+        "`function Y(): ReactNode { return <div />; }`",
+        "`function Y({ children }: Readonly<{ children: ReactNode }>): ReactElement`",
+        "`function childrenOf(element: ReactElement): ReactNode`",
+        "`function rows(): readonly ReactNode[]`"
+      ],
+      "answer": 1,
+      "why": "大文字のコンポーネントの戻り値の最上位に `ReactNode` があるので報告される。2 は受け取り側、3 は引数の最上位に要素型を取る子要素ヘルパー、4 は配列の中なので見ない。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "b-rendering"
+        },
+        {
+          "kind": "callBox",
+          "id": "b-annotation"
+        }
+      ]
+    },
+    {
+      "id": "q-framed-miss",
+      "kind": "yesno",
+      "title": "要素を引数に取る描画関数",
+      "prompt": "`const framed = (node: ReactNode): ReactNode => <div>{node}</div>;` は、変更後のプラグインで報告される。",
+      "holds": false,
+      "why": "引数の最上位に `ReactNode` を取るので子要素ヘルパーと見分けられず、誤検知 0 を優先して外している。判定表の miss 行(意図した取りこぼし)で固定されている。",
+      "go": [
+        {
+          "kind": "feature",
+          "id": "cases"
+        },
+        {
+          "kind": "callBox",
+          "id": "b-helper"
+        }
+      ]
+    },
+    {
+      "id": "q-rule-kept",
+      "kind": "yesno",
+      "title": "規約の文の扱い",
+      "prompt": "この PR では、機械で担保できたので `rules/coding.md` の戻り値の規範の 1 行を削った。",
+      "holds": false,
+      "why": "`Parent.Child` の部品・`memo` 包み・別名 import など、コンポーネント定義になりうる取りこぼしが残るので規範は残した(前提の再確認 1 回目)。",
+      "go": [
+        {
+          "kind": "file",
+          "path": "biome-plugins/react-node-return.grit"
+        }
+      ]
+    },
+    {
+      "id": "q-null",
+      "kind": "choice",
+      "title": "エラー一覧の描き方の型",
+      "prompt": "エラー一覧の描き方 `RenderDocumentErrors` の戻り値を `ReactElement` だけにせず `ReactElement | null` にしたのはなぜですか。",
+      "options": [
+        "`ReactElement` は `undefined` を含むから",
+        "何も描かない描き方を空の Fragment で書くと `noUselessFragments` が止めるから",
+        "`DocumentErrorList` が `null` を返すことがあるから",
+        "プラグインが `ReactElement` だけの戻り値も報告するから"
+      ],
+      "answer": 2,
+      "why": "ストーリーとテストの既定は何も描かない描き方で、`ReactElement` だけにすると空の `<></>` で書くしかなく Biome の `noUselessFragments` が止める(実測)。`ReactElement | null` は src の既存の不在表現にもそろう。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "b-render-errors"
+        },
+        {
+          "kind": "stepChange",
+          "flow": "render-errors",
+          "stepChange": 3
+        }
+      ]
+    },
+    {
+      "id": "q-card",
+      "kind": "choice",
+      "title": "大文字のコンポーネントだけ境界が狭い理由",
+      "prompt": "大文字のコンポーネントの枝だけ、子要素ヘルパーの除外を自分の引数リストの直下に限ったのはなぜですか。",
+      "options": [
+        "Biome が入れ子の関数の引数を読めないから",
+        "分割代入の既定値に `(n: ReactNode) => n` を置いた `Card` を報告するため",
+        "型のメソッドの誤検知を外すため",
+        "`FC` で注釈したコンポーネントを報告するため"
+      ],
+      "answer": 2,
+      "why": "全枝に広い除外を掛けると、既定値の関数の引数を見て `Card` まで外してしまった(OG3)。全体を狭くすると第 1 工程の miss 行が deny に変わるので、大文字の枝だけを狭くした。",
+      "go": [
+        {
+          "kind": "callEdge",
+          "id": "e-rendering-own"
+        },
+        {
+          "kind": "callEdge",
+          "id": "e-rendering-wide"
+        }
+      ]
+    },
+    {
+      "id": "q-order",
+      "kind": "order",
+      "title": "この PR の進め方",
+      "prompt": "この PR のコミットで行ったことを、行った順に並べてください。",
+      "items": [
+        "判定表の行と、何も報告しない骨組みのプラグインを置き、deny 行が落ちることを確かめる",
+        "プラグインの本体を入れ、src の既存違反の型を絞る",
+        "検証の指摘で、子要素ヘルパーの誤検知を外す",
+        "大文字のコンポーネントの除外だけ範囲を狭くし、取りこぼしを塞ぐ",
+        "ミューテーションで落ちなかった条件を、判定表の行を足して固定する",
+        "レビューの誤検知を探索の止め先で外し、走査を戻り値の注釈の節から始める形にする"
+      ],
+      "why": "flow:feature の第 1 工程で仕様(判定表)を先に固定し、第 2 工程で実現した。フェーズ 6 の検証で誤検知(OG1・OG2)を外し、その副作用の取りこぼし(OG3)を塞ぎ、最後にミューテーションの穴(T1〜T3)を行で埋めた。 PR を出した後は main を取り込み、レビューの誤検知 4 形と性能を `63ee2bc` で直した。",
+      "go": [
+        {
+          "kind": "layer",
+          "layer": "その他"
+        },
+        {
+          "kind": "flow",
+          "id": "cases"
+        }
+      ]
+    },
+    {
+      "id": "q-screen",
+      "kind": "yesno",
+      "title": "画面の振る舞い",
+      "prompt": "この PR で、アプリの画面に出るもの・出ない条件のどれかが変わった。",
+      "holds": false,
+      "why": "src の変更は戻り値の型と import だけ。最近使ったファイルが 0 件のときの非表示・エラー一覧・左ペインの切り替えは既存テストが期待を変えずに通る。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "render-errors"
+        },
+        {
+          "kind": "message",
+          "id": "m-render-errors"
+        }
+      ]
+    },
+    {
+      "id": "q-perf",
+      "kind": "choice",
+      "title": "走査の速さを取り戻した形",
+      "prompt": "PR レビューで `src` の lint が数秒遅くなると指摘された。`63ee2bc` で増分を約 0.24 秒にした直し方はどれですか。",
+      "options": [
+        "判定の条件の順序を入れ替えた",
+        "最上位を戻り値の注釈・関数型・変数の節の種類から始め、描画の判定は見つけた候補の祖先にだけ掛けた",
+        "判定表の行を減らした",
+        "`__tests__` を lint の対象から外した"
+      ],
+      "answer": 2,
+      "why": "条件の順序の入れ替えだけでは 4.1 秒、根元をパターン呼び出しにすると 3.45 秒だった。節の種類から始めて `within` で祖先を探す形で、全関数に探索が掛からなくなった。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "b-top"
+        },
+        {
+          "kind": "flow",
+          "id": "lint"
+        }
+      ]
+    },
+    {
+      "id": "q-param-object",
+      "kind": "yesno",
+      "title": "引数の型の中のメソッド",
+      "prompt": "変更後、`function Y(traversal: { childrenOf(e: ReactElement): ReactNode }): ReactElement { return <div />; }` は `childrenOf` の戻り値のために報告される。",
+      "holds": false,
+      "why": "戻り値の注釈を包む関数を探す範囲は `JsParameters` で止まるので、引数の型の中のメソッドの注釈は `Y` の戻り値として扱わない(Codex の指摘で `63ee2bc` に直した)。",
+      "go": [
+        {
+          "kind": "callEdge",
+          "id": "e-top-rendering"
+        }
+      ]
+    }
+  ]
+}
