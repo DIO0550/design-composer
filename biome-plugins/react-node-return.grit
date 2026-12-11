@@ -1,5 +1,6 @@
 // 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の網羅を型で
-// 強制する」に残したまま、構文だけで誤検知なく描画用と言える形だけを見る。見る範囲と取りこぼしの仕様は
+// 強制する」に残したまま、関数は描画用と構文で言える形だけを見て、型に書いた関数（型のメソッド・呼び出し
+// シグネチャ・関数型）は描画かどうかを見ずに戻り値を見る。見る範囲と取りこぼしの仕様は
 // .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。
 language js
 
@@ -34,13 +35,22 @@ pattern nested_function($outer) {
   or { function_like(), TsFunctionType() } as $nested where { not $nested <: $outer }
 }
 
+pattern signature_type() {
+  or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() }
+}
+
 pattern callable() {
-  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() }
+  or { function_like(), signature_type() }
 }
 
 // 引数の型の中のオブジェクト型・関数型に書いた注釈は、子要素を取る引数の注釈ではない。
 pattern parameter_type_boundary() {
   or { TsObjectType(), TsFunctionType() }
+}
+
+// 自分の引数リストの直下だけを見る境界。引数の既定値に置いた関数の引数も見ない。
+pattern own_parameter_boundary() {
+  or { parameter_type_boundary(), function_like() }
 }
 
 // 引数の注釈の最上位に子要素の型を書いた引数リスト。$boundary で探索を止める位置を決める。
@@ -55,6 +65,11 @@ pattern child_element_helper($boundary) {
   callable() as $callable where {
     $callable <: contains child_parameters(boundary=$boundary) until or { TsObjectType(), nested_function(outer=$callable) }
   }
+}
+
+// 引数の既定値に置いた関数の引数まで見て外す子要素ヘルパー。
+pattern wide_child_element_helper() {
+  child_element_helper(boundary=parameter_type_boundary())
 }
 
 pattern jsx_building_function() {
@@ -76,28 +91,32 @@ pattern capitalized_component() {
 }
 
 // 大文字のコンポーネントは自分の引数リストの直下だけを見て外し、引数の既定値に置いた関数が子要素を取っても報告する。
-// JSX を組むだけの関数は、既定値に置いた関数の引数まで見て外す（判定表の miss 行）。
 pattern rendering_function() {
   function_like() as $fn where {
     or {
       and {
         $fn <: capitalized_component(),
-        not $fn <: child_element_helper(boundary=or { parameter_type_boundary(), function_like() })
+        not $fn <: child_element_helper(boundary=own_parameter_boundary())
       },
       and {
         $fn <: jsx_building_function(),
-        not $fn <: child_element_helper(boundary=parameter_type_boundary())
+        // 既定値の関数の引数まで見て外すのは、判定表の miss 行「既定値のアロー関数の引数に `ReactNode` を書いた描画関数」を残すため。
+        not $fn <: wide_child_element_helper()
       }
     }
   }
+}
+
+// 型に書いた関数のうち、子要素ヘルパーでないもの。描画用かどうかは見ない。
+pattern rendering_signature() {
+  signature_type() as $signature where { not $signature <: wide_child_element_helper() }
 }
 
 or {
   rendering_function() as $fn where {
     $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)
   },
-  callable() as $signature where {
-    not $signature <: child_element_helper(boundary=parameter_type_boundary()),
+  rendering_signature() as $signature where {
     or {
       $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {
         $hit <: contains react_node_return_annotation()
