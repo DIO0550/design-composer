@@ -38,12 +38,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
+      # 記録 PR(形は .github/scripts/lib/record-pull-request.sh)には置かず、置いたものを消す。理由はスクリプトの冒頭
+      - name: Decide gh-pages treatment
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          treatment="$(bash .github/scripts/select-pr-pages-treatment.sh)"
+          echo "treatment=$treatment" >> "$GITHUB_OUTPUT"
+
       - name: Setup pnpm
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
 
       - name: Setup Node.js
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
         with:
           node-version: 24
@@ -51,11 +62,11 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         run: pnpm install --frozen-lockfile
 
       - name: Verify odiff binary
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         run: |
           node --input-type=module <<'NODE'
           import { writeFileSync, rmSync } from "node:fs";
@@ -83,7 +94,7 @@ jobs:
       # ubuntu-24.04 ランナーには CJK フォントが無く、日本語が豆腐(□)で描画される。
       # 豆腐は「差分なし」で baseline に焼き付いてしまうため、撮影前に必ず導入する。
       - name: Install Japanese fonts
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-noto-cjk
@@ -91,20 +102,20 @@ jobs:
           fc-list :lang=ja family
 
       - name: Build Storybook
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         run: pnpm build-storybook
 
       # 取得の失敗を初回と取り違えると全ストーリーが New になって緑になるので、分けて落とす。
       - name: Fetch visual baseline
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         run: bash .github/scripts/fetch-visual-baseline.sh visual-baseline
 
       - name: Capture Storybook screenshots
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         run: pnpm visual:capture -- --storybook-dir storybook-static --out visual-actual
 
       - name: Compare screenshots
-        if: github.event.action != 'closed'
+        if: steps.pages.outputs.treatment == 'publish'
         id: compare
         continue-on-error: true
         run: >-
@@ -117,7 +128,7 @@ jobs:
 
       - name: Verify visual report UI
         id: verify-report
-        if: always() && github.event.action != 'closed'
+        if: always() && steps.pages.outputs.treatment == 'publish'
         env:
           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -141,7 +152,7 @@ jobs:
           fi
 
       - name: Upload visual report
-        if: always() && github.event.action != 'closed'
+        if: always() && steps.pages.outputs.treatment == 'publish'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: storybook-visual-report
@@ -151,18 +162,18 @@ jobs:
 
       - name: Publish visual report to gh-pages
         id: publish-report
-        if: github.event.action == 'closed' || steps.verify-report.outcome == 'success'
+        if: steps.pages.outputs.treatment == 'remove' || steps.verify-report.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          CLOSED: ${{ github.event.action == 'closed' }}
+          REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}
           VISUAL_REPORT_DIR: visual-report
           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          if [ "$CLOSED" = "true" ]; then ACTION=removed; else ACTION=updated; fi
+          if [ "$REMOVE" = "true" ]; then ACTION=removed; else ACTION=updated; fi
 
           success=false
           for attempt in 1 2 3 4 5; do
@@ -180,7 +191,7 @@ jobs:
             cd /tmp/gh-pages
 
             rm -rf "visual-regression/pr-$PR"
-            if [ "$CLOSED" != "true" ]; then
+            if [ "$REMOVE" != "true" ]; then
               mkdir -p "visual-regression/pr-$PR"
               cp -r "$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/." "visual-regression/pr-$PR/"
               node -e 'const summary = require(`./visual-regression/pr-${process.env.PR}/summary.json`); if (summary.reportVersion !== process.env.REPORT_VERSION) process.exit(1)'
@@ -227,7 +238,7 @@ jobs:
             return 1
           }
 
-          if [ "$CLOSED" != "true" ]; then
+          if [ "$REMOVE" != "true" ]; then
             OWNER="${GITHUB_REPOSITORY%%/*}"
             REPO_NAME="${GITHUB_REPOSITORY#*/}"
             PUBLIC_SUMMARY="https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR}/summary.json?revision=${REPORT_VERSION}"
@@ -251,7 +262,7 @@ jobs:
       # 承認ラベルはリポジトリに実在しないと PR へ付けられない。差分が出て初めて
       # 要るものなので、案内を出す直前にこの場で用意する(既にあれば何もしない)。
       - name: Ensure visual approval label exists
-        if: always() && github.event.action != 'closed' && steps.compare.outcome != 'success'
+        if: always() && steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -261,7 +272,7 @@ jobs:
             || echo "ラベルは既にあるので作らない"
 
       - name: Comment visual report
-        if: always() && github.event.action != 'closed'
+        if: always() && steps.pages.outputs.treatment == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -336,7 +347,7 @@ jobs:
       # API を引くのは、実行中にラベルが付いたときも今の状態で判定するため。
       # payload は実行開始時点のスナップショットなので、撮影中に承認しても古いままになる。
       - name: Fail on visual differences
-        if: github.event.action != 'closed' && steps.compare.outcome != 'success'
+        if: steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

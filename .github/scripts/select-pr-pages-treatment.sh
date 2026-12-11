@@ -28,4 +28,68 @@
 # 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。
 #
 # 振る舞いは判定表 `select-pr-pages-treatment-cases.sh` が固定する。
-exit 0
+set -euo pipefail
+
+: "${PR_ACTION:?PR のイベント種別(opened 等)が要る}"
+
+if [ "$PR_ACTION" = closed ]; then
+  echo remove
+  exit 0
+fi
+
+: "${GITHUB_REPOSITORY:?owner/repo が要る}"
+: "${PR_NUMBER:?PR 番号が要る}"
+
+. "$(dirname "$0")/lib/graphql-retry.sh" || exit 1
+. "$(dirname "$0")/lib/record-pull-request.sh" || exit 1
+
+# PR の変更ファイルを問い合わせる。5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。
+fetch_pull_request_files() {
+  query_graphql_with_retry "${PR_PAGES_RETRY_WAIT:-5}" \
+    -F owner="${GITHUB_REPOSITORY%%/*}" \
+    -F repo="${GITHUB_REPOSITORY##*/}" \
+    -F number="${PR_NUMBER}" \
+    -f query='
+      query($owner: String!, $repo: String!, $number: Int!) {
+        repository(owner: $owner, name: $repo) {
+          pullRequest(number: $number) {
+            '"$record_pull_request_files_selection"'
+          }
+        }
+      }'
+}
+
+# 問い合わせ結果に変更ファイルが揃っているか。`pullRequest` が null・`files` が無い・0 件なら揃っていない。
+# 記録 PR の形かどうかは見ない(形の判定は `is_record_pull_request` だけが持つ)。
+#
+# $1 問い合わせ結果の JSON
+has_pull_request_files() {
+  [ "$(jq -r '(.data.repository.pullRequest.files.totalCount // 0) > 0' <<<"$1")" = true ]
+}
+
+# 変更ファイルが揃うまで、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。
+#
+# $1 最初の問い合わせ結果の JSON
+refetch_until_files_reflected() {
+  local result="$1" attempt
+  for attempt in 1 2 3; do
+    has_pull_request_files "$result" && break
+    printf '変更ファイルがまだ反映されていない(%s 回目)。待って問い合わせ直す\n' "$attempt" >&2
+    sleep $((attempt * ${PR_PAGES_FILES_WAIT:-10}))
+    result="$(fetch_pull_request_files)" || return 1
+  done
+  printf '%s' "$result"
+}
+
+result="$(fetch_pull_request_files)"
+result="$(refetch_until_files_reflected "$result")"
+if ! has_pull_request_files "$result"; then
+  echo "問い合わせ直しを尽くしても PR #${PR_NUMBER} の変更ファイルが揃わない。置くとも消すとも決めずに止める" >&2
+  exit 1
+fi
+
+if is_record_pull_request "$result"; then
+  echo remove
+  exit 0
+fi
+echo publish

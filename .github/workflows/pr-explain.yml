@@ -4,7 +4,7 @@
 #
 # 解説(explain.json)はセッションが `pr-explain` スキルで書いて同じフォルダへ置く。ここが置くのは
 # git の差分だけで決まる地図(change-map.json)と、ページの枠(index.html。push のたびに置き直す)。
-# ページの URL は storybook-pr-preview.yml の固定コメントに載る。
+# ページの URL は storybook-pr-preview.yml の固定コメントに載る(記録 PR には固定コメントを出さないので載らない)。
 #
 # storybook-pr-preview.yml とは別のワークフローにしてあるのは、あちらが Storybook のビルドを
 # 待つため(数分)。地図は差分だけで作れるので、ビルドを待たずに出す。
