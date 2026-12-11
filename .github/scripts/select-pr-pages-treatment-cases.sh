@@ -70,6 +70,8 @@ export GITHUB_REPOSITORY=owner/repo PR_NUMBER=1 PR_ACTION=synchronize PR_PAGES_R
 
 report remove/0 "$(PR_ACTION=closed verdict)" \
   '閉じた PR は、問い合わせずに置いたものを消す'
+report remove/0 "$(PR_ACTION=closed GITHUB_REPOSITORY='' PR_NUMBER='' verdict)" \
+  '閉じた PR では、リポジトリと PR 番号が渡らなくても問い合わせずに消す'
 report failed/0 "$(PR_ACTION='' verdict)" \
   'イベント種別が渡らなければ、問い合わせずに赤にする'
 report failed/0 "$(GITHUB_REPOSITORY='' verdict)" \
