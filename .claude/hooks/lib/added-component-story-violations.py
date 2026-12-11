@@ -38,7 +38,8 @@
 - **文字列やテンプレートリテラルの中の `/** */` も doc と読む。** 字句を解釈しないため
 
 base と HEAD の共通の祖先が見つからない（base の ref が無い・履歴を共有しない・浅い clone）とき、
-ほか git が失敗したときは、違反なしにせず、理由と直し方を出して exit 2 で終わる。
+ほか git が失敗したときは、違反なしにせず exit 2 で終わる。前者は理由と直し方（`git fetch`）を、
+後者は失敗したコマンドと git のエラーの 1 行目を出す。
 
 使い方:
     added-component-story-violations.py [base]   # 既定の base は origin/main
@@ -46,7 +47,207 @@ base と HEAD の共通の祖先が見つからない（base の ref が無い�
 違反があれば標準出力へ報告して終了コード 1、無ければ件数だけ出して 0。
 """
 
+import re
+import subprocess
 import sys
 
+from ts_sources import COMPONENTS_DIR, DEFAULT_ROOT, STORY_MARKER, report_violations
+
+# 引数を省いたときに比べる base。
+DEFAULT_BASE = "origin/main"
+
+# doc（`/** */`）の塊。`/**/` は空の `/* */` なので doc と読まない。
+DOC_BLOCK = re.compile(r"/\*\*(?!/)(.*?)\*/", re.S)
+
+# 印のタグと、後ろに続く綴り。タグの直後を `\b` で区切らないのは、`-` の手前で切れて
+# `@story-none-foo` を印と読むため。
+STORY_TAG = re.compile(r"@(story-none|story-shown-in)(?=\s|$)(.*)")
+
+# `component-story-missing` の行に添える直し方。
+MISSING_GUIDANCE = "同じフォルダにストーリーを足すか、doc に @story-shown-in <src/ から書いたパス> か @story-none <理由> を書く"
+
+# `component-story-dangling` の行に添える直し方。
+DANGLING_GUIDANCE = "src/ から書いた、コミット済みのストーリーのパスに直す"
+
+# base と HEAD の共通の祖先が見つからないときに出す、理由と直し方。
+UNREACHABLE_BASE = (
+    "{base} と HEAD の共通の祖先が見つからないため検査できません。"
+    "origin/main が無いなら `git fetch origin main`、浅い clone なら `git fetch --unshallow origin` で"
+    "履歴を取ってから走らせ直してください"
+)
+
+
+def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
+    """git を走らせる。
+
+    @param args git に渡す引数
+    @returns 終わった git の終了コードと出力
+    """
+    return subprocess.run(["git", *args], capture_output=True, text=True)
+
+
+def first_failure(completed: list[subprocess.CompletedProcess[str]]) -> subprocess.CompletedProcess[str] | None:
+    """失敗した git を探す。
+
+    @param completed 走らせ終えた git の並び
+    @returns 最初に失敗したもの。どれも成功していれば `None`
+    """
+    return next((process for process in completed if process.returncode), None)
+
+
+def git_failure_message(failed: subprocess.CompletedProcess[str]) -> str:
+    """git の失敗を、検査できない理由として説明する。
+
+    @param failed 失敗した git
+    @returns 失敗したコマンドと git のエラーの 1 行目に、使い方（この docstring）を添えたもの
+    """
+    reason = (failed.stderr.strip().splitlines() or [f"終了コード {failed.returncode}"])[0]
+    return f"`{' '.join(failed.args)}` が失敗したため検査できません（{reason}）。\n\n{__doc__}"
+
+
+def changed_paths(fields: list[str]) -> list[tuple[str | None, str]]:
+    """`git diff -z --name-status` の欄を、移動元と移動先の組に並べ直す。
+
+    @param fields NUL で区切った欄の並び
+    @returns 移動元（足したものなら `None`）と移動先の組の並び
+    """
+    pairs: list[tuple[str | None, str]] = []
+    rest = iter(fields)
+    # 移動（`R<類似度>`）だけが移動元の欄を 1 つ多く持つ。出力の末尾の NUL が空の欄になる。
+    for status in rest:
+        if not status:
+            break
+        source = next(rest) if status.startswith("R") else None
+        pairs.append((source, next(rest)))
+    return pairs
+
+
+def is_component(path: str) -> bool:
+    """部品（名前が `index.tsx` で、`src/` より後ろに `components` のセグメントを持つ）か。
+
+    @param path リポジトリのルートから書いたパス
+    @returns 部品なら True
+    """
+    parts = path.split("/")
+    is_index = parts[-1] == "index.tsx"
+    return is_index and parts[0] == DEFAULT_ROOT and COMPONENTS_DIR in parts[1:-1]
+
+
+def is_added_component(source: str | None, path: str) -> bool:
+    """足した部品と読むか。移動元が部品の移動は、移しただけと読む。
+
+    @param source 移動元（足したものなら `None`）
+    @param path 移動先
+    @returns 移動先が部品で、移動元が部品でなければ True
+    """
+    moved_component = source is not None and is_component(source)
+    return is_component(path) and not moved_component
+
+
+def folder_of(path: str) -> str:
+    """ファイルを置いたフォルダのパスを返す。
+
+    @param path ファイルのパス
+    @returns 最後のセグメントを除いたパス
+    """
+    return path.rsplit("/", 1)[0]
+
+
+def is_story(path: str) -> bool:
+    """ストーリーのファイルか。
+
+    @param path ファイルのパス
+    @returns 名前がストーリーの綴りを含めば True
+    """
+    return STORY_MARKER in path.rsplit("/", 1)[-1]
+
+
+def story_tags(text: str) -> list[tuple[str, str]]:
+    """doc に書いた印を集める。
+
+    @param text 部品のソース
+    @returns 印のタグと、後ろに続く綴りの組の並び。綴りが空の印は含めない
+    """
+    lines = (line.strip().removeprefix("*") for block in DOC_BLOCK.findall(text) for line in block.splitlines())
+    tags = (match.groups() for match in map(STORY_TAG.search, lines) if match)
+    return [(tag, rest.strip()) for tag, rest in tags if rest.strip()]
+
+
+def is_story_in(path: str, tree: frozenset[str]) -> bool:
+    """そのパスが、HEAD の木にあるストーリーか。
+
+    @param path 印に書かれたパス
+    @param tree HEAD の木にあるファイルのパスの集合
+    @returns その綴りのまま木にあり、名前にストーリーの綴りを含めば True
+    """
+    return is_story(path) and path in tree
+
+
+def dangling_targets(tags: list[tuple[str, str]], tree: frozenset[str]) -> list[str]:
+    """`@story-shown-in` のうち、HEAD の木にあるストーリーを指していないパスを集める。
+
+    @param tags 部品の doc に書いた印
+    @param tree HEAD の木にあるファイルのパスの集合
+    @returns 先の無いパスの並び（印の最初の語）
+    """
+    targets = [rest.split()[0] for tag, rest in tags if tag == "story-shown-in"]
+    return [target for target in targets if not is_story_in(target, tree)]
+
+
+def dangling_line(path: str, targets: list[str]) -> str:
+    """`component-story-dangling` の 1 件を説明する。
+
+    @param path 部品の `index.tsx` のパス
+    @param targets 先の無い `@story-shown-in` のパス
+    @returns 部品のパスと、先の無いパスと、直し方を並べた 1 行
+    """
+    return f"{path}（@story-shown-in の先が HEAD の木にあるストーリーではない: {', '.join(targets)}。{DANGLING_GUIDANCE}）"
+
+
+def collect_violations(tags_by_path: dict[str, list[tuple[str, str]]], tree: frozenset[str]) -> dict[str, list[str]]:
+    """ストーリーの無い足した部品を、印で種別に分ける。
+
+    @param tags_by_path ストーリーの無い足した部品ごとの、doc に書いた印
+    @param tree HEAD の木にあるファイルのパスの集合
+    @returns 種別ごとの、違反 1 件ごとの説明
+    """
+    dangling = {path: dangling_targets(tags, tree) for path, tags in tags_by_path.items()}
+    found: dict[str, list[str]] = {
+        "component-story-missing": [f"{path}（{MISSING_GUIDANCE}）" for path, tags in tags_by_path.items() if not tags],
+        "component-story-dangling": [dangling_line(path, targets) for path, targets in dangling.items() if targets],
+    }
+    return found
+
+
+def scan(base: str) -> int:
+    """base から足した部品のストーリーの違反を報告する。
+
+    @param base 比べる base
+    @returns 違反があれば 1、無ければ 0。git が失敗して検査できなければ 2
+    """
+    if run_git(["merge-base", base, "HEAD"]).returncode:
+        print(UNREACHABLE_BASE.format(base=base))
+        return 2
+    listed = run_git(["diff", "-z", "--name-status", "-M", "--diff-filter=AR", f"{base}...HEAD", "--", DEFAULT_ROOT])
+    tree_listed = run_git(["ls-tree", "-r", "-z", "--name-only", "HEAD", "--", DEFAULT_ROOT])
+    failed = first_failure([listed, tree_listed])
+    if failed:
+        print(git_failure_message(failed))
+        return 2
+    tree = frozenset(path for path in tree_listed.stdout.split("\0") if path)
+    story_dirs = {folder_of(path) for path in tree if is_story(path)}
+    pairs = changed_paths(listed.stdout.split("\0"))
+    components = [path for source, path in pairs if is_added_component(source, path)]
+    sources = {path: run_git(["show", f"HEAD:{path}"]) for path in components if folder_of(path) not in story_dirs}
+    failed = first_failure(list(sources.values()))
+    if failed:
+        print(git_failure_message(failed))
+        return 2
+    found = collect_violations({path: story_tags(shown.stdout) for path, shown in sources.items()}, tree)
+    total = report_violations(found)
+    print(f"足した部品のストーリーの違反 {total} 件 / {len(components)} 部品")
+    return 1 if total else 0
+
+
 if __name__ == "__main__":
-    sys.exit(0)
+    sys.exit(scan(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_BASE))

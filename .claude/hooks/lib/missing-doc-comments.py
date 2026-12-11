@@ -46,6 +46,8 @@ import re
 import sys
 from pathlib import Path
 
+from ts_sources import STORY_MARKER
+
 # ファイル直下の関数宣言（export の有無を問わない）。
 # レビュー指摘のあった `canvasDock` は export されていないので、export だけでは届かない。
 TOP_LEVEL_FUNCTION = re.compile(r"^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)")
@@ -86,7 +88,7 @@ def is_target(path: Path) -> bool:
         return False
     if any(part in SKIP_PARTS for part in path.parts):
         return False
-    return ".stories." not in path.name
+    return STORY_MARKER not in path.name
 
 
 def preceding_line(lines: list[str], index: int) -> str:
