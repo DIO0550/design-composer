@@ -28,6 +28,7 @@
 # | `orphan:<名前>` | 履歴を共有しないブランチを作る |
 # | `origin-main` | `refs/remotes/origin/main` を `trunk` に向ける |
 # | `config:<キー>=<値>` | 一時リポジトリの git の設定を足す |
+# | `corrupt:<ref>:<パス>` | `<ref>` の木にあるそのパスの blob を `.git/objects` から消す（`trunk` なら base 側、`topic` なら HEAD 側） |
 #
 # 中身の綴りは `render_body` が持つ。期待は次のとおり。
 #
@@ -86,6 +87,7 @@ doc_lines() {
 #
 # `story` はストーリー、`similar-old` / `similar-new` は 40 行の部品（後者は前者の 15 行を書き換えたもの。
 # 消して足すと git が移動と組む近さ）。`none-inline-empty` / `shown-inline:<パス>` は 1 行の doc、
+# `none-after-empty` は空の `/**/` の後ろの `/* */` に、
 # `none-line` / `none-block` は doc の手前の `//` と `/* */` に印を書いた部品。他は `doc_lines` の doc を
 # 持つ部品。
 #
@@ -100,6 +102,7 @@ render_body() {
     shown-inline:*) doc="/** @story-shown-in ${body#shown-inline:} */" ;;
     none-line) doc="$(printf '// @story-none 画面に出ない部品のため\n/**\n%s\n */' "$(doc_lines plain)")" ;;
     none-block) doc="$(printf '/* @story-none 画面に出ない部品のため */\n/**\n%s\n */' "$(doc_lines plain)")" ;;
+    none-after-empty) doc="$(printf '/**/\n/* @story-none 画面に出ない部品のため */')" ;;
     *) doc="$(printf '/**\n%s\n */' "$(doc_lines "$body")")" ;;
   esac
   printf '%s\nexport function Probe() {\n  return null;\n}\n' "$doc"
@@ -179,6 +182,15 @@ create_orphan() {
   git_in checkout -q topic
 }
 
+# `.git/objects` から blob を 1 つ消す。判定表のリポジトリは gc しないので、blob は loose のまま置かれている。
+#
+# $1 `<ref>:<パス>`（`git rev-parse` に渡す綴り）
+remove_blob() {
+  local oid
+  oid="$(git_in rev-parse "$1")"
+  rm "$repo/.git/objects/${oid:0:2}/${oid:2}"
+}
+
 # 操作を 1 つ行う。
 #
 # $1 操作（`verb:引数`）
@@ -197,6 +209,7 @@ apply_operation() {
     orphan) create_orphan "$arg" ;;
     origin-main) git_in update-ref refs/remotes/origin/main trunk ;;
     config) git_in config "${arg%%=*}" "${arg#*=}" ;;
+    corrupt) remove_blob "$arg" ;;
     *) echo "判定表: 知らない操作 $1" >&2; return 1 ;;
   esac
 }
@@ -300,6 +313,14 @@ contains|違反の行に、コンポーネントのパスと直し方（@story-n
 missing|components の中の index.ts を index.tsx に変えると、足したと読む|trunk|mv:src/components/old-util/index.ts=src/components/old-util/index.tsx commit|
 missing|`@story-none-foo` のような綴りは印と読まない|trunk|put:src/components/new-pane/index.tsx=none-foo commit|
 pass|diff.renameLimit=1 でも、ストーリーの無い既存のコンポーネント 2 つを移して 1 行ずつ足せば、移動と読んで通す|trunk|config:diff.renameLimit=1 mv:src/components/old-bare=src/features/editor/components/old-bare addline:src/features/editor/components/old-bare/index.tsx mv:src/features/editor/components/old-pane=src/components/old-pane addline:src/components/old-pane/index.tsx commit|
+unchecked|git diff が失敗したら、違反なしにせず「検査できない」で止める|trunk|mv:src/components/old-similar=src/components/renamed-similar addline:src/components/renamed-similar/index.tsx put:src/components/new-pane/index.tsx=plain commit corrupt:trunk:src/components/old-similar/index.tsx|
+unchecked|足したコンポーネントの git show が失敗したら、違反なしにせず「検査できない」で止める|trunk|put:src/components/new-pane/index.tsx=none-empty commit corrupt:topic:src/components/new-pane/index.tsx|
+missing|既存のコンポーネントを書き換えつつ中身を写して別名で足しても、足したと読む|trunk|cp:src/components/old-bare/index.tsx=src/components/copied-bare/index.tsx addline:src/components/old-bare/index.tsx commit|
+pass|src/ の外の components に足した index.tsx は見ない|trunk|put:docs/components/x/index.tsx=plain commit|
+pass|フォルダ直下にストーリーがあれば、先の無い @story-shown-in は読まない|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/absent.stories.tsx put:src/components/new-pane/index.stories.tsx=story commit|
+contains|dangling の行に、先の無いパスが出る|trunk|put:src/components/new-pane/index.tsx=shown:src/components/old-shown/absent.stories.tsx commit|src/components/new-pane;src/components/old-shown/absent.stories.tsx
+contains|base の ref が無くて検査できないときは、git のエラーの 1 行目を添える|-|put:src/components/new-pane/index.tsx=plain commit|git のエラー: fatal
+missing|空の `/**/` は doc と読まず、後ろの `/* */` に書いた印も読まない|trunk|put:src/components/new-pane/index.tsx=none-after-empty commit|
 CASES
 )"
 
