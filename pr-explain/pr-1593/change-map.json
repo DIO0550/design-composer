@@ -1,0 +1,1572 @@
+{
+  "version": 2,
+  "pr": 1593,
+  "headBranch": "claude/magical-cannon-noei0f",
+  "baseBranch": "main",
+  "mergeBase": "a826ae54256fa5c2045e43fdb05418e5a0312011",
+  "head": "120dcb1374f232d66b449f1e960358f49268a2ef",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/explain.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 16,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/git-token-auth.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 104,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 95,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/pr-explain.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 7,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 30,
+          "deletions": 19,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/README.md",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "index.html",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "bf1488e4216a0857d5b4abf0de49682e48a9c538",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T09:30:40Z",
+      "subject": "🧪 [Tests]: #1572 記録 PR の gh-pages の扱いを選ぶ判定表と骨組みを足す",
+      "body": "- select-pr-pages-treatment-cases.sh を新設し、置く / 消す / 赤の\n  判定を「結果/gh の呼び出し回数」で 15 行固定する（骨組みでは全行 RED）\n- select-pr-pages-treatment.sh は doc と exit 0 だけの骨組みにする\n- 呼び出しごとに応答を変える gh スタブを check-pr-closing-issue-cases.sh\n  から cases-fixtures.sh の place_gh_reply_stub へ移して 2 本で使う\n- pre-push と frontend.yml の rules-check に配線し、README の件数を揃える\n\n背景:\n記録 PR は GITHUB_TOKEN の auto-merge でマージされるため、closed で\n走る後片付けが起きない見込みで、プレビューと VRT レポートが gh-pages\nに残り続ける。flow:feature の第 1 工程として、実装より先に振る舞いを\n落ちる判定表で固定する。\n\n採用理由:\n期待値に gh の呼び出し回数を含めたのは、「問い合わせない」「3 回まで\n試す」「問い合わせ直す」をテスト名どおりに固定するため。結果だけでは\n必須チェックを外した実装や再試行しない実装でも通ってしまう。\ngh スタブは既存の判定表と同じ処理になるので写さずに共有へ移した。\n\n代替案:\n- sync-record-auto-merge-cases.sh のスタブ流用: 応答が毎回同じで、\n  未反映から揃う経路を表せない\n- check-duplicate-issue-pr-cases.sh の同形スタブも共通化: ゴールに\n  関わらない既存の重複で、書き換えを最小に留める\n\n影響とトレードオフ:\nこの時点の pre-push は新しい判定表 1 本だけが失敗する（第 2 工程で\n通す）。check-pr-closing-issue-cases.sh はケースと期待値を変えず\n20 行 ok のまま。cases-fixtures.sh を使う判定表は実測で 11 本となり、\nREADME の件数も実体に合わせた（計画の 12 本は issue-assign-cases.sh\nを誤って数えていた）。\n\n参考:\n#1572（計画 v3 と plan-reviewer の採否）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NAWcfYRtjeV3ucZup",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -58,8 +58,8 @@\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 30 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n-| `lib/cases-fixtures.sh` | 判定表 10 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 31 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-fixtures.sh` | 判定表 11 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（18 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n \n@@ -126,7 +126,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 36 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 37 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -212,7 +212,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 48 本（判定表 36 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 49 本（判定表 37 本を含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 29,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 5,
+          "patch": "@@ -1,15 +1,18 @@\n #!/usr/bin/env bash\n #\n # フックの判定表(`*-cases.sh`)が共有する、ケースの前提の置き方。落ちる検出器・起動できないコマンド・\n-# 本体が同じテストヘルパーを渡されたパスへ置くものと、サブエージェントの中の呼び出しの入力と Bash の\n-# 呼び出しの入力を組むものと、フックを一時ディレクトリへ写すものと、Bash の呼び出しの判定表をフックへ流すもの。\n+# 本体が同じテストヘルパーを渡されたパスへ置くものと、呼ばれるたびに決めた応答を返す `gh` を置くものと、\n+# サブエージェントの中の呼び出しの入力と Bash の呼び出しの入力を組むものと、フックを一時ディレクトリへ\n+# 写すものと、Bash の呼び出しの判定表をフックへ流すもの。\n #\n # 使う側: lib/pre-push-detector-cases.sh / lib/edit-detector-cases.sh / lib/import-rule-cases.sh /\n # lib/verification-agent-cases.sh / lib/parent-session-edit-cases.sh / lib/issue-flow-kind-cases.sh /\n-# lib/git-add-all-cases.sh / lib/commit-md-heading-cases.sh\n+# lib/git-add-all-cases.sh / lib/commit-md-heading-cases.sh / lib/issue-comment-format-cases.sh /\n+# .github/scripts/check-pr-closing-issue-cases.sh / .github/scripts/select-pr-pages-treatment-cases.sh\n #\n-# 終了コードと出力の組を実物の検出器から決まった形で作れないので、判定表は検出器をスタブで作る\n-# (ここに置くのは判定表どうしが共有する落ちる側。報告の行を出すスタブは報告の綴りが違うので各判定表が持つ)。\n+# 終了コードと出力の組を実物の検出器や GitHub の API から決まった形で作れないので、判定表はそれらを\n+# スタブで作る(ここに置くのは 2 本以上の判定表が同じ形で使うスタブ。報告の行を出すスタブは報告の綴りが\n+# 違うので各判定表が持つ)。\n #\n # 起動できない python3 は、起動すると 127 で落ちる。`command -v python3` で疎通を見る実装は\n # これを見つけてしまい、検出器を走らせて「落ちた」と読む(起動して見る `python3_usable` は\n@@ -52,6 +55,34 @@ broken_command_path_prefix() {\n   printf '%s:' \"$3/broken-bin\"\n }\n \n+# 呼ばれるたびに `STUB_REPLIES` の語を 1 つずつ応答にする `gh` のスタブを `<置き場>/bin/gh` に置く。\n+# n 回目の呼び出しは n 語目を使い、語が尽きたら $2 を使う。語が `fail` なら `gh: HTTP 502` を出して\n+# exit 1、それ以外は `$STUB_DIR/<語>.json` を出す。呼ばれた回数は `$STUB_COUNT_FILE` に書く。\n+# 引数(クエリ)は読まない。\n+#\n+# $1 置き場のディレクトリ(PATH の先頭に `<置き場>/bin` を足して使う)\n+# $2 語が尽きたときの語\n+place_gh_reply_stub() {\n+  local dir=\"$1\" exhausted=\"$2\"\n+  mkdir -p \"$dir/bin\"\n+  {\n+    printf '#!/usr/bin/env bash\\n'\n+    printf 'exhausted_reply=%q\\n' \"$exhausted\"\n+    cat <<'STUB'\n+calls=$(( $(cat \"$STUB_COUNT_FILE\" 2>/dev/null || echo 0) + 1 ))\n+echo \"$calls\" >\"$STUB_COUNT_FILE\"\n+read -ra replies <<<\"$STUB_REPLIES\"\n+reply=\"${replies[$((calls - 1))]:-$exhausted_reply}\"\n+if [ \"$reply\" = fail ]; then\n+  echo \"gh: HTTP 502\" >&2\n+  exit 1\n+fi\n+cat \"$STUB_DIR/$reply.json\"\n+STUB\n+  } >\"$dir/bin/gh\"\n+  chmod +x \"$dir/bin/gh\"\n+}\n+\n # リポジトリのファイルを、リポジトリと同じ相対位置で写し先へ写す(判定表がフックを一時ディレクトリで走らせるため)。\n #\n # $1 写し先のディレクトリ",
+          "patchLines": 59,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 16,
+          "patch": "@@ -23,6 +23,8 @@ set -uo pipefail\n script=\"$(dirname \"$0\")/check-pr-closing-issue.sh\"\n failed=0\n \n+source \"$(dirname \"$0\")/../../.claude/hooks/lib/cases-fixtures.sh\"\n+\n # 問い合わせ結果を組み立てる。閉じる Issue・変更ファイルの総数・返ってきた 1 件目を差し替える\n result_json() {\n   jq -n --argjson closing \"$1\" --argjson total \"$2\" --argjson files \"$3\" '{\n@@ -72,8 +74,8 @@ run_case 1 \"$no_issue\"  1 \"$record_trailing_newline\" 'パスの末尾に改行\n # --- 問い合わせの再試行と問い合わせ直し ---\n #\n # `gh` を差し替えて、GitHub の API が 5xx を返したとき・閉じる Issue がまだ反映されて\n-# いないときの振る舞いを固定する。スタブは呼び出しごとに `STUB_REPLIES` の語を 1 つずつ\n-# 返す(`fail` = 5xx / `empty` = 閉じる Issue が空 / `linked` = 閉じる Issue あり)。\n+# いないときの振る舞いを固定する。スタブ(`cases-fixtures.sh` の `place_gh_reply_stub`)は呼び出しごとに\n+# `STUB_REPLIES` の語を 1 つずつ返す(`fail` = 5xx / `empty` = 閉じる Issue が空 / `linked` = 閉じる Issue あり)。\n # 語が尽きたら `linked`。待ち時間は `PR_CLOSING_ISSUE_LINK_WAIT=0` と `PR_CLOSING_ISSUE_RETRY_WAIT=0` で消す。\n # いちばん守りたいのは「3 回とも駄目なら赤」。ここが黙って通るようになると、\n # 問い合わせに失敗しただけの PR・閉じ忘れた PR が緑になる。\n@@ -91,20 +93,7 @@ run_fetch_case() {\n   local dir output status=0 actual calls\n \n   dir=\"$(mktemp -d)\"\n-  mkdir -p \"$dir/bin\"\n-  cat >\"$dir/bin/gh\" <<'STUB'\n-#!/usr/bin/env bash\n-calls=$(( $(cat \"$STUB_COUNT_FILE\" 2>/dev/null || echo 0) + 1 ))\n-echo \"$calls\" >\"$STUB_COUNT_FILE\"\n-read -ra replies <<<\"$STUB_REPLIES\"\n-reply=\"${replies[$((calls - 1))]:-linked}\"\n-if [ \"$reply\" = fail ]; then\n-  echo \"gh: HTTP 502\" >&2\n-  exit 1\n-fi\n-cat \"$STUB_DIR/$reply.json\"\n-STUB\n-  chmod +x \"$dir/bin/gh\"\n+  place_gh_reply_stub \"$dir\" linked\n   result_json \"$no_issue\" \"${STUB_FILES_TOTAL:-9}\" \"${STUB_FILES:-$not_record}\" >\"$dir/empty.json\"\n   result_json \"$one_issue\" \"${STUB_FILES_TOTAL:-9}\" \"${STUB_FILES:-$not_record}\" >\"$dir/linked.json\"\n ",
+          "patchLines": 42,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 102,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,102 @@\n+#!/usr/bin/env bash\n+#\n+# `select-pr-pages-treatment.sh` の判定表。`gh` を差し替え、問い合わせ結果を模した JSON を呼び出しごとに\n+# 返して走らせ、出した語と `gh` の呼ばれた回数が期待どおりかを 1 コマンドで確かめる。\n+#\n+# 使い方: bash .github/scripts/select-pr-pages-treatment-cases.sh\n+# 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら振る舞いが変わっている。\n+#\n+# 配線は層 2(`pre-push`)と CI(`frontend.yml` の `rules-check`)の両方。\n+#\n+# 判定は `<結果>/<gh の呼び出し回数>`。結果は exit 0 以外なら `failed`、exit 0 なら標準出力(空なら `empty`)。\n+#\n+# 差し替えた `gh` は `cases-fixtures.sh` の `place_gh_reply_stub`。n 回目の呼び出しは `STUB_REPLIES` の\n+# n 語目を返し、語が尽きたら `other`。語は `fail`(5xx)か、下で置く問い合わせ結果の名前。\n+# 待ち時間は `PR_PAGES_RETRY_WAIT=0` と `PR_PAGES_FILES_WAIT=0` で消す。\n+#\n+# **クエリ本体とワークフローの `if:` の配線は覆えない。** 差し替えた `gh` はクエリを読まずに置いた JSON を返す。\n+set -uo pipefail\n+\n+scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+repo_root=\"$(cd \"$scripts_dir/../..\" && pwd)\"\n+script=\"$scripts_dir/select-pr-pages-treatment.sh\"\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+\n+source \"$repo_root/.claude/hooks/lib/cases-report.sh\"\n+source \"$repo_root/.claude/hooks/lib/cases-fixtures.sh\"\n+\n+place_gh_reply_stub \"$work\" other\n+\n+# 変更ファイルの総数と返ってきた 1 件目から問い合わせ結果を組み、`$work/<名前>.json` に置く。\n+#\n+# $1 置く名前(`STUB_REPLIES` の語)\n+# $2 `pullRequest` に置く jq 式\n+place_reply() {\n+  jq -n \"{ data: { repository: { pullRequest: ($2) } } }\" >\"$work/$1.json\"\n+}\n+\n+place_reply other '{ files: { totalCount: 1, nodes: [{ path: \"AGENTS.md\", changeType: \"MODIFIED\" }] } }'\n+place_reply record '{ files: { totalCount: 1, nodes: [{ path: \"harness/records/pr-1.md\", changeType: \"ADDED\" }] } }'\n+place_reply record-and-more '{ files: { totalCount: 2, nodes: [{ path: \"harness/records/pr-1.md\", changeType: \"ADDED\" }] } }'\n+place_reply record-modified '{ files: { totalCount: 1, nodes: [{ path: \"harness/records/pr-1.md\", changeType: \"MODIFIED\" }] } }'\n+place_reply unreflected '{ files: { totalCount: 0, nodes: [] } }'\n+place_reply no-pull-request 'null'\n+\n+# スクリプトを走らせて判定を出す。\n+verdict() {\n+  local status=0 output\n+  rm -f \"$work/count\"\n+  output=\"$(\n+    PATH=\"$work/bin:$PATH\" STUB_DIR=\"$work\" STUB_COUNT_FILE=\"$work/count\" STUB_REPLIES=\"${STUB_REPLIES:-}\" \\\n+      bash \"$script\" 2>/dev/null\n+  )\" || status=$?\n+  echo \"$(outcome \"$status\" \"$output\")/$(cat \"$work/count\" 2>/dev/null || echo 0)\"\n+}\n+\n+# 終了コードと標準出力から結果を出す。\n+#\n+# $1 スクリプトの終了コード\n+# $2 スクリプトの標準出力\n+outcome() {\n+  if [ \"$1\" != 0 ]; then\n+    echo failed\n+    return 0\n+  fi\n+  echo \"${2:-empty}\"\n+}\n+\n+export GITHUB_REPOSITORY=owner/repo PR_NUMBER=1 PR_ACTION=synchronize PR_PAGES_RETRY_WAIT=0 PR_PAGES_FILES_WAIT=0\n+\n+report remove/0 \"$(PR_ACTION=closed verdict)\" \\\n+  '閉じた PR は、問い合わせずに置いたものを消す'\n+report failed/0 \"$(PR_ACTION='' verdict)\" \\\n+  'イベント種別が渡らなければ、問い合わせずに赤にする'\n+report failed/0 \"$(GITHUB_REPOSITORY='' verdict)\" \\\n+  '閉じていない PR で GITHUB_REPOSITORY が渡らなければ、問い合わせずに赤にする'\n+report failed/0 \"$(PR_NUMBER='' verdict)\" \\\n+  '閉じていない PR で PR 番号が渡らなければ、問い合わせずに赤にする'\n+report publish/1 \"$(verdict)\" \\\n+  '記録 PR の形でない PR には置く'\n+report remove/1 \"$(STUB_REPLIES=record verdict)\" \\\n+  '記録 PR には置かず、置いたものを消す'\n+report remove/1 \"$(PR_ACTION=labeled STUB_REPLIES=record verdict)\" \\\n+  '承認ラベルの付け外しで走っても、記録 PR には置かない'\n+report publish/1 \"$(STUB_REPLIES=record-and-more verdict)\" \\\n+  '1 件目が記録でも、2 ファイル以上ある PR には置く'\n+report publish/1 \"$(STUB_REPLIES=record-modified verdict)\" \\\n+  '記録ファイルの変更だけの PR には置く'\n+report remove/2 \"$(STUB_REPLIES='fail record' verdict)\" \\\n+  '問い合わせの一時的な 5xx は再試行し、記録 PR なら消す'\n+report failed/3 \"$(STUB_REPLIES='fail fail fail' verdict)\" \\\n+  '問い合わせが 3 回とも失敗したら、置くとも消すとも決めずに赤にする'\n+report remove/2 \"$(STUB_REPLIES='unreflected record' verdict)\" \\\n+  '変更ファイルが 0 件と返っても、問い合わせ直して揃えば記録 PR から消す'\n+report remove/2 \"$(STUB_REPLIES='no-pull-request record' verdict)\" \\\n+  'PR が見つからないと返っても、問い合わせ直して揃えば記録 PR から消す'\n+report failed/4 \"$(STUB_REPLIES='unreflected unreflected unreflected unreflected' verdict)\" \\\n+  '問い合わせ直しを尽くして変更ファイルが揃わなければ、置かずに赤にする'\n+report failed/4 \"$(STUB_REPLIES='unreflected fail fail fail' verdict)\" \\\n+  '問い合わせ直しの途中で 5xx が 3 回続いたら赤にする'\n+\n+exit \"$cases_failed\"",
+          "patchLines": 103,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,31 @@\n+#!/usr/bin/env bash\n+#\n+# PR の Storybook プレビューと VRT レポートを gh-pages に置く(`publish`)か、置いたものを消す(`remove`)かを\n+# 1 語で標準出力に出す。閉じた PR と記録 PR(形の定義は `lib/record-pull-request.sh`)は `remove`、\n+# それ以外は `publish`。\n+#\n+# 使い方:\n+#   PR_ACTION=<イベント種別> GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> \\\n+#     bash .github/scripts/select-pr-pages-treatment.sh\n+#\n+# 環境変数:\n+#   PR_ACTION             `pull_request` のイベント種別(`github.event.action`)。必須。`closed` なら問い合わせずに `remove`\n+#   GITHUB_REPOSITORY     問い合わせる PR のリポジトリ(`<owner>/<repo>`)。`closed` 以外で必須\n+#   PR_NUMBER             対象の PR の番号。`closed` 以外で必須\n+#   PR_PAGES_RETRY_WAIT   問い合わせを再試行する前の待ちの単位(秒。既定 5)。判定表が待ちを 0 にするための差し替え口\n+#   PR_PAGES_FILES_WAIT   変更ファイルが未反映のとき問い合わせ直す前の待ちの単位(秒。既定 10)。同上\n+#\n+# 終了コード:\n+#   0       `publish` か `remove` を出した\n+#   0 以外  PR_ACTION・GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した /\n+#           問い合わせ直しを尽くしても変更ファイルが揃わない。何も出さない\n+#\n+# **記録 PR を closed の後片付けに任せない。** 記録 PR は `record-auto-merge.yml` が GITHUB_TOKEN で\n+# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み\n+# (GITHUB_TOKEN が起こしたイベントはワークフローを起こさない)。開いている間に置かず、置いたものを消す。\n+#\n+# **変更ファイルが未反映のままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に\n+# 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。\n+#\n+# 振る舞いは判定表 `select-pr-pages-treatment-cases.sh` が固定する。\n+exit 0",
+          "patchLines": 32,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -271,6 +271,9 @@ jobs:\n       - name: 記録 PR の auto-merge の付け外しの判定表\n         run: bash .github/scripts/sync-record-auto-merge-cases.sh\n \n+      - name: PR の gh-pages の置き方の判定表\n+        run: bash .github/scripts/select-pr-pages-treatment-cases.sh\n+\n       - name: sticky コメントの投稿・差し替えの判定表\n         run: bash .github/scripts/upsert-sticky-comment-cases.sh\n ",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 48 本）\n+### `pre-push` が呼ぶ検査一覧（計 49 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -27,7 +27,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n-| PR 運用・記録・集計（6 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n+| PR 運用・記録・集計（7 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / PR の gh-pages の置き方の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n \n@@ -44,7 +44,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 36 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 37 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n \n@@ -55,7 +55,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・if 文・oxlint の設定・Biome のプラグインの判定表 |\n | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n-| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n+| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / PR の gh-pages の置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |",
+          "patchLines": 36,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -119,13 +119,14 @@ run_check \"Issue コメントの書式の判定表\" bash .claude/hooks/lib/issue\n resume_checks\n \n # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、\n-# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外し)と、jq で入力を組む層 3 の部品\n+# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外しと、PR の gh-pages の置き方)と、jq で入力を組む層 3 の部品\n # (一括 add・行頭 `#` の拒否)の判定表。どれも jq を使うので、jq が無い環境では判定が変わっていなくても\n # NG を出す。python3 は使わないので上の区間とは分ける。\n command -v jq >/dev/null 2>&1 || skip_following_checks \"jq が無い\"\n run_check \"sticky コメントの投稿・差し替えの判定表\" bash .github/scripts/upsert-sticky-comment-cases.sh\n run_check \"PR が閉じる Issue の検査の判定表\" bash .github/scripts/check-pr-closing-issue-cases.sh\n run_check \"記録 PR の auto-merge の付け外しの判定表\" bash .github/scripts/sync-record-auto-merge-cases.sh\n+run_check \"PR の gh-pages の置き方の判定表\" bash .github/scripts/select-pr-pages-treatment-cases.sh\n run_check \"git add -A の拒否の判定表\" bash .claude/hooks/lib/git-add-all-cases.sh\n run_check \"コミット本文の行頭 # の拒否の判定表\" bash .claude/hooks/lib/commit-md-heading-cases.sh\n resume_checks",
+          "patchLines": 16,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d955f27ec347a71e1c76a19479769ffc9fb1a048",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T09:38:29Z",
+      "subject": "✨ [New Feature]: #1572 記録 PR には Storybook プレビューと VRT レポートを置かない",
+      "body": "- select-pr-pages-treatment.sh を実装し、closed は問い合わせずに\n  remove、記録 PR は remove、それ以外は publish を出す\n- 変更ファイルが未反映(null・0 件)なら 3 回まで問い合わせ直し、\n  揃わなければ exit 1 で置くとも消すとも決めない\n- プレビューと VRT の 2 ワークフローは Checkout 直後にこの値を\n  steps.pages.outputs.treatment に取り、event.action == closed の\n  分岐をすべて置き換える\n- lib 2 本・record-auto-merge.yml・harness-record / pr-explain の\n  記述を、記録 PR に固定コメントが出なくなることに合わせる\n\n背景:\n記録 PR は GITHUB_TOKEN で付けた auto-merge でマージされる。この\nマージで起きる closed はワークフローを起こさない見込みで、closed で\n走る後片付けに頼るとプレビューと VRT レポートが gh-pages に残る。\n\n採用理由:\nclosed を待たずに、記録 PR と分かった時点で置かずに消す側へ回す。\n記録 PR の形の判定は lib/record-pull-request.sh の\nis_record_pull_request をそのまま使い、書き写さない。skip ではなく\nremove にしたのは、記録の形になる前に置いたものも消すため。\n未反映を publish に倒すと記録 PR に置かれたまま残り、remove に倒すと\n普通の PR のプレビューを黙って消すので、どちらにもせず赤にする。\n\n代替案:\n- paths-ignore で 2 ワークフローごと止める: 記録 PR の判定が lib と\n  違う形で増え、記録形になる前に置いたものが消えない\n- cron で定期掃除: 初回が既存フォルダの一括削除で人の確認が要る\n- PAT / App トークンで closed を起こす: シークレット登録が要る\n- record-auto-merge.yml の中で消す: 有効化の後に配置が届くと残る\n\n影響とトレードオフ:\n記録 PR には Comment preview URL が付かず、相乗りしている PR 解説の\nURL も載らない(解説ページ自体は pr-explain.yml が置く)。記録形へ\n変わった PR には消したページを指す固定コメントが残るが、手順から\n外れた稀な形として許容した。変更ファイルが 0 件のままの PR では 2 本\nとも赤になり何も置かない。2 本とも必須チェックではないので、記録 PR\nの auto-merge は止まらない。\n\n参考:\n#1572、#1570(record-auto-merge.yml)、#1591\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NAWcfYRtjeV3ucZup",
+      "files": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -105,7 +105,7 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n - PR 本文には記録した分類の一覧を書く\n - **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）\n - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする\n-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは、どちらも記録 PR の形の判定に従う（定義は `.github/scripts/lib/record-pull-request.sh`）。2 ファイル以上必要になった場合は、その判定を直す\n+- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外・下の自動マージ・Storybook プレビューと VRT レポートを gh-pages に置かないこと（`.github/scripts/select-pr-pages-treatment.sh`）は、いずれも記録 PR の形の判定に従う（定義は `.github/scripts/lib/record-pull-request.sh`）。2 ファイル以上必要になった場合は、その判定を直す\n - **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブのコメント）が揃った時点で main へ入る。人のマージは待たない。止まるのは必須チェックが赤のときだけで、それ以外のチェックが赤でもマージされる。必須チェックが赤なら原因を直して push する\n - 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが人の付けたもの以外の auto-merge を外す。外れるまでに新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない。ただし、このジョブ（`記録 PR の auto-merge の付け外し`）が赤のときは auto-merge が残っている可能性があるので、人が外す\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -58,7 +58,7 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n | `change-map.json` | 変更の地図 | Actions が push のたびに配置 |\n | `explain.json` | 解説 | セッションが `put-explain` で配置 |\n \n-- URL は `https://dio0550.github.io/design-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない\n+- URL は `https://dio0550.github.io/design-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない。記録 PR（形は `.github/scripts/lib/record-pull-request.sh`）には固定コメントを出さないので、解説の URL も載らない\n - **解説は PR ブランチにも main にもコミットしない**（main に溜まり Files changed にも混ざるため）\n - #1394 のマージ以降に閉じた PR は、マージ・クローズ後もフォルダを消さず同じ URL で閲覧できる\n - 解説ページの一覧は `https://dio0550.github.io/design-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が `PR Explain` 完了時と main への push 時に自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/graphql-retry.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -7,7 +7,7 @@\n # 失敗の種類では分けない。再試行で変わらない権限エラーも結局失敗になり、分けても結果が変わらない。\n #\n # 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/check-duplicate-issue-pr.sh` /\n-# `.github/scripts/sync-record-auto-merge.sh`\n+# `.github/scripts/sync-record-auto-merge.sh` / `.github/scripts/select-pr-pages-treatment.sh`\n \n # 問い合わせ結果の JSON を標準出力へ出す。n 回目の失敗の後に n × 待ちの単位(秒)待つ。\n #",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/record-pull-request.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "patch": "@@ -6,13 +6,15 @@\n #\n # **記録 PR の形の定義はここが正。** 形は「`harness/records/pr-<番号>.md` の新規 1 ファイルだけ」で、\n # `.claude/skills/harness-record/SKILL.md`「Step 3」・使う側のスクリプトとワークフローはここを指す。\n-# 形を変えると、閉じる Issue を持たなくてよい PR の例外と、auto-merge を有効にする対象が両方変わる。\n+# 形を変えると、閉じる Issue を持たなくてよい PR の例外・auto-merge を有効にする対象・\n+# Storybook プレビューと VRT レポートを gh-pages に置かない対象の 3 つが変わる。\n #\n # 判定が読むのは `.data.repository.pullRequest.files` で、下のクエリ断片の形で取ってあることが前提。\n # ファイルの件数は `totalCount` が正確に返すので、`nodes` は 1 件目の中身を見るためだけに取る\n # (`first: 1`)。\n #\n-# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/sync-record-auto-merge.sh`\n+# 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/sync-record-auto-merge.sh` /\n+# `.github/scripts/select-pr-pages-treatment.sh`\n \n record_pull_request_files_selection='files(first: 1) { totalCount nodes { path changeType } }'\n ",
+          "patchLines": 18,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 65,
+          "deletions": 1,
+          "patch": "@@ -28,4 +28,68 @@\n # 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。\n #\n # 振る舞いは判定表 `select-pr-pages-treatment-cases.sh` が固定する。\n-exit 0\n+set -euo pipefail\n+\n+: \"${PR_ACTION:?PR のイベント種別(opened 等)が要る}\"\n+\n+if [ \"$PR_ACTION\" = closed ]; then\n+  echo remove\n+  exit 0\n+fi\n+\n+: \"${GITHUB_REPOSITORY:?owner/repo が要る}\"\n+: \"${PR_NUMBER:?PR 番号が要る}\"\n+\n+. \"$(dirname \"$0\")/lib/graphql-retry.sh\" || exit 1\n+. \"$(dirname \"$0\")/lib/record-pull-request.sh\" || exit 1\n+\n+# PR の変更ファイルを問い合わせる。5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。\n+fetch_pull_request_files() {\n+  query_graphql_with_retry \"${PR_PAGES_RETRY_WAIT:-5}\" \\\n+    -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n+    -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n+    -F number=\"${PR_NUMBER}\" \\\n+    -f query='\n+      query($owner: String!, $repo: String!, $number: Int!) {\n+        repository(owner: $owner, name: $repo) {\n+          pullRequest(number: $number) {\n+            '\"$record_pull_request_files_selection\"'\n+          }\n+        }\n+      }'\n+}\n+\n+# 問い合わせ結果に変更ファイルが揃っているか。`pullRequest` が null・`files` が無い・0 件なら揃っていない。\n+# 記録 PR の形かどうかは見ない(形の判定は `is_record_pull_request` だけが持つ)。\n+#\n+# $1 問い合わせ結果の JSON\n+has_pull_request_files() {\n+  [ \"$(jq -r '(.data.repository.pullRequest.files.totalCount // 0) > 0' <<<\"$1\")\" = true ]\n+}\n+\n+# 変更ファイルが揃うまで、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。\n+#\n+# $1 最初の問い合わせ結果の JSON\n+refetch_until_files_reflected() {\n+  local result=\"$1\" attempt\n+  for attempt in 1 2 3; do\n+    has_pull_request_files \"$result\" && break\n+    printf '変更ファイルがまだ反映されていない(%s 回目)。待って問い合わせ直す\\n' \"$attempt\" >&2\n+    sleep $((attempt * ${PR_PAGES_FILES_WAIT:-10}))\n+    result=\"$(fetch_pull_request_files)\" || return 1\n+  done\n+  printf '%s' \"$result\"\n+}\n+\n+result=\"$(fetch_pull_request_files)\"\n+result=\"$(refetch_until_files_reflected \"$result\")\"\n+if ! has_pull_request_files \"$result\"; then\n+  echo \"問い合わせ直しを尽くしても PR #${PR_NUMBER} の変更ファイルが揃わない。置くとも消すとも決めずに止める\" >&2\n+  exit 1\n+fi\n+\n+if is_record_pull_request \"$result\"; then\n+  echo remove\n+  exit 0\n+fi\n+echo publish",
+          "patchLines": 70,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/pr-explain.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n #\n # 解説(explain.json)はセッションが `pr-explain` スキルで書いて同じフォルダへ置く。ここが置くのは\n # git の差分だけで決まる地図(change-map.json)と、ページの枠(index.html。push のたびに置き直す)。\n-# ページの URL は storybook-pr-preview.yml の固定コメントに載る。\n+# ページの URL は storybook-pr-preview.yml の固定コメントに載る(記録 PR には固定コメントを出さないので載らない)。\n #\n # storybook-pr-preview.yml とは別のワークフローにしてあるのは、あちらが Storybook のビルドを\n # 待つため(数分)。地図は差分だけで作れるので、ビルドを待たずに出す。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/record-auto-merge.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -15,7 +15,8 @@\n #\n # GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る\n # ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした\n-# イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。\n+# イベントはワークフローを起こさない)。\n+# 記録 PR のプレビューと VRT レポートは closed に頼らず、置かない・置いたものを消す側で扱う(`select-pr-pages-treatment.sh`)。\n #\n # ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ。ただし同所が待ちに挙げる\n # 「PR を作った直後の問い合わせ直し」は、このジョブには無い)。",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 7,
+          "patch": "@@ -1,5 +1,6 @@\n # PR ごとの Storybook プレビューを gh-pages/pr-preview/pr-{番号}/ へ配置\n # (gh-pages ブランチが無ければ空の orphan として自動作成する)\n+# 閉じた PR と記録 PR には置かず、置いたものを消す(判定は .github/scripts/select-pr-pages-treatment.sh)\n name: Storybook PR Preview\n \n on:\n@@ -31,12 +32,23 @@ jobs:\n       - name: Checkout\n         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n \n+      # 記録 PR(形は .github/scripts/lib/record-pull-request.sh)には置かず、置いたものを消す。理由はスクリプトの冒頭\n+      - name: Decide gh-pages treatment\n+        id: pages\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          PR_ACTION: ${{ github.event.action }}\n+          PR_NUMBER: ${{ github.event.number }}\n+        run: |\n+          treatment=\"$(bash .github/scripts/select-pr-pages-treatment.sh)\"\n+          echo \"treatment=$treatment\" >> \"$GITHUB_OUTPUT\"\n+\n       - name: Setup pnpm\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0\n \n       - name: Setup Node.js\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0\n         with:\n           node-version: 24\n@@ -44,7 +56,7 @@ jobs:\n           cache-dependency-path: pnpm-lock.yaml\n \n       - name: Build Storybook\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: |\n           pnpm install --frozen-lockfile\n           pnpm build-storybook\n@@ -52,13 +64,13 @@ jobs:\n       - name: Update gh-pages\n         env:\n           PR: ${{ github.event.number }}\n-          CLOSED: ${{ github.event.action == 'closed' }}\n+          REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}\n           OUTPUT_DIR: storybook-static\n         run: |\n           git config user.name \"github-actions[bot]\"\n           git config user.email \"github-actions[bot]@users.noreply.github.com\"\n \n-          if [ \"$CLOSED\" = \"true\" ]; then ACTION=removed; else ACTION=updated; fi\n+          if [ \"$REMOVE\" = \"true\" ]; then ACTION=removed; else ACTION=updated; fi\n \n           success=false\n           for attempt in 1 2 3 4 5; do\n@@ -77,7 +89,7 @@ jobs:\n             cd /tmp/gh-pages\n \n             rm -rf \"pr-preview/pr-$PR\"\n-            if [ \"$CLOSED\" != \"true\" ]; then\n+            if [ \"$REMOVE\" != \"true\" ]; then\n               mkdir -p \"pr-preview/pr-$PR\"\n               cp -r \"$GITHUB_WORKSPACE/$OUTPUT_DIR/.\" \"pr-preview/pr-$PR/\"\n             fi\n@@ -109,7 +121,7 @@ jobs:\n           # `deployment_queued` のまま 10 分でタイムアウトし、公開が止まる(#109)。\n \n       - name: Comment preview URL\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR_NUMBER: ${{ github.event.number }}",
+          "patchLines": 76,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 30,
+          "deletions": 19,
+          "patch": "@@ -38,12 +38,23 @@ jobs:\n       - name: Checkout\n         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n \n+      # 記録 PR(形は .github/scripts/lib/record-pull-request.sh)には置かず、置いたものを消す。理由はスクリプトの冒頭\n+      - name: Decide gh-pages treatment\n+        id: pages\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          PR_ACTION: ${{ github.event.action }}\n+          PR_NUMBER: ${{ github.event.pull_request.number }}\n+        run: |\n+          treatment=\"$(bash .github/scripts/select-pr-pages-treatment.sh)\"\n+          echo \"treatment=$treatment\" >> \"$GITHUB_OUTPUT\"\n+\n       - name: Setup pnpm\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0\n \n       - name: Setup Node.js\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0\n         with:\n           node-version: 24\n@@ -51,11 +62,11 @@ jobs:\n           cache-dependency-path: pnpm-lock.yaml\n \n       - name: Install dependencies\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: pnpm install --frozen-lockfile\n \n       - name: Verify odiff binary\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: |\n           node --input-type=module <<'NODE'\n           import { writeFileSync, rmSync } from \"node:fs\";\n@@ -83,7 +94,7 @@ jobs:\n       # ubuntu-24.04 ランナーには CJK フォントが無く、日本語が豆腐(□)で描画される。\n       # 豆腐は「差分なし」で baseline に焼き付いてしまうため、撮影前に必ず導入する。\n       - name: Install Japanese fonts\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: |\n           sudo apt-get update\n           sudo apt-get install -y --no-install-recommends fonts-noto-cjk\n@@ -91,20 +102,20 @@ jobs:\n           fc-list :lang=ja family\n \n       - name: Build Storybook\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: pnpm build-storybook\n \n       # 取得の失敗を初回と取り違えると全ストーリーが New になって緑になるので、分けて落とす。\n       - name: Fetch visual baseline\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: bash .github/scripts/fetch-visual-baseline.sh visual-baseline\n \n       - name: Capture Storybook screenshots\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         run: pnpm visual:capture -- --storybook-dir storybook-static --out visual-actual\n \n       - name: Compare screenshots\n-        if: github.event.action != 'closed'\n+        if: steps.pages.outputs.treatment == 'publish'\n         id: compare\n         continue-on-error: true\n         run: >-\n@@ -117,7 +128,7 @@ jobs:\n \n       - name: Verify visual report UI\n         id: verify-report\n-        if: always() && github.event.action != 'closed'\n+        if: always() && steps.pages.outputs.treatment == 'publish'\n         env:\n           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}\n         run: |\n@@ -141,7 +152,7 @@ jobs:\n           fi\n \n       - name: Upload visual report\n-        if: always() && github.event.action != 'closed'\n+        if: always() && steps.pages.outputs.treatment == 'publish'\n         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1\n         with:\n           name: storybook-visual-report\n@@ -151,18 +162,18 @@ jobs:\n \n       - name: Publish visual report to gh-pages\n         id: publish-report\n-        if: github.event.action == 'closed' || steps.verify-report.outcome == 'success'\n+        if: steps.pages.outputs.treatment == 'remove' || steps.verify-report.outcome == 'success'\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR: ${{ github.event.pull_request.number }}\n-          CLOSED: ${{ github.event.action == 'closed' }}\n+          REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}\n           VISUAL_REPORT_DIR: visual-report\n           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}\n         run: |\n           git config user.name \"github-actions[bot]\"\n           git config user.email \"github-actions[bot]@users.noreply.github.com\"\n \n-          if [ \"$CLOSED\" = \"true\" ]; then ACTION=removed; else ACTION=updated; fi\n+          if [ \"$REMOVE\" = \"true\" ]; then ACTION=removed; else ACTION=updated; fi\n \n           success=false\n           for attempt in 1 2 3 4 5; do\n@@ -180,7 +191,7 @@ jobs:\n             cd /tmp/gh-pages\n \n             rm -rf \"visual-regression/pr-$PR\"\n-            if [ \"$CLOSED\" != \"true\" ]; then\n+            if [ \"$REMOVE\" != \"true\" ]; then\n               mkdir -p \"visual-regression/pr-$PR\"\n               cp -r \"$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/.\" \"visual-regression/pr-$PR/\"\n               node -e 'const summary = require(`./visual-regression/pr-${process.env.PR}/summary.json`); if (summary.reportVersion !== process.env.REPORT_VERSION) process.exit(1)'\n@@ -227,7 +238,7 @@ jobs:\n             return 1\n           }\n \n-          if [ \"$CLOSED\" != \"true\" ]; then\n+          if [ \"$REMOVE\" != \"true\" ]; then\n             OWNER=\"${GITHUB_REPOSITORY%%/*}\"\n             REPO_NAME=\"${GITHUB_REPOSITORY#*/}\"\n             PUBLIC_SUMMARY=\"https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR}/summary.json?revision=${REPORT_VERSION}\"\n@@ -251,7 +262,7 @@ jobs:\n       # 承認ラベルはリポジトリに実在しないと PR へ付けられない。差分が出て初めて\n       # 要るものなので、案内を出す直前にこの場で用意する(既にあれば何もしない)。\n       - name: Ensure visual approval label exists\n-        if: always() && github.event.action != 'closed' && steps.compare.outcome != 'success'\n+        if: always() && steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'\n         env:\n           GH_TOKEN: ${{ github.token }}\n         run: |\n@@ -261,7 +272,7 @@ jobs:\n             || echo \"ラベルは既にあるので作らない\"\n \n       - name: Comment visual report\n-        if: always() && github.event.action != 'closed'\n+        if: always() && steps.pages.outputs.treatment == 'publish'\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR_NUMBER: ${{ github.event.pull_request.number }}\n@@ -336,7 +347,7 @@ jobs:\n       # API を引くのは、実行中にラベルが付いたときも今の状態で判定するため。\n       # payload は実行開始時点のスナップショットなので、撮影中に承認しても古いままになる。\n       - name: Fail on visual differences\n-        if: github.event.action != 'closed' && steps.compare.outcome != 'success'\n+        if: steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR_NUMBER: ${{ github.event.pull_request.number }}",
+          "patchLines": 159,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "452a1352cfbd682eb19ba1467337a190d02761cb",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T10:06:11Z",
+      "subject": "♻️ [Refactoring]: #1572 gh-pages の扱いの判定の名前と説明を実体に揃える",
+      "body": "- スクリプトの doc を「closed イベントでは問い合わせずに remove」に\n  改め、対象が Storybook プレビューと VRT レポートだけで PR 解説\n  ページは扱わないことを明記する\n- 検査名を「Storybook プレビューと VRT レポートの置き方の判定表」、\n  ステップ名を Decide Storybook gh-pages treatment にする\n- 問い合わせ直しを refetch_until_has_files に改名し、判定\n  has_pull_request_files と語幹を揃える\n- harness-record / pr-explain の SKILL.md、ワークフローのステップ\n  コメント、スクリプト冒頭の closed の理由を、書き写さず拠り所を\n  参照する形にする\n\n背景:\nフェーズ 6 第 1 周のレビューで、doc が PR の状態で判定するように\n読めること、名前が gh-pages の PR ページ全体を指して読めること、\n同じ理由や一覧を複数箇所に書き写していることが指摘された。\n\n採用理由:\n振る舞いは変えずに、名前と説明を実装の範囲に合わせる。理由や一覧は\n拠り所を 1 か所にし、他は参照にすると、片方だけ直る取り残しを防げる。\n\n代替案:\n- ファイル名と PR_PAGES_* も Storybook を含む名前に改める: 第 1 工程\n  の判定表が持つ名前で、flow:feature ではそのテストを書き換えない\n- closed を PR の状態で判定する: 状態の問い合わせを足すことになり、\n  この Issue のゴールの外\n\n影響とトレードオフ:\n判定表 15 行と pre-push の結果は変わらない。検査名が変わるので、\npre-push と CI のログに出る名前が変わる。\n\n参考:\n#1572（フェーズ 6 第 1 周の採否）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NAWcfYRtjeV3ucZup",
+      "files": [
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -105,7 +105,7 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n - PR 本文には記録した分類の一覧を書く\n - **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）\n - `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする\n-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外・下の自動マージ・Storybook プレビューと VRT レポートを gh-pages に置かないこと（`.github/scripts/select-pr-pages-treatment.sh`）は、いずれも記録 PR の形の判定に従う（定義は `.github/scripts/lib/record-pull-request.sh`）。2 ファイル以上必要になった場合は、その判定を直す\n+- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは記録 PR の形の判定に従う（定義と、判定に従うものの一覧は `.github/scripts/lib/record-pull-request.sh` の冒頭）。2 ファイル以上必要になった場合は、その判定を直す\n - **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブのコメント）が揃った時点で main へ入る。人のマージは待たない。止まるのは必須チェックが赤のときだけで、それ以外のチェックが赤でもマージされる。必須チェックが赤なら原因を直して push する\n - 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが人の付けたもの以外の auto-merge を外す。外れるまでに新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない。ただし、このジョブ（`記録 PR の auto-merge の付け外し`）が赤のときは auto-merge が残っている可能性があるので、人が外す\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -58,7 +58,7 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n | `change-map.json` | 変更の地図 | Actions が push のたびに配置 |\n | `explain.json` | 解説 | セッションが `put-explain` で配置 |\n \n-- URL は `https://dio0550.github.io/design-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない。記録 PR（形は `.github/scripts/lib/record-pull-request.sh`）には固定コメントを出さないので、解説の URL も載らない\n+- URL は `https://dio0550.github.io/design-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない（載らない PR は `.github/workflows/pr-explain.yml` の冒頭）\n - **解説は PR ブランチにも main にもコミットしない**（main に溜まり Files changed にも混ざるため）\n - #1394 のマージ以降に閉じた PR は、マージ・クローズ後もフォルダを消さず同じ URL で閲覧できる\n - 解説ページの一覧は `https://dio0550.github.io/design-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が `PR Explain` 完了時と main への push 時に自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 13,
+          "patch": "@@ -1,8 +1,9 @@\n #!/usr/bin/env bash\n #\n # PR の Storybook プレビューと VRT レポートを gh-pages に置く(`publish`)か、置いたものを消す(`remove`)かを\n-# 1 語で標準出力に出す。閉じた PR と記録 PR(形の定義は `lib/record-pull-request.sh`)は `remove`、\n-# それ以外は `publish`。\n+# 1 語で標準出力に出す。`closed` イベントでは PR の状態を問い合わせずに `remove`、それ以外のイベントでは\n+# 記録 PR(形の定義は `lib/record-pull-request.sh`)なら `remove`、そうでなければ `publish`。\n+# 対象は Storybook プレビュー(`pr-preview/pr-N`)と VRT レポート(`visual-regression/pr-N`)だけで、PR 解説ページ(`pr-explain/pr-N`)は扱わない。\n #\n # 使い方:\n #   PR_ACTION=<イベント種別> GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> \\\n@@ -13,18 +14,18 @@\n #   GITHUB_REPOSITORY     問い合わせる PR のリポジトリ(`<owner>/<repo>`)。`closed` 以外で必須\n #   PR_NUMBER             対象の PR の番号。`closed` 以外で必須\n #   PR_PAGES_RETRY_WAIT   問い合わせを再試行する前の待ちの単位(秒。既定 5)。判定表が待ちを 0 にするための差し替え口\n-#   PR_PAGES_FILES_WAIT   変更ファイルが未反映のとき問い合わせ直す前の待ちの単位(秒。既定 10)。同上\n+#   PR_PAGES_FILES_WAIT   問い合わせ結果が変更ファイルを持たないとき問い合わせ直す前の待ちの単位(秒。既定 10)。同上\n #\n # 終了コード:\n #   0       `publish` か `remove` を出した\n #   0 以外  PR_ACTION・GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した /\n-#           問い合わせ直しを尽くしても変更ファイルが揃わない。何も出さない\n+#           問い合わせ直しを尽くしても問い合わせ結果が変更ファイルを持たない。何も出さない\n #\n # **記録 PR を closed の後片付けに任せない。** 記録 PR は `record-auto-merge.yml` が GITHUB_TOKEN で\n-# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み\n-# (GITHUB_TOKEN が起こしたイベントはワークフローを起こさない)。開いている間に置かず、置いたものを消す。\n+# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み(理由は\n+# `.github/workflows/record-auto-merge.yml` の冒頭)。開いている間に置かず、置いたものを消す。\n #\n-# **変更ファイルが未反映のままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に\n+# **問い合わせ結果が変更ファイルを持たないままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に\n # 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。\n #\n # 振る舞いは判定表 `select-pr-pages-treatment-cases.sh` が固定する。\n@@ -59,7 +60,7 @@ fetch_pull_request_files() {\n       }'\n }\n \n-# 問い合わせ結果に変更ファイルが揃っているか。`pullRequest` が null・`files` が無い・0 件なら揃っていない。\n+# 問い合わせ結果が変更ファイルを持つか。`pullRequest` が null・`files` が無い・0 件なら持たない。\n # 記録 PR の形かどうかは見ない(形の判定は `is_record_pull_request` だけが持つ)。\n #\n # $1 問い合わせ結果の JSON\n@@ -67,14 +68,14 @@ has_pull_request_files() {\n   [ \"$(jq -r '(.data.repository.pullRequest.files.totalCount // 0) > 0' <<<\"$1\")\" = true ]\n }\n \n-# 変更ファイルが揃うまで、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。\n+# 変更ファイルを持つまで(`has_pull_request_files`)、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。\n #\n # $1 最初の問い合わせ結果の JSON\n-refetch_until_files_reflected() {\n+refetch_until_has_files() {\n   local result=\"$1\" attempt\n   for attempt in 1 2 3; do\n     has_pull_request_files \"$result\" && break\n-    printf '変更ファイルがまだ反映されていない(%s 回目)。待って問い合わせ直す\\n' \"$attempt\" >&2\n+    printf '問い合わせ結果がまだ変更ファイルを持たない(%s 回目)。反映を待って問い合わせ直す\\n' \"$attempt\" >&2\n     sleep $((attempt * ${PR_PAGES_FILES_WAIT:-10}))\n     result=\"$(fetch_pull_request_files)\" || return 1\n   done\n@@ -82,9 +83,9 @@ refetch_until_files_reflected() {\n }\n \n result=\"$(fetch_pull_request_files)\"\n-result=\"$(refetch_until_files_reflected \"$result\")\"\n+result=\"$(refetch_until_has_files \"$result\")\"\n if ! has_pull_request_files \"$result\"; then\n-  echo \"問い合わせ直しを尽くしても PR #${PR_NUMBER} の変更ファイルが揃わない。置くとも消すとも決めずに止める\" >&2\n+  echo \"問い合わせ直しを尽くしても PR #${PR_NUMBER} の問い合わせ結果が変更ファイルを持たない。置くとも消すとも決めずに止める\" >&2\n   exit 1\n fi\n ",
+          "patchLines": 75,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -271,7 +271,7 @@ jobs:\n       - name: 記録 PR の auto-merge の付け外しの判定表\n         run: bash .github/scripts/sync-record-auto-merge-cases.sh\n \n-      - name: PR の gh-pages の置き方の判定表\n+      - name: Storybook プレビューと VRT レポートの置き方の判定表\n         run: bash .github/scripts/select-pr-pages-treatment-cases.sh\n \n       - name: sticky コメントの投稿・差し替えの判定表",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -32,8 +32,8 @@ jobs:\n       - name: Checkout\n         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n \n-      # 記録 PR(形は .github/scripts/lib/record-pull-request.sh)には置かず、置いたものを消す。理由はスクリプトの冒頭\n-      - name: Decide gh-pages treatment\n+      # 置くか消すかの判定と理由は .github/scripts/select-pr-pages-treatment.sh の冒頭\n+      - name: Decide Storybook gh-pages treatment\n         id: pages\n         env:\n           GH_TOKEN: ${{ github.token }}",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -38,8 +38,8 @@ jobs:\n       - name: Checkout\n         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n \n-      # 記録 PR(形は .github/scripts/lib/record-pull-request.sh)には置かず、置いたものを消す。理由はスクリプトの冒頭\n-      - name: Decide gh-pages treatment\n+      # 置くか消すかの判定と理由は .github/scripts/select-pr-pages-treatment.sh の冒頭\n+      - name: Decide Storybook gh-pages treatment\n         id: pages\n         env:\n           GH_TOKEN: ${{ github.token }}",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -27,7 +27,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n-| PR 運用・記録・集計（7 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / PR の gh-pages の置き方の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n+| PR 運用・記録・集計（7 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n \n@@ -55,7 +55,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・if 文・oxlint の設定・Biome のプラグインの判定表 |\n | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n-| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / PR の gh-pages の置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n+| `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -119,14 +119,14 @@ run_check \"Issue コメントの書式の判定表\" bash .claude/hooks/lib/issue\n resume_checks\n \n # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、\n-# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外しと、PR の gh-pages の置き方)と、jq で入力を組む層 3 の部品\n+# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外しと、Storybook プレビューと VRT レポートの置き方)と、jq で入力を組む層 3 の部品\n # (一括 add・行頭 `#` の拒否)の判定表。どれも jq を使うので、jq が無い環境では判定が変わっていなくても\n # NG を出す。python3 は使わないので上の区間とは分ける。\n command -v jq >/dev/null 2>&1 || skip_following_checks \"jq が無い\"\n run_check \"sticky コメントの投稿・差し替えの判定表\" bash .github/scripts/upsert-sticky-comment-cases.sh\n run_check \"PR が閉じる Issue の検査の判定表\" bash .github/scripts/check-pr-closing-issue-cases.sh\n run_check \"記録 PR の auto-merge の付け外しの判定表\" bash .github/scripts/sync-record-auto-merge-cases.sh\n-run_check \"PR の gh-pages の置き方の判定表\" bash .github/scripts/select-pr-pages-treatment-cases.sh\n+run_check \"Storybook プレビューと VRT レポートの置き方の判定表\" bash .github/scripts/select-pr-pages-treatment-cases.sh\n run_check \"git add -A の拒否の判定表\" bash .claude/hooks/lib/git-add-all-cases.sh\n run_check \"コミット本文の行頭 # の拒否の判定表\" bash .claude/hooks/lib/commit-md-heading-cases.sh\n resume_checks",
+          "patchLines": 17,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "7450334ceb70f717aa5252858206a97994361944",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T10:10:25Z",
+      "subject": "♻️ [Refactoring]: #1572 問い合わせ直しを while 形の名前にし理由の本文を 1 か所にする",
+      "body": "- refetch_until_has_files を refetch_while_lacking_files に改名し、\n  doc に has_pull_request_files が偽の間だけ 3 回まで問い合わせ直す\n  ことを書く\n- スクリプト冒頭から「GITHUB_TOKEN で付けるので」の因果を外し、\n  closed が起きない見込みの結論と record-auto-merge.yml への参照だけ\n  にする\n\n背景:\nフェーズ 6 第 2 周で、until が「持つまで続ける」と読めるのに 3 回で\n止まること、closed が起きない理由の本文がスクリプトと\nrecord-auto-merge.yml の両方に残っていることが指摘された。\n\n採用理由:\nuntil 形が誤読を招く形は refetch_until_linked を\nrefetch_while_awaiting_link に改めた前例と同じで、語形も既存に揃う。\n理由の本文は auto-merge を付ける側にあるのが自然なので、スクリプトは\n結論と参照先だけを持つ。\n\n代替案:\n- 回数の上限を名前に入れる(refetch_up_to_3_times 等): 回数を変えた\n  ときに名前も変える必要があり、既存の while 形とも揃わない\n\n影響とトレードオフ:\n振る舞いは変えない。判定表 15 行と pre-push の結果は同じ。\n\n参考:\n#1572(フェーズ 6 第 2 周の採否)、harness/records/pr-797.md 指摘 9\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NAWcfYRtjeV3ucZup",
+      "files": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 6,
+          "patch": "@@ -21,9 +21,8 @@\n #   0 以外  PR_ACTION・GITHUB_REPOSITORY・PR_NUMBER が無い / 問い合わせが 3 回とも失敗した /\n #           問い合わせ直しを尽くしても問い合わせ結果が変更ファイルを持たない。何も出さない\n #\n-# **記録 PR を closed の後片付けに任せない。** 記録 PR は `record-auto-merge.yml` が GITHUB_TOKEN で\n-# auto-merge を付けるので、そのマージでは closed を受けて走るワークフローが起きない見込み(理由は\n-# `.github/workflows/record-auto-merge.yml` の冒頭)。開いている間に置かず、置いたものを消す。\n+# **記録 PR を closed の後片付けに任せない。** 記録 PR のマージでは closed を受けて走るワークフローが\n+# 起きない見込み(`.github/workflows/record-auto-merge.yml` の冒頭)。開いている間に置かず、置いたものを消す。\n #\n # **問い合わせ結果が変更ファイルを持たないままなら `publish` にも `remove` にもせず赤にする。** `publish` に倒すと記録 PR に\n # 置いたまま残りうる。`remove` に倒すと普通の PR のプレビューを黙って消し、緑のまま気づけない。\n@@ -68,10 +67,10 @@ has_pull_request_files() {\n   [ \"$(jq -r '(.data.repository.pullRequest.files.totalCount // 0) > 0' <<<\"$1\")\" = true ]\n }\n \n-# 変更ファイルを持つまで(`has_pull_request_files`)、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。\n+# 変更ファイルを持たない間(`has_pull_request_files` が偽の間)だけ、間を空けて 3 回まで問い合わせ直し、最後の結果を返す。\n #\n # $1 最初の問い合わせ結果の JSON\n-refetch_until_has_files() {\n+refetch_while_lacking_files() {\n   local result=\"$1\" attempt\n   for attempt in 1 2 3; do\n     has_pull_request_files \"$result\" && break\n@@ -83,7 +82,7 @@ refetch_until_has_files() {\n }\n \n result=\"$(fetch_pull_request_files)\"\n-result=\"$(refetch_until_has_files \"$result\")\"\n+result=\"$(refetch_while_lacking_files \"$result\")\"\n if ! has_pull_request_files \"$result\"; then\n   echo \"問い合わせ直しを尽くしても PR #${PR_NUMBER} の問い合わせ結果が変更ファイルを持たない。置くとも消すとも決めずに止める\" >&2\n   exit 1",
+          "patchLines": 34,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "120dcb1374f232d66b449f1e960358f49268a2ef",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T10:21:04Z",
+      "subject": "🧪 [Tests]: #1572 closed ではリポジトリと PR 番号が無くても消すことを判定表で固定する",
+      "body": "- select-pr-pages-treatment-cases.sh に、PR_ACTION=closed で\n  GITHUB_REPOSITORY と PR_NUMBER を空にしても remove/0 になる行を足す\n\n背景:\nフェーズ 6 第 2 段のミューテーション検証で、closed の判定を必須検査の\n後ろへ移しても 15 行すべて ok のまま通った。doc は 2 つの変数を\n「closed 以外で必須」と約束しているのに、closed の行が両方を渡して\n走っていたため。\n\n採用理由:\ndoc の約束をテストで固定する。既存の行は第 1 工程のテストなので\n書き換えず、行の追加だけで穴を埋めた。\n\n代替案:\n- doc の「closed 以外で必須」を消す: Actions では両方が常に渡るので\n  実害は小さいが、closed で問い合わせない近道の前提が読めなくなる\n\n影響とトレードオフ:\n判定表は 16 行になる。追加した行は上の変異で\nNG expected=remove/0 got=failed/0 になり、戻すと ok に戻ることを\n実測した。\n\n参考:\n#1572(フェーズ 6 第 2 段の採否)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NAWcfYRtjeV3ucZup",
+      "files": [
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -70,6 +70,8 @@ export GITHUB_REPOSITORY=owner/repo PR_NUMBER=1 PR_ACTION=synchronize PR_PAGES_R\n \n report remove/0 \"$(PR_ACTION=closed verdict)\" \\\n   '閉じた PR は、問い合わせずに置いたものを消す'\n+report remove/0 \"$(PR_ACTION=closed GITHUB_REPOSITORY='' PR_NUMBER='' verdict)\" \\\n+  '閉じた PR では、リポジトリと PR 番号が渡らなくても問い合わせずに消す'\n report failed/0 \"$(PR_ACTION='' verdict)\" \\\n   'イベント種別が渡らなければ、問い合わせずに赤にする'\n report failed/0 \"$(GITHUB_REPOSITORY='' verdict)\" \\",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/git-add-all-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/import-rule-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/harness-record/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/skills/pr-explain/templates/explain.json",
+      "to": ".claude/skills/pr-explain/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/skills/pr-explain/templates/explain.json",
+      "to": ".github/workflows/pr-explain.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-duplicate-issue-pr.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".github/scripts/check-pr-closing-issue.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "harness/records/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": "AGENTS.md",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": ".github/scripts/lib/graphql-retry.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge.sh",
+      "to": ".github/scripts/lib/record-pull-request.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".github/scripts/build-pr-change-map.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".github/scripts/lib/git-token-auth.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".github/scripts/pr-explain-pages.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/record-auto-merge.yml",
+      "to": ".github/scripts/sync-record-auto-merge.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/fetch-visual-baseline.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
