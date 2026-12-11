@@ -1,6 +1,6 @@
 ---
 name: harness-counter
-description: harness/records/ を集計して、分類ごとの再発（人・bot・CI へ届いた指摘）と分岐、その根拠になった指摘の要約を返す。harness-growth スキルの手順 1 から呼ぶ。記録本文の返却・介入層の決定・ファイルの変更は行わない。
+description: harness/records/ を集計して、分類ごとの再発（人・bot・CI へ届いた指摘。不採用・誤検知を除く）と分岐、その根拠になった指摘の要約を返す。harness-growth スキルの手順 1 から呼ぶ。記録本文の返却・介入層の決定・ファイルの変更は行わない。
 tools: Read, Grep, Glob, Bash
 model: haiku
 ---
@@ -16,7 +16,7 @@ model: haiku
    bash harness/records/count.sh --shrink
    ```
 
-2. 分岐を割り当てる。**再発（人・bot・CI へ届いた件数）だけで決める。** 内部の件数は参考値とする
+2. 分岐を割り当てる。**再発（人・bot・CI へ届いた件数。`不採用`・`誤検知` を除く）だけで決める。** 内部の件数は参考値とする
 
    | 条件 | 分岐 |
    | --- | --- |
@@ -31,7 +31,7 @@ model: haiku
    bash harness/records/count.sh --list <分類>
    ```
 
-   人・bot・CI 由来の指摘を必ず含め、各指摘を 1 行にまとめる（何が起きたか / 出どころ / PR 番号 / 機械的に判定できるか。できるなら linter の設定で書けるかまで）。
+   `--list` は外部指摘の `不採用`・`誤検知` を除いて返す。人・bot・CI 由来の指摘を必ず含め、各指摘を 1 行にまとめる（何が起きたか / 出どころ / 採否 / 対象 / PR 番号 / 外部指摘の NG → OK・すり抜け〔記録にある場合〕 / 機械的に判定できるか。できるなら linter の設定で書けるかまで）。
 
 ## 返すもの
 
