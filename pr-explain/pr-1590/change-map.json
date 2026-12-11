@@ -1,0 +1,996 @@
+{
+  "version": 2,
+  "pr": 1590,
+  "headBranch": "claude/magical-cannon-c6we10",
+  "baseBranch": "main",
+  "mergeBase": "a826ae54256fa5c2045e43fdb05418e5a0312011",
+  "head": "63ee2bc4df5fe874fed9144cb480543cff094457",
+  "groups": [
+    {
+      "label": "domains / unit",
+      "files": [
+        {
+          "path": "src/domains/unit/elapsed/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/unit/file-path/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "domains / session",
+      "files": [
+        {
+          "path": "src/domains/session/document-access-failure/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/session/document-error/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/session/document-save-state/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/session/opened-document/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "libs",
+      "files": [
+        {
+          "path": "src/libs/operating-system/fake/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/libs/operating-system/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/ObjectEx.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Option.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "types",
+      "files": [
+        {
+          "path": "src/types/NonEmptyArray.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor",
+      "files": [
+        {
+          "path": "src/features/editor/components/editor-top-bar/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/components/editor-top-bar/__tests__/editor-top-bar.edge.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/components/editor-top-bar/__tests__/editor-top-bar.last-valid-render.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/components/editor-top-bar/__tests__/editor-top-bar.normal.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/canvas",
+      "files": [
+        {
+          "path": "src/features/editor/features/canvas/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/document-start",
+      "files": [
+        {
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/features/editor/features/document-start/domains/document-session/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/hooks/use-document-session/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.edge.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/features/editor/features/document-start/components/document-start/index.tsx"
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.normal.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.stories.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/index.stories.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/sidebar",
+      "files": [
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/__tests__/left-pane-rail.normal.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane/__tests__/left-pane.normal.test.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane/__tests__/left-pane.type.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.stories.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane/index.stories.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "components",
+      "files": [
+        {
+          "path": "src/components/action-card/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/components/shown-shortcut/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 97,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        },
+        {
+          "path": "rules/coding.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".gitignore",
+          "changed": false
+        },
+        {
+          "path": ".oxlintrc.json",
+          "changed": false
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "A",
+          "oldPath": null,
+          "additions": 147,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "package.json",
+          "changed": false
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": [
+      "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "02192e61919b2df11d473b0197becd1367074da7",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T14:23:29Z",
+      "subject": "🧪 [Tests]: #1549 描画の戻り値の ReactNode を止める判定表と骨組みを足す",
+      "body": "- .github/scripts/biome-plugin-cases.sh に react-node-return 用の\n  79 ケース（deny 32 / pass 32 / miss 15）を足す\n- biome-plugins/react-node-return.grit を骨組み（何も報告しない）で\n  新設し、biome.json の plugins に登録する\n- テストの setup 2 本と failure テストのスタブの型を、絞った後の\n  型でも main の型でも通る形にする（ReactElement・null・Fragment）\n\n背景:\nrules/coding.md は描画の戻り値を ReactNode ではなく ReactElement と\n書くよう求めるが、機械で止めていなかった。ReactNode は undefined を\n含むので、default の無い switch の枝漏れが TS2366 にならない。\nIssue の判断（Q2=A）で lint は __tests__ にも掛けるため、テスト側の\n既存の違反もここで型を合わせる。\n\n採用理由:\n仕様を先に落ちるテストで固定する（flow:feature の第 1 工程）。\n判定表は #1545 の biome-plugin-cases.sh が実物の biome.json と\nbiome-plugins/ を写して走らせるので、新設せずケースを足した。\n骨組みは何も報告しないので、deny の 32 行だけが\nexpected=deny got=pass で落ち、pass / miss は通る。\nテスト側の書き換えは第 2 工程で __tests__ を触れないため、ここで\nmain の型のままでも通る形にした（renderNothing は null、\nrenderErrors は RenderDocumentErrors、renderMessages は Fragment）。\n\n代替案:\n- 判定表を新設する: #1545 の配線と二重になるため不採用\n- __tests__ を lint から外す: Issue の判断 Q2=A で不採用\n\n影響とトレードオフ:\nこの時点の判定表は deny 32 行が落ちる（pre-push の\n「Biome のプラグインの判定表」も落ちる）。第 2 工程で grit 本体を\n入れて通す。表示・テストの期待値は変えていない。\n\n参考:\n- Issue #1549（計画 v5〜v10・検証の採否）\n- #1545（biome-plugins/ と判定表の導入）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 79,
+          "deletions": 0,
+          "patch": "@@ -70,6 +70,85 @@ deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/libs\n deny|配列判定が論理和でつながっている(配列を外していない)|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === \"object\" && v !== null) || !Array.isArray(v);\\n\n pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === \"object\" && w !== null;\\n\n miss|順序を入れ替えた `v !== null && typeof v === \"object\"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === \"object\";\\n\n+deny|コンポーネントの戻り値を `ReactNode` と書いた(#1549 の RecentFileList の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode {\\n  return <div />;\\n}\\n\n+deny|アロー関数のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Y = (): ReactNode => <div />;\\n\n+deny|`null` との合併で `ReactNode` を返すと書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode | null {\\n  return <div />;\\n}\\n\n+deny|テストの setup の中のコンポーネント(lint は __tests__ にも掛ける)|src/features/x/components/y/__tests__/setup.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode {\\n  return <div />;\\n}\\n\n+deny|JSX を返さないコンポーネント(名前が大文字で始まる)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode {\\n  return \"text\";\\n}\\n\n+deny|JSX を返さないアロー関数のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Y = (): ReactNode => \"text\";\\n\n+deny|子要素を受け取るコンポーネントの戻り値を `ReactNode` と書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactNode {\\n  return <div>{children}</div>;\\n}\\n\n+deny|union の左に `JSX.Element` を置いた|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(): JSX.Element | ReactNode {\\n  return <div />;\\n}\\n\n+deny|union の左に型引数付きの `ReactElement` を置いた|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(): ReactElement<{ a: 1 }> | ReactNode {\\n  return <div />;\\n}\\n\n+deny|名前空間付きの `React.ReactNode`|src/features/x/components/y/index.tsx|import type * as React from \"react\";\\nexport function Y(): React.ReactNode {\\n  return <div />;\\n}\\n\n+deny|`FC` で注釈して定義したコンポーネント|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC = () => <div />;\\n\n+deny|型引数付きの `React.FC` で注釈して定義したコンポーネント|src/features/x/components/y/index.tsx|import type * as React from \"react\";\\nexport const Y: React.FC<{ a: 1 }> = () => <div />;\\n\n+deny|`React.FunctionComponent` で注釈して関数式で定義したコンポーネント|src/features/x/components/y/index.tsx|import type * as React from \"react\";\\nexport const Y: React.FunctionComponent = function () {\\n  return <div />;\\n};\\n\n+deny|`ComponentType` で注釈して定義したコンポーネント|src/features/x/components/y/index.tsx|import type { ComponentType } from \"react\";\\nexport const Y: ComponentType = () => <div />;\\n\n+deny|注釈 `FC<{ a: 1 }>` または `Array<number>` に関数を代入した定義|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC<{ a: 1 }> | Array<number> = () => <div />;\\n\n+deny|注釈 `FC<{ a: 1 }> & Partial<{ b: 1 }>` に関数を代入した定義|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC<{ a: 1 }> & Partial<{ b: 1 }> = () => <div />;\\n\n+deny|宣言だけの大文字の関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport declare function Y(): ReactNode;\\n\n+deny|export default の無名関数のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport default function (): ReactNode {\\n  return <div />;\\n}\\n\n+deny|オブジェクトのメソッド|src/features/x/components/y/__tests__/setup.tsx|import type { ReactNode } from \"react\";\\nexport const rows = {\\n  row(): ReactNode {\\n    return <p />;\\n  },\\n};\\n\n+deny|JSX を返す小文字の描画関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const renderRow = (n: number): ReactNode => <p>{n}</p>;\\n\n+deny|Fragment だけを返す小文字の描画関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const renderText = (): ReactNode => <>text</>;\\n\n+deny|関数式|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const row = function (): ReactNode {\\n  return <p />;\\n};\\n\n+deny|`ReactNode` を受け取るコールバックを引数に取る小文字の描画関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const decorate = (wrap: (node: ReactNode) => void): ReactNode => <div />;\\n\n+deny|引数のオブジェクト型のメソッドだけが `ReactNode` を受け取る小文字の描画関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const decorate = (slots: { wrap(node: ReactNode): void }): ReactNode => <div />;\\n\n+deny|入れ子の関数だけが `ReactNode` を引数に取る小文字の描画関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function renderRow(): ReactNode {\\n  const pass = (node: ReactNode) => node;\\n  void pass;\\n  return <p />;\\n}\\n\n+deny|子要素を受け取る props の小文字の描画関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const pane = ({ children }: Readonly<{ children: ReactNode }>): ReactNode => <div>{children}</div>;\\n\n+deny|`ReactNode` の配列を引数に取り、自分で組んだ JSX を返す小文字の関数|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function wrapAll(nodes: readonly ReactNode[]): ReactNode {\\n  return <ul>{nodes}</ul>;\\n}\\n\n+deny|描画コールバックの型(#1549 の RenderDocumentErrors の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Render = (\\n  errors: readonly string[],\\n) => ReactNode;\\n\n+deny|props の型に置いた描画コールバック|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Props = Readonly<{ renderRow: (row: number) => ReactNode }>;\\n\n+deny|対応表の satisfies に書いた描画関数の型(#1549 の ViewGlyphs の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nconst A = () => <span />;\\nexport const Glyphs = { a: A } as const satisfies Readonly<Record<\"a\", () => ReactNode>>;\\n\n+deny|型のメソッドとして書いた描画コールバック|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Props = Readonly<{ renderRow(row: number): ReactNode }>;\\n\n+deny|呼び出しシグネチャ|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Render = { (n: number): ReactNode };\\n\n+pass|`ReactElement` と書いた|src/features/x/components/y/index.tsx|import type { ReactElement } from \"react\";\\nexport function Y(): ReactElement {\\n  return <div />;\\n}\\n\n+pass|何も出さない分岐を `null` との合併で書いた|src/features/x/components/y/index.tsx|import type { ReactElement } from \"react\";\\nexport function Y(): ReactElement | null {\\n  return null;\\n}\\n\n+pass|子要素を受け取る props の型|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactElement {\\n  return <div>{children}</div>;\\n}\\n\n+pass|子要素を取り出すヘルパー(#1549 の childrenOf の形)|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function childrenOf(element: ReactElement): ReactNode {\\n  return (element as ReactElement<{ children?: ReactNode }>).props.children;\\n}\\n\n+pass|子要素を取り出すヘルパーが、入れ子の関数の中で JSX を使う|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\ndeclare function register(render: () => ReactElement): void;\\nexport function slotOf(element: ReactElement): ReactNode {\\n  register(() => <div />);\\n  return (element as ReactElement<{ children?: ReactNode }>).props.children;\\n}\\n\n+pass|子要素を取り出すヘルパーが、入れ子にコンポーネントを持つ|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function childrenOf(element: ReactElement): ReactNode {\\n  const Probe = (): ReactElement => <span />;\\n  void Probe;\\n  return (element as ReactElement<{ children?: ReactNode }>).props.children;\\n}\\n\n+pass|子要素を加工するヘルパーが、本体で JSX を返す|src/components/y/index.tsx|import { Children, isValidElement, type ReactNode } from \"react\";\\nexport function firstChild(children: ReactNode): ReactNode {\\n  return Children.toArray(children).find((c) => isValidElement(c)) ?? <></>;\\n}\\n\n+pass|子要素が無いときに JSX で埋めるヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function orPlaceholder(node: ReactNode): ReactNode {\\n  return node ?? <span />;\\n}\\n\n+pass|大文字のアロー関数のコンポーネントの中にある、子要素を取り出す小文字のヘルパー|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const Y = (): ReactElement => {\\n  const childrenOf = (e: ReactElement): ReactNode =>\\n    (e as ReactElement<{ children?: ReactNode }>).props.children;\\n  return <div>{childrenOf(<p />)}</div>;\\n};\\n\n+pass|名前空間オブジェクト(Parent.Child)の中の、子要素を取り出すヘルパー|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const ContextMenu = {\\n  childrenOf: (e: ReactElement): ReactNode =>\\n    (e as ReactElement<{ children?: ReactNode }>).props.children,\\n};\\n\n+pass|戻り値のオブジェクトのプロパティに置いた `ReactNode`(#1549 の document-error-list の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function ops(): Readonly<{ headingExtra: ReactNode }> {\\n  return { headingExtra: <span /> };\\n}\\n\n+pass|JSX を包んだ `Option` を返す関数の `Option<ReactNode>`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype Option<T> = { some: T } | { none: true };\\nexport function note(): Option<ReactNode> {\\n  return { some: <p /> };\\n}\\n\n+pass|JSX の配列を返す関数の `ReactNode` の配列|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function rows(): readonly ReactNode[] {\\n  return [<p key=\"a\" />];\\n}\\n\n+pass|JSX を含むタプルを返す関数の `ReactNode` のタプル|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function pair(): readonly [ReactNode, number] {\\n  return [<p key=\"a\" />, 1];\\n}\\n\n+pass|`ReactNode` を引数に取るコールバックの型|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Wrap = (node: ReactNode) => void;\\n\n+pass|型引数の制約に置いた `ReactNode`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Wrap = <T extends ReactNode>(node: T) => void;\\n\n+pass|`ReactNode` を引数に取るコールバックを返す関数型|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Wrap = () => (node: ReactNode) => void;\\n\n+pass|関数型が返すオブジェクトのプロパティの `ReactNode`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Slots = () => { title: ReactNode };\\n\n+pass|関数型が返す `Option` の中の `ReactNode`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype Option<T> = { some: T } | { none: true };\\nexport type Note = () => Option<ReactNode>;\\n\n+pass|関数型が返す配列の中の `ReactNode`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Rows = () => readonly ReactNode[];\\n\n+pass|関数型が返すタプルの中の `ReactNode`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type Pair = () => readonly [ReactNode, number];\\n\n+pass|`null` との合併の `ReactElement` を返す描画コールバックの型|src/features/x/components/y/index.tsx|import type { ReactElement } from \"react\";\\nexport type Render = (n: number) => ReactElement | null;\\n\n+pass|`null` との合併の `ReactElement` を返す型のメソッド|src/features/x/components/y/index.tsx|import type { ReactElement } from \"react\";\\nexport type Props = Readonly<{ renderRow(n: number): ReactElement | null }>;\\n\n+pass|コンポーネントを受け取る props の型の `ComponentType`|src/features/x/components/y/index.tsx|import type { ComponentType } from \"react\";\\nexport type Props = Readonly<{ icon: ComponentType<{ size: number }> }>;\\n\n+pass|コンポーネントを受け取る props の型の `FC`|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport type Props = Readonly<{ icon: FC<{ size: number }> }>;\\n\n+pass|型引数の中の `ComponentType`|src/features/x/components/y/index.tsx|import type { ComponentType } from \"react\";\\nexport const icons = new Map<string, ComponentType>();\\n\n+pass|変数の型注釈の型引数の中の `FC`|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const icons: Readonly<Record<string, FC>> = {};\\n\n+pass|宣言だけの `ComponentType` の変数|src/features/x/components/y/index.tsx|import type { ComponentType } from \"react\";\\nexport declare const DefaultIcon: ComponentType;\\n\n+pass|受け取ったコンポーネントを `ComponentType` の変数に入れて描く|src/features/x/components/y/index.tsx|import type { ComponentType, ReactElement } from \"react\";\\ndeclare const DefaultIcon: ComponentType;\\nexport function Y(props: Readonly<{ icon?: ComponentType }>): ReactElement {\\n  const Icon: ComponentType = props.icon ?? DefaultIcon;\\n  return <Icon />;\\n}\\n\n+pass|初期化子の無い `FC` の変数|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport let Current: FC;\\n\n+pass|`FC` を引数に取るアロー関数のコンポーネント|src/features/x/components/y/index.tsx|import type { FC, ReactElement } from \"react\";\\nexport const Wrap = (Icon: FC): ReactElement => <Icon />;\\n\n+pass|`FC` を引数に取る関数式|src/features/x/components/y/index.tsx|import type { FC, ReactElement } from \"react\";\\nexport const wrap = function (Icon: FC): ReactElement {\\n  return <Icon />;\\n};\\n\n+miss|JSX を持たない関数の `ReactNode`(`null` だけを返すスタブ。意図した取りこぼし)|src/features/x/components/y/__tests__/setup.tsx|import type { ReactNode } from \"react\";\\nexport function renderNothing(): ReactNode {\\n  return null;\\n}\\n\n+miss|JSX を入れ子の関数の中にだけ持つ小文字の描画関数(アロー関数。意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const renderList = (xs: readonly number[]): ReactNode =>\\n  xs.map((x) => <li key={x} />);\\n\n+miss|JSX を入れ子の関数の中にだけ持つ小文字の描画関数(関数宣言。意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function renderList(xs: readonly number[]): ReactNode {\\n  return xs.map((x) => <li key={x} />);\\n}\\n\n+miss|`ReactNode` を引数に取り JSX を返す小文字の描画関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const framed = (node: ReactNode): ReactNode => <div>{node}</div>;\\n\n+miss|JSX の属性に直接書いた、JSX を持たない無名の描画コールバック(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nimport { X } from \"@/components/x\";\\nexport const Y = (): ReactElement => <X render={(): ReactNode => null} />;\\n\n+miss|大文字の `Parent.Child` に直接書いた、JSX を持たない関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Parts = { Empty: (): ReactNode => null };\\n\n+miss|`Object.assign` で足した `Parent.Child` の、JSX を持たない関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nconst Root = (): ReactElement => <div />;\\nexport const Menu = Object.assign(Root, { Empty: (): ReactNode => null });\\n\n+miss|呼び出しに包んで `FC` で注釈した定義(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\ndeclare function memo<T>(component: T): T;\\nexport const Y: FC = memo(() => {\\n  const body = () => <div />;\\n  return body();\\n});\\n\n+miss|大文字の `Parent.Child` に置いた、`ReactNode` を引数に取り JSX を返す関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Parts = { Row: (n: ReactNode): ReactNode => <div>{n}</div> };\\n\n+miss|既定値のアロー関数の引数に `ReactNode` を書いた描画関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function renderRow(wrap = (n: ReactNode) => n): ReactNode {\\n  void wrap;\\n  return <p />;\\n}\\n\n+miss|括弧で包んだ初期化子を `FC` で注釈した定義(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC = (() => <div />);\\n\n+miss|注釈 `FC` または `undefined` に関数を代入した定義(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC | undefined = () => <div />;\\n\n+miss|注釈 `FC<{ a: 1 }>` または `undefined` に関数を代入した定義(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC<{ a: 1 }> | undefined = () => <div />;\\n\n+miss|注釈 `FC` または `Array<number>` に関数を代入した定義(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { FC } from \"react\";\\nexport const Y: FC | Array<number> = () => <div />;\\n\n+miss|`ReactNode` を別名で import した注釈(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode as N } from \"react\";\\nexport function Y(): N {\\n  return \"text\";\\n}\\n\n CASES\n report_cases_ran CASES \"$cases_before\"\n ",
+          "patchLines": 86,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "A",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,4 @@\n+// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。骨組み: まだ何も報告しない。\n+language js\n+\n+`__react_node_return_skeleton__`",
+          "patchLines": 5,
+          "truncated": false
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "patch": "@@ -15,7 +15,10 @@\n       \".devcontainer/**/*.json\"\n     ]\n   },\n-  \"plugins\": [\"./biome-plugins/object-null-guard.grit\"],\n+  \"plugins\": [\n+    \"./biome-plugins/object-null-guard.grit\",\n+    \"./biome-plugins/react-node-return.grit\"\n+  ],\n   \"formatter\": {\n     \"enabled\": true,\n     \"indentStyle\": \"space\",",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,5 +1,5 @@\n import { render } from \"@testing-library/react\";\n-import type { ReactNode } from \"react\";\n+import type { ReactElement } from \"react\";\n import {\n   DocumentAccessFailure,\n   DocumentAccessFailureReasons,\n@@ -16,7 +16,7 @@ import {\n } from \"../index\";\n \n /** 倍率の並びを、実物の表示（`useCanvasView`）に繋いで描く。 */\n-function ZoomWithView(): ReactNode {\n+function ZoomWithView(): ReactElement {\n   const { view, zoomIn, zoomOut, reset } = useCanvasView();\n   return (\n     <EditorTopBar.Zoom",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 1,
+          "patch": "@@ -27,7 +27,13 @@ function renderPlaceholder() {\n  * 「何が渡ったか」を見るテストで使う（上のスタブは渡されたものを見ていない）。\n  */\n function renderMessages(errors: readonly DocumentError[]) {\n-  return errors.map((error) => <p key={error.message}>{error.message}</p>);\n+  return (\n+    <>\n+      {errors.map((error) => (\n+        <p key={error.message}>{error.message}</p>\n+      ))}\n+    </>\n+  );\n }\n \n test(\"ファイルが無いときは、見つからないことが伝わる\", () => {",
+          "patchLines": 15,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 4,
+          "patch": "@@ -1,7 +1,6 @@\n import { render } from \"@testing-library/react\";\n-import type { ReactNode } from \"react\";\n-import type { DocumentError } from \"@/domains/session/document-error\";\n import type { FilePath } from \"@/domains/unit/file-path\";\n+import type { RenderDocumentErrors } from \"@/features/editor/features/document-start/components/document-open-failure\";\n import { DocumentStart } from \"@/features/editor/features/document-start/components/document-start\";\n import { OpenAttempt } from \"@/features/editor/features/document-start/domains/document-session\";\n import type {\n@@ -13,7 +12,7 @@ import { MacOsNavigatorPlatform } from \"@/libs/operating-system/fake\";\n import { Option } from \"@/utils/Option\";\n \n /** エラーの一覧を出さない状態を見るときの、渡す描き方。 */\n-function renderNothing(): ReactNode {\n+function renderNothing(): null {\n   return null;\n }\n \n@@ -63,7 +62,7 @@ export type StartOverrides = Readonly<{\n   recentPaths?: readonly FilePath[];\n   recentFilesFailure?: Option<string>;\n   commandFailure?: Option<CommandSourceFailure>;\n-  renderErrors?: (errors: readonly DocumentError[]) => ReactNode;\n+  renderErrors?: RenderDocumentErrors;\n   /** アプリが動いている OS。省くと macOS。 */\n   operatingSystem?: OperatingSystem;\n }>;",
+          "patchLines": 27,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "97cb757d6f33f354c75d78ed0d05c77da304a91c",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T14:32:47Z",
+      "subject": "✨ [New Feature]: #1549 描画の戻り値の ReactNode を Biome GritQL で拒否する",
+      "body": "- biome-plugins/react-node-return.grit の本体を入れる（コンポーネント・\n  JSX を返す関数・型のメソッド/呼び出しシグネチャ・関数型の戻り値と、\n  関数を代入した変数の FC / FunctionComponent / ComponentType 注釈）\n- 既存の違反 3 件の型を絞る: RenderDocumentErrors と RecentFileList は\n  ReactElement | null、left-pane-rail の対応表は () => ReactElement\n- .claude/hooks/README.md の GritQL プラグイン一覧に 1 項目を足す\n\n背景:\nrules/coding.md「列挙した状態の網羅を型で強制する」は描画の戻り値を\nReactElement と書くよう求める。ReactNode は undefined を含むので、\ndefault の無い switch の枝漏れが TS2366 にならない。この規範を\n機械で止めていなかった。\n\n採用理由:\n誤検知 0 を優先し、構文だけで描画用と言える範囲に絞った。子要素を\n受け取る props の型、子要素を取り出す・加工するヘルパー（引数の型の\n最上位に ReactNode を取る関数）、Option・配列・オブジェクト型の中の\nReactNode は報告しない。見る範囲と取りこぼしの仕様は判定表\n（biome-plugin-cases.sh の deny / pass / miss 行）に置き、grit 冒頭の\nコメントは目的と規範の所在だけにした。条件を文章で書き写すと、\n計画の検証で挙動とのずれが繰り返し見つかったため。\n何も描かない描き方（ストーリー・テストの既定）があるので\nRenderDocumentErrors は ReactElement | null とした。\n\n代替案:\n- rules/coding.md の 1 行を削り cap を下げる: Parent.Child の部品・\n  memo 包み・別名 import など、コンポーネント定義になりうる取りこぼしが\n  残るため規範は残した（Issue のゴールは「担保できた記述だけ削る」）\n- JSX 探索を入れ子の関数まで降ろす: childrenOf 形のヘルパーを誤検知\n- FC をどこでも拒否する: props で受け取る側を誤検知\n- RenderDocumentErrors を ReactElement だけにする: 何も描かない\n  スタブが空 Fragment になり noUselessFragments が止める\n- 別名 import を拾う: 成立するが規範を残すので不要、src で 0 件\n\n影響とトレードオフ:\n表示は変えていない（型と import だけ）。既存テストは書き換えずに\n通る（vitest 6138 件）。取りこぼす書き方（.map の中にだけ JSX がある\n小文字の描画関数など）は規範側で担う。grit の条件は判定表の各行で\n固定しており、条件を 1 つずつ外すミューテーション 42 本がすべて\n1 行以上落ちることを計画段階で確かめた。\n\n参考:\n- Issue #1549（計画 v5〜v10・前提の再確認・検証の採否）\n- #1452（親 Issue）、#1545（biome-plugins/ の導入）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -204,6 +204,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n ### `biome-plugins/` の GritQL プラグイン\n \n - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n+- **`react-node-return.grit`**: 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n \n ## 動作確認\n ",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 58,
+          "deletions": 2,
+          "patch": "@@ -1,4 +1,60 @@\n-// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。骨組み: まだ何も報告しない。\n+// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。`ReactNode` は `undefined` を含むので、`switch` の\n+// 枝の書き漏れが TS2366 にならない（rules/coding.md「列挙した状態の網羅を型で強制する」）。\n+// 規範は rules/coding.md に残したまま、構文だけで誤検知なく描画用と言える一部だけを見る。見る範囲と取りこぼしの\n+// 仕様は .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。\n language js\n \n-`__react_node_return_skeleton__`\n+pattern react_node_type() {\n+  TsReferenceType() as $ref where { $ref <: r\"(?:React\\s*\\.\\s*)?ReactNode\" }\n+}\n+\n+pattern top_level_react_node() {\n+  contains react_node_type() until or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType(), TsFunctionType() }\n+}\n+\n+pattern react_node_return_annotation() {\n+  TsReturnTypeAnnotation() as $annotation where { $annotation <: top_level_react_node() }\n+}\n+\n+pattern react_node_parameters() {\n+  JsParameters() as $node_params where {\n+    $node_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: top_level_react_node() } until or { TsObjectType(), TsFunctionType() }\n+  }\n+}\n+\n+pattern function_node() {\n+  or { JsFunctionDeclaration(), JsFunctionExportDefaultDeclaration(), TsDeclareFunctionDeclaration(), JsFunctionExpression(), JsArrowFunctionExpression(), JsMethodObjectMember() }\n+}\n+\n+or {\n+  function_node() as $fn where {\n+    $fn <: contains react_node_return_annotation() as $hit until function_node() as $annotation_stop where { not $annotation_stop <: $fn },\n+    or {\n+      and {\n+        $fn <: contains or { JsxElement(), JsxSelfClosingElement(), JsxFragment() } until function_node() as $jsx_stop where { not $jsx_stop <: $fn },\n+        not $fn <: contains react_node_parameters() until or { TsFunctionType(), TsObjectType(), function_node() as $params_stop where { not $params_stop <: $fn } }\n+      },\n+      $fn <: r\"(?s)function\\s+[A-Z].*\",\n+      $fn <: within JsVariableDeclarator() as $component_declarator where {\n+        $component_declarator <: r\"(?s)[A-Z].*\",\n+        $component_declarator <: contains $fn until or { JsObjectExpression(), function_node() as $initializer_stop where { not $initializer_stop <: $fn } }\n+      }\n+    }\n+  },\n+  or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {\n+    $signature <: contains react_node_return_annotation() as $hit\n+  },\n+  TsFunctionType() as $hit where {\n+    $hit <: contains react_node_type() until or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType(), JsParameters(), TsTypeParameters() }\n+  },\n+  JsVariableDeclarator() as $typed_declarator where {\n+    $typed_declarator <: contains TsTypeAnnotation() as $hit until JsInitializerClause(),\n+    $hit <: r\"(?s):\\s*(?:React\\s*\\.\\s*)?(?:FC|FunctionComponent|ComponentType)(?:<.*>)?\",\n+    $typed_declarator <: contains JsInitializerClause() as $initializer,\n+    $initializer <: r\"(?s)=\\s*(.*)\"($initial_value),\n+    $initializer <: contains function_node() as $component,\n+    $component <: $initial_value\n+  }\n+} where {\n+  register_diagnostic(span=$hit, message=\"描画の戻り値を `ReactNode` と書かないでください。`ReactNode` は `undefined` を含むので、`switch` を `default` 無しで書いても枝の書き漏れが TS2366 にならず、網羅の強制が効きません。戻り値は `ReactElement`（何も出さない分岐があるなら `ReactElement | null`）と書いてください。関数を代入する変数を `FC` / `FunctionComponent` / `ComponentType` で注釈している場合は、注釈を外して関数に戻り値の型を書いてください（rules/coding.md「列挙した状態の網羅を型で強制する」）。\")\n+}",
+          "patchLines": 63,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 3,
+          "patch": "@@ -1,4 +1,4 @@\n-import type { ReactElement, ReactNode } from \"react\";\n+import type { ReactElement } from \"react\";\n import type { DocumentAccessFailureReason } from \"@/domains/session/document-access-failure\";\n import type { DocumentError } from \"@/domains/session/document-error\";\n import type { DocumentOpenFailure } from \"@/features/editor/features/document-start/domains/document-session\";\n@@ -10,12 +10,15 @@ import { Option } from \"@/utils/Option\";\n  * 出す側が持つのは「どの失敗のときに一覧を出すか」までで、その一覧をどう綴るかは呼び出し\n  * 側が決める。\n  *\n+ * `ReactElement` だけにしないのは、何も描かない描き方（ストーリーとテストの既定）を空の\n+ * Fragment で書くと Biome の `noUselessFragments` が止めるため。\n+ *\n  * @param errors 開こうとしたファイルを解釈できなかった理由\n- * @returns エラーの一覧\n+ * @returns エラーの一覧。何も描かないなら `null`\n  */\n export type RenderDocumentErrors = (\n   errors: readonly DocumentError[],\n-) => ReactNode;\n+) => ReactElement | null;\n \n /**\n  * I/O の失敗を利用者向けの言い方にする。",
+          "patchLines": 24,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,4 +1,4 @@\n-import type { ReactElement, ReactNode } from \"react\";\n+import type { ReactElement } from \"react\";\n import {\n   ActionCard,\n   type ActionCardContent,\n@@ -171,7 +171,7 @@ function RecentFileList({\n }: Readonly<{\n   paths: readonly FilePath[];\n   onOpen: (path: FilePath) => void;\n-}>): ReactNode {\n+}>): ReactElement | null {\n   if (paths.length === 0) {\n     return null;\n   }",
+          "patchLines": 15,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,4 +1,4 @@\n-import type { ReactNode } from \"react\";\n+import type { ReactElement } from \"react\";\n \n /**\n  * 左ペインが何を映しているか、レールに並ぶ順で（UI 案 docs/Design Composer.html は左端の縦\n@@ -93,7 +93,7 @@ const ViewGlyphs = {\n   layers: LayersGlyph,\n   assets: AssetsGlyph,\n   tokens: TokensGlyph,\n-} as const satisfies Readonly<Record<LeftPaneView, () => ReactNode>>;\n+} as const satisfies Readonly<Record<LeftPaneView, () => ReactElement>>;\n \n /**\n  * 左ペインの行き先を選ぶ縦レール（UI 案 docs/Design Composer.html の 56px のレール）。",
+          "patchLines": 15,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "bcd0630e64be42eb1f03136c830c9742fbec3fa8",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T14:49:54Z",
+      "subject": "♻️ [Refactoring]: #1549 子要素ヘルパーの誤検知を外し grit の判定に名前を付ける",
+      "body": "- 引数の最上位に要素型（ReactNode / ReactElement）を取る関数を\n  child_element_helper として、関数の実装・型のメソッド・呼び出し\n  シグネチャ・関数型のすべての枝で報告から外す\n- 判定を jsx_building_function / capitalized_component に分け、\n  容器の型（type_container）と入れ子の関数（nested_function）の止め先を\n  1 か所にまとめる。function_node を function_like に改名する\n- 冒頭コメントは規範の所在と判定表への参照だけに縮め、README の\n  1 文目を描画用の関数・型の戻り値に広げる\n- 判定表に子要素ヘルパーの pass 行を 5 本足す（既存行は不変）\n\n背景:\n実装の検証（フェーズ 6 第 1 周）で、子要素を取り出す・受け渡す\nヘルパーを型注釈や PascalCase の定数で書くと報告されることが\n分かった（over-guard OG1・OG2）。Issue のゴールはこの形を許可する。\n命名（NM1・NM2）・重複（DP1〜DP3）・コメント（CM1）の指摘も受けた。\n\n採用理由:\nヘルパーとコンポーネントは引数の形で分かれる。コンポーネントは\nprops のオブジェクトを受け取り、ヘルパーは要素そのものを受け取る。\nこの見分けを全枝に 1 つの pattern で掛けると、第 1 工程の判定表の\n既存行の結果を変えずに誤検知だけが消える（判定表 101 件 ok）。\nnested_function は引数付き pattern で書いた。Biome 2.4.10 で\n変数を渡す引数付き pattern が動くことを確かめた（pattern を引数に\n渡すときは名前付き引数でないとコンパイルできない）。\n\n代替案:\n- 型の側の枝だけに除外を足す: 大文字の変数の枝（OG2）が残る\n- FC の枝を外す（solution-reviewer の勧め）: 第 1 工程の deny 行を\n  書き換えることになるので今回は見送り、別 Issue で扱う\n\n影響とトレードオフ:\n要素型を引数に取る大文字の関数（function Wrap(child: ReactElement):\nReactNode）も報告しなくなる。コンポーネントの書き方ではないので\n受け入れた。src の報告は 0 件のまま。\n\n参考:\n- Issue #1549 の検証の採否（フェーズ 6 第 1 周）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -204,7 +204,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n ### `biome-plugins/` の GritQL プラグイン\n \n - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n-- **`react-node-return.grit`**: 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n+- **`react-node-return.grit`**: 描画用の関数・型の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n \n ## 動作確認\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 0,
+          "patch": "@@ -112,6 +112,11 @@ pass|子要素を加工するヘルパーが、本体で JSX を返す|src/compo\n pass|子要素が無いときに JSX で埋めるヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function orPlaceholder(node: ReactNode): ReactNode {\\n  return node ?? <span />;\\n}\\n\n pass|大文字のアロー関数のコンポーネントの中にある、子要素を取り出す小文字のヘルパー|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const Y = (): ReactElement => {\\n  const childrenOf = (e: ReactElement): ReactNode =>\\n    (e as ReactElement<{ children?: ReactNode }>).props.children;\\n  return <div>{childrenOf(<p />)}</div>;\\n};\\n\n pass|名前空間オブジェクト(Parent.Child)の中の、子要素を取り出すヘルパー|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const ContextMenu = {\\n  childrenOf: (e: ReactElement): ReactNode =>\\n    (e as ReactElement<{ children?: ReactNode }>).props.children,\\n};\\n\n+pass|関数型で注釈した変数に入れた、子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const childrenOf: (e: ReactElement) => ReactNode = (e) =>\\n  (e as ReactElement<{ children?: ReactNode }>).props.children;\\n\n+pass|型のメソッドとして書いた、子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type Traversal = Readonly<{ childrenOf(e: ReactElement): ReactNode }>;\\n\n+pass|`ReactNode` を引数の最上位に取る関数型(子要素を 1 つずつ加工するコールバック)|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type MapChild = (child: ReactNode, index: number) => ReactNode;\\n\n+pass|呼び出しに包んで大文字の定数に入れた、子要素を受け渡すヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\ndeclare function freeze<T>(value: T): T;\\nexport const ChildPassThrough = freeze((child: ReactNode): ReactNode => child);\\n\n+pass|大文字の定数の配列に入れた、子要素を受け渡すヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const ChildFilters = [(child: ReactNode): ReactNode => child] as const;\\n\n pass|戻り値のオブジェクトのプロパティに置いた `ReactNode`(#1549 の document-error-list の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function ops(): Readonly<{ headingExtra: ReactNode }> {\\n  return { headingExtra: <span /> };\\n}\\n\n pass|JSX を包んだ `Option` を返す関数の `Option<ReactNode>`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype Option<T> = { some: T } | { none: true };\\nexport function note(): Option<ReactNode> {\\n  return { some: <p /> };\\n}\\n\n pass|JSX の配列を返す関数の `ReactNode` の配列|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function rows(): readonly ReactNode[] {\\n  return [<p key=\"a\" />];\\n}\\n",
+          "patchLines": 12,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 52,
+          "deletions": 23,
+          "patch": "@@ -1,6 +1,5 @@\n-// 描画の戻り値を `ReactNode` と書いた箇所を報告する（#1549）。`ReactNode` は `undefined` を含むので、`switch` の\n-// 枝の書き漏れが TS2366 にならない（rules/coding.md「列挙した状態の網羅を型で強制する」）。\n-// 規範は rules/coding.md に残したまま、構文だけで誤検知なく描画用と言える一部だけを見る。見る範囲と取りこぼしの\n+// 描画用の関数・型の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の\n+// 網羅を型で強制する」に残したまま、構文だけで誤検知なく描画用と言える一部だけを見る。見る範囲と取りこぼしの\n // 仕様は .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。\n language js\n \n@@ -8,51 +7,81 @@ pattern react_node_type() {\n   TsReferenceType() as $ref where { $ref <: r\"(?:React\\s*\\.\\s*)?ReactNode\" }\n }\n \n-pattern top_level_react_node() {\n-  contains react_node_type() until or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType(), TsFunctionType() }\n+pattern element_type() {\n+  TsReferenceType() as $ref where { $ref <: r\"(?s)(?:React\\s*\\.\\s*)?React(?:Node|Element)(?:\\s*<.*>)?\" }\n+}\n+\n+pattern type_container() {\n+  or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType() }\n+}\n+\n+pattern at_top_level($type) {\n+  contains $type until or { type_container(), TsFunctionType() }\n }\n \n pattern react_node_return_annotation() {\n-  TsReturnTypeAnnotation() as $annotation where { $annotation <: top_level_react_node() }\n+  TsReturnTypeAnnotation() as $annotation where { $annotation <: at_top_level(type=react_node_type()) }\n }\n \n-pattern react_node_parameters() {\n-  JsParameters() as $node_params where {\n-    $node_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: top_level_react_node() } until or { TsObjectType(), TsFunctionType() }\n+pattern element_parameters() {\n+  JsParameters() as $element_params where {\n+    $element_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=element_type()) } until or { TsObjectType(), TsFunctionType() }\n   }\n }\n \n-pattern function_node() {\n+pattern function_like() {\n   or { JsFunctionDeclaration(), JsFunctionExportDefaultDeclaration(), TsDeclareFunctionDeclaration(), JsFunctionExpression(), JsArrowFunctionExpression(), JsMethodObjectMember() }\n }\n \n-or {\n-  function_node() as $fn where {\n-    $fn <: contains react_node_return_annotation() as $hit until function_node() as $annotation_stop where { not $annotation_stop <: $fn },\n+pattern nested_function($outer) {\n+  or { function_like(), TsFunctionType() } as $nested where { not $nested <: $outer }\n+}\n+\n+// 引数の最上位に要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。\n+pattern child_element_helper() {\n+  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() } as $callable where {\n+    $callable <: contains element_parameters() until or { TsObjectType(), nested_function(outer=$callable) }\n+  }\n+}\n+\n+pattern jsx_building_function() {\n+  function_like() as $builder where {\n+    $builder <: contains or { JsxElement(), JsxSelfClosingElement(), JsxFragment() } until nested_function(outer=$builder)\n+  }\n+}\n+\n+pattern capitalized_component() {\n+  function_like() as $component where {\n     or {\n-      and {\n-        $fn <: contains or { JsxElement(), JsxSelfClosingElement(), JsxFragment() } until function_node() as $jsx_stop where { not $jsx_stop <: $fn },\n-        not $fn <: contains react_node_parameters() until or { TsFunctionType(), TsObjectType(), function_node() as $params_stop where { not $params_stop <: $fn } }\n-      },\n-      $fn <: r\"(?s)function\\s+[A-Z].*\",\n-      $fn <: within JsVariableDeclarator() as $component_declarator where {\n+      $component <: r\"(?s)function\\s+[A-Z].*\",\n+      $component <: within JsVariableDeclarator() as $component_declarator where {\n         $component_declarator <: r\"(?s)[A-Z].*\",\n-        $component_declarator <: contains $fn until or { JsObjectExpression(), function_node() as $initializer_stop where { not $initializer_stop <: $fn } }\n+        $component_declarator <: contains $component until or { JsObjectExpression(), nested_function(outer=$component) }\n       }\n     }\n+  }\n+}\n+\n+or {\n+  function_like() as $fn where {\n+    $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn),\n+    or { $fn <: jsx_building_function(), $fn <: capitalized_component() },\n+    not $fn <: child_element_helper()\n   },\n   or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {\n-    $signature <: contains react_node_return_annotation() as $hit\n+    $signature <: contains react_node_return_annotation() as $hit,\n+    not $signature <: child_element_helper()\n   },\n   TsFunctionType() as $hit where {\n-    $hit <: contains react_node_type() until or { TsObjectType(), TsTypeArguments(), TsArrayType(), TsTupleType(), JsParameters(), TsTypeParameters() }\n+    $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters() },\n+    not $hit <: child_element_helper()\n   },\n   JsVariableDeclarator() as $typed_declarator where {\n     $typed_declarator <: contains TsTypeAnnotation() as $hit until JsInitializerClause(),\n     $hit <: r\"(?s):\\s*(?:React\\s*\\.\\s*)?(?:FC|FunctionComponent|ComponentType)(?:<.*>)?\",\n     $typed_declarator <: contains JsInitializerClause() as $initializer,\n     $initializer <: r\"(?s)=\\s*(.*)\"($initial_value),\n-    $initializer <: contains function_node() as $component,\n+    $initializer <: contains function_like() as $component,\n     $component <: $initial_value\n   }\n } where {",
+          "patchLines": 111,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "dab5a8aefe9873a660a1c5489dc55898ccd6a552",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-06T15:05:10Z",
+      "subject": "♻️ [Refactoring]: #1549 描画関数の判定に名前を付け、コンポーネントの取りこぼしを塞ぐ",
+      "body": "- 「描画用の関数」の判断を rendering_function として名前付き pattern にし、\n  最上位の枝は戻り値の注釈を探すだけにする\n- element_type / element_parameters を child_type / child_parameters に\n  改名し、ReactNode の認識を react_node_type の 1 か所に寄せる\n- 関数と型の種類を callable にまとめ、型の 3 種の除外を 1 か所にする\n- 大文字のコンポーネントに掛ける子要素ヘルパーの除外だけ、引数の探索を\n  自分の引数リストの直下（入れ子の関数で止める）に限る\n- README と grit 冒頭の 1 文目を範囲を言い切らない形にし、判定表に\n  deny（既定値にアロー関数を置いたコンポーネント）と miss（ReactElement を\n  引数に取り JSX を返す大文字の関数）を 1 行ずつ足す\n\n背景:\n実装の検証（フェーズ 6 第 2 周）で、前周の除外を全枝に掛けた結果、\n分割代入の既定値に (n: ReactNode) => n を置いた大文字のコンポーネントが\n報告されなくなったと分かった（OG3）。名前の付いていない組み合わせ\n（NM2）、element の語が ReactNode を含む不一致（NM3）、種類の並びと\nReactNode の認識の重複（DP4・DP5）、範囲の文の言い過ぎ（N1）と\n判定表に無い境界（N2）も指摘された。\n\n採用理由:\n引数の探索全体を入れ子の関数で止めると、第 1 工程の miss 行\n「既定値のアロー関数の引数に ReactNode を書いた描画関数」が deny に\n変わり、第 1 工程のテストを書き換えることになる。そこで探索の止め先を\n引数で渡す形にし、大文字のコンポーネントの枝だけを狭くした。\n第 1 工程の行は 1 行も変えていない（判定表 103 件 ok、削除 0）。\n\n代替案:\n- 除外を最上位の 1 か所にまとめる（DP4 の勧め）: 大文字の枝と JSX の\n  枝で探索範囲が違うため 1 つにできない。広い除外を最上位に置くと\n  Card が外れ、狭い除外を置くと JSX の枝に別の除外が残る。型の 3 種\n  だけを 1 か所にまとめた\n\n影響とトレードオフ:\ngrit の除外は大文字の枝・JSX の枝・型の枝の 3 か所に残る（範囲が違う\nことを pattern の引数で表した）。src の報告は 0 件のまま。\n\n参考:\n- Issue #1549 の検証の採否（フェーズ 6 第 2 周）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -204,7 +204,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n ### `biome-plugins/` の GritQL プラグイン\n \n - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n-- **`react-node-return.grit`**: 描画用の関数・型の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n+- **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n \n ## 動作確認\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -77,6 +77,7 @@ deny|テストの setup の中のコンポーネント(lint は __tests__ にも\n deny|JSX を返さないコンポーネント(名前が大文字で始まる)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode {\\n  return \"text\";\\n}\\n\n deny|JSX を返さないアロー関数のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Y = (): ReactNode => \"text\";\\n\n deny|子要素を受け取るコンポーネントの戻り値を `ReactNode` と書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactNode {\\n  return <div>{children}</div>;\\n}\\n\n+deny|分割代入の既定値に `ReactNode` を取るアロー関数を置いた大文字のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype P = Readonly<{ wrap?: (n: ReactNode) => ReactNode; label: string }>;\\nexport function Card({ wrap = (n: ReactNode) => n, label }: P): ReactNode {\\n  return <div>{wrap(label)}</div>;\\n}\\n\n deny|union の左に `JSX.Element` を置いた|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(): JSX.Element | ReactNode {\\n  return <div />;\\n}\\n\n deny|union の左に型引数付きの `ReactElement` を置いた|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(): ReactElement<{ a: 1 }> | ReactNode {\\n  return <div />;\\n}\\n\n deny|名前空間付きの `React.ReactNode`|src/features/x/components/y/index.tsx|import type * as React from \"react\";\\nexport function Y(): React.ReactNode {\\n  return <div />;\\n}\\n\n@@ -143,6 +144,7 @@ miss|JSX を持たない関数の `ReactNode`(`null` だけを返すスタブ。\n miss|JSX を入れ子の関数の中にだけ持つ小文字の描画関数(アロー関数。意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const renderList = (xs: readonly number[]): ReactNode =>\\n  xs.map((x) => <li key={x} />);\\n\n miss|JSX を入れ子の関数の中にだけ持つ小文字の描画関数(関数宣言。意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function renderList(xs: readonly number[]): ReactNode {\\n  return xs.map((x) => <li key={x} />);\\n}\\n\n miss|`ReactNode` を引数に取り JSX を返す小文字の描画関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const framed = (node: ReactNode): ReactNode => <div>{node}</div>;\\n\n+miss|`ReactElement` を引数に取り JSX を返す大文字の関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Wrap(child: ReactElement): ReactNode {\\n  return <div>{child}</div>;\\n}\\n\n miss|JSX の属性に直接書いた、JSX を持たない無名の描画コールバック(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nimport { X } from \"@/components/x\";\\nexport const Y = (): ReactElement => <X render={(): ReactNode => null} />;\\n\n miss|大文字の `Parent.Child` に直接書いた、JSX を持たない関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Parts = { Empty: (): ReactNode => null };\\n\n miss|`Object.assign` で足した `Parent.Child` の、JSX を持たない関数(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nconst Root = (): ReactElement => <div />;\\nexport const Menu = Object.assign(Root, { Empty: (): ReactNode => null });\\n",
+          "patchLines": 16,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 57,
+          "deletions": 26,
+          "patch": "@@ -1,14 +1,17 @@\n-// 描画用の関数・型の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の\n-// 網羅を型で強制する」に残したまま、構文だけで誤検知なく描画用と言える一部だけを見る。見る範囲と取りこぼしの\n-// 仕様は .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。\n+// 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の網羅を型で\n+// 強制する」に残したまま、構文だけで誤検知なく描画用と言える形だけを見る。見る範囲と取りこぼしの仕様は\n+// .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。\n language js\n \n pattern react_node_type() {\n   TsReferenceType() as $ref where { $ref <: r\"(?:React\\s*\\.\\s*)?ReactNode\" }\n }\n \n-pattern element_type() {\n-  TsReferenceType() as $ref where { $ref <: r\"(?s)(?:React\\s*\\.\\s*)?React(?:Node|Element)(?:\\s*<.*>)?\" }\n+pattern child_type() {\n+  or {\n+    react_node_type(),\n+    TsReferenceType() as $ref where { $ref <: r\"(?s)(?:React\\s*\\.\\s*)?ReactElement(?:\\s*<.*>)?\" }\n+  }\n }\n \n pattern type_container() {\n@@ -23,12 +26,6 @@ pattern react_node_return_annotation() {\n   TsReturnTypeAnnotation() as $annotation where { $annotation <: at_top_level(type=react_node_type()) }\n }\n \n-pattern element_parameters() {\n-  JsParameters() as $element_params where {\n-    $element_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=element_type()) } until or { TsObjectType(), TsFunctionType() }\n-  }\n-}\n-\n pattern function_like() {\n   or { JsFunctionDeclaration(), JsFunctionExportDefaultDeclaration(), TsDeclareFunctionDeclaration(), JsFunctionExpression(), JsArrowFunctionExpression(), JsMethodObjectMember() }\n }\n@@ -37,10 +34,26 @@ pattern nested_function($outer) {\n   or { function_like(), TsFunctionType() } as $nested where { not $nested <: $outer }\n }\n \n-// 引数の最上位に要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。\n-pattern child_element_helper() {\n-  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() } as $callable where {\n-    $callable <: contains element_parameters() until or { TsObjectType(), nested_function(outer=$callable) }\n+pattern callable() {\n+  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() }\n+}\n+\n+// 引数の型の中のオブジェクト型・関数型に書いた注釈は、子要素を取る引数の注釈ではない。\n+pattern parameter_type_boundary() {\n+  or { TsObjectType(), TsFunctionType() }\n+}\n+\n+// 引数の注釈の最上位に子要素の型を書いた引数リスト。$boundary で探索を止める位置を決める。\n+pattern child_parameters($boundary) {\n+  JsParameters() as $child_params where {\n+    $child_params <: contains TsTypeAnnotation() as $param_type where { $param_type <: at_top_level(type=child_type()) } until $boundary\n+  }\n+}\n+\n+// 引数の最上位に子要素を取る関数・関数型は、JSX を組んでも名前が大文字でも、子要素を取り出す・加工するヘルパーとして外す。\n+pattern child_element_helper($boundary) {\n+  callable() as $callable where {\n+    $callable <: contains child_parameters(boundary=$boundary) until or { TsObjectType(), nested_function(outer=$callable) }\n   }\n }\n \n@@ -62,19 +75,37 @@ pattern capitalized_component() {\n   }\n }\n \n-or {\n+// 大文字のコンポーネントは自分の引数リストの直下だけを見て外し、引数の既定値に置いた関数が子要素を取っても報告する。\n+// JSX を組むだけの関数は、既定値に置いた関数の引数まで見て外す（判定表の miss 行）。\n+pattern rendering_function() {\n   function_like() as $fn where {\n-    $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn),\n-    or { $fn <: jsx_building_function(), $fn <: capitalized_component() },\n-    not $fn <: child_element_helper()\n-  },\n-  or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {\n-    $signature <: contains react_node_return_annotation() as $hit,\n-    not $signature <: child_element_helper()\n+    or {\n+      and {\n+        $fn <: capitalized_component(),\n+        not $fn <: child_element_helper(boundary=or { parameter_type_boundary(), function_like() })\n+      },\n+      and {\n+        $fn <: jsx_building_function(),\n+        not $fn <: child_element_helper(boundary=parameter_type_boundary())\n+      }\n+    }\n+  }\n+}\n+\n+or {\n+  rendering_function() as $fn where {\n+    $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)\n   },\n-  TsFunctionType() as $hit where {\n-    $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters() },\n-    not $hit <: child_element_helper()\n+  callable() as $signature where {\n+    not $signature <: child_element_helper(boundary=parameter_type_boundary()),\n+    or {\n+      $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {\n+        $hit <: contains react_node_return_annotation()\n+      },\n+      $signature <: TsFunctionType() as $hit where {\n+        $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters() }\n+      }\n+    }\n   },\n   JsVariableDeclarator() as $typed_declarator where {\n     $typed_declarator <: contains TsTypeAnnotation() as $hit until JsInitializerClause(),",
+          "patchLines": 116,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "3386e16b9abd6bffb9ae21b05f630673502fa243",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T06:36:24Z",
+      "subject": "♻️ [Refactoring]: #1549 grit の除外と型の枝に名前を付け、冒頭の文を実物に合わせる",
+      "body": "- 子要素ヘルパーの除外を、範囲ごとの名前付き pattern\n  （own_parameter_boundary / wide_child_element_helper）から参照する\n- JSX の枝が既定値の関数の引数まで見て外す理由を、そのそばに 1 行書く\n- 型の側を signature_type / rendering_signature として名前を付け、\n  rendering_function と対にする\n- 冒頭の文を「関数は描画用と構文で言える形だけ、型に書いた関数は\n  描画かどうかを見ずに戻り値を見る」に直す\n\n背景:\n実装の検証の上限（第 3 周）で、除外の範囲の違いの理由が読めない\n（DP4）、型の側の組み合わせに名前が無い（N-a）、冒頭の文が型に\n書いた関数を描画かどうか見ずに報告する実物と合わない（C2）の 3 件が\n残った。依頼者が上限を 1 回超える修正として認めた。\n\n採用理由:\nどれも挙動を変えない。判定表 103 件の出力が修正前後で一致し、src の\n報告も 0 件のまま。JSX の枝の除外の理由は、その枝を狭い範囲に\n差し替えると miss 行 1 本だけが deny に変わることで確かめた。\n\n代替案:\n- 除外を 1 か所にまとめる: 第 1 工程の miss 行の期待を書き換える\n  ことになるため採らず、理由をコメントに残した\n\n影響とトレードオフ:\n判定は不変。grit は 26 行増えるが、条件の組み合わせがすべて名前で\n読める。\n\n参考:\n- Issue #1549 の検証の採否（フェーズ 6 第 3 周）と判断の結果\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 26,
+          "deletions": 7,
+          "patch": "@@ -1,5 +1,6 @@\n // 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範は rules/coding.md「列挙した状態の網羅を型で\n-// 強制する」に残したまま、構文だけで誤検知なく描画用と言える形だけを見る。見る範囲と取りこぼしの仕様は\n+// 強制する」に残したまま、関数は描画用と構文で言える形だけを見て、型に書いた関数（型のメソッド・呼び出し\n+// シグネチャ・関数型）は描画かどうかを見ずに戻り値を見る。見る範囲と取りこぼしの仕様は\n // .github/scripts/biome-plugin-cases.sh の deny / pass / miss 行が持つ。\n language js\n \n@@ -34,8 +35,12 @@ pattern nested_function($outer) {\n   or { function_like(), TsFunctionType() } as $nested where { not $nested <: $outer }\n }\n \n+pattern signature_type() {\n+  or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() }\n+}\n+\n pattern callable() {\n-  or { function_like(), TsMethodSignatureTypeMember(), TsCallSignatureTypeMember(), TsFunctionType() }\n+  or { function_like(), signature_type() }\n }\n \n // 引数の型の中のオブジェクト型・関数型に書いた注釈は、子要素を取る引数の注釈ではない。\n@@ -43,6 +48,11 @@ pattern parameter_type_boundary() {\n   or { TsObjectType(), TsFunctionType() }\n }\n \n+// 自分の引数リストの直下だけを見る境界。引数の既定値に置いた関数の引数も見ない。\n+pattern own_parameter_boundary() {\n+  or { parameter_type_boundary(), function_like() }\n+}\n+\n // 引数の注釈の最上位に子要素の型を書いた引数リスト。$boundary で探索を止める位置を決める。\n pattern child_parameters($boundary) {\n   JsParameters() as $child_params where {\n@@ -57,6 +67,11 @@ pattern child_element_helper($boundary) {\n   }\n }\n \n+// 引数の既定値に置いた関数の引数まで見て外す子要素ヘルパー。\n+pattern wide_child_element_helper() {\n+  child_element_helper(boundary=parameter_type_boundary())\n+}\n+\n pattern jsx_building_function() {\n   function_like() as $builder where {\n     $builder <: contains or { JsxElement(), JsxSelfClosingElement(), JsxFragment() } until nested_function(outer=$builder)\n@@ -76,28 +91,32 @@ pattern capitalized_component() {\n }\n \n // 大文字のコンポーネントは自分の引数リストの直下だけを見て外し、引数の既定値に置いた関数が子要素を取っても報告する。\n-// JSX を組むだけの関数は、既定値に置いた関数の引数まで見て外す（判定表の miss 行）。\n pattern rendering_function() {\n   function_like() as $fn where {\n     or {\n       and {\n         $fn <: capitalized_component(),\n-        not $fn <: child_element_helper(boundary=or { parameter_type_boundary(), function_like() })\n+        not $fn <: child_element_helper(boundary=own_parameter_boundary())\n       },\n       and {\n         $fn <: jsx_building_function(),\n-        not $fn <: child_element_helper(boundary=parameter_type_boundary())\n+        // 既定値の関数の引数まで見て外すのは、判定表の miss 行「既定値のアロー関数の引数に `ReactNode` を書いた描画関数」を残すため。\n+        not $fn <: wide_child_element_helper()\n       }\n     }\n   }\n }\n \n+// 型に書いた関数のうち、子要素ヘルパーでないもの。描画用かどうかは見ない。\n+pattern rendering_signature() {\n+  signature_type() as $signature where { not $signature <: wide_child_element_helper() }\n+}\n+\n or {\n   rendering_function() as $fn where {\n     $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)\n   },\n-  callable() as $signature where {\n-    not $signature <: child_element_helper(boundary=parameter_type_boundary()),\n+  rendering_signature() as $signature where {\n     or {\n       $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {\n         $hit <: contains react_node_return_annotation()",
+          "patchLines": 84,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "2f3bc7a3c23d0b42c90d9ff0d5125e9bd79095d8",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T06:39:10Z",
+      "subject": "🚚 [Move]: #1549 rendering_signature を checked_signature に改名する",
+      "body": "- biome-plugins/react-node-return.grit の pattern rendering_signature を\n  checked_signature に改名し、参照 1 か所も置き換える\n\n背景:\n実装の検証（フェーズ 6）の命名の指摘 N-c。名前の rendering_ は\n「描画用の」と読めるが、この pattern は型に書いた関数を描画かどうか\n見ずに対象にしており、そばのコメントや冒頭の文と食い違っていた。\n\n採用理由:\n戻り値を確かめる対象であることを表す名前にした。対の rendering_function は\n実際に描画用かを判定するので、そちらは据え置く。\n\n代替案:\n- コメントを「描画用と見なす（判定はしない）」に直す: 名前が約束する\n  中身と実体のずれが残るため採らない\n\n影響とトレードオフ:\n改名だけで判定は不変（判定表 103 件の出力が改名前後で一致、旧名は\ngrep で 0 件）。\n\n参考:\n- Issue #1549 の検証の採否（フェーズ 6 第 4 周）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -108,7 +108,7 @@ pattern rendering_function() {\n }\n \n // 型に書いた関数のうち、子要素ヘルパーでないもの。描画用かどうかは見ない。\n-pattern rendering_signature() {\n+pattern checked_signature() {\n   signature_type() as $signature where { not $signature <: wide_child_element_helper() }\n }\n \n@@ -116,7 +116,7 @@ or {\n   rendering_function() as $fn where {\n     $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)\n   },\n-  rendering_signature() as $signature where {\n+  checked_signature() as $signature where {\n     or {\n       $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {\n         $hit <: contains react_node_return_annotation()",
+          "patchLines": 18,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "e7c25b500d3ec5e0b5d213fea37d8d1dfc48411f",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T07:00:51Z",
+      "subject": "🧪 [Tests]: #1549 ミューテーションで落ちなかった grit の条件を判定表で固定する",
+      "body": "- pass 2 行: 型のメソッドとして書いた、型引数付きの ReactElement /\n  名前空間付きの React.ReactElement から子要素を取り出すヘルパー\n- deny 2 行: 子要素を props のオブジェクト型で受け取り、または ReactNode を\n  取る関数を引数に受け取り、JSX を返さない大文字のコンポーネント\n\n背景:\n実装の検証の第 2 段（test-reviewer のミューテーション、grit 61 本・\nsrc 11 本）で、child_type の ReactElement の型引数・React. の部分と、\nown_parameter_boundary の parameter_type_boundary は、外しても判定表の\nどの行も落ちないと分かった（T1〜T3）。\n\n採用理由:\n既存行は書き換えず、行を足して応えた。足した行は、対応する\nミューテーション（G04・G04b・G15）でその行だけが NG になり、戻すと\nok に戻ることを実測した。T3 の deny は JSX を返さない形にした。\nJSX を返すと JSX の枝で報告され、大文字の枝の条件を固定できないため。\n\n代替案:\n- 落ちない条件を grit から消す: どれも誤検知・取りこぼしを防ぐ条件で、\n  消すと上の入力の判定が変わるため採らない\n\n影響とトレードオフ:\n判定表は 106 件（すべて ok）。grit・src は変えていない。\n\n参考:\n- Issue #1549 の検証の採否（フェーズ 6 第 2 段）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -77,6 +77,8 @@ deny|テストの setup の中のコンポーネント(lint は __tests__ にも\n deny|JSX を返さないコンポーネント(名前が大文字で始まる)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(): ReactNode {\\n  return \"text\";\\n}\\n\n deny|JSX を返さないアロー関数のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const Y = (): ReactNode => \"text\";\\n\n deny|子要素を受け取るコンポーネントの戻り値を `ReactNode` と書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactNode {\\n  return <div>{children}</div>;\\n}\\n\n+deny|子要素を受け取り JSX を返さないコンポーネントの戻り値を `ReactNode` と書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y({ children }: Readonly<{ children: ReactNode }>): ReactNode {\\n  return children;\\n}\\n\n+deny|`ReactNode` を取る関数を引数に受け取り JSX を返さないコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function Y(wrap: (n: ReactNode) => void): ReactNode {\\n  void wrap;\\n  return \"text\";\\n}\\n\n deny|分割代入の既定値に `ReactNode` を取るアロー関数を置いた大文字のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype P = Readonly<{ wrap?: (n: ReactNode) => ReactNode; label: string }>;\\nexport function Card({ wrap = (n: ReactNode) => n, label }: P): ReactNode {\\n  return <div>{wrap(label)}</div>;\\n}\\n\n deny|union の左に `JSX.Element` を置いた|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(): JSX.Element | ReactNode {\\n  return <div />;\\n}\\n\n deny|union の左に型引数付きの `ReactElement` を置いた|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(): ReactElement<{ a: 1 }> | ReactNode {\\n  return <div />;\\n}\\n\n@@ -115,6 +117,8 @@ pass|大文字のアロー関数のコンポーネントの中にある、子要\n pass|名前空間オブジェクト(Parent.Child)の中の、子要素を取り出すヘルパー|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const ContextMenu = {\\n  childrenOf: (e: ReactElement): ReactNode =>\\n    (e as ReactElement<{ children?: ReactNode }>).props.children,\\n};\\n\n pass|関数型で注釈した変数に入れた、子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport const childrenOf: (e: ReactElement) => ReactNode = (e) =>\\n  (e as ReactElement<{ children?: ReactNode }>).props.children;\\n\n pass|型のメソッドとして書いた、子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type Traversal = Readonly<{ childrenOf(e: ReactElement): ReactNode }>;\\n\n+pass|型のメソッドとして書いた、型引数付きの `ReactElement` から子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type T = Readonly<{ childrenOf(e: ReactElement<{ a: 1 }>): ReactNode }>;\\n\n+pass|型のメソッドとして書いた、名前空間付きの `React.ReactElement` から子要素を取り出すヘルパー|src/components/y/index.tsx|import type * as React from \"react\";\\nexport type T = Readonly<{ childrenOf(e: React.ReactElement): React.ReactNode }>;\\n\n pass|`ReactNode` を引数の最上位に取る関数型(子要素を 1 つずつ加工するコールバック)|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type MapChild = (child: ReactNode, index: number) => ReactNode;\\n\n pass|呼び出しに包んで大文字の定数に入れた、子要素を受け渡すヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\ndeclare function freeze<T>(value: T): T;\\nexport const ChildPassThrough = freeze((child: ReactNode): ReactNode => child);\\n\n pass|大文字の定数の配列に入れた、子要素を受け渡すヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const ChildFilters = [(child: ReactNode): ReactNode => child] as const;\\n",
+          "patchLines": 18,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "e2207920f7ca7bfa7b7b0c406186f4c438b10819",
+      "merge": true,
+      "author": "Claude",
+      "date": "2026-12-11T07:21:03Z",
+      "subject": "🔀 [Merge]: #1549 main を取り込み、Biome プラグインの登録・判定表・README の衝突を解消する",
+      "body": "- main の inline-non-empty-tuple と、このブランチの react-node-return を\n  biome.json の plugins・biome-plugin-cases.sh のケース・\n  .claude/hooks/README.md の一覧の 3 か所とも両方残す\n\n背景:\nPR #1590 を出した後、main に別の GritQL プラグイン\n（inline-non-empty-tuple）が入り、同じ 3 か所で衝突した。\n\n採用理由:\nどちらも独立した検査で、片方を消す理由はない。並びは main の項目を先に\n置き、その後ろにこのブランチの項目を足した。判定表は両側のケース行の\n和集合 115 行と一致し、重複 0（全件 ok）。src への plugin の報告は 0 件。\n\n影響とトレードオフ:\nsrc の振る舞いは変えない。main 由来の新しい lint（if 文の判定など）を\n含めて typecheck・oxlint・biome check が通る。\n\n参考:\n- PR #1590 のマージ競合（Devin のレビューで指摘）\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": []
+    },
+    {
+      "sha": "63ee2bc4df5fe874fed9144cb480543cff094457",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T07:42:14Z",
+      "subject": "🐛 [Bug Fix]: #1549 react-node-return の誤検知 4 形を外し、走査を候補から始めて速くする",
+      "body": "- 戻り値の注釈を探す範囲を、引数リスト（JsParameters）と戻り値の中の\n  オブジェクト型（TsObjectType）で止める。引数や戻り値のオブジェクト型に\n  書いたメソッドの戻り値を、外側の関数・型のメソッドの違反にしない\n- 関数型の探索を、戻り値の中の別の関数型で止める。内側の関数型は自分の\n  引数で子要素ヘルパーかを判定する\n- 大文字の変数からの探索の境界に配列式（JsArrayExpression）を足す\n- 最上位を TsReturnTypeAnnotation / TsFunctionType の節の種類から始め、\n  描画かどうか・ヘルパーかどうかの重い判定は見つかった候補にだけ掛ける\n- 判定表に pass 行を 7 本足す（既存行は不変）\n\n背景:\nPR #1590 のレビューで誤検知 3 件（Codex 4884431034、Devin 4884442498・\n4884442505）と性能（Devin 4884442492: src 1,216 ファイルの lint が\n約 0.5 秒→約 7 秒）の指摘を受けた。修正中に、戻り値のオブジェクト型の中の\n子要素ヘルパーのメソッドも同じ形で誤検知することが分かった。\n\n採用理由:\nIssue のゴールは子要素を抽出・走査するヘルパーを誤検知しないこと。\nいずれも探索の止め先が足りないことが原因で、止め先を足して pass 行で\n固定した（各行は対応する止め先を外すとその行だけが NG）。性能は、\n関数を起点に描画判定してから本体を探す形をやめ、戻り値の注釈の節から\n始めて祖先を within で探す形にした。実測（3 回ずつ）でプラグイン無し\n0.99 秒、修正前 11.47 秒、修正後 1.21〜1.25 秒。\n\n代替案:\n- 判定の条件の順序だけを入れ替える: 4.1 秒（Devin の実測では 6.6 秒）で\n  探索範囲自体を狭める必要があった\n- 最初の節を pattern の呼び出し（react_node_return_annotation()）にする:\n  3.45 秒。節の種類で始めると 0.93 秒（いずれも実測）\n\n影響とトレードオフ:\n既存の判定表の行の結果は不変（122 件 ok）。src への報告は 0 件。\nvitest 6158 件通過。\n\n参考:\n- PR #1590 のレビューコメント\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RaaZCgFYcTEDbJ2JT",
+      "files": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 0,
+          "patch": "@@ -128,9 +128,16 @@ pass|関数型で注釈した変数に入れた、子要素を取り出すヘル\n pass|型のメソッドとして書いた、子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type Traversal = Readonly<{ childrenOf(e: ReactElement): ReactNode }>;\\n\n pass|型のメソッドとして書いた、型引数付きの `ReactElement` から子要素を取り出すヘルパー|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type T = Readonly<{ childrenOf(e: ReactElement<{ a: 1 }>): ReactNode }>;\\n\n pass|型のメソッドとして書いた、名前空間付きの `React.ReactElement` から子要素を取り出すヘルパー|src/components/y/index.tsx|import type * as React from \"react\";\\nexport type T = Readonly<{ childrenOf(e: React.ReactElement): React.ReactNode }>;\\n\n+pass|子要素を取り出すメソッドを持つオブジェクト型を引数に取るコンポーネント|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Y(traversal: { childrenOf(e: ReactElement): ReactNode }): ReactElement {\\n  void traversal;\\n  return <div />;\\n}\\n\n+pass|子要素を取り出すメソッドを持つオブジェクト型を引数に取る、型のメソッド|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type T = Readonly<{ render(slots: { childrenOf(e: ReactElement): ReactNode }): ReactElement }>;\\n\n+pass|子要素を取り出すメソッドを持つオブジェクト型を引数に取る呼び出しシグネチャ|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type T = { (slots: { childrenOf(e: ReactElement): ReactNode }): ReactElement };\\n\n pass|`ReactNode` を引数の最上位に取る関数型(子要素を 1 つずつ加工するコールバック)|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport type MapChild = (child: ReactNode, index: number) => ReactNode;\\n\n+pass|子要素を取り出す関数型を返す関数型|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type GetChildrenOf = () => (element: ReactElement) => ReactNode;\\n\n+pass|子要素を取り出すメソッドを持つオブジェクト型を返す、型のメソッド|src/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport type T = Readonly<{ traversal(): { childrenOf(e: ReactElement): ReactNode } }>;\\n\n+pass|子要素を取り出すメソッドを持つオブジェクト型を返す、大文字の関数|src/features/x/components/y/index.tsx|import type { ReactElement, ReactNode } from \"react\";\\nexport function Traversal(): { childrenOf(e: ReactElement): ReactNode } {\\n  return { childrenOf: (e: ReactElement) => e };\\n}\\n\n pass|呼び出しに包んで大文字の定数に入れた、子要素を受け渡すヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\ndeclare function freeze<T>(value: T): T;\\nexport const ChildPassThrough = freeze((child: ReactNode): ReactNode => child);\\n\n pass|大文字の定数の配列に入れた、子要素を受け渡すヘルパー|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const ChildFilters = [(child: ReactNode): ReactNode => child] as const;\\n\n+pass|大文字の定数の配列に入れた、props の `ReactNode` を取り出す関数|src/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport const TitlePickers = [(props: Readonly<{ title: ReactNode }>): ReactNode => props.title];\\n\n pass|戻り値のオブジェクトのプロパティに置いた `ReactNode`(#1549 の document-error-list の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function ops(): Readonly<{ headingExtra: ReactNode }> {\\n  return { headingExtra: <span /> };\\n}\\n\n pass|JSX を包んだ `Option` を返す関数の `Option<ReactNode>`|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\ntype Option<T> = { some: T } | { none: true };\\nexport function note(): Option<ReactNode> {\\n  return { some: <p /> };\\n}\\n\n pass|JSX の配列を返す関数の `ReactNode` の配列|src/features/x/components/y/index.tsx|import type { ReactNode } from \"react\";\\nexport function rows(): readonly ReactNode[] {\\n  return [<p key=\"a\" />];\\n}\\n",
+          "patchLines": 17,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 10,
+          "patch": "@@ -84,7 +84,7 @@ pattern capitalized_component() {\n       $component <: r\"(?s)function\\s+[A-Z].*\",\n       $component <: within JsVariableDeclarator() as $component_declarator where {\n         $component_declarator <: r\"(?s)[A-Z].*\",\n-        $component_declarator <: contains $component until or { JsObjectExpression(), nested_function(outer=$component) }\n+        $component_declarator <: contains $component until or { JsObjectExpression(), JsArrayExpression(), nested_function(outer=$component) }\n       }\n     }\n   }\n@@ -112,20 +112,28 @@ pattern checked_signature() {\n   signature_type() as $signature where { not $signature <: wide_child_element_helper() }\n }\n \n+// 各枝の根元は節の種類で書き、描画かどうか・子要素ヘルパーかどうかの判定は `ReactNode` を書いた戻り値の候補にだけ掛ける。\n+// 根元をパターン呼び出しにすると全ノードで評価され、関数から本体を探索する順にすると全関数に探索が掛かり、src の lint が数秒遅くなる。\n or {\n-  rendering_function() as $fn where {\n-    $fn <: contains react_node_return_annotation() as $hit until nested_function(outer=$fn)\n-  },\n-  checked_signature() as $signature where {\n-    or {\n-      $signature <: or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $hit where {\n-        $hit <: contains react_node_return_annotation()\n+  TsReturnTypeAnnotation() as $hit where {\n+    $hit <: react_node_return_annotation(),\n+    $hit <: within or {\n+      function_like() as $fn where {\n+        // 引数の型の中・戻り値のオブジェクト型の中に書いたメソッドの戻り値は、その関数の戻り値ではない。\n+        $fn <: contains $hit until or { nested_function(outer=$fn), JsParameters(), TsObjectType() },\n+        $fn <: rendering_function()\n       },\n-      $signature <: TsFunctionType() as $hit where {\n-        $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters() }\n+      or { TsMethodSignatureTypeMember(), TsCallSignatureTypeMember() } as $signature where {\n+        $signature <: contains $hit until or { JsParameters(), TsObjectType() },\n+        $signature <: checked_signature()\n       }\n     }\n   },\n+  TsFunctionType() as $hit where {\n+    // 戻り値の中の関数型は、その関数型自身の引数で子要素ヘルパーかどうかを見るので、外側からは降りない。\n+    $hit <: contains react_node_type() until or { type_container(), JsParameters(), TsTypeParameters(), TsFunctionType() as $inner where { not $inner <: $hit } },\n+    $hit <: checked_signature()\n+  },\n   JsVariableDeclarator() as $typed_declarator where {\n     $typed_declarator <: contains TsTypeAnnotation() as $hit until JsInitializerClause(),\n     $hit <: r\"(?s):\\s*(?:React\\s*\\.\\s*)?(?:FC|FunctionComponent|ComponentType)(?:<.*>)?\",",
+          "patchLines": 47,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".gitignore",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "biome.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/utils/ObjectEx.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/react-node-return.grit",
+      "to": "rules/coding.md",
+      "status": "added"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "vite.config.ts",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/editor-top-bar.edge.test.tsx",
+      "to": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/editor-top-bar.last-valid-render.test.tsx",
+      "to": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/editor-top-bar.normal.test.tsx",
+      "to": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/domains/session/document-access-failure/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/domains/session/document-error/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/domains/session/document-save-state/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/domains/session/opened-document/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/domains/unit/elapsed/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/features/editor/components/editor-top-bar/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/components/editor-top-bar/__tests__/setup.tsx",
+      "to": "src/features/editor/features/canvas/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-open-failure/index.stories.tsx",
+      "to": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "to": "src/domains/session/document-access-failure/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "to": "src/domains/session/document-error/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "to": "src/features/editor/features/document-start/domains/document-session/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.edge.test.tsx",
+      "to": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+      "to": "src/domains/session/document-access-failure/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+      "to": "src/domains/session/document-error/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+      "to": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.failure.test.tsx",
+      "to": "src/features/editor/features/document-start/domains/document-session/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/document-start.normal.test.tsx",
+      "to": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/domains/session/document-error/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/domains/unit/file-path/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "status": "added"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/features/editor/features/document-start/domains/document-session/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/features/editor/features/document-start/hooks/use-document-session/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/libs/operating-system/fake/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/libs/operating-system/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/__tests__/setup.tsx",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.stories.tsx",
+      "to": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/components/action-card/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/components/shown-shortcut/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/domains/unit/file-path/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/features/editor/features/document-start/domains/document-session/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/features/editor/features/document-start/hooks/use-document-session/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/libs/operating-system/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/index.ts",
+      "to": "src/features/editor/features/document-start/components/document-open-failure/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/document-start/index.ts",
+      "to": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/components/left-pane-rail/__tests__/left-pane-rail.normal.test.tsx",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/components/left-pane-rail/index.stories.tsx",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/components/left-pane/__tests__/left-pane.normal.test.tsx",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/components/left-pane/__tests__/left-pane.type.test.ts",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/components/left-pane/index.stories.tsx",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/components/left-pane/index.tsx",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/sidebar/index.ts",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    }
+  ]
+}
