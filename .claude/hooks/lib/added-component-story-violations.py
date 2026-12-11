@@ -50,11 +50,12 @@ git のエラーがあればその 1 行目を添えて出し、後者は失敗�
 違反があれば標準出力へ報告して終了コード 1、無ければ件数だけ出して 0。
 """
 
+import os
 import re
 import subprocess
 import sys
 
-from ts_sources import COMPONENTS_DIR, DEFAULT_ROOT, folder_of, is_story, report_violations
+from ts_sources import COMPONENTS_DIR, DEFAULT_ROOT, is_story, report_violations
 
 # 引数を省いたときに比べる base。
 DEFAULT_BASE = "origin/main"
@@ -101,11 +102,14 @@ def first_failure(completed: list[subprocess.CompletedProcess[str]]) -> subproce
     return next((process for process in completed if process.returncode), None)
 
 
-def git_error_lines(failed: subprocess.CompletedProcess[str]) -> list[str]:
+def first_git_error_line(failed: subprocess.CompletedProcess[str]) -> list[str]:
     """git のエラーの 1 行目を取り出す。
 
+    並びで返すのは、標準エラーが空のとき 1 行目が無いことを空の並びで表すため（呼び元は
+    そのまま展開するか、`or` で代わりの理由を置く）。
+
     @param failed 失敗した git
-    @returns 標準エラーの最初の空でない行だけの並び。標準エラーが空なら空の並び
+    @returns 標準エラーの最初の空でない行だけを入れた、長さ 1 の並び。標準エラーが空なら空の並び
     """
     return failed.stderr.strip().splitlines()[:1]
 
@@ -116,7 +120,7 @@ def git_failure_message(failed: subprocess.CompletedProcess[str]) -> str:
     @param failed 失敗した git
     @returns 失敗したコマンドと git のエラーの 1 行目に、使い方（この docstring）を添えたもの
     """
-    reason = (git_error_lines(failed) or [f"終了コード {failed.returncode}"])[0]
+    reason = (first_git_error_line(failed) or [f"終了コード {failed.returncode}"])[0]
     return f"`{' '.join(failed.args)}` が失敗したため検査できません（{reason}）。\n\n{__doc__}"
 
 
@@ -127,7 +131,7 @@ def no_merge_base_message(base: str, failed: subprocess.CompletedProcess[str]) -
     @param failed 失敗した `git merge-base`
     @returns 理由と直し方に、git のエラーがあればその 1 行目を次の行に添えたもの
     """
-    lines = [NO_MERGE_BASE_GUIDANCE.format(base=base), *(f"git のエラー: {line}" for line in git_error_lines(failed))]
+    lines = [NO_MERGE_BASE_GUIDANCE.format(base=base), *(f"git のエラー: {line}" for line in first_git_error_line(failed))]
     return "\n".join(lines)
 
 
@@ -244,10 +248,10 @@ def scan(base: str) -> int:
         print(git_failure_message(failed))
         return 2
     tree = frozenset(path for path in tree_listed.stdout.split("\0") if path)
-    story_dirs = {folder_of(path) for path in tree if is_story(path)}
+    story_dirs = {os.path.dirname(path) for path in tree if is_story(path)}
     pairs = changed_paths(listed.stdout.split("\0"))
     components = [path for source, path in pairs if is_added_component(source, path)]
-    sources = {path: run_git(["show", f"HEAD:{path}"]) for path in components if folder_of(path) not in story_dirs}
+    sources = {path: run_git(["show", f"HEAD:{path}"]) for path in components if os.path.dirname(path) not in story_dirs}
     failed = first_failure(list(sources.values()))
     if failed:
         print(git_failure_message(failed))

@@ -183,7 +183,7 @@ jobs:
       - name: テストヘルパーの重複
         run: python3 .claude/hooks/lib/duplicate-test-helpers.py --all src
 
-      # PR で components に足した部品（index.tsx のモジュール）のストーリーの有無（#1583）。足したかは
+      # PR で components に足したコンポーネント（index.tsx のモジュール）のストーリーの有無（#1583）。足したかは
       # base との差分で決めるので、PR の base を渡す。
       - name: 追加されたコンポーネントのストーリー
         run: python3 .claude/hooks/lib/added-component-story-violations.py "${{ github.event.pull_request.base.sha }}"

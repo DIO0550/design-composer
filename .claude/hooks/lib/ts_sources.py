@@ -7,8 +7,8 @@
 (`.github/scripts/build-pr-change-map.py`)も同じものを使う。`named-path-violations.py` は
 走査の範囲が `src/` に収まらないので、報告の形（`report_violations`）と `src/` の綴り
 （`DEFAULT_ROOT`）だけを読む。`added-component-story-violations.py` は作業ツリーではなく git の
-木を見るので、報告の形・綴り（`DEFAULT_ROOT` / `COMPONENTS_DIR`）・パスの読み方（`is_story` /
-`folder_of`）だけを、`missing-doc-comments.py` はストーリーかの判定（`is_story`）だけを読む。
+木を見るので、報告の形・綴り（`DEFAULT_ROOT` / `COMPONENTS_DIR`）・ストーリーかの判定（`is_story`）
+だけを、`missing-doc-comments.py` はストーリーかの判定（`is_story`）だけを読む。
 
 **ファイル名だけアンダースコア。** `lib/` の綴りはケバブケースだが、ハイフンを含む名前は
 Python のモジュールとして import できない。直接実行されるスクリプトの隣に置いてあるので、
@@ -32,15 +32,15 @@ FEATURES_ROOT = f"{DEFAULT_ROOT}/features"
 # ドメイン層の位置。この直下はカテゴリのフォルダで、モジュールはその下に置く。
 DOMAINS_ROOT = f"{DEFAULT_ROOT}/domains"
 
-# `.storybook/main.ts` の glob（`../src/**/*.stories.@(ts|tsx)`）が拾う綴り。`is_story` を通して、
-# story の title・doc コメント・足したコンポーネントのストーリーの 3 つの検査が読む。
+# `.storybook/main.ts` の glob（`../src/**/*.stories.@(ts|tsx)`）が拾う綴り。読む検査は `is_story` を通して
+# 読み、その一覧はモジュールの docstring にある。
 #
 # `main.ts` を Python から読んで導出はしない。TS の設定を解釈する処理そのものが、
 # どの検査も当たっていない推測になるため。代わりに `main.ts` 側へこのファイルを指す
 # コメントを置いて、glob を増やすときにここも増やす形にしてある。
 STORY_MARKER = ".stories."
 
-# 部品を入れるフォルダの名前。`src/components/` と `features/<x>/components/` の両方に現れる。
+# コンポーネントを入れるフォルダの名前。`src/components/` と `features/<x>/components/` の両方に現れる。
 COMPONENTS_DIR = "components"
 
 # コメント行の始まり。doc に綴りを書く箇所があるので、実コードと数えない。
@@ -128,15 +128,6 @@ def is_story(path: str) -> bool:
     @returns 名前がストーリーの綴り（`STORY_MARKER`）を含めば True
     """
     return STORY_MARKER in path.rsplit("/", 1)[-1]
-
-
-def folder_of(path: str) -> str:
-    """ファイルを置いたフォルダのパスを返す。
-
-    @param path `/` 区切りのファイルのパス
-    @returns 最後のセグメントを除いたパス
-    """
-    return path.rsplit("/", 1)[0]
 
 
 def report(kind: str, lines: list[str]) -> None:
