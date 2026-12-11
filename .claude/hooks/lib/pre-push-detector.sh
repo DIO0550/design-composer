@@ -5,7 +5,7 @@
 #
 # 使う側:
 #   - deny_on_violations: .claude/hooks/pre-push-import-rules.sh /
-#     pre-push-story-titles.sh / pre-push-named-paths.sh
+#     pre-push-story-titles.sh / pre-push-named-paths.sh / pre-push-added-component-stories.sh
 #   - deny_on_all_src_failure: .claude/hooks/pre-push-doc-comments.sh /
 #     pre-push-test-helper-duplication.sh
 #
@@ -69,7 +69,8 @@ print_push_unchecked_deny() {
 #
 # $1 検出器のパス（引数なしで走らせたとき、違反があれば `[種別]` で始まる行を出して
 #    exit 1、無ければ exit 0 で終わるもの。走査ルートは検出器が自分で決める: src/ の
-#    TypeScript を見るものは `src`、説明の中の綴りを見るものはリポジトリルート）
+#    TypeScript を見るものは `src`、説明の中の綴りを見るものはリポジトリルート。git の差分を
+#    見るものは `origin/main` と比べ、共通の祖先が無ければ exit 2）
 # $2 検査の名前（deny のメッセージに入る）
 # $3 直し方の一文（deny のメッセージの末尾に付ける）
 deny_on_violations() {

@@ -33,7 +33,8 @@ source "$lib_dir/cases-fixtures.sh"
 copy_hooks() {
   copy_repo_files "$work" .claude/hooks/block-lint-suppress.sh .claude/hooks/check-doc-comments.sh \
     .claude/hooks/check-test-helper-duplication.sh .claude/hooks/lib/edit-detector.sh \
-    .github/scripts/lib/detector-precondition.sh .github/scripts/lib/detector-report.sh
+    .github/scripts/lib/detector-precondition.sh .github/scripts/lib/detector-report.sh \
+    .claude/hooks/lib/ts_sources.py
 }
 
 # 違反のある入力と無い入力に使うファイルを置く。
