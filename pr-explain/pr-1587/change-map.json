@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "pr": 1587,
+  "headBranch": "claude/affectionate-hypatia-h1jo3l",
+  "baseBranch": "main",
+  "mergeBase": "42040c02b02e35405adb2fb40d39a812f87668fc",
+  "head": "1e2f24e14bd32924a9b47742ede0fa91656c71cf",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "1e2f24e14bd32924a9b47742ede0fa91656c71cf",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-11T00:02:04Z",
+      "subject": "📝 [Doc]: #1586 縮める節 3 で呼ばれたか分からない退役候補を次へ進める",
+      "body": "`以降` は最後に指摘を残してからの記録の本数で、呼ばれた本数ではない。\nsecurity-reviewer の以降 12 本のうち呼ばれたと確かめられたのは pr-1562 の 1 本だけで、\n退役も呼ぶ条件の書き換えも根拠がないまま候補の先頭に残り続けるため、\n確かめられた本数が 10 本未満なら経緯を書いて次の候補へ進むことにした。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QdnWTzRBHKpNxKYZ1",
+      "files": [
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -72,7 +72,7 @@ git worktree add /tmp/replay \"${merge}^2\"            # その PR のマージ前\n | 1 | 常時ロードが上限を超えている | 実例・固有名・件数・PR 番号を判例へ移す。なければフックで強制済みの節を参照 1 行にする |\n | 1 | 採用した縮減で常時ロードが上限を下回った | [採否と行数上限を反映する](hillclimb.md#5-採否を記録し採用した分だけ上限を下げる) |\n | 2 | 以降 10 本以上で再発 0 の分類 | その分類の `rules/` の節から実例・経緯を判例へ落とす（規範の 1 文は残す）。節が規範と判例への参照だけなら落とすものがないので、PR に節の写しを貼って次の候補へ進む |\n-| 3 | 最後に指摘を残した記録から 10 本以上経ったレビューエージェント／発火 0 のスキル（Skill ツールを通らない起動は数えられない → `.claude/hooks/README.md`「カバー範囲と残る穴」） | 退役するか、呼ぶ条件・description のトリガー文言を直す（どちらかを理由付きで選ぶ） |\n+| 3 | 最後に指摘を残した記録から 10 本以上経ったレビューエージェント／発火 0 のスキル（Skill ツールを通らない起動は数えられない → `.claude/hooks/README.md`「カバー範囲と残る穴」） | 退役するか、呼ぶ条件・description のトリガー文言を直す（どちらかを理由付きで選ぶ）。以降は呼ばれた本数ではないので、以降の記録で呼ばれたと確かめられたのが 10 本未満なら、PR に経緯を書いて次の候補へ進む |\n \n ## 6. PR にする\n ",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": ".claude/skills/harness-growth/SKILL.md",
+      "status": "kept"
+    }
+  ]
+}
