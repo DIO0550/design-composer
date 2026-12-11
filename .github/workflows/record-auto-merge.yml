@@ -3,7 +3,8 @@
 #
 # **`pull_request_target` ではなく `pull_request` で走らせる。** public リポジトリでは GitHub が既定のポリシーで
 # `pull_request_target` を止め、run が startup_failure になる(#1585)。
-# Actions ポリシーで `pull_request_target` を許可する案は、書き込み権限のトークンで走るイベントを public リポジトリで開けたままにするので採らない。
+# Actions ポリシーで `pull_request_target` を許可する案は、
+# 書き込み権限のトークンで走るイベントを public リポジトリで開けたままにするので採らない。
 # `pull_request` は PR のマージコミットのワークフローとスクリプトで走るので、push できる人は判定を書き換えられる。
 # push できる人はもともと要件を満たせば自分でマージできるので、auto-merge を付けられても権限は広がらない。
 # PR の中で走るのはその PR の形に当たる枝だけなので、すべての枝は frontend.yml の `rules-check` が走らせる判定表で確かめる。
