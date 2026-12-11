@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 #
 # フックの判定表(`*-cases.sh`)が共有する、ケースの前提の置き方。落ちる検出器・起動できないコマンド・
-# 本体が同じテストヘルパーを渡されたパスへ置くものと、サブエージェントの中の呼び出しの入力と Bash の
-# 呼び出しの入力を組むものと、フックを一時ディレクトリへ写すものと、Bash の呼び出しの判定表をフックへ流すもの。
+# 本体が同じテストヘルパーを渡されたパスへ置くものと、呼ばれるたびに決めた応答を返す `gh` を置くものと、
+# サブエージェントの中の呼び出しの入力と Bash の呼び出しの入力を組むものと、フックを一時ディレクトリへ
+# 写すものと、Bash の呼び出しの判定表をフックへ流すもの。
 #
 # 使う側: lib/pre-push-detector-cases.sh / lib/edit-detector-cases.sh / lib/import-rule-cases.sh /
 # lib/verification-agent-cases.sh / lib/parent-session-edit-cases.sh / lib/issue-flow-kind-cases.sh /
-# lib/git-add-all-cases.sh / lib/commit-md-heading-cases.sh
+# lib/git-add-all-cases.sh / lib/commit-md-heading-cases.sh / lib/issue-comment-format-cases.sh /
+# .github/scripts/check-pr-closing-issue-cases.sh / .github/scripts/select-pr-pages-treatment-cases.sh
 #
-# 終了コードと出力の組を実物の検出器から決まった形で作れないので、判定表は検出器をスタブで作る
-# (ここに置くのは判定表どうしが共有する落ちる側。報告の行を出すスタブは報告の綴りが違うので各判定表が持つ)。
+# 終了コードと出力の組を実物の検出器や GitHub の API から決まった形で作れないので、判定表はそれらを
+# スタブで作る(ここに置くのは 2 本以上の判定表が同じ形で使うスタブ。報告の行を出すスタブは報告の綴りが
+# 違うので各判定表が持つ)。
 #
 # 起動できない python3 は、起動すると 127 で落ちる。`command -v python3` で疎通を見る実装は
 # これを見つけてしまい、検出器を走らせて「落ちた」と読む(起動して見る `python3_usable` は
@@ -50,6 +53,34 @@ broken_command_path_prefix() {
   printf '#!/usr/bin/env bash\nexit 127\n' >"$3/broken-bin/$1"
   chmod +x "$3/broken-bin/$1"
   printf '%s:' "$3/broken-bin"
+}
+
+# 呼ばれるたびに `STUB_REPLIES` の語を 1 つずつ応答にする `gh` のスタブを `<置き場>/bin/gh` に置く。
+# n 回目の呼び出しは n 語目を使い、語が尽きたら $2 を使う。語が `fail` なら `gh: HTTP 502` を出して
+# exit 1、それ以外は `$STUB_DIR/<語>.json` を出す。呼ばれた回数は `$STUB_COUNT_FILE` に書く。
+# 引数(クエリ)は読まない。
+#
+# $1 置き場のディレクトリ(PATH の先頭に `<置き場>/bin` を足して使う)
+# $2 語が尽きたときの語
+place_gh_reply_stub() {
+  local dir="$1" exhausted="$2"
+  mkdir -p "$dir/bin"
+  {
+    printf '#!/usr/bin/env bash\n'
+    printf 'exhausted_reply=%q\n' "$exhausted"
+    cat <<'STUB'
+calls=$(( $(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
+echo "$calls" >"$STUB_COUNT_FILE"
+read -ra replies <<<"$STUB_REPLIES"
+reply="${replies[$((calls - 1))]:-$exhausted_reply}"
+if [ "$reply" = fail ]; then
+  echo "gh: HTTP 502" >&2
+  exit 1
+fi
+cat "$STUB_DIR/$reply.json"
+STUB
+  } >"$dir/bin/gh"
+  chmod +x "$dir/bin/gh"
 }
 
 # リポジトリのファイルを、リポジトリと同じ相対位置で写し先へ写す(判定表がフックを一時ディレクトリで走らせるため)。

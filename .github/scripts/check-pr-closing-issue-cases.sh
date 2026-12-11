@@ -23,6 +23,8 @@ set -uo pipefail
 script="$(dirname "$0")/check-pr-closing-issue.sh"
 failed=0
 
+source "$(dirname "$0")/../../.claude/hooks/lib/cases-fixtures.sh"
+
 # 問い合わせ結果を組み立てる。閉じる Issue・変更ファイルの総数・返ってきた 1 件目を差し替える
 result_json() {
   jq -n --argjson closing "$1" --argjson total "$2" --argjson files "$3" '{
@@ -72,8 +74,8 @@ run_case 1 "$no_issue"  1 "$record_trailing_newline" 'パスの末尾に改行�
 # --- 問い合わせの再試行と問い合わせ直し ---
 #
 # `gh` を差し替えて、GitHub の API が 5xx を返したとき・閉じる Issue がまだ反映されて
-# いないときの振る舞いを固定する。スタブは呼び出しごとに `STUB_REPLIES` の語を 1 つずつ
-# 返す(`fail` = 5xx / `empty` = 閉じる Issue が空 / `linked` = 閉じる Issue あり)。
+# いないときの振る舞いを固定する。スタブ(`cases-fixtures.sh` の `place_gh_reply_stub`)は呼び出しごとに
+# `STUB_REPLIES` の語を 1 つずつ返す(`fail` = 5xx / `empty` = 閉じる Issue が空 / `linked` = 閉じる Issue あり)。
 # 語が尽きたら `linked`。待ち時間は `PR_CLOSING_ISSUE_LINK_WAIT=0` と `PR_CLOSING_ISSUE_RETRY_WAIT=0` で消す。
 # いちばん守りたいのは「3 回とも駄目なら赤」。ここが黙って通るようになると、
 # 問い合わせに失敗しただけの PR・閉じ忘れた PR が緑になる。
@@ -91,20 +93,7 @@ run_fetch_case() {
   local dir output status=0 actual calls
 
   dir="$(mktemp -d)"
-  mkdir -p "$dir/bin"
-  cat >"$dir/bin/gh" <<'STUB'
-#!/usr/bin/env bash
-calls=$(( $(cat "$STUB_COUNT_FILE" 2>/dev/null || echo 0) + 1 ))
-echo "$calls" >"$STUB_COUNT_FILE"
-read -ra replies <<<"$STUB_REPLIES"
-reply="${replies[$((calls - 1))]:-linked}"
-if [ "$reply" = fail ]; then
-  echo "gh: HTTP 502" >&2
-  exit 1
-fi
-cat "$STUB_DIR/$reply.json"
-STUB
-  chmod +x "$dir/bin/gh"
+  place_gh_reply_stub "$dir" linked
   result_json "$no_issue" "${STUB_FILES_TOTAL:-9}" "${STUB_FILES:-$not_record}" >"$dir/empty.json"
   result_json "$one_issue" "${STUB_FILES_TOTAL:-9}" "${STUB_FILES:-$not_record}" >"$dir/linked.json"
 

@@ -17,7 +17,8 @@
 #
 # GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る
 # ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした
-# イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。
+# イベントはワークフローを起こさない)。
+# 記録 PR のプレビューと VRT レポートは closed に頼らず、置かない・置いたものを消す側で扱う(`select-pr-pages-treatment.sh`)。
 #
 # ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ。ただし同所が待ちに挙げる
 # 「PR を作った直後の問い合わせ直し」は、このジョブには無い)。
