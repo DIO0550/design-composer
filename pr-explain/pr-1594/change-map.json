@@ -3,8 +3,8 @@
   "pr": 1594,
   "headBranch": "claude/vibrant-planck-3hctqe",
   "baseBranch": "main",
-  "mergeBase": "a826ae54256fa5c2045e43fdb05418e5a0312011",
-  "head": "7a3ad5742578784f59a0a6cb69cb539376ef56a7",
+  "mergeBase": "1312406146242fb9166d0487f01aa7bf05892413",
+  "head": "b9460d57ddea896b25ddafabf32d7928cc31c1d1",
   "groups": [
     {
       "label": "ハーネス",
@@ -314,6 +314,10 @@
         },
         {
           "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
           "changed": false
         },
         {
@@ -881,6 +885,15 @@
           ]
         }
       ]
+    },
+    {
+      "sha": "b9460d57ddea896b25ddafabf32d7928cc31c1d1",
+      "merge": true,
+      "author": "Claude",
+      "date": "2026-12-12T00:00:43Z",
+      "subject": "🔀 [Merge]: #1583 main を取り込み、README の検査の本数の衝突を解消する",
+      "body": "- harness/githooks/README.md・.claude/hooks/README.md の本数を、マージ後の実物で数え直す\n  （pre-push の検査 51 本・判定表 38 本・cases-report を source する判定表 32 本・cases-fixtures 11 本）\n\n背景:\nmain が判定表（Storybook プレビューと VRT レポートの置き方）を足し、この PR も検出器と\n判定表を足したため、同じ本数の記述が両側で別の値になった。\n\n採用理由:\nどちらかの側の数を選ばず、マージ後の pre-push と判定表を数えた値を書いた。両側が同じ値に\n揃えていて自動マージで素通りした 3 か所（計 31 本・計 37 本）も実物に合わせた。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QGPeGHqQbm7DRTXkK",
+      "files": []
     }
   ],
   "dependencies": [
@@ -1301,6 +1314,11 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/select-reviewers-cases.sh",
       "status": "kept"
     },
@@ -1562,6 +1580,11 @@
     {
       "from": "harness/githooks/pre-push",
       "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
       "status": "kept"
     },
     {
