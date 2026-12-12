@@ -20,6 +20,8 @@
 # | `deny` | プラグインの診断として報告してほしい |
 # | `pass` | 報告してはいけない（誤検知したら信用を失う側） |
 # | `miss` | **意図した取りこぼし。** プラグインが見ない書き方 |
+#
+# 表の後で、プラグインごとの `src` 全体の lint 時間も基準と比べる（末尾の `lint_millis` の節）。
 set -uo pipefail
 
 scripts_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -178,5 +180,45 @@ miss|注釈 `FC` または `Array<number>` に関数を代入した定義(意図
 miss|`ReactNode` を別名で import した注釈(意図した取りこぼし)|src/features/x/components/y/index.tsx|import type { ReactNode as N } from "react";\nexport function Y(): N {\n  return "text";\n}\n
 CASES
 report_cases_ran CASES "$cases_before"
+
+# プラグインを 1 本だけ登録して `src` 全体を lint した時間が、何にも当たらない基準プラグインの何倍かを見る。
+#
+# **時間を見るのは、走査の組み方の誤りも「黙って」現れるから。** 判定表の deny / pass はそろったまま、
+# 全関数に子孫探索を掛けた `react-node-return.grit` が `src` 全体の lint を 1 秒台から 16 秒台へ延ばした
+# （#1549 の PR に bot が性能の指摘を残した形）。
+# 秒数ではなく基準との比で決めるのは、Biome が GritQL を読み込む固定費（1 本で約 1.2 秒）が機械ごとに
+# 違うため。誤った形は基準の 13 倍、直した形は 1.1 倍以内だったので、上限は 3 倍に置く。
+# 揺れを拾わないよう、各計測は 2 回走らせた短いほうを使う。
+cost_limit=3
+cost_reference="$work/biome-plugins/cost-reference.grit"
+printf '%s\n' 'language js' '' '`__biome_plugin_cost_reference__` as $hit where {' \
+  '  register_diagnostic(span=$hit, message="基準")' '}' >"$cost_reference"
+rm -rf "${work:?}/src"
+(cd "$repo_root" && git ls-files -z src | xargs -0 cp --parents -t "$work")
+
+# 指定したプラグイン 1 本だけを登録して `src` 全体を lint し、2 回のうち短いほうのミリ秒を出す。
+#
+# $1 プラグインのパス（`biome.json` の `plugins` の綴り）
+lint_millis() {
+  local plugin="$1" run start elapsed best=999999999
+  jq --arg plugin "$plugin" '.plugins = [$plugin]' "$repo_root/biome.json" >"$work/biome.json"
+  for run in 1 2; do
+    start="$(date +%s%N)"
+    (cd "$work" && "$biome_bin" lint --max-diagnostics=none src >/dev/null 2>&1)
+    elapsed=$((($(date +%s%N) - start) / 1000000))
+    if [ "$elapsed" -lt "$best" ]; then best="$elapsed"; fi
+  done
+  echo "$best"
+}
+
+reference_millis="$(lint_millis ./biome-plugins/cost-reference.grit)"
+cases_before=$cases_reported
+for plugin in $(jq -r '.plugins[]' "$repo_root/biome.json"); do
+  plugin_millis="$(lint_millis "$plugin")"
+  cost_verdict="deny"
+  if [ "$plugin_millis" -le $((reference_millis * cost_limit)) ]; then cost_verdict="pass"; fi
+  report pass "$cost_verdict" "$plugin 単独の src 全体の lint が基準の ${cost_limit} 倍以内（${plugin_millis} ms / 基準 ${reference_millis} ms）"
+done
+report_cases_ran plugin "$cases_before"
 
 exit "$cases_failed"
