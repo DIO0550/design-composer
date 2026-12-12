@@ -54,14 +54,16 @@ run_check "doc コメントの判定表" bash .claude/hooks/lib/missing-doc-comm
 run_check "テストヘルパーの重複の判定表" bash .claude/hooks/lib/duplicate-test-helpers-cases.sh
 run_check "Issue の作業の種類の判定表" bash .claude/hooks/lib/issue-flow-kind-cases.sh
 
-# CI (frontend.yml の lint-suppress ジョブ) と同じ判定を、push の前にも通す。
-# 引数を省くと origin/main を base に比べる。ここへ下ろした経緯は
-# .claude/skills/harness-growth/SKILL.md「3. フックにする」。
+# base との差分で判定する検査。CI (frontend.yml の lint-suppress / rules-check ジョブ) と同じ判定を、
+# push の前にも通す。どれも引数を省くと origin/main を base に比べる。check-added-* をここへ下ろした
+# 経緯は harness/records/pr-533.md。
 run_check "追加された lint 抑制" bash .github/scripts/check-added-lint-suppressions.sh
 run_check "追加されたテストヘルパーの重複" bash .github/scripts/check-added-test-helper-duplication.sh
+run_check "追加されたコンポーネントのストーリー" python3 .claude/hooks/lib/added-component-story-violations.py
 
-# 上の 2 つが読んでいる判定そのものの判定表。
+# 上の検査が読んでいる判定そのものの判定表。
 run_check "追加された分の検査の判定表" bash .github/scripts/check-added-cases.sh
+run_check "追加されたコンポーネントのストーリーの判定表" bash .claude/hooks/lib/added-component-story-cases.sh
 
 # PR の解説ページ(.claude/skills/pr-explain/)が使う地図・置き場・解説の検査・枠の検査の判定表。
 run_check "変更の地図の判定表" bash .github/scripts/build-pr-change-map-cases.sh

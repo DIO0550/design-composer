@@ -41,25 +41,16 @@ feature のフォルダへ直に置かれていると、葉の位置に層・fea
 違反があれば標準出力へ報告して終了コード 1、無ければ件数だけ出して 0。
 """
 
+import os
 import re
 import sys
 from pathlib import Path
 
-from ts_sources import feature_of, report_violations, run, source_files
-
-# `.storybook/main.ts` の glob（`../src/**/*.stories.@(ts|tsx)`）が拾う綴り。
-#
-# `main.ts` を Python から読んで導出はしない。TS の設定を解釈する処理そのものが、
-# どの検査も当たっていない推測になるため。代わりに `main.ts` 側へこのファイルを指す
-# コメントを置いて、glob を増やすときにここも増やす形にしてある。
-STORY_MARKER = ".stories."
+from ts_sources import COMPONENTS_DIR, feature_of, is_story, report_violations, run, source_files
 
 # 既定 export のメタが持つ `title: "..."`。テンプレートリテラル・定数参照は拾わない
 # （取れないものを黙って通すと、この検査を外す抜け道になる）。
 TITLE = re.compile(r'^\s*title:\s*"([^"]+)"', re.M)
-
-# feature 内で器として挟まるフォルダ。`title` には出ない。
-CONTAINER_DIR = "components"
 
 
 def pascal_case(name: str) -> str:
@@ -92,7 +83,8 @@ def tree_segments(directory: str) -> list[str]:
         構造セグメントがそのまま位置になる
     """
     segments = structural_segments(directory)
-    rest = [part for part in directory.split("/")[len(segments) + 1 :] if part != CONTAINER_DIR]
+    # feature 内で器として挟まる `components/` は `title` に出ない。
+    rest = [part for part in directory.split("/")[len(segments) + 1 :] if part != COMPONENTS_DIR]
     return segments + [pascal_case(part) for part in rest[:-1]]
 
 
@@ -102,7 +94,7 @@ def scan(root: Path) -> int:
     @param root 走査を始めるフォルダ
     @returns 違反があれば 1、無ければ 0
     """
-    paths = [path for path in source_files(root) if STORY_MARKER in path.rsplit("/", 1)[-1]]
+    paths = [path for path in source_files(root) if is_story(path)]
     mismatched: list[str] = []
     unreadable: list[str] = []
 
@@ -114,7 +106,7 @@ def scan(root: Path) -> int:
             continue
         title = titles[0].split("/")
         # 葉（最後のセグメント）は表示名なので比べない。
-        tree = tree_segments(path.rsplit("/", 1)[0])
+        tree = tree_segments(os.path.dirname(path))
         if title[:-1] != tree:
             expected = "/".join(tree + ["<表示名>"])
             mismatched.append(f"{path}: {'/'.join(title)}（フォルダからの導出は {expected}）")

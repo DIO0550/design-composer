@@ -70,6 +70,10 @@ write_input() {
       printf '/** 値 */\nexport const Foo = {\n  /**\n   * 括弧を足す\n   * @param x 元の文字列\n   * @returns 足した文字列\n   */\n  a(x: string): string {\n    return x + "{";\n  },\n  b(x: number): number {\n    return x;\n  },\n};\n' ;;
     function-undocumented)
       printf 'export function bar(x: number): number {\n  return x;\n}\n' ;;
+    # 検査するファイルは空にして、doc の無い関数を隣のストーリーへ書く（`all` で走査させる）。ストーリーは
+    # 以降のケースでも残るが、読まれないので判定を変えない。
+    story-function-undocumented)
+      printf 'export function bar(x: number): number {\n  return x;\n}\n' >"$(dirname "$file")/sample.stories.ts" ;;
   esac >"$file"
 }
 
@@ -115,6 +119,7 @@ deny|file|function-undocumented|ファイル直下の関数に doc が無い
 deny|all|method-undocumented|--all で走査しても、コンパニオンのメソッドに doc が無いのを報告する
 deny|all|method-items-missing|--all で走査しても、メソッドの doc に @param / @returns が無いのを報告する
 pass|all|method-documented|--all で走査して、メソッドに @param / @returns の揃った doc があれば報告しない
+pass|all|story-function-undocumented|--all で走査しても、ストーリーのファイルの doc の無い関数は報告しない
 CASES
 report_cases_ran CASES "$cases_before"
 

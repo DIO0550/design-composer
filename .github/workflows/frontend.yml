@@ -136,10 +136,11 @@ jobs:
     permissions:
       contents: read
     steps:
+      # 追加されたコンポーネントのストーリーの検査が base との共通の祖先を求めるため、履歴ごと取得する
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       # 解説ページの核の判定表が node で固定スクリプトを評価する。ランナーの image の node には
       # 頼らない(image は変わりうる)。版は check ジョブと揃える。
@@ -182,6 +183,11 @@ jobs:
       - name: テストヘルパーの重複
         run: python3 .claude/hooks/lib/duplicate-test-helpers.py --all src
 
+      # PR で components に足したコンポーネント（index.tsx のモジュール）のストーリーの有無（#1583）。足したかは
+      # base との差分で決めるので、PR の base を渡す。
+      - name: 追加されたコンポーネントのストーリー
+        run: python3 .claude/hooks/lib/added-component-story-violations.py "${{ github.event.pull_request.base.sha }}"
+
       # 常時ロードと harness-growth スキルの行数の予算（AGENTS.md「常時ロードは増やさない」）。
       # 実測と予算がずれていれば落ちる（超過なら削る、下回ったら予算を下げる）。
       - name: 行数のラチェット
@@ -206,6 +212,9 @@ jobs:
 
       - name: テストヘルパーの重複の判定表
         run: bash .claude/hooks/lib/duplicate-test-helpers-cases.sh
+
+      - name: 追加されたコンポーネントのストーリーの判定表
+        run: bash .claude/hooks/lib/added-component-story-cases.sh
 
       - name: Issue の作業の種類の判定表
         run: bash .claude/hooks/lib/issue-flow-kind-cases.sh
