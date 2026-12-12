@@ -1,0 +1,188 @@
+{
+  "version": 2,
+  "pr": 1598,
+  "headBranch": "claude/affectionate-hypatia-nsvrse",
+  "baseBranch": "main",
+  "mergeBase": "1312406146242fb9166d0487f01aa7bf05892413",
+  "head": "762dbcc654cc7f4a765b67e63a9d338482e5b239",
+  "groups": [
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/ObjectEx.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "types",
+      "files": [
+        {
+          "path": "src/types/NonEmptyArray.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".gitignore",
+          "changed": false
+        },
+        {
+          "path": "biome.json",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "a97bc8373e9f2caced4f7a55eed5154031880e98",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-12T00:06:36Z",
+      "subject": "👷 [CI]: #1597 Biome プラグインごとの src 全体の lint 時間を基準と比べる",
+      "body": "- biome-plugin-cases.sh の末尾で、各プラグインを 1 本だけ登録した src 全体の\n  lint 時間を、何にも当たらない基準プラグインの 3 倍以内に収める行を足す\n\n背景:\nharness-growth の集計で `なし` が再発 3。そのうち bot の性能の指摘\n（PR #1590）は、判定表の deny / pass がそろったまま react-node-return.grit が\nlint を 1 秒台から 16 秒台へ延ばした形で、どの検査も止めていなかった。\n\n採用理由:\n秒数ではなく基準プラグインとの比で決める。GritQL の読み込みの固定費\n（1 本約 1.2 秒）が機械で違うため。直す前の形は基準の 14.8 倍で NG、\n現行 3 本は 1.1 倍以内。既存の判定表へ足したので pre-push と CI の配線は\nそのまま使える。\n\n影響とトレードオフ:\n判定表の実行が約 10 秒延びる。揺れは各計測を 2 回走らせた短いほうで抑える。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PeokKQv7X8icphAFP",
+      "files": [
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "patch": "@@ -20,6 +20,8 @@\n # | `deny` | プラグインの診断として報告してほしい |\n # | `pass` | 報告してはいけない（誤検知したら信用を失う側） |\n # | `miss` | **意図した取りこぼし。** プラグインが見ない書き方 |\n+#\n+# 表の後で、プラグインごとの `src` 全体の lint 時間も基準と比べる（末尾の `lint_millis` の節）。\n set -uo pipefail\n \n scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n@@ -179,4 +181,44 @@ miss|`ReactNode` を別名で import した注釈(意図した取りこぼし)|s\n CASES\n report_cases_ran CASES \"$cases_before\"\n \n+# プラグインを 1 本だけ登録して `src` 全体を lint した時間が、何にも当たらない基準プラグインの何倍かを見る。\n+#\n+# **時間を見るのは、走査の組み方の誤りも「黙って」現れるから。** 判定表の deny / pass はそろったまま、\n+# 全関数に子孫探索を掛けた `react-node-return.grit` が `src` 全体の lint を 1 秒台から 16 秒台へ延ばした\n+# （#1549 の PR に bot が性能の指摘を残した形）。\n+# 秒数ではなく基準との比で決めるのは、Biome が GritQL を読み込む固定費（1 本で約 1.2 秒）が機械ごとに\n+# 違うため。誤った形は基準の 13 倍、直した形は 1.1 倍以内だったので、上限は 3 倍に置く。\n+# 揺れを拾わないよう、各計測は 2 回走らせた短いほうを使う。\n+cost_limit=3\n+cost_reference=\"$work/biome-plugins/cost-reference.grit\"\n+printf '%s\\n' 'language js' '' '`__biome_plugin_cost_reference__` as $hit where {' \\\n+  '  register_diagnostic(span=$hit, message=\"基準\")' '}' >\"$cost_reference\"\n+rm -rf \"${work:?}/src\"\n+(cd \"$repo_root\" && git ls-files -z src | xargs -0 cp --parents -t \"$work\")\n+\n+# 指定したプラグイン 1 本だけを登録して `src` 全体を lint し、2 回のうち短いほうのミリ秒を出す。\n+#\n+# $1 プラグインのパス（`biome.json` の `plugins` の綴り）\n+lint_millis() {\n+  local plugin=\"$1\" run start elapsed best=999999999\n+  jq --arg plugin \"$plugin\" '.plugins = [$plugin]' \"$repo_root/biome.json\" >\"$work/biome.json\"\n+  for run in 1 2; do\n+    start=\"$(date +%s%N)\"\n+    (cd \"$work\" && \"$biome_bin\" lint --max-diagnostics=none src >/dev/null 2>&1)\n+    elapsed=$((($(date +%s%N) - start) / 1000000))\n+    if [ \"$elapsed\" -lt \"$best\" ]; then best=\"$elapsed\"; fi\n+  done\n+  echo \"$best\"\n+}\n+\n+reference_millis=\"$(lint_millis ./biome-plugins/cost-reference.grit)\"\n+cases_before=$cases_reported\n+for plugin in $(jq -r '.plugins[]' \"$repo_root/biome.json\"); do\n+  plugin_millis=\"$(lint_millis \"$plugin\")\"\n+  cost_verdict=\"deny\"\n+  if [ \"$plugin_millis\" -le $((reference_millis * cost_limit)) ]; then cost_verdict=\"pass\"; fi\n+  report pass \"$cost_verdict\" \"$plugin 単独の src 全体の lint が基準の ${cost_limit} 倍以内（${plugin_millis} ms / 基準 ${reference_millis} ms）\"\n+done\n+report_cases_ran plugin \"$cases_before\"\n+\n exit \"$cases_failed\"",
+          "patchLines": 54,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "762dbcc654cc7f4a765b67e63a9d338482e5b239",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-12T00:06:36Z",
+      "subject": "📝 [Doc]: #1597 Biome プラグインの節に lint の時間の検査を載せる",
+      "body": "- .claude/hooks/README.md の biome-plugins の節に、判定表の末尾で\n  プラグインごとの lint 時間を基準と比べることを 1 行足す\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PeokKQv7X8icphAFP",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -206,6 +206,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n - **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n - **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ\n - **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n+- **lint の時間**: `.github/scripts/biome-plugin-cases.sh` の末尾が、`biome.json` の各プラグインを 1 本だけ登録した `src` 全体の lint 時間を、何にも当たらない基準プラグインの 3 倍以内に収める（分類 `なし`、#1549 の PR で走査の組み方が lint を 1 秒台から 16 秒台へ延ばし、bot の性能の指摘で直した形）。比の理由と上限はスクリプトのコメントが持つ\n \n ## 動作確認\n ",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".gitignore",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "biome.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "src/utils/ObjectEx.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    }
+  ]
+}
