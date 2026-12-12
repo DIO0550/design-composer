@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 
 /**
  * 左ペインが何を映しているか、レールに並ぶ順で（UI 案 docs/Design Composer.html は左端の縦
@@ -93,7 +93,7 @@ const ViewGlyphs = {
   layers: LayersGlyph,
   assets: AssetsGlyph,
   tokens: TokensGlyph,
-} as const satisfies Readonly<Record<LeftPaneView, () => ReactNode>>;
+} as const satisfies Readonly<Record<LeftPaneView, () => ReactElement>>;
 
 /**
  * 左ペインの行き先を選ぶ縦レール（UI 案 docs/Design Composer.html の 56px のレール）。

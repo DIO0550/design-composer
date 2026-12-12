@@ -27,7 +27,13 @@ function renderPlaceholder() {
  * 「何が渡ったか」を見るテストで使う（上のスタブは渡されたものを見ていない）。
  */
 function renderMessages(errors: readonly DocumentError[]) {
-  return errors.map((error) => <p key={error.message}>{error.message}</p>);
+  return (
+    <>
+      {errors.map((error) => (
+        <p key={error.message}>{error.message}</p>
+      ))}
+    </>
+  );
 }
 
 test("ファイルが無いときは、見つからないことが伝わる", () => {

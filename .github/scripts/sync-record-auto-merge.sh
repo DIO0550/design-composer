@@ -43,8 +43,8 @@ result="$(query_graphql_with_retry "${RECORD_AUTO_MERGE_RETRY_WAIT:-5}" \
       }
     }')"
 
-# **フォークから出た PR を除くのは安全上必須。** `pull_request_target` はフォークの PR にも書き込み権限の
-# トークンで走るので、除かないと外部の人が出した記録形の PR が人の目を通らずに main へ入る。
+# フォークから出た PR は除く。そのトークンは読み取り専用で(record-auto-merge.yml の冒頭)、除かないと記録形の
+# フォークの PR で有効化が拒まれ、このジョブが赤になる見込み。
 if [ "$(jq -r '.data.repository.pullRequest.isCrossRepository' <<<"$result")" = true ]; then
   echo "フォークから出た PR のため対象外"
   exit 0

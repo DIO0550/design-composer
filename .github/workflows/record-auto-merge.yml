@@ -1,28 +1,31 @@
 # 記録 PR の auto-merge を付け外しする。判定と有効化・解除は `.github/scripts/sync-record-auto-merge.sh`
 # (振る舞いはその冒頭)。
 #
-# **`pull_request` ではなく `pull_request_target` で走らせる。** `pull_request` だと PR が変えた
-# スクリプトで走るので、PR が判定を書き換えて自分を記録 PR と判定させられる。`pull_request_target` は
-# main の最新のワークフローとスクリプトで走るので、このファイルとスクリプトの変更はマージ後に効く。
-# PR の中での変更は、frontend.yml の `rules-check` が走らせる判定表で確かめる。
+# **`pull_request_target` ではなく `pull_request` で走らせる。** public リポジトリでは GitHub が既定のポリシーで
+# `pull_request_target` を止め、run が startup_failure になる(#1585)。
+# Actions ポリシーで `pull_request_target` を許可する案は、
+# 書き込み権限のトークンで走るイベントを public リポジトリで開けたままにするので採らない。
+# `pull_request` は PR のマージコミットのワークフローとスクリプトで走るので、push できる人は判定を書き換えられる。
+# push できる人はもともと要件を満たせば自分でマージできるので、auto-merge を付けられても権限は広がらない。
+# PR の中で走るのはその PR の形に当たる枝だけなので、すべての枝は frontend.yml の `rules-check` が走らせる判定表で確かめる。
 #
-# **PR の head を checkout しない・実行しない。** `pull_request_target` は書き込み権限のトークンで
-# 走るので、PR のコードを走らせると PR を出した人がトークンを使える(pwn request)。checkout は
-# `ref` を指定せず main を取り、PR からは番号だけを受け取る。
+# **フォークから出た PR では書き込めない。** `pull_request` はフォークの PR に読み取り専用の GITHUB_TOKEN しか
+# 渡さず、auto-merge は付けられない(GitHub の文書「Events that trigger workflows」の "Workflows in forked repositories")。
 #
 # auto-merge が待つのは main のルールセットの必須チェック(一覧は frontend.yml の `check` ジョブのコメント)。
 # 必須チェックが無いと有効化が拒まれてこのジョブが赤になる。このジョブ自体は必須チェックにしない。
 #
 # GITHUB_TOKEN で付けた auto-merge のマージでは、PR の closed や main への push を受けて走る
 # ワークフロー(`storybook-pr-preview.yml` の後片付け等)が起きない見込み(GITHUB_TOKEN が起こした
-# イベントはワークフローを起こさない)。プレビューが gh-pages に残る件は #1572 で扱う。
+# イベントはワークフローを起こさない)。
+# 記録 PR のプレビューと VRT レポートは closed に頼らず、置かない・置いたものを消す側で扱う(`select-pr-pages-treatment.sh`)。
 #
 # ci-trace.yml の `workflows:` には載せない(理由は pr-closing-issue.yml と同じ。ただし同所が待ちに挙げる
 # 「PR を作った直後の問い合わせ直し」は、このジョブには無い)。
 name: record-auto-merge
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
     # 絞らないと、main 以外へ向けた記録形の PR にも auto-merge を有効にする
     branches: [main]

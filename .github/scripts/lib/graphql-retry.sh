@@ -7,7 +7,7 @@
 # 失敗の種類では分けない。再試行で変わらない権限エラーも結局失敗になり、分けても結果が変わらない。
 #
 # 使う側: `.github/scripts/check-pr-closing-issue.sh` / `.github/scripts/check-duplicate-issue-pr.sh` /
-# `.github/scripts/sync-record-auto-merge.sh`
+# `.github/scripts/sync-record-auto-merge.sh` / `.github/scripts/select-pr-pages-treatment.sh`
 
 # 問い合わせ結果の JSON を標準出力へ出す。n 回目の失敗の後に n × 待ちの単位(秒)待つ。
 #
