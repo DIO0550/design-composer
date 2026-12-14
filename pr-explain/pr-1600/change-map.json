@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "pr": 1600,
+  "headBranch": "claude/affectionate-hypatia-1up613",
+  "baseBranch": "main",
+  "mergeBase": "a48a4ed7920028ea4cf7629af9008390902d7a29",
+  "head": "b70b291c7d08b52316a93dc68f615acc578488b7",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/case-law/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 22,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/pr-1593.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "b70b291c7d08b52316a93dc68f615acc578488b7",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-14T00:02:16Z",
+      "subject": "📝 [Doc]: #1599 検出器の探索が入れ子まで降りて外側を報告する形を判例に置く",
+      "body": "- over-guard の再発 3 件（pr-1590 #1 #3 #4）は、GritQL の子孫探索が\n  引数リスト・オブジェクト型・入れ子の関数型・配列式を越えて内側を拾った形\n- 「contains に until を付ける」フックは直す前の木で 1 件しか捕まえず、\n  main の正しい contains に偽陽性が出るため判例にした\n- 前回の介入が観点の層なので、観点への追記は採らない\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2SDZ3fFvgLnWibR6rz",
+      "files": [
+        {
+          "path": "harness/case-law/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 22,
+          "deletions": 0,
+          "patch": "@@ -412,6 +412,28 @@ export const Money = {\n \n (`.claude/agents/over-guard-reviewer.md` から、規範の 1 文を残して移した。)\n \n+## `over-guard` — 検出器の探索が、持ち主の違う入れ子まで降りて外側を報告した\n+\n+lint・検出器が「ある節の中に X があるか」を子孫探索で判定すると、**X の持ち主が別の節に変わる\n+境界**（引数リスト・オブジェクト型・入れ子の関数型・配列やオブジェクトのリテラル）を越えて\n+内側の X を拾い、外側の違反として報告する。pr-1590 の GritQL プラグインで bot が 3 形\n+（#1 #3 #4）、plan-reviewer・over-guard-reviewer が同じ形を 4 件（#13 #15 #40 #41）挙げた。\n+\n+| NG | OK |\n+|---|---|\n+| 戻り値の注釈を探す `contains` が入れ子の関数でしか止まらず、引数の型の中のメソッド `childrenOf(e): ReactNode` を外側の関数の違反にする | 止め先に `JsParameters` と `TsObjectType` を足し、引数・型のメソッドは自分の持ち主で判定する |\n+| 関数型の探索が戻り値の中の関数型まで降り、`() => (e: ReactElement) => ReactNode` の外側を報告する | 戻り値の中の別の関数型で止め、内側は内側の引数で判定する |\n+| 大文字の宣言子からの探索がオブジェクト式では止まるが配列式では止まらず、`const Pickers = [(p) => p.title]` のコールバックをコンポーネント扱いする | 境界を「値を入れる容器」全般（オブジェクト・配列）で揃える |\n+\n+- **判定の分かれ目は「拾った X の持ち主は、報告する節か」。** 子孫探索を書いたら、止め先の一覧を\n+  「X を持てる節の種類」から数え上げ、**その種類ごとに X を 1 段内側へ置いた pass 行**を判定表に置く\n+  （1 種類に止め先を足したら、同じ役の兄弟の種類 — オブジェクトなら配列 — も同じ回に確かめる）\n+- 「外しても落ちる行が無い」は止め先を削る根拠にならない（pr-1590 #1 は計画 v5 で `JsParameters` を\n+  この理由で削っていた）。落ちる行が無いなら、先に行を足す\n+- 機械化しない理由: 正しい止め先は対象の意味で決まり、`contains` に `until` があるかどうかでは\n+  判定できない（pr-1590 #1 #4 は `until` を持ったまま止め先が欠けていた。main の `until` の無い\n+  `contains` にも正しいものがある）\n+\n ## `pointer-path-recompute` — ポインタが動くたびに、木を探し直している\n \n 分類は `なし`(性能は語彙に無い)。`performance-reviewer` が #1054 #1091 #1096 #1109 で同じ形を挙げた。",
+          "patchLines": 29,
+          "truncated": false
+        },
+        {
+          "path": "harness/records/pr-1593.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -331,3 +331,4 @@ GitHub 上の人のレビューは 0 件（行コメント・レビュー本文\n ## 規約への反映\n \n 無し。このスキルの管轄は記録までで、集計と介入は `harness-growth` が行う。\n+- 対策済: `over-guard` 層=case-law at pr-1600",
+          "patchLines": 5,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
