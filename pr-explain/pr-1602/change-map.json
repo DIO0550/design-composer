@@ -4,7 +4,7 @@
   "headBranch": "feature/1601-spec-tests",
   "baseBranch": "main",
   "mergeBase": "a48a4ed7920028ea4cf7629af9008390902d7a29",
-  "head": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+  "head": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b",
   "groups": [
     {
       "label": "domains / unit",
@@ -39,7 +39,7 @@
           "path": ".claude/skills/pr-explain/templates/index.html",
           "status": "M",
           "oldPath": null,
-          "additions": 332,
+          "additions": 346,
           "deletions": 26,
           "changed": true,
           "target": null
@@ -77,7 +77,7 @@
           "path": ".github/scripts/pr-explain-core-cases.sh",
           "status": "M",
           "oldPath": null,
-          "additions": 69,
+          "additions": 93,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -260,6 +260,56 @@
           "patch": "@@ -2,7 +2,7 @@\n \"\"\"PR の解説(`explain.json`、version 1)を検査し、コード抜粋の中身を足して書き出す。\n \n 解説はセッションが `pr-explain` スキルで書き、ページの固定スクリプトが変更の地図(`change-map.json`)と\n-合わせて 8 画面に組む。ここが防ぐのはスクリプトの注入ではなく(それは `check-pr-explain-template.py` の\n+合わせて 9 画面に組む。ここが防ぐのはスクリプトの注入ではなく(それは `check-pr-explain-template.py` の\n 管轄)、**形の崩れと解説の中の参照切れ**(ページが黙って空欄を出す)。\n \n 報告する違反は次のとおり(並びが報告の順)。",
           "patchLines": 9,
           "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-15T20:13:05+09:00",
+      "subject": "🐛 [Bug Fix]: #1601 ファイルを改名する前の関連差分も依存図に表示する",
+      "body": "- 新しいコミットからファイルの名前をたどり、変更のあった差分を古い順に表示する。\n- 改名だけのコミットを含む履歴を判定表に追加した。\n\n## 背景\n変更の地図の依存は改名後のパスを使う。依存を追加した後でファイル名だけを変えると、現在の名前から以前の変更を見つけられなかった。\n\n## 採用理由\n改名の記録をたどれば、差分が空の改名を挟んでもその前に行った変更に到達できる。\n\n## 代替案\nすべてのコミットを現在のパスで照合する方式では、以前の名前で追加した参照を取りこぼす。\n\n## 影響とトレードオフ\nファイルの関連差分の組み立てだけを変更し、依存関係の向きと表示順は保つ。\n\n## 参考\n#1601、PR #1602 のレビュー",
+      "files": [
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "status": "M",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 7,
+          "patch": "@@ -2,7 +2,7 @@\n <html lang=\"ja\">\n <head>\n <meta charset=\"utf-8\">\n-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-1AoLrh89fvKneypfUqTosd8La1JH4bBCw2CYxn/zXp8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-d+fgUFVR3RTZxxpPheR61wGj4gYIuN8BesNxnqLWW94='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n <title>PR 解説</title>\n <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n@@ -4443,6 +4443,19 @@ button.change-item:hover { background: var(--track); }\n       const isCoveredConceptLink = (link) => covers.has(link.id) && conceptNames.has(link.from) && conceptNames.has(link.to);\n       return [...messages.values()].filter(isCoveredConceptLink);\n     },\n+    /** 依存の端のファイルに差分があるコミットとそのファイルを古い順に返す。 */\n+    patchesOf: (commits, path) => {\n+      const patches = [];\n+      let trackedPath = path;\n+      for (const { sha, files } of commits.toReversed()) {\n+        const file = files.find((candidate) => candidate.path === trackedPath);\n+        if (!file) continue;\n+        if (file.patch) patches.push({ sha, file });\n+        if (file.status === \"A\") break;\n+        trackedPath = file.oldPath ?? trackedPath;\n+      }\n+      return patches.reverse();\n+    },\n   });\n \n   /** DOM に触らない部分(核)。判定表が node の vm で評価して叩く。 */\n@@ -6388,13 +6401,14 @@ button.change-item:hover { background: var(--track); }\n \n   /** ファイルの依存には該当行の情報がないので、依存の根拠と区別して両端の差分を載せる。 */\n   const specChangesOf = (commits, path) => {\n-    const hasPatchForPath = (file) => (file.path === path || file.oldPath === path) && Boolean(file.patch);\n-    const patches = commits.flatMap((commit) => commit.files\n-      .filter(hasPatchForPath)\n-      .map((file) => el(\"div\", {}, [\n-        el(\"span\", { class: \"mono\", text: shortSha(commit.sha) + (file.truncated ? \"（一部のみ）\" : \"\") }),\n+    const patches = SpecTests.patchesOf(commits, path).map(({ sha, file }) => {\n+      const atCommit = file.path === path ? \"\" : ` · ${file.path}`;\n+      const renamed = file.oldPath ? `（${file.oldPath} から改名）` : \"\";\n+      return el(\"div\", {}, [\n+        el(\"span\", { class: \"mono\", text: shortSha(sha) + atCommit + renamed + (file.truncated ? \"（一部のみ）\" : \"\") }),\n         el(\"pre\", { text: file.patch }),\n-      ])));\n+      ]);\n+    });\n     return el(\"div\", { class: \"spec-patches\" }, [\n       el(\"strong\", { class: \"mono\", text: path }),\n       ...(patches.length ? patches : [el(\"p\", { text: \"変更の地図にこのファイルの差分はありません。\" })]),",
+          "patchLines": 50,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 24,
+          "deletions": 0,
+          "patch": "@@ -2176,6 +2176,30 @@ const cases = [\n     actual: () => selectedLinksOf(\"file\").map((link) => [link.from, link.to, link.status]),\n     expected: [[\"src/s.test.ts\", \"src/b.ts\", \"kept\"], [\"src/c.ts\", \"src/a.ts\", \"removed\"], [\"src/a.ts\", \"src/b.ts\", \"added\"]],\n   },\n+  {\n+    label: \"依存の端の差分は内容の変わらない改名もさかのぼり、変更当時のパスで古い順に並ぶ\",\n+    actual: () => {\n+      const commits = Object.freeze([\n+        commitTouching(1, [diffFile(\"a.ts\", { patch: \"+import './b'\" })]),\n+        commitTouching(2, [diffFile(\"c.ts\", { status: \"R\", oldPath: \"a.ts\" })]),\n+        commitTouching(3, [diffFile(\"a.ts\", { status: \"A\", patch: \"+別のファイル\" }), diffFile(\"c.ts\", { patch: \"+変更\" })]),\n+      ]);\n+      return core.SpecTests.patchesOf(commits, \"c.ts\").map(({ sha, file }) => [sha, file.path, file.patch]);\n+    },\n+    expected: [[shaOf(1), \"a.ts\", \"+import './b'\"], [shaOf(3), \"c.ts\", \"+変更\"]],\n+  },\n+  {\n+    label: \"依存の端の差分は同じパスに作り直す前の別ファイルを含めない\",\n+    actual: () => {\n+      const commits = [\n+        commitTouching(1, [diffFile(\"a.ts\", { patch: \"+以前\" })]),\n+        commitTouching(2, [diffFile(\"a.ts\", { status: \"D\", patch: null })]),\n+        commitTouching(3, [diffFile(\"a.ts\", { status: \"A\", patch: \"+今\" })]),\n+      ];\n+      return core.SpecTests.patchesOf(commits, \"a.ts\").map(({ file }) => file.patch);\n+    },\n+    expected: [\"+今\"],\n+  },\n   {\n     label: \"ハッシュが無いか画面を指していなければ構造マップ\",\n     actual: () => [ScreenChoice.choose(\"\"), ScreenChoice.choose(\"#\"), ScreenChoice.choose(\"#nope\")],",
+          "patchLines": 31,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'",
+              "new": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+            }
+          ]
         }
       ]
     }
