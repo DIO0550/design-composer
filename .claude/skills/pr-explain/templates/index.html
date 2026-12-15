@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1AoLrh89fvKneypfUqTosd8La1JH4bBCw2CYxn/zXp8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d+fgUFVR3RTZxxpPheR61wGj4gYIuN8BesNxnqLWW94='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PR 解説</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4443,6 +4443,19 @@ button.change-item:hover { background: var(--track); }
       const isCoveredConceptLink = (link) => covers.has(link.id) && conceptNames.has(link.from) && conceptNames.has(link.to);
       return [...messages.values()].filter(isCoveredConceptLink);
     },
+    /** 依存の端のファイルに差分があるコミットとそのファイルを古い順に返す。 */
+    patchesOf: (commits, path) => {
+      const patches = [];
+      let trackedPath = path;
+      for (const { sha, files } of commits.toReversed()) {
+        const file = files.find((candidate) => candidate.path === trackedPath);
+        if (!file) continue;
+        if (file.patch) patches.push({ sha, file });
+        if (file.status === "A") break;
+        trackedPath = file.oldPath ?? trackedPath;
+      }
+      return patches.reverse();
+    },
   });
 
   /** DOM に触らない部分(核)。判定表が node の vm で評価して叩く。 */
@@ -6388,13 +6401,14 @@ button.change-item:hover { background: var(--track); }
 
   /** ファイルの依存には該当行の情報がないので、依存の根拠と区別して両端の差分を載せる。 */
   const specChangesOf = (commits, path) => {
-    const hasPatchForPath = (file) => (file.path === path || file.oldPath === path) && Boolean(file.patch);
-    const patches = commits.flatMap((commit) => commit.files
-      .filter(hasPatchForPath)
-      .map((file) => el("div", {}, [
-        el("span", { class: "mono", text: shortSha(commit.sha) + (file.truncated ? "（一部のみ）" : "") }),
+    const patches = SpecTests.patchesOf(commits, path).map(({ sha, file }) => {
+      const atCommit = file.path === path ? "" : ` · ${file.path}`;
+      const renamed = file.oldPath ? `（${file.oldPath} から改名）` : "";
+      return el("div", {}, [
+        el("span", { class: "mono", text: shortSha(sha) + atCommit + renamed + (file.truncated ? "（一部のみ）" : "") }),
         el("pre", { text: file.patch }),
-      ])));
+      ]);
+    });
     return el("div", { class: "spec-patches" }, [
       el("strong", { class: "mono", text: path }),
       ...(patches.length ? patches : [el("p", { text: "変更の地図にこのファイルの差分はありません。" })]),

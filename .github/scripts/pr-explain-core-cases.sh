@@ -2177,6 +2177,30 @@ const cases = [
     expected: [["src/s.test.ts", "src/b.ts", "kept"], ["src/c.ts", "src/a.ts", "removed"], ["src/a.ts", "src/b.ts", "added"]],
   },
   {
+    label: "依存の端の差分は内容の変わらない改名もさかのぼり、変更当時のパスで古い順に並ぶ",
+    actual: () => {
+      const commits = Object.freeze([
+        commitTouching(1, [diffFile("a.ts", { patch: "+import './b'" })]),
+        commitTouching(2, [diffFile("c.ts", { status: "R", oldPath: "a.ts" })]),
+        commitTouching(3, [diffFile("a.ts", { status: "A", patch: "+別のファイル" }), diffFile("c.ts", { patch: "+変更" })]),
+      ]);
+      return core.SpecTests.patchesOf(commits, "c.ts").map(({ sha, file }) => [sha, file.path, file.patch]);
+    },
+    expected: [[shaOf(1), "a.ts", "+import './b'"], [shaOf(3), "c.ts", "+変更"]],
+  },
+  {
+    label: "依存の端の差分は同じパスに作り直す前の別ファイルを含めない",
+    actual: () => {
+      const commits = [
+        commitTouching(1, [diffFile("a.ts", { patch: "+以前" })]),
+        commitTouching(2, [diffFile("a.ts", { status: "D", patch: null })]),
+        commitTouching(3, [diffFile("a.ts", { status: "A", patch: "+今" })]),
+      ];
+      return core.SpecTests.patchesOf(commits, "a.ts").map(({ file }) => file.patch);
+    },
+    expected: ["+今"],
+  },
+  {
     label: "ハッシュが無いか画面を指していなければ構造マップ",
     actual: () => [ScreenChoice.choose(""), ScreenChoice.choose("#"), ScreenChoice.choose("#nope")],
     expected: ["map", "map", "map"],
