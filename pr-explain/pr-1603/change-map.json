@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1603,
+  "headBranch": "record/pr-1602",
+  "baseBranch": "main",
+  "mergeBase": "e4d03ba5ee43822bf7d56727abe08266c1eedfdb",
+  "head": "035576ecf926b47b3043fc8fa4d9a298b81225e9",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1602.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 181,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "035576ecf926b47b3043fc8fa4d9a298b81225e9",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-15T21:50:14+09:00",
+      "subject": "📝 [Doc]: PR #1602「仕様とテスト」タブ追加の振り返りを記録",
+      "body": "改名前の差分が表示されない事例と、同じパスでの再作成を区別する回帰テストを記録した。試作時の要望と内部レビュー、公開後の指摘を分け、解説の実装や規約は変更しない。",
+      "files": [
+        {
+          "path": "harness/records/pr-1602.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 181,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,181 @@\n+# PR #1602 ✨ [New Feature]: #1601 PR 解説に「仕様とテスト」タブを追加\n+\n+- マージ日: 2026-12-15\n+- 関連 Issue: #1601\n+- 差分規模: 4 ファイル / +446 -32\n+\n+## ゴールと結果\n+\n+既存の8画面とリンクを維持し、「テスト」の右に[仕様とテスト](https://dio0550.github.io/design-composer/pr-explain/pr-1602/#spec)を追加した。条件と期待結果を見比べ、選んだ行の前提・操作・期待と理由を読める。テストコードと依存図は必要なときに開ける。\n+\n+- 仕様の固定 e3cc744 で追加した5件だけが失敗し、実装 d4d7bb5 で解消した。判定に12通りの誤りを入れると、それぞれ対応するテストが失敗した。\n+- レビュー後の bdb1e5f では改名と再作成の2件を加え、判定表530件、アプリのテスト6,158件、ローカル検査51件が通った。幅375pxと1,420pxの Chromium で画面操作を確認した。\n+- 行コメント、レビュー本文、PR 会話を照合した。GitHub 上の人の指摘は0件。本人名義の返信は修正報告。試作中の要望を下に記した。Devin の指摘1件は修正・返信・解決済み。両版で CI の失敗はなく、[画面比較](https://github.com/DIO0550/design-composer/actions/runs/49527145189)は212件一致。マージコミットは e4d03ba。\n+\n+## 指摘\n+\n+### 1. 依存の確認で選択中のテストから離れてしまう\n+\n+- 分類: `ui`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html（試作時の依存図）\n+- 内容: 比較した条件と期待を読みながら、必要なときだけ関連コードを開けるようにした。\n+- NG → OK: NG: 別画面の構造マップへ移る → OK: 同じタブ内で依存図を開く\n+- すり抜け: `観点外` 試作段階で読み手が選んだ閲覧方法\n+- 既存ルール: なし\n+\n+### 2. 依存図で確かめたい対象が分からない\n+\n+- 分類: `ui`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html（試作時の依存図の箱）\n+- 内容: テストは表示範囲を決めるために使い、箱の名前には概念名か実ファイルのパスを使った。\n+- NG → OK: NG: シナリオを依存図の箱にする案 → OK: 概念間のやりとりとファイル間の依存を切り替える\n+- すり抜け: `観点外` 試作段階で決めた図の対象\n+- 既存ルール: なし\n+\n+### 3. 改名前に追加された参照を差分で確認できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `specChangesOf`（[レビュー](https://github.com/DIO0550/design-composer/pull/1602#discussion_r4928382051) / bdb1e5f）\n+- 内容: 参照の追加後に名前だけ変えると、改名後のパスに差分が残らなかった。ブラウザで再現し、改名と同じパスでの再作成を判定表に追加した。\n+- NG → OK: NG: 全コミットを現在のパスで照合 → OK: 新しい順に `oldPath` をたどり、追加時点で止め、当時のパスと差分を古い順に表示\n+- すり抜け: `見落とし` test-reviewer は直接依存の向きと範囲を検証したが、複数コミットにまたがる改名を試していなかった\n+- 既存ルール: なし\n+\n+### 4. ファイル依存と根拠コードを区別する\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `specEdgeOf`\n+- 形の名前: `plan-scope-premise-verification`\n+- 内容: ファイル依存に行番号はない。概念には対応するやりとりのコードを示し、ファイルには両端の変更を「関連ファイルの差分」として示すことにした。\n+- 既存ルール: なし\n+\n+### 5. 利用者や不明な参照を概念として扱わない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/pr-explain-core-cases.sh `selectedLinksOf`\n+- 形の名前: `test-coverage-gap`\n+- 内容: 有効な辺に利用者・未知の参照・未知の端を混ぜ、確認する概念同士の辺だけが残ることを検査した。\n+- 既存ルール: なし\n+\n+### 6. 一覧と比較表から同じ例を確認する手順が抜けていた\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `SpecScreen`\n+- 形の名前: `plan-integration-coverage`\n+- 内容: PR #1399 の同じ組にある u4 と u5 を使い、操作・期待・理由・抜粋の切り替えを両方の入口で確認した。\n+- 既存ルール: なし\n+\n+### 7. 二つの画面で仕様を並べる順が異なる\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 採否: `不採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `suiteKeyOf` / `SpecTests.groupsOf`\n+- 形の名前: `duplication-logic`\n+- 内容: 組の識別は共用した。従来の画面の宣言順と新タブの初出順を保つため、並べ方は統一しなかった。\n+- 既存ルール: rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」\n+\n+### 8. 前提・操作・期待を画面ごとに定義していた\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `TestSteps`\n+- 形の名前: `duplication-logic`\n+- 内容: 比較表の見出しと値、二つの画面の詳細を同じ定義から組み立て、列と値のずれを防いだ。\n+- 既存ルール: rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」\n+\n+### 9. 選択した組の検索と行の判定を重ねていた\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `SpecScreen` の `select`\n+- 形の名前: `duplication-logic`\n+- 内容: 組の位置を一度だけ求め、一覧と比較表の行とボタンに同じ選択判定を使った。\n+- 既存ルール: rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」\n+\n+### 10. 同じ組に入れられるテストの範囲が説明から抜けていた\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/SKILL.md「書き方」\n+- 形の名前: `comment-premise-drift`\n+- 内容: テストの追加判定はファイル名とテスト名を使うため、同じファイル内で組を作るよう明記した。\n+- 既存ルール: なし\n+\n+### 11. 別ファイルのテストをまとめると追加と既存が二重に出る\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/SKILL.md `suite.file`\n+- 形の名前: `rules-consistency`\n+- 内容: 別ファイルの追加テストが重複することを再現し、作成手順を判定方法と合わせた。文書担当の指摘と同じ修正で解消した。\n+- 既存ルール: なし\n+\n+### 12. 依存と差分を絞る条件を式のまま書いていた\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `SpecTests.linksOf` / `specChangesOf`\n+- 形の名前: 条件を組んだ式に名前があるか\n+- 内容: 直接依存・確認対象の概念・パスに対応する差分の条件を命名した。後の改名対応で差分の探索は `patchesOf` へ移った。\n+- 既存ルール: rules/naming.md「条件を組んだ式に名前を付ける」\n+\n+### 13. 依存図の辺と画面のリンクに同じ関数名を使っている\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 採否: `不採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `SpecTests.linksOf`\n+- 形の名前: `naming-precedent`\n+- 内容: 名前空間で区別でき、仕様の固定時に書いたテストと同じ呼び方を保てるため改名を見送った。\n+- 既存ルール: rules/naming.md「その名前が既に別の意味を持っていないか確認する」\n+\n+### 14. 概念と利用者の名前の重複を再検査していた\n+\n+- 分類: `over-guard`\n+- 出どころ: `レビュー（over-guard-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/pr-explain/templates/index.html `SpecTests.linksOf`\n+- 形の名前: ガードの重複\n+- 内容: 公開前の検査で同名を拒否するため、両端が概念として登録されているかの確認に絞った。\n+- 既存ルール: なし\n+\n+### 15. 操作前のフックが発火しなかった\n+\n+- 分類: `harness`\n+- 出どころ: `自己修正`\n+- 採否: `採用`\n+- 対象: .claude/hooks/（PreToolUse 未発火）\n+- 形の名前: `hook-environment`\n+- 内容: カナリアが通り、実行中の印も発火ログの見出しもなかった。禁止操作の有無を見直し、対象パスを個別に追加して全検査を実行した。\n+- 既存ルール: なし\n+\n+## 手戻り\n+\n+- 見本の JSON に別の PR 番号と仮の SHA が含まれ、送信が拒否された。見本の画面数は旧版のまま残し、作成手順とテンプレート、検査スクリプトと判定表の4ファイルを公開した。\n+- 公開後に依存図の差分取得を修正し、追加した2件を含む7件の解説を更新した。公開した3ファイルは検証した内容と一致した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。今回はマージ後の記録のみで、規約やフックの変更は行っていない。",
+          "patchLines": 182,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
