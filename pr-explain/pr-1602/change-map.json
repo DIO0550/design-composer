@@ -1,0 +1,364 @@
+{
+  "version": 2,
+  "pr": 1602,
+  "headBranch": "feature/1601-spec-tests",
+  "baseBranch": "main",
+  "mergeBase": "a48a4ed7920028ea4cf7629af9008390902d7a29",
+  "head": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+  "groups": [
+    {
+      "label": "domains / unit",
+      "files": [
+        {
+          "path": "src/domains/unit/px/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/explain.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "status": "M",
+          "oldPath": null,
+          "additions": 332,
+          "deletions": 26,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/list.html",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/embedded_regions.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 69,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/pr-explain.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-15T20:05:23+09:00",
+      "subject": "🧪 [Tests]: #1601 仕様ごとのテストの組み分けと依存の範囲を固定する",
+      "body": "- タブの選択、仕様別とファイル別の一覧、概念とファイルの依存の5件を判定表に加えた。\n- 判定表から呼ぶ関数は空の配列を返す骨組みにした。\n\n## 背景\n同じファイルに複数の仕様があり、解説の有無やテストの状態も行ごとに異なる。\n\n## 採用理由\n実装前に異なる仕様を混ぜる例と無関係な依存を含めた例を走らせ、必要な行と向きを確かめる。\n\n## 代替案\n画面を目視するだけでは、削除された辺や利用者を含むやりとりの混入を見落としやすい。\n\n## 影響とトレードオフ\nこの時点では追加5件のみ失敗する。既存の画面は維持する。\n\n## 参考\n#1601",
+      "files": [
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 2,
+          "patch": "@@ -2,7 +2,7 @@\n <html lang=\"ja\">\n <head>\n <meta charset=\"utf-8\">\n-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-51s+cNOV8/zjSB1uCFXvbuHZRECx1N0wDxfLVafrwB4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-56R7egdr25tJSX1DvmXD4l+urB3AG9awDhuP32dKsNw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n <title>PR 解説</title>\n <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n@@ -4340,8 +4340,16 @@ button.change-item:hover { background: var(--track); }\n     });\n   })();\n \n+  /** 「仕様とテスト」の比較表と依存図。 */\n+  const SpecTests = Object.freeze({\n+    /** 仕様ごとのテストの組。解説のない行はファイルごとにまとめる。 */\n+    groupsOf: (_tests) => [],\n+    /** 選択したテストが確かめる概念間のやりとりか、テストと対象ファイルに直接つながる依存。 */\n+    linksOf: (_explained, _row, _mode) => [],\n+  });\n+\n   /** DOM に触らない部分(核)。判定表が node の vm で評価して叩く。 */\n-  const core = Object.freeze({ ExplainedMap, ExplainShape, ImpactTopics, PrimerTopics, CodeSpans, TermMarks, ExcerptRows, TopicScroll, TextSize, ScreenChoice, ReviewCheck, Tokenizer, CommitDiff, FeatureMatrix, GraphLayout, ConnectionSentences, SelectionHistory, Vocabulary, Target, CompareDiagram, TraceRows, TraceLayout, Quiz });\n+  const core = Object.freeze({ SpecTests, ExplainedMap, ExplainShape, ImpactTopics, PrimerTopics, CodeSpans, TermMarks, ExcerptRows, TopicScroll, TextSize, ScreenChoice, ReviewCheck, Tokenizer, CommitDiff, FeatureMatrix, GraphLayout, ConnectionSentences, SelectionHistory, Vocabulary, Target, CompareDiagram, TraceRows, TraceLayout, Quiz });\n   if (typeof document === \"undefined\") {\n     globalThis.prExplainCore = core;\n     return;",
+          "patchLines": 27,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 69,
+          "deletions": 0,
+          "patch": "@@ -567,6 +567,34 @@ const listRow = (pr, title) => ({ pr, title });\n const listReadingOf = (list) => ListPage.readingOf({ kind: \"text\", text: JSON.stringify(list) });\n const listJsonOf = (pages, extra = {}) => ({ version: 1, pages, ...extra });\n \n+const selectedLinksOf = (mode) => {\n+  const map = mapOf({\n+    groups: [{ label: \"src\", files: [\"s.test\", \"a\", \"b\", \"c\"].map((name) => changedFile(`src/${name}.ts`)) }],\n+    dependencies: [\n+      moduleDependency(\"b\", \"c\", \"added\"),\n+      moduleDependency(\"s.test\", \"b\", \"kept\"),\n+      moduleDependency(\"c\", \"a\", \"removed\"),\n+      moduleDependency(\"a\", \"b\", \"added\"),\n+    ],\n+  });\n+  const result = explained(map, explainOf({\n+    suites: [suite(\"s\", \"src/s.test.ts\")],\n+    tests: [\n+      test(\"other\", \"s\", \"別のテスト\", { covers: [\"bc\"], targets: [\"src/c.ts\"] }),\n+      test(\"picked\", \"s\", \"選択中\", { covers: [\"actor\", \"unknown\", \"ab\", \"missing\"], targets: [\"src/a.ts\"] }),\n+    ],\n+    concepts: [concept(\"src/a.ts\", \"A\"), concept(\"src/b.ts\", \"B\"), concept(\"src/c.ts\", \"C\")],\n+    actors: [{ id: \"person\", label: \"利用者\", role: \"操作する\" }],\n+    messages: [\n+      traceMessage(\"bc\", \"src/b.ts\", \"src/c.ts\"),\n+      traceMessage(\"actor\", \"person\", \"src/a.ts\"),\n+      traceMessage(\"ab\", \"src/a.ts\", \"src/b.ts\"),\n+      traceMessage(\"missing\", \"src/a.ts\", \"src/missing.ts\"),\n+    ],\n+  }));\n+  return core.SpecTests.linksOf(result, result.tests[1], mode);\n+};\n+\n const cases = [\n   {\n     label: \"解説の sha が地図の head なら最新\",\n@@ -2107,6 +2135,47 @@ const cases = [\n     ],\n     expected: [\"story\", \"test\", \"impact\", \"primer\", \"compare\", \"trace\", \"quiz\", \"story\"],\n   },\n+  {\n+    label: \"#specで仕様とテストを開く\",\n+    actual: () => ScreenChoice.choose(\"#spec\"),\n+    expected: \"spec\",\n+  },\n+  {\n+    label: \"同じ仕様のテストは状態を保ってまとまる\",\n+    actual: () => {\n+      const source = testedExplain();\n+      const result = explained(testedMap, {\n+        ...source,\n+        suites: [...source.suites, suite(\"other\", \"s.test.ts\")],\n+        tests: [source.tests[0], test(\"c\", \"other\", \"別の仕様\"), ...source.tests.slice(1)],\n+      });\n+      return core.SpecTests.groupsOf(result.tests).map((rows) => [rows[0].suite.id, rows.map((row) => [row.test.id, row.status])]);\n+    },\n+    expected: [[\"s\", [[\"a\", \"new\"], [\"b\", \"old\"], [\"t\", \"todo\"]]], [\"other\", [[\"c\", \"old\"]]], [\"x\", [[\"u\", \"unjudged\"]]]],\n+  },\n+  {\n+    label: \"解説なしでも追加と削除がファイル別に残る\",\n+    actual: () => {\n+      const map = mapOf({ tests: {\n+        added: [{ file: \"s.test.ts\", name: \"足した\" }, { file: \"x.test.ts\", name: \"別の追加\" }],\n+        removed: [{ file: \"s.test.ts\", name: \"消した\" }],\n+        files: [\"s.test.ts\", \"x.test.ts\"],\n+      } });\n+      const result = ExplainedMap.create(map, absent);\n+      return core.SpecTests.groupsOf(result.tests).map((rows) => [rows[0].file, rows.map((row) => [row.name, row.status])]);\n+    },\n+    expected: [[\"s.test.ts\", [[\"足した\", \"new\"], [\"消した\", \"removed\"]]], [\"x.test.ts\", [[\"別の追加\", \"new\"]]]],\n+  },\n+  {\n+    label: \"概念には選択テストがカバーする辺だけが出る\",\n+    actual: () => selectedLinksOf(\"concept\").map((link) => [link.from, link.to]),\n+    expected: [[\"src/a.ts\", \"src/b.ts\"]],\n+  },\n+  {\n+    label: \"ファイルにはテストと対象に直接つながる辺だけが出る\",\n+    actual: () => selectedLinksOf(\"file\").map((link) => [link.from, link.to, link.status]),\n+    expected: [[\"src/s.test.ts\", \"src/b.ts\", \"kept\"], [\"src/c.ts\", \"src/a.ts\", \"removed\"], [\"src/a.ts\", \"src/b.ts\", \"added\"]],\n+  },\n   {\n     label: \"ハッシュが無いか画面を指していなければ構造マップ\",\n     actual: () => [ScreenChoice.choose(\"\"), ScreenChoice.choose(\"#\"), ScreenChoice.choose(\"#nope\")],",
+          "patchLines": 83,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'",
+              "new": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+            },
+            {
+              "old": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'",
+              "new": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-15T20:07:23+09:00",
+      "subject": "✨ [New Feature]: #1601 PR 解説に「仕様とテスト」タブを追加",
+      "body": "- 仕様別の一覧と比較表から同じテストの前提・操作・期待と理由を読めるようにした。\n- テストコードと概念・ファイルの依存図を行の詳細に折りたたんだ。\n- 解説の作成手順に、同じファイル内で比較する仕様のまとめ方を追記した。\n- 比較表と詳細で前提・操作・期待の定義を共用した。\n\n## 背景\n最終状態が同じでも操作が違えば期待が分かれる場合がある。テストを一件ずつ開くと条件の差を見比べにくい。\n\n## 採用理由\n既存の仕様の組とテストの解説を使えば、同じ条件の例を並べながら詳しい根拠を確認できる。\n\n## 代替案\nテスト画面の置き換えは従来の絞り込みを失う。依存を別画面に移すと選んだ例から離れる。\n\n## 影響とトレードオフ\n既存の8画面とデータ形式を保ったままタブが一つ増える。解説のないテストはファイルごとの追加・削除から確認できる。\n\n## 参考\n#1601、#1399",
+      "files": [
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "patch": "@@ -1,15 +1,15 @@\n ---\n name: pr-explain\n-description: \"PR ごとの解説ページ（構造マップ・変更の経緯・テスト・振る舞い・技術の手引き・構成の前後・流れ図・クイズの 8 画面）の材料になる解説 explain.json を書き、検査して gh-pages の pr-explain/pr-<番号>/ へ置く。implementation-flow のフェーズ 7 で PR を出した直後と、振る舞いが変わる push の後に使用する。「PR の解説を書いて」「解説ページを更新して」といった依頼でも使用する。変更の地図（変更ファイル・依存・テスト名の増減・コミットと差分）とページの枠は Actions が置くので書かない。\"\n+description: \"PR ごとの解説ページ（構造マップ・変更の経緯・テスト・仕様とテスト・振る舞い・技術の手引き・構成の前後・流れ図・クイズの 9 画面）の材料になる解説 explain.json を書き、検査して gh-pages の pr-explain/pr-<番号>/ へ置く。implementation-flow のフェーズ 7 で PR を出した直後と、振る舞いが変わる push の後に使用する。「PR の解説を書いて」「解説ページを更新して」といった依頼でも使用する。変更の地図（変更ファイル・依存・テスト名の増減・コミットと差分）とページの枠は Actions が置くので書かない。\"\n ---\n \n # PR の解説ページ\n \n レビュアー（人間）が PR を開いたときに、**どこをどうつなぎ替えたか・どの順で何を変えたか・機能ごとに何が変わったか・操作の流れがどう変わったか・テストが何を守っているか・使う人から見て何が変わったか・読むのに必要な技術**を把握し、理解を確かめられるようにする。diff と Issue だけでは、長いセッションでの経緯や設計の意図が掴みにくいため。\n \n-## 8 画面と材料\n+## 9 画面と材料\n \n-ページは単一 HTML で、`#map` / `#story` / `#test` / `#impact` / `#primer` / `#compare` / `#trace` / `#quiz` で画面を切り替える（ハッシュがなければ構造マップで開き、前回の画面は記憶しない）。上部バーの文字サイズ調整（−/+、90〜150%）は構造マップ・テストの箱図と構成の前後・流れ図の図（欄の幅で自動決定）を除く全パネル・本文に効き、開くたびに 100% に戻る。\n+ページは単一 HTML で、`#map` / `#story` / `#test` / `#spec` / `#impact` / `#primer` / `#compare` / `#trace` / `#quiz` で画面を切り替える（ハッシュがなければ構造マップで開き、前回の画面は記憶しない）。上部バーの文字サイズ調整（−/+、90〜150%）は構造マップ・テストの箱図と構成の前後・流れ図の図（欄の幅で自動決定）を除く全パネル・本文に効き、開くたびに 100% に戻る。\n \n 各画面は、Actions が git 差分から生成する**変更の地図**（`change-map.json`）と、セッションが書く**解説**（`explain.json`）を組み合わせて描画する。\n \n@@ -18,6 +18,7 @@ description: \"PR ごとの解説ページ（構造マップ・変更の経緯・\n | 構造マップ（`#map`） | 左: 変更ファイルと `concepts` の木。中央: 層または機能ごとの箱図とやりとり／依存の線（抽象度で開閉）。右: 概要（highlights・組ごとの変更・やりとり一覧）または選択した箱・線・やりとりの詳細（要するに・入出力・依存関係）とシーケンス図 | `groups`・`dependencies` | `overview.highlights`・`features`・`layerRoles`・`concepts`・`messages`・`flows` |\n | 変更の経緯（`#story`） | 左の「コミット / 機能」で切替。コミット側: 新しい順の一覧、ブランチ全体の流れ（題・要約・前後・変更順・機能 × コミット表・レビューポイント）、コミット別説明（なぜ・影響する操作・レビュー観点・前後）・差分・行注釈（hunk ごとの機能札と一言）。機能側: 変更行数が多い順の一覧（機能なしは末尾）、機能全体表と観点、機能別説明、古い順のコミット差分・注釈（番号はコミット側と共通） | `commits`（件名・本文・作者・日時・ファイル別差分） | `overview`・`commitStories`（操作名は `flows`、ファイル呼び名は `concepts`）・`features`（機能側には `commitStories[].featureRanges` が必須） |\n | テスト（`#test`） | suite 別のテスト一覧と、構造マップと同じ箱図上でテストが確かめている箱・やりとりと抜けを表示。テストごとの前提 / 操作 / 期待・値表・確認対象のやりとり・対応する振る舞い節・テストコード・追加コミット | `tests.added` / `tests.removed`・調査対象ファイル（`tests.files`）・テスト対象（`target`） | `suites`・`tests`（線は `messages`、なければ依存） |\n+| 仕様とテスト（`#spec`） | 仕様ごとに前提・操作・期待結果を比較し、一覧か表で選んだテストの理由と値を読む。解説のない追加・削除はファイルごとに表示。テストコードと依存グラフは開いて確認する。概念の図では両端が概念のやりとりとそのコード、ファイルの図ではテストファイルと対象に直接つながる依存の向きと状態、関連ファイルの差分を表示 | `tests`・`groups`・`dependencies`・`commits` | `suites`・`tests`・`concepts`・`messages` |\n | 振る舞い（`#impact`） | ユーザー視点の変化をコード名を出さずに表示（根拠の仕様パスと技術の手引きの節題は例外）。左: 節の目次（変更節に印）。中央: 題・要約・変わったこと（これまで / これから）・状況表（行 × 列。変更マスに印、最初の変更マスを初期選択）・増えた状況・変わらないこと（テストの有無）。右: 今の節の根拠（仕様の場所・関連 Issue・テスト・ないテスト・仕組みのチップ）。スクロールに連動し、狭幅では各節内に畳む | テストの追加／既存判定・やりとり両端の箱存在・コミット変更ファイル（仕様リンク到達判定） | `impact`（根拠は `tests`・`messages`・`primers`） |\n | 技術の手引き（`#primer`） | PR を読むのに必要な技術を出現箇所と合わせて説明。上: タブ（言語・フレームワーク / この PR の実装。760px 以下でも上部固定）。左: 目次（REFERENCE の後に用語集）。中央: 節（要するに → 本文の段を記述順）。右: 出現箇所（差分で見る／届かないときはコミットまたは全体の流れを見る）・テスト・ないテスト・構造マップで見る・関連・用語。点線の語にホバーすると右欄の同じ語が光る（狭幅では各節内に畳み、畳んだ欄の同じ語が光る） | コミットの変更ファイル（ファイル・行への到達判定）・テスト判定 | `primers`・`terms`（根拠は `tests`・`flows`） |\n | 構成の前後（`#compare`） | マージベースとこのブランチを同じ配置の 2 枚（左右 / 上下）で比較。片方にしかない箱は点線枠で残し、未変更箱は薄くできる。粒度は「呼び出し（`calls`）」と「モジュール（変更ファイルと依存）」。呼び出し箱には名前の下に役割、線を選ぶと変更後に呼び出し式・変更前に変更前の一言を表示（同箱発の線は辺上でずらし、縦並びの箱を跨ぐ線は右へ迂回）。左: 増減・変更件数と一覧。右: 選択要素の前後と変更コミット（未選択時は `calls` の題・説明・観点、それもなければ件数）。選択対象がなければ理由（解説なし / 書かれていない / 呼び出しの変化なし / モジュールの変化なし）を表示 | 変更ファイルの状態・`dependencies`（増えた / 消えた / 残った）・`commits` | `calls`（箱の組の名前は `concepts`） |\n@@ -198,7 +199,7 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n | `messages` / `flows` | 箱間のやりとり（`cmd` 変更 / `qry` 照会 / `evt` 通知）と実際の呼び出し式 `code`。増減・変更は `status` を付ける（テスト抜け集計は `added`・`changed` が対象）。`flows` は操作ごとの順を 2〜4 本書き、`steps` / `beforeSteps` / `stepChanges` で前後を対応づける。既存呼び出しの引数変更等で 1 件のまま `changed` にしたときは前後に同 id を置き、旧式との違いを `beforeText` / `change` に書く | 1 関数内の細かな手順 |\n | `calls` | 呼び出し粒度の構成前後。増減・変更した呼び出し（関数・フック・コマンド）を箱と線にし、文脈上必要な未変更要素も置く。呼び出し変化がない PR（ドキュメントのみ等）は箱・線とも 0 件にする | ファイル単位依存の写し（地図から自動生成） |\n | `commitStories` | コミットごとの `role`（1 行）・`why`・`review`（1 点 1 文）・前後・行注釈（`notes`）・機能範囲（`featureRanges`。複数機能が混ざるファイルは範囲を分ける）。`phase` は下ごしらえ（`prep`）/ 本体（`core`）/ 安定化（`hard`）/ 指摘反映（`revise`）/ 仕上げ（`fin`） | コミット件名・本文の写し |\n-| `suites` / `tests` | 守る振る舞い（`why`）・前提 / 操作 / 期待・技法・境界値表（`values`）・確認対象のやりとり（`covers`）と箱（`targets`）。コードは `excerpt` で範囲指定する | テストコードのベタ書き |\n+| `suites` / `tests` | 比べたいテストのうち、同じファイル（`suite.file`）にあるものを同じ `suite` にまとめ、`label` に共通の仕様を付ける。同じ前提（`given`）には同じ表現を使い、操作（`when`）と期待結果（`then`）の違いが分かるように書く。守る理由（`why`）と技法を添え、必要に応じて境界値表（`values`）、確認するやりとり（`covers`）と対象（`targets`）、テストコードの範囲（`excerpt`）を指定する | テストコードのベタ書き、推測した依存や実行結果 |\n | `primers` | `language` は差分出現順、`codebase` は全体から部品へ並べる。PR ごとに記述する（共有なし）。`language` は `gist` に仕組みの目的、`passages` に構文・標準挙動を置き、`codebase` は言語構文を再説明せず印や `seeAlso` で `language` 節へ繋ぐ | コード例の写し（`excerpt` を使う）、想定読者が知らない概念の省略 |\n | `terms` | 1 語 1 回、1〜2 文で書く。1〜2 文に収まらない語は `primer` にする（差分に出ない語は `occurrences` を置けないため 1〜2 文に収まる粒度に分ける） | |\n | `quiz` | PR の理解を確かめる問い。`title` は概念名、`why` は理由、`go` は根拠の遷移先。同じ問い文の `yesno` を 2 問置かない | |\n@@ -214,7 +215,7 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n \n ## 解説がないとき・古いとき\n \n-ページは地図だけでも 8 画面を表示し、解説が必須の画面（振る舞い・技術の手引き・流れ図・クイズ、および構成の前後の呼び出し粒度）は「解説なし」と表示する。状態は上部帯で通知される。\n+ページは地図だけでも 9 画面を表示し、解説が必須の画面（振る舞い・技術の手引き・流れ図・クイズ、および構成の前後の呼び出し粒度）は「解説なし」と表示する。状態は上部帯で通知される。\n \n | 状態 | ページの表示 |\n | --- | --- |",
+          "patchLines": 45,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "status": "M",
+          "oldPath": null,
+          "additions": 325,
+          "deletions": 27,
+          "patch": "@@ -2,7 +2,7 @@\n <html lang=\"ja\">\n <head>\n <meta charset=\"utf-8\">\n-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-56R7egdr25tJSX1DvmXD4l+urB3AG9awDhuP32dKsNw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-1AoLrh89fvKneypfUqTosd8La1JH4bBCw2CYxn/zXp8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n <title>PR 解説</title>\n <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n@@ -437,6 +437,83 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }\n .suite-head { display: flex; align-items: baseline; gap: 8px; padding: 0 16px 4px; min-width: 0; white-space: nowrap; }\n .suite-title { font-size: 12px; font-weight: 600; flex: none; }\n .suite-file { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }\n+/* 仕様とテスト */\n+.spec-list, .spec-stage { overflow-wrap: anywhere; }\n+.spec-list { padding: 0 10px 18px; }\n+.spec-list h2 { margin: 12px 8px 4px; font-size: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }\n+.spec-item { display: grid; grid-template-columns: 2em minmax(0, 1fr); padding: 8px; font-size: 13px; line-height: 1.6; border-radius: 7px; }\n+.spec-item .mono { font-size: 12px; color: var(--ink-2); }\n+.spec-item:hover, .spec-case:hover, .spec-more summary:hover { background: var(--hover); }\n+.spec-item[aria-current=\"true\"], .spec-case[aria-current=\"true\"], .spec-step:last-child { background: #EDF2FF; color: var(--accent-hover); box-shadow: inset 3px 0 var(--accent); font-weight: 600; }\n+.spec-stage { container-type: inline-size; }\n+.spec-body { max-width: 1000px; margin: auto; padding: 24px clamp(14px, 4cqw, 38px) 60px; font-size: 15px; line-height: 1.65; }\n+.spec-heading { display: flex; gap: 2px 12px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin: 5px 0 12px; }\n+.spec-heading span { font-size: 12px; color: var(--ink-2); }\n+.spec-body h1 { font-size: 24px; margin: 0; line-height: 1.45; }\n+.spec-body h2 { font-size: 19px; margin: 6px 0 12px; line-height: 1.5; }\n+.spec-caption { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); }\n+.spec-caption strong { color: var(--accent-hover); }\n+.spec-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }\n+.spec-comparison { max-height: max(165px, 33vh); overflow: auto; }\n+.spec-comparison table { border-spacing: 0; table-layout: fixed; width: 100%; font-size: 14px; }\n+.spec-comparison th { position: sticky; top: 0; background: var(--sunken); color: var(--ink-2); font-size: 12px; text-align: left; }\n+.spec-comparison th, .spec-case td { padding: 7px 10px; }\n+.spec-comparison th:first-child { width: 3em; text-align: center; }\n+.spec-comparison th:nth-child(3):not(:last-child) { width: 38%; }\n+.spec-case { cursor: pointer; scroll-margin-top: 38px; }\n+.spec-case td { border-top: 1px solid var(--line); }\n+.spec-case button { font: 13px var(--mono); padding: 0; width: 100%; text-align: center; }\n+.spec-case:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }\n+.spec-focus { margin-top: 22px; }\n+.spec-step { display: grid; grid-template-columns: 110px minmax(0, 1fr); padding: 12px 18px; gap: 14px; }\n+.spec-step small { color: var(--ink-2); margin-left: 9px; }\n+.spec-step + .spec-step, .spec-more > details + details { border-top: 1px solid var(--line); }\n+.spec-step p, .spec-why p { margin: 0; }\n+.spec-why { display: flex; gap: 14px; color: var(--ink-2); margin: 14px 3px; font-size: 14px; }\n+.spec-why strong { white-space: nowrap; color: var(--ink); }\n+.spec-more { margin-top: 16px; font-size: 14px; }\n+.spec-more summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }\n+.spec-more > details > :not(summary) { margin: 0 14px 14px; }\n+.spec-more .primer-code-head { flex-wrap: wrap; }\n+.spec-more .primer-code-path { white-space: normal; }\n+.spec-graph { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }\n+.spec-graph .toggle-group { justify-self: start; flex-wrap: wrap; }\n+.spec-board { color: var(--ink-2); font-size: 13px; }\n+.spec-edge { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-top: 8px; }\n+.spec-arc { display: grid; align-items: center; grid-template-columns: 1fr minmax(105px, 24%) 1fr; background: #F7F9FD radial-gradient(#DDE2EE 1px, transparent 1px) 0 0 / 15px 15px; }\n+.spec-node { display: grid; align-content: center; gap: 2px; text-align: center; padding: 10px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); font-size: 14px; }\n+.spec-node code { font: 12px/1.5 var(--mono); }\n+.spec-node.is-target { border-color: var(--accent); color: var(--accent-hover); background: #EDF2FF; }\n+.spec-relation { display: grid; justify-items: center; gap: 4px; color: var(--accent-hover); }\n+.spec-relation strong { text-align: center; padding-inline: 5px; }\n+.spec-relation::before { content: \"\"; width: 100%; background: currentColor; grid-row: 2; height: 10px; clip-path: polygon(0 40%, calc(100% - 8px) 40%, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, calc(100% - 8px) 60%, 0 60%); }\n+.spec-proof { padding: 12px; border-top: 1px solid var(--line); color: var(--ink); }\n+.spec-patches { margin-top: 10px; }\n+.spec-patches strong { display: block; font-size: 12px; }\n+.spec-proof pre { background: var(--panel); white-space: pre-wrap; font: 13px/1.65 var(--mono); margin: 6px 0; padding: 10px; max-height: 320px; overflow: auto; }\n+@container (max-width: 580px) {\n+  .spec-body { padding-block: 14px; }\n+  .spec-body h1 { font-size: 20px; }\n+  .spec-body h2 { font-size: 17px; }\n+  .spec-step, .spec-why { display: block; padding: 9px 12px; }\n+  .spec-why { margin: 0; }\n+  .spec-comparison thead { display: none; }\n+  .spec-comparison tbody { display: block; }\n+  .spec-case { display: grid; grid-template-columns: 2em minmax(0, 1fr); padding: 8px 5px; scroll-margin-top: 0; }\n+  .spec-case + .spec-case { border-top: 1px solid var(--line); }\n+  .spec-case td { padding: 1px 4px; border: 0; }\n+  .spec-case td:first-child { grid-row: 1 / 4; }\n+  .spec-case td:not(:first-child)::before { content: attr(data-label); color: var(--ink-2); font-size: 11px; margin-right: 6px; }\n+  .spec-arc { grid-template-columns: minmax(0, 1fr); }\n+  .spec-relation { padding-block: 5px; }\n+  .spec-relation::before { grid-row: 3; width: 25px; transform: rotate(90deg); margin-block: 8px; }\n+}\n+@media (max-width: 760px) {\n+  .screen[data-screen=\"spec\"] { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: 24% minmax(0, 1fr); }\n+  .screen[data-screen=\"spec\"] > .panel { border: 0; border-bottom: 1px solid var(--line); }\n+  .screen[data-screen=\"spec\"] :is(.resize-handle, .panel-head) { display: none; }\n+}\n+\n .test-row { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 8px; margin: 0 8px; padding: 7px 8px; width: calc(100% - 16px); border-radius: 7px; transition: background .2s, box-shadow .2s, opacity .2s; }\n .test-row:hover { outline: 1px solid var(--line); }\n .test-row.is-current { background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-ring), 0 0 16px var(--accent-glow); }\n@@ -1789,10 +1866,10 @@ button.change-item:hover { background: var(--track); }\n     });\n   })();\n \n-  const Screens = Object.freeze({ Map: \"map\", Story: \"story\", Test: \"test\", Impact: \"impact\", Primer: \"primer\", Compare: \"compare\", Trace: \"trace\", Quiz: \"quiz\" });\n+  const Screens = Object.freeze({ Map: \"map\", Story: \"story\", Test: \"test\", Spec: \"spec\", Impact: \"impact\", Primer: \"primer\", Compare: \"compare\", Trace: \"trace\", Quiz: \"quiz\" });\n   const isScreen = (value) => Object.values(Screens).includes(value);\n   /** 画面の名前(タブと、画面をまたぐチップの名前)。 */\n-  const ScreenLabels = Object.freeze({ map: \"構造マップ\", story: \"変更の経緯\", test: \"テスト\", impact: \"振る舞い\", primer: \"技術の手引き\", compare: \"構成の前後\", trace: \"流れ図\", quiz: \"クイズ\" });\n+  const ScreenLabels = Object.freeze({ map: \"構造マップ\", story: \"変更の経緯\", test: \"テスト\", spec: \"仕様とテスト\", impact: \"振る舞い\", primer: \"技術の手引き\", compare: \"構成の前後\", trace: \"流れ図\", quiz: \"クイズ\" });\n   /** 構成の前後の粒度。呼び出し(解説の `calls`)とモジュール(地図の変更ファイルと依存)。 */\n   const CompareGrains = Object.freeze({ Calls: \"calls\", Modules: \"modules\" });\n \n@@ -2800,7 +2877,7 @@ button.change-item:hover { background: var(--track); }\n     };\n \n     /**\n-     * 地図と解説を合わせる。解説が無い・使えないときも、地図だけで 8 画面の材料を作る。\n+     * 地図と解説を合わせる。解説が無い・使えないときも、地図だけで 9 画面の材料を作る。\n      * @param map change-map.json の中身(`isReadableMap` が真のもの)\n      * @param source 解説の読み込み結果(`readingOf` の source と同じ)\n      * @returns 画面が使う材料。解説の状態は `reading`(`explained` / `missing` と理由)と `freshness` に出る。\n@@ -4340,12 +4417,32 @@ button.change-item:hover { background: var(--track); }\n     });\n   })();\n \n+  const suiteKeyOf = (test) => (test.suite === null ? `file:${test.file ?? \"\"}` : `suite:${test.suite.id}`);\n+\n   /** 「仕様とテスト」の比較表と依存図。 */\n   const SpecTests = Object.freeze({\n     /** 仕様ごとのテストの組。解説のない行はファイルごとにまとめる。 */\n-    groupsOf: (_tests) => [],\n+    groupsOf: (tests) => {\n+      const groups = new Map();\n+      for (const row of tests) {\n+        const key = suiteKeyOf(row);\n+        if (!groups.has(key)) groups.set(key, []);\n+        groups.get(key).push(row);\n+      }\n+      return [...groups.values()];\n+    },\n     /** 選択したテストが確かめる概念間のやりとりか、テストと対象ファイルに直接つながる依存。 */\n-    linksOf: (_explained, _row, _mode) => [],\n+    linksOf: (explained, row, mode) => {\n+      if (mode === \"file\") {\n+        const paths = new Set([row.file, ...row.targets]);\n+        const isDirectDependency = (link) => paths.has(link.from) || paths.has(link.to);\n+        return explained.dependencies.filter(isDirectDependency);\n+      }\n+      const { messages, conceptNames } = explained.lookup;\n+      const covers = new Set(listOf(row.test?.covers));\n+      const isCoveredConceptLink = (link) => covers.has(link.id) && conceptNames.has(link.from) && conceptNames.has(link.to);\n+      return [...messages.values()].filter(isCoveredConceptLink);\n+    },\n   });\n \n   /** DOM に触らない部分(核)。判定表が node の vm で評価して叩く。 */\n@@ -4435,11 +4532,12 @@ button.change-item:hover { background: var(--track); }\n     },\n   });\n \n-  /** 画面ごとのパネルの既定の幅。左はどの画面にもあり、右は変更の経緯のほかのどの画面にもある。 */\n+  /** 画面ごとのパネルの既定の幅。左はどの画面にもあり、右は変更の経緯と仕様とテストでは使わない。 */\n   const PanelLayouts = {\n     map: { left: \"clamp(224px, 18vw, 264px)\", right: \"clamp(320px, 28vw, 404px)\" },\n     story: { left: \"clamp(250px, 24vw, 330px)\", right: null },\n     test: { left: \"clamp(260px, 22vw, 320px)\", right: \"clamp(330px, 30vw, 430px)\" },\n+    spec: { left: \"clamp(260px, 24vw, 350px)\", right: null },\n     impact: { left: \"clamp(220px, 18vw, 260px)\", right: \"clamp(300px, 26vw, 360px)\" },\n     primer: { left: \"clamp(220px, 18vw, 260px)\", right: \"clamp(300px, 26vw, 360px)\" },\n     compare: { left: \"clamp(220px, 18vw, 260px)\", right: \"clamp(300px, 26vw, 360px)\" },\n@@ -5591,6 +5689,11 @@ button.change-item:hover { background: var(--track); }\n   const isTypingIn = (event) => event.target instanceof Element && event.target.closest(\"input, textarea, select, [contenteditable]\") !== null;\n \n   const Techniques = Vocabulary.techniques;\n+  const TestSteps = [\n+    { key: \"given\", name: \"Given\", label: \"前提\" },\n+    { key: \"when\", name: \"When\", label: \"操作\" },\n+    { key: \"then\", name: \"Then\", label: \"期待\", columnLabel: \"期待結果\" },\n+  ];\n   const TestStatuses = {\n     new: { label: \"追加\", long: \"このブランチで追加\" },\n     old: { label: \"既存\", long: \"既存のテスト\" },\n@@ -5715,7 +5818,7 @@ button.change-item:hover { background: var(--track); }\n   const excerptBlockOf = (excerpt, title) => excerptBoxesOf(excerpt).map((box) => el(\"div\", { class: \"side-block\" }, [eyebrowOf(title, `${excerpt.path}:${excerpt.start}-${excerpt.end}`), box]));\n \n   /**\n-   * 技術の手引きのコード例。箱の上端に、パス · 行番号と、拡張子(言語名の代わり)の見出しを置く。\n+   * 技術の手引きと「仕様とテスト」のコードの抜粋。箱の上端に、パス · 行番号と、拡張子(言語名の代わり)の見出しを置く。\n    * @returns 中身(`text`)が足されていなければ空の並び\n    */\n   const codeExampleOf = (excerpt) => excerptBoxesOf(excerpt).map((box) => {\n@@ -5768,6 +5871,21 @@ button.change-item:hover { background: var(--track); }\n     }\n   };\n \n+  /** テストが試している値と境界値の表。 */\n+  const valuesOf = (values) => {\n+    const columns = values.columns.length;\n+    const hasBoundary = values.rows.some((row) => row.boundary === true);\n+    const grid = el(\"div\", { class: \"values-grid\" }, [\n+      ...values.columns.map((column) => el(\"span\", { class: \"values-head\", text: column })),\n+      ...values.rows.flatMap((row) => row.cells.map((cell, index) => {\n+        const tag = row.boundary === true && index === 0 ? [el(\"span\", { class: \"boundary-tag\", text: \"境目\" })] : [];\n+        return el(\"span\", { class: classesOf(\"values-cell\", { \"is-first\": index === 0, \"is-boundary\": row.boundary === true }) }, [prose(\"span\", {}, cell), ...tag]);\n+      })),\n+    ]);\n+    grid.style.gridTemplateColumns = `repeat(${columns}, minmax(max-content, 1fr))`;\n+    return el(\"div\", { class: \"side-block\" }, [eyebrowOf(\"試している値\", hasBoundary ? \"「境目」は境界値として選んだ値\" : undefined), el(\"div\", { class: \"values\" }, [grid])]);\n+  };\n+\n   /** テストの画面。左にテストの一覧、中に箱の図、右に全体か、選んだテスト・箱・線の詳しいところを出す。 */\n   const TestScreen = (explained, go) => {\n     const { explain, lookup } = explained;\n@@ -5775,12 +5893,11 @@ button.change-item:hover { background: var(--track); }\n     const { entryAt, graphGroups, groupLabels, groupings, messages } = materials;\n     const hasMessages = messages.length > 0;\n     const tests = explained.tests.map((item, index) => {\n-      const covers = item.test !== null && Array.isArray(item.test.covers) ? item.test.covers : [];\n+      const covers = listOf(item.test?.covers);\n       return { ...item, id: index, techniques: item.test === null ? [] : item.test.techniques, covers };\n     });\n     const techniqueCounts = Object.fromEntries(Object.keys(Techniques).map((key) => [key, tests.filter((test) => test.techniques.includes(key)).length]));\n     const suiteIds = (explain !== null && Array.isArray(explain.suites) ? explain.suites : []).map((suite) => `suite:${suite.id}`);\n-    const suiteKeyOf = (test) => (test.suite === null ? `file:${test.file ?? \"\"}` : `suite:${test.suite.id}`);\n     const suiteKeys = [...new Set([...suiteIds, ...tests.map(suiteKeyOf)])];\n     const messageLinks = messages.map((message) => ({ from: message.from, to: message.to, item: message, leads: message.kind !== \"evt\" }));\n     const dependencyLinks = explained.dependencies.filter((link) => link.status !== \"removed\").map((link) => ({ from: link.from, to: link.to, item: link, leads: true }));\n@@ -6138,20 +6255,6 @@ button.change-item:hover { background: var(--track); }\n       ];\n     };\n \n-    const valuesOf = (values) => {\n-      const columns = values.columns.length;\n-      const hasBoundary = values.rows.some((row) => row.boundary === true);\n-      const grid = el(\"div\", { class: \"values-grid\" }, [\n-        ...values.columns.map((column) => el(\"span\", { class: \"values-head\", text: column })),\n-        ...values.rows.flatMap((row) => row.cells.map((cell, index) => {\n-          const tag = row.boundary === true && index === 0 ? [el(\"span\", { class: \"boundary-tag\", text: \"境目\" })] : [];\n-          return el(\"span\", { class: classesOf(\"values-cell\", { \"is-first\": index === 0, \"is-boundary\": row.boundary === true }) }, [prose(\"span\", {}, cell), ...tag]);\n-        })),\n-      ]);\n-      grid.style.gridTemplateColumns = `repeat(${columns}, minmax(max-content, 1fr))`;\n-      return el(\"div\", { class: \"side-block\" }, [eyebrowOf(\"試している値\", hasBoundary ? \"「境目」は境界値として選んだ値\" : undefined), el(\"div\", { class: \"values\" }, [grid])]);\n-    };\n-\n     /** 解説の無いテスト(地図の追加・削除)の対象。押すとその箱を選ぶ。 */\n     const targetsOf = (test, model) => {\n       const places = [...new Set(test.targets.map((path) => model.layout.unitOf.get(path)).filter((id) => id !== undefined))].map((id) => model.places.get(id));\n@@ -6203,7 +6306,7 @@ button.change-item:hover { background: var(--track); }\n           ...test.techniques.map((key) => el(\"div\", { class: \"tech-line\" }, [techniqueChipOf(key), el(\"span\", { class: \"tech-line-desc\", text: Techniques[key].description })])),\n           prose(\"p\", { class: \"why\" }, detail.why),\n         ]),\n-        el(\"div\", { class: \"gwt\" }, [[\"前提\", detail.given], [\"操作\", detail.when], [\"期待\", detail.then]].flatMap(([key, text]) => [el(\"span\", { class: \"gwt-key\", text: key }), prose(\"span\", { class: \"gwt-value\" }, text)])),\n+        el(\"div\", { class: \"gwt\" }, TestSteps.flatMap(({ key, label }) => [el(\"span\", { class: \"gwt-key\", text: label }), prose(\"span\", { class: \"gwt-value\" }, detail[key])])),\n         ...values,\n         ...coverBlock,\n         ...mentionBlock,\n@@ -6283,6 +6386,201 @@ button.change-item:hover { background: var(--track); }\n     };\n   };\n \n+  /** ファイルの依存には該当行の情報がないので、依存の根拠と区別して両端の差分を載せる。 */\n+  const specChangesOf = (commits, path) => {\n+    const hasPatchForPath = (file) => (file.path === path || file.oldPath === path) && Boolean(file.patch);\n+    const patches = commits.flatMap((commit) => commit.files\n+      .filter(hasPatchForPath)\n+      .map((file) => el(\"div\", {}, [\n+        el(\"span\", { class: \"mono\", text: shortSha(commit.sha) + (file.truncated ? \"（一部のみ）\" : \"\") }),\n+        el(\"pre\", { text: file.patch }),\n+      ])));\n+    return el(\"div\", { class: \"spec-patches\" }, [\n+      el(\"strong\", { class: \"mono\", text: path }),\n+      ...(patches.length ? patches : [el(\"p\", { text: \"変更の地図にこのファイルの差分はありません。\" })]),\n+    ]);\n+  };\n+\n+  /** 両端の間に関係を置き、開くとそのやりとりのコードか関連ファイルの差分を出す。 */\n+  const specEdgeOf = ({ explained, row, mode }, link) => {\n+    const concept = mode === \"concept\";\n+    const status = statusChipOf(changeStatusOf(link.status), CompareStatusLabels);\n+    const endOf = (path) => {\n+      const isTarget = row.targets.includes(path);\n+      const label = concept ? explained.lookup.conceptNames.get(path) : path;\n+      const role = path === row.file ? \"テスト\" : isTarget ? \"対象\" : \"\";\n+      return el(\"span\", { class: classesOf(\"spec-node\", { \"is-target\": isTarget }), title: path }, [\n+        ...(role ? [el(\"small\", { text: role })] : []),\n+        el(concept ? \"strong\" : \"code\", { text: label }),\n+      ]);\n+    };\n+    const relation = el(\"span\", { class: \"spec-relation\" }, [\n+      el(\"strong\", { text: concept ? link.name : \"参照\" }), status,\n+    ]);\n+    const edge = el(\"details\", { class: \"spec-edge\" }, [\n+      el(\"summary\", { class: \"spec-arc\" }, [endOf(link.from), relation, endOf(link.to)]),\n+    ]);\n+    // 同じファイルが多くの依存に現れるので、差分は開いた辺の分だけ組む。\n+    edge.addEventListener(\"toggle\", () => {\n+      if (!edge.open) return;\n+      if (edge.childElementCount > 1) return;\n+      const content = concept\n+        ? [kindChipOf(link.kind), el(\"pre\", { text: link.code })]\n+        : [el(\"strong\", { text: \"関連ファイルの差分\" }), ...[...new Set([link.from, link.to])].map((path) => specChangesOf(explained.commits, path))];\n+      edge.append(el(\"div\", { class: \"spec-proof\" }, content));\n+    });\n+    return edge;\n+  };\n+\n+  /** 選んだテストの依存図。表示の切り替えはこの図の中で完結させる。 */\n+  const specGraphOf = (explained, row) => {\n+    const board = el(\"div\", { class: \"spec-board\" });\n+    const show = (mode) => {\n+      const concept = mode === \"concept\";\n+      const links = SpecTests.linksOf(explained, row, mode);\n+      const edges = links.map((link) => specEdgeOf({ explained, row, mode }, link));\n+      const empty = concept ? \"このテストに対応する概念間のやりとりは記載されていません。\" : \"テストファイルと対象に直接つながる依存は変更の地図にありません。\";\n+      const hint = concept ? \"やりとりを開いてコードを確認\" : \"参照元 → 参照先を開いて関連ファイルの差分を確認\";\n+      board.replaceChildren(...(edges.length ? [el(\"div\", { text: hint }), ...edges] : [emptyOf(empty)]));\n+      const openFirst = concept && edges.length > 0;\n+      if (openFirst) edges[0].open = true;\n+      for (const [index, button] of [...toggle.children].entries()) button.setAttribute(\"aria-pressed\", String(NamingChoices[index].value === mode));\n+    };\n+    const initial = listOf(row.test?.covers).length ? \"concept\" : \"file\";\n+    const toggle = toggleGroupOf({ options: NamingChoices, current: initial, onPick: show });\n+    show(initial);\n+    return el(\"div\", { class: \"spec-graph\" }, [toggle, board]);\n+  };\n+\n+  /** 選択行の前提・操作・期待、理由と値。 */\n+  const specStepsOf = (row) => {\n+    const test = row.test;\n+    if (!test) {\n+      const reason = row.status === \"removed\" ? \"このブランチで削除されたテストです。\" : \"このテストの解説はありません。\";\n+      return [emptyOf(reason + \" 変更の地図には前提・操作・期待結果の記載がありません。\")];\n+    }\n+    const step = ({ key, name, label }) => el(\"div\", { class: \"spec-step\" }, [\n+      el(\"div\", {}, [el(\"strong\", { text: label }), el(\"small\", { class: \"mono\", text: name })]), prose(\"p\", {}, test[key]),\n+    ]);\n+    return [\n+      el(\"div\", { class: \"spec-card\" }, TestSteps.map(step)),\n+      el(\"div\", { class: \"spec-why\" }, [el(\"strong\", { text: \"理由\" }), prose(\"p\", {}, test.why)]),\n+      ...(test.values ? [valuesOf(test.values)] : []),\n+    ];\n+  };\n+\n+  /** コードや図を開いたままでも、行を変えたら選択したテストの内容に入れ替える。 */\n+  const specFocusOf = (explained, row, number) => {\n+    const test = row.test;\n+    const excerpt = test?.excerpt;\n+    const code = excerpt ? codeExampleOf(excerpt) : [];\n+    const missing = row.status === \"todo\" ? \"未実装のためテストコードはありません。\" : \"テストコードの抜粋はありません。\";\n+    return [\n+      el(\"div\", { class: \"spec-caption\" }, [\n+        el(\"strong\", { text: \"テスト \" + number }),\n+        el(\"span\", { class: \"chip\", \"data-status\": row.status, text: TestStatuses[row.status].long }),\n+        ...listOf(test?.techniques).map(techniqueChipOf),\n+      ]),\n+      el(\"h2\", { text: row.name }),\n+      ...specStepsOf(row),\n+      el(\"div\", { class: \"spec-card spec-more\" }, [\n+        el(\"details\", {}, [el(\"summary\", { text: \"テストコード\" }), ...(code.length ? code : [emptyOf(missing)])]),\n+        el(\"details\", {}, [el(\"summary\", { text: \"依存グラフ\" }), specGraphOf(explained, row)]),\n+      ]),\n+    ];\n+  };\n+\n+  /** 同じ仕様の条件と結果。解説のないファイルではテスト名と増減だけを並べる。 */\n+  const specComparisonOf = (rows, { numberOf, select }) => {\n+    const cases = new Map();\n+    const explained = rows[0].test !== null;\n+    const labels = explained ? TestSteps.map(({ label, columnLabel }) => columnLabel ?? label) : [\"テスト名\", \"変更\"];\n+    const lineOf = (row) => {\n+      const test = row.test;\n+      const number = numberOf(row);\n+      const pick = pressable(\"button\", { class: \"plain-button\", \"aria-label\": number + \" \" + row.name, text: number }, [], () => select(row));\n+      const cells = test ? TestSteps.map(({ key }) => test[key]) : [row.name, TestStatuses[row.status].label];\n+      const line = el(\"tr\", { class: \"spec-case\" }, [\n+        el(\"td\", {}, [pick]),\n+        ...cells.map((text, i) => el(\"td\", { \"data-label\": labels[i], class: \"prose\" }, test ? proseParts(text) : [text])),\n+      ]);\n+      line.addEventListener(\"click\", (event) => {\n+        if (!pick.contains(event.target)) select(row);\n+      });\n+      cases.set(row, line);\n+      return line;\n+    };\n+    const table = el(\"div\", { class: \"spec-card spec-comparison\" }, [\n+      el(\"table\", { \"aria-label\": \"条件と期待結果\" }, [\n+        el(\"thead\", {}, [el(\"tr\", {}, [\"#\", ...labels].map((text) => el(\"th\", { scope: \"col\", text })))]),\n+        el(\"tbody\", {}, rows.map(lineOf)),\n+      ]),\n+    ]);\n+    return { cases, table };\n+  };\n+\n+  /** 仕様とテスト。左の一覧と比較表は同じテストの行を選ぶ。 */\n+  const SpecScreen = (explained) => {\n+    const groups = SpecTests.groupsOf(explained.tests);\n+    const left = el(\"div\", { class: \"panel-scroll spec-list\" });\n+    const comparison = el(\"div\");\n+    const focus = el(\"div\", { class: \"spec-focus\" });\n+    const main = el(\"main\", { class: \"stage spec-stage\" }, [el(\"div\", { class: \"spec-body\" }, [comparison, focus])]);\n+    const items = new Map();\n+    let cases = new Map();\n+    const numbers = new Map(groups.flat().map((row, i) => [row, String(i + 1).padStart(2, \"0\")]));\n+    const numberOf = (row) => numbers.get(row);\n+    const titleOf = (row) => row.suite?.label ?? baseNameOf(row.file ?? \"\");\n+    const select = (row) => {\n+      if (!cases.has(row)) {\n+        const groupIndex = groups.findIndex((rows) => rows.includes(row));\n+        const caption = row.suite ? \"仕様 \" + String(groupIndex + 1).padStart(2, \"0\") : \"解説なし\";\n+        const view = specComparisonOf(groups[groupIndex], { numberOf, select });\n+        cases = view.cases;\n+        comparison.replaceChildren(\n+          el(\"div\", { class: \"spec-caption\" }, [el(\"strong\", { text: caption }), el(\"span\", { class: \"mono\", text: row.file ?? \"\" })]),\n+          el(\"div\", { class: \"spec-heading\" }, [\n+            el(\"h1\", { text: titleOf(row) }),\n+            el(\"span\", { text: \"行を選んでテストを確認\" }),\n+          ]),\n+          view.table,\n+        );\n+      }\n+      for (const [target, element] of items) {\n+        const selected = String(target === row);\n+        element.setAttribute(\"aria-current\", selected);\n+        const line = cases.get(target);\n+        if (!line) continue;\n+        line.setAttribute(\"aria-current\", selected);\n+        line.querySelector(\"button\").setAttribute(\"aria-pressed\", selected);\n+      }\n+      const opened = [...focus.querySelectorAll(\".spec-more > details\")].map((block) => block.open);\n+      focus.replaceChildren(...specFocusOf(explained, row, numberOf(row)));\n+      focus.querySelectorAll(\".spec-more > details\").forEach((block, i) => { block.open = opened[i] ?? false; });\n+      main.scrollTop = 0;\n+      items.get(row).scrollIntoView({ block: \"nearest\" });\n+      cases.get(row).scrollIntoView({ block: \"nearest\" });\n+    };\n+    const itemOf = (row) => {\n+      const status = isVerifying(row) ? [] : [el(\"span\", { class: \"chip\", \"data-status\": row.status, text: TestStatuses[row.status].label }), \" \"];\n+      const item = pressable(\"button\", { class: \"plain-button spec-item\" }, [\n+        el(\"span\", { class: \"mono\", text: numberOf(row) }), el(\"span\", {}, [...status, row.name]),\n+      ], () => select(row));\n+      items.set(row, item);\n+      return item;\n+    };\n+    for (const group of groups) {\n+      left.append(el(\"h2\", { title: group[0].file ?? \"\" }, [titleOf(group[0]), el(\"span\", { class: \"chip\", text: String(group.length) })]), ...group.map(itemOf));\n+    }\n+    if (groups.length) select(groups[0][0]);\n+    else comparison.append(emptyOf(\"この PR で説明されたテストも、変更の地図にある追加・削除もありません。\"));\n+    return {\n+      summary: [], controls: [], tablist: null,\n+      left: panelOf(\"left\", [panelHead(\"仕様とテスト\", explained.tests.length + \" 件\"), left]),\n+      main, right: null,\n+    };\n+  };\n+\n   const StatusLabels = { A: \"追加\", M: \"変更\", R: \"移動\", D: \"削除\" };\n   const StatusTones = [\"A\", \"M\", \"D\"];\n   /** 色分けの区分。移動したファイル(R。中身も変えていることがある)は変更の色にする。変更していなければ空。 */\n@@ -8946,7 +9244,7 @@ button.change-item:hover { background: var(--track); }\n     };\n   };\n \n-  const ScreenBuilders = { map: MapScreen, story: StoryScreen, test: TestScreen, impact: ImpactScreen, primer: PrimerScreen, compare: CompareScreen, trace: TraceScreen, quiz: QuizScreen };\n+  const ScreenBuilders = { map: MapScreen, story: StoryScreen, test: TestScreen, spec: SpecScreen, impact: ImpactScreen, primer: PrimerScreen, compare: CompareScreen, trace: TraceScreen, quiz: QuizScreen };\n \n   /** 解説が使えない理由を帯の 1 行にする。 */\n   const missingTextOf = (reason) => {\n@@ -9003,7 +9301,7 @@ button.change-item:hover { background: var(--track); }\n     );\n   };\n \n-  /** ヘッダ・帯・8 画面を組み、画面を切り替える。 */\n+  /** ヘッダ・帯・9 画面を組み、画面を切り替える。 */\n   const Frame = Object.freeze({\n     mount: (root, explained) => {\n       const pr = explained.map.pr;",
+          "patchLines": 471,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "<style>",
+              "new": "<style>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/build-pr-explain.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n \"\"\"PR の解説(`explain.json`、version 1)を検査し、コード抜粋の中身を足して書き出す。\n \n 解説はセッションが `pr-explain` スキルで書き、ページの固定スクリプトが変更の地図(`change-map.json`)と\n-合わせて 8 画面に組む。ここが防ぐのはスクリプトの注入ではなく(それは `check-pr-explain-template.py` の\n+合わせて 9 画面に組む。ここが防ぐのはスクリプトの注入ではなく(それは `check-pr-explain-template.py` の\n 管轄)、**形の崩れと解説の中の参照切れ**(ページが黙って空欄を出す)。\n \n 報告する違反は次のとおり(並びが報告の順)。",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/skills/pr-explain/templates/explain.json",
+      "to": ".claude/skills/pr-explain/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/skills/pr-explain/templates/explain.json",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/skills/pr-explain/templates/index.html",
+      "to": ".claude/skills/pr-explain/templates/explain.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-explain-cases.sh",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-explain.py",
+      "to": ".github/scripts/lib/embedded_regions.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-explain-template-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/list.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": "src/domains/unit/px/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    }
+  ]
+}
