@@ -567,6 +567,34 @@ const listRow = (pr, title) => ({ pr, title });
 const listReadingOf = (list) => ListPage.readingOf({ kind: "text", text: JSON.stringify(list) });
 const listJsonOf = (pages, extra = {}) => ({ version: 1, pages, ...extra });
 
+const selectedLinksOf = (mode) => {
+  const map = mapOf({
+    groups: [{ label: "src", files: ["s.test", "a", "b", "c"].map((name) => changedFile(`src/${name}.ts`)) }],
+    dependencies: [
+      moduleDependency("b", "c", "added"),
+      moduleDependency("s.test", "b", "kept"),
+      moduleDependency("c", "a", "removed"),
+      moduleDependency("a", "b", "added"),
+    ],
+  });
+  const result = explained(map, explainOf({
+    suites: [suite("s", "src/s.test.ts")],
+    tests: [
+      test("other", "s", "別のテスト", { covers: ["bc"], targets: ["src/c.ts"] }),
+      test("picked", "s", "選択中", { covers: ["actor", "unknown", "ab", "missing"], targets: ["src/a.ts"] }),
+    ],
+    concepts: [concept("src/a.ts", "A"), concept("src/b.ts", "B"), concept("src/c.ts", "C")],
+    actors: [{ id: "person", label: "利用者", role: "操作する" }],
+    messages: [
+      traceMessage("bc", "src/b.ts", "src/c.ts"),
+      traceMessage("actor", "person", "src/a.ts"),
+      traceMessage("ab", "src/a.ts", "src/b.ts"),
+      traceMessage("missing", "src/a.ts", "src/missing.ts"),
+    ],
+  }));
+  return core.SpecTests.linksOf(result, result.tests[1], mode);
+};
+
 const cases = [
   {
     label: "解説の sha が地図の head なら最新",
@@ -2106,6 +2134,71 @@ const cases = [
       ScreenChoice.choose("story"),
     ],
     expected: ["story", "test", "impact", "primer", "compare", "trace", "quiz", "story"],
+  },
+  {
+    label: "#specで仕様とテストを開く",
+    actual: () => ScreenChoice.choose("#spec"),
+    expected: "spec",
+  },
+  {
+    label: "同じ仕様のテストは状態を保ってまとまる",
+    actual: () => {
+      const source = testedExplain();
+      const result = explained(testedMap, {
+        ...source,
+        suites: [...source.suites, suite("other", "s.test.ts")],
+        tests: [source.tests[0], test("c", "other", "別の仕様"), ...source.tests.slice(1)],
+      });
+      return core.SpecTests.groupsOf(result.tests).map((rows) => [rows[0].suite.id, rows.map((row) => [row.test.id, row.status])]);
+    },
+    expected: [["s", [["a", "new"], ["b", "old"], ["t", "todo"]]], ["other", [["c", "old"]]], ["x", [["u", "unjudged"]]]],
+  },
+  {
+    label: "解説なしでも追加と削除がファイル別に残る",
+    actual: () => {
+      const map = mapOf({ tests: {
+        added: [{ file: "s.test.ts", name: "足した" }, { file: "x.test.ts", name: "別の追加" }],
+        removed: [{ file: "s.test.ts", name: "消した" }],
+        files: ["s.test.ts", "x.test.ts"],
+      } });
+      const result = ExplainedMap.create(map, absent);
+      return core.SpecTests.groupsOf(result.tests).map((rows) => [rows[0].file, rows.map((row) => [row.name, row.status])]);
+    },
+    expected: [["s.test.ts", [["足した", "new"], ["消した", "removed"]]], ["x.test.ts", [["別の追加", "new"]]]],
+  },
+  {
+    label: "概念には選択テストがカバーする辺だけが出る",
+    actual: () => selectedLinksOf("concept").map((link) => [link.from, link.to]),
+    expected: [["src/a.ts", "src/b.ts"]],
+  },
+  {
+    label: "ファイルにはテストと対象に直接つながる辺だけが出る",
+    actual: () => selectedLinksOf("file").map((link) => [link.from, link.to, link.status]),
+    expected: [["src/s.test.ts", "src/b.ts", "kept"], ["src/c.ts", "src/a.ts", "removed"], ["src/a.ts", "src/b.ts", "added"]],
+  },
+  {
+    label: "依存の端の差分は内容の変わらない改名もさかのぼり、変更当時のパスで古い順に並ぶ",
+    actual: () => {
+      const commits = Object.freeze([
+        commitTouching(1, [diffFile("a.ts", { patch: "+import './b'" })]),
+        commitTouching(2, [diffFile("c.ts", { status: "R", oldPath: "a.ts" })]),
+        commitTouching(3, [diffFile("a.ts", { status: "A", patch: "+別のファイル" }), diffFile("c.ts", { patch: "+変更" })]),
+      ]);
+      return core.SpecTests.patchesOf(commits, "c.ts").map(({ sha, file }) => [sha, file.path, file.patch]);
+    },
+    expected: [[shaOf(1), "a.ts", "+import './b'"], [shaOf(3), "c.ts", "+変更"]],
+  },
+  {
+    label: "依存の端の差分は同じパスに作り直す前の別ファイルを含めない",
+    actual: () => {
+      const commits = [
+        commitTouching(1, [diffFile("a.ts", { patch: "+以前" })]),
+        commitTouching(2, [diffFile("a.ts", { status: "D", patch: null })]),
+        commitTouching(3, [diffFile("a.ts", { status: "A", patch: "+今" })]),
+      ];
+      return core.SpecTests.patchesOf(commits, "a.ts").map(({ file }) => file.patch);
+    },
+    expected: ["+今"],
   },
   {
     label: "ハッシュが無いか画面を指していなければ構造マップ",
