@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-51s+cNOV8/zjSB1uCFXvbuHZRECx1N0wDxfLVafrwB4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-56R7egdr25tJSX1DvmXD4l+urB3AG9awDhuP32dKsNw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PR 解説</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4340,8 +4340,16 @@ button.change-item:hover { background: var(--track); }
     });
   })();
 
+  /** 「仕様とテスト」の比較表と依存図。 */
+  const SpecTests = Object.freeze({
+    /** 仕様ごとのテストの組。解説のない行はファイルごとにまとめる。 */
+    groupsOf: (_tests) => [],
+    /** 選択したテストが確かめる概念間のやりとりか、テストと対象ファイルに直接つながる依存。 */
+    linksOf: (_explained, _row, _mode) => [],
+  });
+
   /** DOM に触らない部分(核)。判定表が node の vm で評価して叩く。 */
-  const core = Object.freeze({ ExplainedMap, ExplainShape, ImpactTopics, PrimerTopics, CodeSpans, TermMarks, ExcerptRows, TopicScroll, TextSize, ScreenChoice, ReviewCheck, Tokenizer, CommitDiff, FeatureMatrix, GraphLayout, ConnectionSentences, SelectionHistory, Vocabulary, Target, CompareDiagram, TraceRows, TraceLayout, Quiz });
+  const core = Object.freeze({ SpecTests, ExplainedMap, ExplainShape, ImpactTopics, PrimerTopics, CodeSpans, TermMarks, ExcerptRows, TopicScroll, TextSize, ScreenChoice, ReviewCheck, Tokenizer, CommitDiff, FeatureMatrix, GraphLayout, ConnectionSentences, SelectionHistory, Vocabulary, Target, CompareDiagram, TraceRows, TraceLayout, Quiz });
   if (typeof document === "undefined") {
     globalThis.prExplainCore = core;
     return;
