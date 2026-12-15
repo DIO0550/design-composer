@@ -1,5 +1,5 @@
 {
-  "reportVersion": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+  "reportVersion": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b",
   "maxDiffRatio": 0.002,
   "changed": 0,
   "new": 0,
@@ -676,12 +676,12 @@
       "title": "features/editor/features/assets/CreateComponent",
       "name": "ファイルが不正な間に部品名を打っている",
       "status": "passed",
-      "reason": "match",
-      "diffPixels": 0,
+      "reason": "within-threshold",
+      "diffPixels": 5,
       "diffRatio": 0,
       "hasExpected": true,
       "hasActual": true,
-      "hasDiff": false
+      "hasDiff": true
     },
     {
       "story": "features-editor-features-assets-createcomponent--instance-selected",
