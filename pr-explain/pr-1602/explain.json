@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "issue": 1601,
+  "overview": {
+    "title": "PR 解説に「仕様とテスト」タブを追加",
+    "lead": "「テスト」の右にある「仕様とテスト」を開きます。同じ仕様の条件と期待結果を見比べてから、気になる行を選ぶと、そのテストの前提・操作・期待と理由を読めます。",
+    "before": [
+      {
+        "text": "テストを選ぶたびに詳細が切り替わるため、条件を変えたときの結果を見比べるには前の内容を覚えておく必要がありました。"
+      }
+    ],
+    "after": [
+      {
+        "text": "同じ仕様に属するテストを並べたまま、選んだ行の詳しい説明を読めます。"
+      },
+      {
+        "text": "コードや依存関係が気になったときだけ、同じ画面で確認できます。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "比較する行の決め方",
+        "text": "同じファイルに別の仕様があっても混ざらない例を判定表に加えました。",
+        "go": {
+          "kind": "message",
+          "id": "groups"
+        }
+      },
+      {
+        "title": "依存を表示する範囲",
+        "text": "選んだテストとのつながりを確認できるものだけを残す処理を確認できます。",
+        "go": {
+          "kind": "message",
+          "id": "edges"
+        }
+      }
+    ]
+  },
+  "impact": {
+    "title": "これまでの読み方を残して、条件の違いを比べられる",
+    "lead": "一覧と比較表は同じテストを指します。どちらで選んでも、前提・操作・期待とテストの理由が一緒に切り替わります。",
+    "added": [
+      {
+        "label": "同じ仕様に複数のテストがある",
+        "before": [],
+        "after": [
+          {
+            "text": "条件が変わると結果も変わるか、行を見比べて確かめられます。"
+          }
+        ],
+        "tests": [
+          "group"
+        ]
+      },
+      {
+        "label": "解説がまだ届いていない",
+        "before": [],
+        "after": [
+          {
+            "text": "変更の地図で確認できるテストの追加と削除をファイル別に読めます。"
+          }
+        ],
+        "tests": [
+          "fallback"
+        ]
+      },
+      {
+        "label": "選んだテストの依存関係を開く",
+        "before": [],
+        "after": [
+          {
+            "text": "概念ではテストが確認するやりとり、ファイルではテストと対象ファイルに直接つながる依存を確認できます。"
+          }
+        ],
+        "tests": [
+          "concept",
+          "file"
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "いつもの「テスト」タブと、他の画面からテストを開くリンクを引き続き使えます。"
+      }
+    ]
+  },
+  "concepts": [
+    {
+      "path": ".github/scripts/pr-explain-core-cases.sh",
+      "name": "解説の判定表",
+      "role": "解説ページの処理に小さな例を渡し、期待結果と照合する",
+      "change": "画面の選択・組み分け・依存の表示範囲を確認する例を追加"
+    },
+    {
+      "path": ".claude/skills/pr-explain/templates/index.html",
+      "name": "解説ページ",
+      "role": "変更の地図と解説を組み合わせて画面を作る",
+      "change": "「仕様とテスト」を追加"
+    }
+  ],
+  "messages": [
+    {
+      "id": "route",
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "kind": "qry",
+      "via": "call",
+      "name": "表示するタブを決める",
+      "code": "ScreenChoice.choose(\"#spec\")",
+      "status": "added"
+    },
+    {
+      "id": "groups",
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "kind": "qry",
+      "via": "call",
+      "name": "同じ仕様に属するテストを集める",
+      "code": "core.SpecTests.groupsOf(result.tests)",
+      "status": "added"
+    },
+    {
+      "id": "edges",
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "kind": "qry",
+      "via": "call",
+      "name": "選択したテストに関わる辺を取り出す",
+      "code": "core.SpecTests.linksOf(result, result.tests[1], mode)",
+      "status": "added"
+    }
+  ],
+  "suites": [
+    {
+      "id": "compare",
+      "label": "同じ仕様のテストを並べて比べられる",
+      "file": ".github/scripts/pr-explain-core-cases.sh"
+    },
+    {
+      "id": "dependency",
+      "label": "選んだテストに関係する依存だけを読める",
+      "file": ".github/scripts/pr-explain-core-cases.sh"
+    },
+    {
+      "id": "open",
+      "label": "リンクから仕様とテストを開ける",
+      "file": ".github/scripts/pr-explain-core-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "group",
+      "suite": "compare",
+      "techniques": [
+        "equivalence"
+      ],
+      "given": "同じファイルに複数の仕様があり、テストの並びは混在している",
+      "when": "仕様別にテストをまとめる",
+      "then": "同じ仕様の行が集まり、追加・既存・未実装・判定できない状態をそれぞれ維持する",
+      "why": "ファイル名だけで束ねると、別のルールを確かめる例まで比較表に混ざってしまう。",
+      "covers": [
+        "groups"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "name": "同じ仕様のテストは状態を保ってまとまる",
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2143,
+        "end": 2155,
+        "text": "  {\n    label: \"同じ仕様のテストは状態を保ってまとまる\",\n    actual: () => {\n      const source = testedExplain();\n      const result = explained(testedMap, {\n        ...source,\n        suites: [...source.suites, suite(\"other\", \"s.test.ts\")],\n        tests: [source.tests[0], test(\"c\", \"other\", \"別の仕様\"), ...source.tests.slice(1)],\n      });\n      return core.SpecTests.groupsOf(result.tests).map((rows) => [rows[0].suite.id, rows.map((row) => [row.test.id, row.status])]);\n    },\n    expected: [[\"s\", [[\"a\", \"new\"], [\"b\", \"old\"], [\"t\", \"todo\"]]], [\"other\", [[\"c\", \"old\"]]], [\"x\", [[\"u\", \"unjudged\"]]]],\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "values": {
+        "columns": [
+          "仕様の組",
+          "追加と既存",
+          "ほかの状態"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "最初の仕様",
+              "追加 1件・既存 1件",
+              "未実装 1件"
+            ]
+          },
+          {
+            "cells": [
+              "同じファイルの別の仕様",
+              "既存 1件",
+              "なし"
+            ]
+          },
+          {
+            "cells": [
+              "調査対象外のファイル",
+              "不明",
+              "判定なし 1件"
+            ]
+          }
+        ]
+      },
+      "commit": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c"
+    },
+    {
+      "id": "fallback",
+      "suite": "compare",
+      "techniques": [
+        "boundary"
+      ],
+      "given": "解説がなく、二つのファイルでテストの追加や削除がある",
+      "when": "変更の地図だけで一覧を作る",
+      "then": "一つ目のファイルには追加と削除が並び、もう一つには追加だけが残る",
+      "why": "解説が完成する前にも、確認方法が減った箇所を見落とさずに済む。",
+      "covers": [
+        "groups"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "name": "解説なしでも追加と削除がファイル別に残る",
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2156,
+        "end": 2168,
+        "text": "  {\n    label: \"解説なしでも追加と削除がファイル別に残る\",\n    actual: () => {\n      const map = mapOf({ tests: {\n        added: [{ file: \"s.test.ts\", name: \"足した\" }, { file: \"x.test.ts\", name: \"別の追加\" }],\n        removed: [{ file: \"s.test.ts\", name: \"消した\" }],\n        files: [\"s.test.ts\", \"x.test.ts\"],\n      } });\n      const result = ExplainedMap.create(map, absent);\n      return core.SpecTests.groupsOf(result.tests).map((rows) => [rows[0].file, rows.map((row) => [row.name, row.status])]);\n    },\n    expected: [[\"s.test.ts\", [[\"足した\", \"new\"], [\"消した\", \"removed\"]]], [\"x.test.ts\", [[\"別の追加\", \"new\"]]]],\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "commit": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c"
+    },
+    {
+      "id": "concept",
+      "suite": "dependency",
+      "techniques": [
+        "equivalence"
+      ],
+      "given": "選択したテストが概念間のやりとりに加え、利用者を含むやりとりや不明な参照を持つ",
+      "when": "概念の依存を調べる",
+      "then": "テストが確認する概念 A から概念 B へのやりとりだけが残る",
+      "why": "別のテストの関係や、利用者を概念として表示すると、何を確認したかが曖昧になる。",
+      "covers": [
+        "edges"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "name": "概念には選択テストがカバーする辺だけが出る",
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2169,
+        "end": 2173,
+        "text": "  {\n    label: \"概念には選択テストがカバーする辺だけが出る\",\n    actual: () => selectedLinksOf(\"concept\").map((link) => [link.from, link.to]),\n    expected: [[\"src/a.ts\", \"src/b.ts\"]],\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "commit": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c"
+    },
+    {
+      "id": "file",
+      "suite": "dependency",
+      "techniques": [
+        "regression"
+      ],
+      "given": "テストファイルと対象のファイルに入る依存、出る依存、無関係な依存がある",
+      "when": "ファイルの依存を調べる",
+      "then": "直接の三つの依存だけが元の向きで残り、維持・削除・追加を区別できる",
+      "why": "参照される側の変更も読み取れるようにし、削除した依存と今もある依存を区別する。",
+      "covers": [
+        "edges"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "name": "ファイルにはテストと対象に直接つながる辺だけが出る",
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2174,
+        "end": 2178,
+        "text": "  {\n    label: \"ファイルにはテストと対象に直接つながる辺だけが出る\",\n    actual: () => selectedLinksOf(\"file\").map((link) => [link.from, link.to, link.status]),\n    expected: [[\"src/s.test.ts\", \"src/b.ts\", \"kept\"], [\"src/c.ts\", \"src/a.ts\", \"removed\"], [\"src/a.ts\", \"src/b.ts\", \"added\"]],\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "commit": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c"
+    },
+    {
+      "id": "open",
+      "suite": "open",
+      "techniques": [
+        "regression"
+      ],
+      "given": "解説ページの末尾に #spec が付いている",
+      "when": "リンクを開く",
+      "then": "「仕様とテスト」が開く",
+      "why": "レビュー相手に比較表の入口を直接共有できるようにする。",
+      "covers": [
+        "route"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "name": "#specで仕様とテストを開く",
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2138,
+        "end": 2142,
+        "text": "  {\n    label: \"#specで仕様とテストを開く\",\n    actual: () => ScreenChoice.choose(\"#spec\"),\n    expected: \"spec\",\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "commit": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c"
+    }
+  ],
+  "calls": {
+    "gist": "解説ページの中でテストをまとめ、必要なときに依存を抽出します。",
+    "boxes": [
+      {
+        "id": "frame",
+        "name": "Frame",
+        "role": "URL とタブを画面に対応づける",
+        "module": ".claude/skills/pr-explain/templates/index.html",
+        "status": "changed",
+        "was": "8つの画面を切り替える",
+        "now": "「テスト」の右に「仕様とテスト」を加えた9つの画面を切り替える"
+      },
+      {
+        "id": "screen",
+        "name": "SpecScreen",
+        "role": "一覧と比較表から同じテストを選べるようにする",
+        "module": ".claude/skills/pr-explain/templates/index.html",
+        "status": "added",
+        "now": "選択した行の内容を表示する"
+      },
+      {
+        "id": "grouping",
+        "name": "SpecTests.groupsOf",
+        "role": "解説と地図のテストを仕様ごとにまとめる",
+        "module": ".claude/skills/pr-explain/templates/index.html",
+        "status": "added",
+        "now": "同じ仕様の行をひとまとめにする"
+      },
+      {
+        "id": "relations",
+        "name": "SpecTests.linksOf",
+        "role": "テストに関連する概念やファイルの辺を絞る",
+        "module": ".claude/skills/pr-explain/templates/index.html",
+        "status": "added",
+        "now": "表示方法ごとに該当する辺を返す"
+      }
+    ],
+    "edges": [
+      {
+        "id": "build",
+        "from": "frame",
+        "to": "screen",
+        "code": "ScreenBuilders[screen](explained, go)",
+        "status": "added",
+        "now": "新しい画面を用意する"
+      },
+      {
+        "id": "list",
+        "from": "screen",
+        "to": "grouping",
+        "code": "SpecTests.groupsOf(explained.tests)",
+        "status": "added",
+        "now": "比較する組を取得する"
+      },
+      {
+        "id": "links",
+        "from": "screen",
+        "to": "relations",
+        "code": "SpecTests.linksOf(explained, row, mode)",
+        "status": "added",
+        "now": "テストと表示方法を使って辺を取得する"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "kind": "codebase",
+      "id": "given",
+      "category": "テストの読み方",
+      "label": "Given / When / Then",
+      "gist": "前提をそろえ、操作を一つ変えると、どの結果が変わるかを比較できます。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "例として同じファイルに複数の仕様がある場合を考えます。前提は「別の仕様のテストが途中に挟まっている」、操作は「仕様ごとにまとめる」、期待は「同じ仕様の行が集まり、追加や未実装の印も残る」です。"
+        },
+        {
+          "kind": "text",
+          "text": "解説がないときに分かるのは、どのファイルでテストが増減したかです。前提や期待は、作成者が解説を書いたときに読めるようになります。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "text": "テストをどの組に入れるかを決める処理",
+          "lineRange": {
+            "start": 4423,
+            "end": 4433
+          }
+        }
+      ],
+      "tests": [
+        "group",
+        "fallback"
+      ],
+      "status": "added"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "compare",
+      "kind": "choice",
+      "title": "同じファイルの二つの仕様",
+      "prompt": "同じテストファイルに異なる仕様のテストがあります。解説があるとき、比較する組を決めるのはどれですか？",
+      "options": [
+        "ファイル名",
+        "仕様の組の識別子",
+        "テストの追加順",
+        "テストの実行結果"
+      ],
+      "answer": 2,
+      "why": "仕様の組ごとに行を集めます。解説がない行はファイルごとにまとめます。",
+      "go": [
+        {
+          "kind": "message",
+          "id": "groups"
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "kind": "yesno",
+      "title": "依存の向き",
+      "prompt": "対象ファイルから別のファイルに向かう依存だけが、ファイルの図に表示される。",
+      "holds": false,
+      "why": "テストファイルと対象ファイルに入る辺と出る辺の両方が対象です。削除された関係には区別が付きます。",
+      "go": [
+        {
+          "kind": "message",
+          "id": "edges"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "verify",
+      "label": "依存の表示範囲を確かめる",
+      "gist": "判定表でテストを一つ選び、表示する関係だけを取り出します。",
+      "steps": [
+        "edges"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "テストと表示方法から関連する辺を取り出し、期待する両端と照合する。"
+        }
+      ]
+    }
+  ],
+  "pr": 1602,
+  "sha": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+  "commitStories": [
+    {
+      "sha": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c",
+      "phase": "prep",
+      "role": "比較と依存の範囲をテストで決める",
+      "why": "同じファイルに別の仕様が混ざる場合や、選択したテストと関係のない辺を検出できるようにするためです。"
+    },
+    {
+      "sha": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+      "phase": "core",
+      "role": "「テスト」の隣に「仕様とテスト」を加える",
+      "why": "従来のタブを使い続けながら、条件による期待結果の違いを一画面で比較できるようにするためです。"
+    }
+  ]
+}
