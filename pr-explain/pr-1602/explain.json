@@ -128,6 +128,16 @@
       "name": "選択したテストに関わる辺を取り出す",
       "code": "core.SpecTests.linksOf(result, result.tests[1], mode)",
       "status": "added"
+    },
+    {
+      "id": "patches",
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "kind": "qry",
+      "name": "改名をたどって差分を集める",
+      "code": "core.SpecTests.patchesOf(commits, \"c.ts\")",
+      "via": "call",
+      "status": "added"
     }
   ],
   "suites": [
@@ -144,6 +154,11 @@
     {
       "id": "open",
       "label": "リンクから仕様とテストを開ける",
+      "file": ".github/scripts/pr-explain-core-cases.sh"
+    },
+    {
+      "id": "history",
+      "label": "名前が変わっても同じファイルの差分を追える",
       "file": ".github/scripts/pr-explain-core-cases.sh"
     }
   ],
@@ -307,6 +322,58 @@
         "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
       },
       "commit": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c"
+    },
+    {
+      "id": "rename",
+      "name": "依存の端の差分は内容の変わらない改名もさかのぼり、変更当時のパスで古い順に並ぶ",
+      "suite": "history",
+      "given": "参照を追加したファイルを改名し、後から新しい名前で編集している",
+      "when": "改名後の名前から関連差分を開く",
+      "then": "改名前の参照の追加と改名後の編集を、当時の名前で古い順に読める",
+      "why": "改名しただけのコミットにはコードの差分がないため、元の名前までたどらないと、参照を追加した経緯を見落とす。",
+      "techniques": [
+        "regression"
+      ],
+      "covers": [
+        "patches"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2179,
+        "end": 2190,
+        "text": "  {\n    label: \"依存の端の差分は内容の変わらない改名もさかのぼり、変更当時のパスで古い順に並ぶ\",\n    actual: () => {\n      const commits = Object.freeze([\n        commitTouching(1, [diffFile(\"a.ts\", { patch: \"+import './b'\" })]),\n        commitTouching(2, [diffFile(\"c.ts\", { status: \"R\", oldPath: \"a.ts\" })]),\n        commitTouching(3, [diffFile(\"a.ts\", { status: \"A\", patch: \"+別のファイル\" }), diffFile(\"c.ts\", { patch: \"+変更\" })]),\n      ]);\n      return core.SpecTests.patchesOf(commits, \"c.ts\").map(({ sha, file }) => [sha, file.path, file.patch]);\n    },\n    expected: [[shaOf(1), \"a.ts\", \"+import './b'\"], [shaOf(3), \"c.ts\", \"+変更\"]],\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "commit": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b"
+    },
+    {
+      "id": "recreate",
+      "name": "依存の端の差分は同じパスに作り直す前の別ファイルを含めない",
+      "suite": "history",
+      "given": "一度削除したファイルと同じ場所に、別のファイルを追加した",
+      "when": "新しいファイルの差分を確認する",
+      "then": "ファイルを作り直してからの差分だけが表示される",
+      "why": "同じ名前を使っていても、削除前のファイルの履歴を混ぜると別の実装を根拠にしてしまう。",
+      "techniques": [
+        "regression"
+      ],
+      "covers": [
+        "patches"
+      ],
+      "targets": [
+        ".claude/skills/pr-explain/templates/index.html"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/pr-explain-core-cases.sh",
+        "start": 2191,
+        "end": 2202,
+        "text": "  {\n    label: \"依存の端の差分は同じパスに作り直す前の別ファイルを含めない\",\n    actual: () => {\n      const commits = [\n        commitTouching(1, [diffFile(\"a.ts\", { patch: \"+以前\" })]),\n        commitTouching(2, [diffFile(\"a.ts\", { status: \"D\", patch: null })]),\n        commitTouching(3, [diffFile(\"a.ts\", { status: \"A\", patch: \"+今\" })]),\n      ];\n      return core.SpecTests.patchesOf(commits, \"a.ts\").map(({ file }) => file.patch);\n    },\n    expected: [\"+今\"],\n  },",
+        "openingLine": "results=\"$(node - \"$template\" \"$checker\" \"$work/embeddings.json\" \"$list_template\" <<'JS'"
+      },
+      "commit": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b"
     }
   ],
   "calls": {
@@ -344,6 +411,14 @@
         "module": ".claude/skills/pr-explain/templates/index.html",
         "status": "added",
         "now": "表示方法ごとに該当する辺を返す"
+      },
+      {
+        "id": "history",
+        "name": "SpecTests.patchesOf",
+        "role": "改名前のパスまでさかのぼって差分を集める",
+        "module": ".claude/skills/pr-explain/templates/index.html",
+        "status": "added",
+        "now": "同じファイルの変更を古い順に返す"
       }
     ],
     "edges": [
@@ -370,6 +445,14 @@
         "code": "SpecTests.linksOf(explained, row, mode)",
         "status": "added",
         "now": "テストと表示方法を使って辺を取得する"
+      },
+      {
+        "id": "changes",
+        "from": "screen",
+        "to": "history",
+        "code": "SpecTests.patchesOf(commits, path)",
+        "status": "added",
+        "now": "ファイルの関係を開くと両端の差分を調べる"
       }
     ]
   },
@@ -462,7 +545,7 @@
     }
   ],
   "pr": 1602,
-  "sha": "d4d7bb5f2ce3fc4b8bd7fa01f908e55b3f636ad0",
+  "sha": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b",
   "commitStories": [
     {
       "sha": "e3cc7448f2632b70f71c5501c565da1f0d2bc17c",
@@ -475,6 +558,12 @@
       "phase": "core",
       "role": "「テスト」の隣に「仕様とテスト」を加える",
       "why": "従来のタブを使い続けながら、条件による期待結果の違いを一画面で比較できるようにするためです。"
+    },
+    {
+      "sha": "bdb1e5fe5c85f01806e2aa0542f398c89df66e5b",
+      "phase": "revise",
+      "role": "改名する前に追加した参照も差分に表示する",
+      "why": "ファイル名だけを変えると改名前の変更が見えなかったため、古い名前をたどって差分を集めます。同じ場所に新しく作られたファイルでは履歴を区切ります。"
     }
   ]
 }
