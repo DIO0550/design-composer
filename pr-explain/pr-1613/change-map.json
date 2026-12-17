@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1613,
+  "headBranch": "codex/record-pr-1610",
+  "baseBranch": "main",
+  "mergeBase": "58216e5be6362726ab9bd899b40c18cfbfb1e62d",
+  "head": "c231d7050c96fb8c5400fee64bc949f61cfb1174",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1610.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 86,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "c231d7050c96fb8c5400fee64bc949f61cfb1174",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T00:14:39+09:00",
+      "subject": "📝 [Doc]: PR #1610 の実装方式の比較と検証の振り返りを記録",
+      "body": "- 実際の比較結果と、共有 Git 設定への副作用を検出した経緯を記録\n- テストを補強した2つの条件と、ローカル検査をやり直した理由を記載\n\n背景\n試作の分離と後始末には、正常終了の例だけでは見えない問題があった。\n\n採用理由\n依存準備については3人の担当が同じ原因を報告した。出どころを残し、\n修正が1件だったことも追えるようにした。\n\n代替案\n検査の成功件数だけでは、当初のテストで検知できなかった条件を復元できない。\n\n影響とトレードオフ\n記録1件のみを追加する。起動ログのない環境では、発火回数を推測せず計測対象外とした。\n\n参考\nPR #1610 と Issue #1605 の検証結果",
+      "files": [
+        {
+          "path": "harness/records/pr-1610.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 86,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,86 @@\n+# PR #1610 ✨ [New Feature]: #1605 実装方式に迷うときだけ arena で独立した試作を比較する\n+\n+- マージ日: 2026-12-18\n+- 関連 Issue: #1605\n+- 差分規模: 10 ファイル / +297 -2\n+\n+## ゴールと結果\n+\n+調査だけでは実装方式を選べず、小さな試作で判断が変わるときに、独立した担当が通常2案、最大3案を作る手順を追加した。同じコミットから分けた作業ツリーで共通の検査を実行し、候補の作成に参加していない担当も結果を評価する。\n+\n+[動作確認](https://github.com/DIO0550/design-composer/issues/1605)では、数値を上下限に収める2案を12例で比べた。早期リターン案は符号付きゼロの2例で元の結果と異なり、下限、上限の順に適用する案は全件一致した。実行時間の範囲は重なったため、結果の一致で選んだ。試作はアプリに取り込まず、実行前後で親の作業状態と作業ツリー一覧が一致した。\n+\n+- 仕様を固定した 23fcccd6 で9件が失敗し、9ee1fe7e で同じ9件が通った。テスト補強後は試作の11件を含むハーネス評価139件、アプリのテスト6,158件、ローカル検査51件が通った。\n+- [PR の会話](https://github.com/DIO0550/design-composer/pull/1610)、レビュー本文、行コメントを確認した。人・bot の修正指摘と [CI](https://github.com/DIO0550/design-composer/pull/1610/checks) の失敗は0件。画像比較は212件一致。マージコミットは 58216e5b。\n+\n+## 指摘\n+\n+最初の3件は、同じ問題（S1）を別々の担当が指摘したもの。修正は dc16bc2d にまとめた。\n+\n+### 1. 作業ツリーを分けても依存の準備が親に影響する\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/arena/SKILL.md「適用と検査」 / dc16bc2d\n+- 内容: 依存のバージョンを揃えても、通常のインストールは親と共有する Git 設定を書き換える。試作では `pnpm install --frozen-lockfile --ignore-scripts` を使う手順にした。\n+- 既存ルール: なし\n+\n+### 2. 共通検査が変更できる範囲が曖昧だった\n+\n+- 分類: `なし`\n+- 出どころ: `レビュー（security-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/skills/arena/SKILL.md「適用と検査」 / dc16bc2d\n+- 内容: 親が用意した検査でも、作業ツリーの外へ書き込める。共有の Git 設定や参照の変更を禁止した。\n+- 既存ルール: なし\n+\n+### 3. 依存の準備でフックの参照先が変わる\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 採否: `採用`\n+- 対象: package.json の `prepare` / harness/githooks/set-hooks-path.sh / dc16bc2d\n+- 内容: `prepare` から `core.hooksPath` を設定する経路があった。試作用の依存を準備するときだけスクリプトの実行を抑えた。\n+- 既存ルール: なし\n+\n+### 4. 方式を置き換えたときに再計画する条件が読み取りにくい\n+\n+- 分類: `harness`\n+- 出どころ: `自己修正`\n+- 採否: `採用`\n+- 対象: .claude/skills/implementation-flow/SKILL.md「フェーズ 6」 / dc16bc2d\n+- 内容: 比較の説明に続けたため、試作したときだけ再計画すると読めた。比較の有無にかかわらず、方式を置き換えるときはフェーズ 3 に戻ると明記した。\n+- 既存ルール: .claude/skills/implementation-flow/SKILL.md「フェーズ 6」\n+\n+### 5. 適用後に変更が残らない候補を検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: harness/evals/test_arena.py `test_unchanged_patch_is_rejected` / 0dd4f426\n+- 内容: 空差分を拒む判定を外しても当初のテストが通った。元と同じ内容を書き戻す候補が拒否されることを検査に加えた。\n+- 既存ルール: rules/testing.md「assert は『落ちうるか』と『1つの仕様か』で見る」\n+\n+### 6. 作業ツリーの作成途中で失敗したときの登録残りを検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: harness/evals/test_arena.py `test_failed_post_checkout_leaves_no_worktrees` / 0dd4f426\n+- 内容: `post-checkout` が失敗すると、作業ツリーの登録だけが残り得る。実際にフックを失敗させ、両候補の拒否と実行前後の作業ツリー一覧の一致を確かめた。\n+- 既存ルール: rules/testing.md「assert は『落ちうるか』と『1つの仕様か』で見る」\n+\n+## 手戻り\n+\n+- 計画の変更は無し。実装検証の2周目は依存の準備と再計画の条件を再確認し、追加指摘は無かった。\n+- 13通りの誤りを入れると、当初のテストは11通りを検知した。残りの2通りには指摘5・6のテストを加え、各誤りで対応するテストが落ち、元に戻すと通ることを確認した。\n+- ローカルの pre-push で、`..` を含む一時ディレクトリのパスをリポジトリ内と判定し、親セッションの編集範囲の検査が1件失敗した。パスを正規化して再確認し、最後は既定の一時ディレクトリで全件通過した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。今回は試作手順の修正とテストの補強を実装 PR 内で完了し、マージ後は検証結果と指摘の記録にとどめた。",
+          "patchLines": 87,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
