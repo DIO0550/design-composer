@@ -15,7 +15,7 @@
 #
 # 使い方: push の前に `echo hook-canary` を実行する。deny されれば発火している。
 # 通ってしまったときの読み方は .claude/hooks/README.md「発火しているかを確かめる
-# (カナリア)」にある(通った = 不発、ではない)。
+# （カナリア）」にある（通った = 不発、ではない）。
 set -uo pipefail
 
 input="$(cat)"

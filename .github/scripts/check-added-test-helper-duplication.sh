@@ -5,7 +5,7 @@
 #
 # `src/` 全体を見る `duplicate-test-helpers.py --all src`(CI の `rules-check`・
 # `harness/githooks/pre-push`)より前から置いている追加行だけの検査で、いまはその一部を
-# 二重に落とす。位置づけは `.claude/hooks/README.md`「例外(エスケープハッチ)」。
+# 二重に落とす。位置づけは `.claude/hooks/README.md`「例外（エスケープハッチ）」。
 #
 # 判定そのものは `.claude/hooks/lib/duplicate-test-helpers.py --lines` で共有している
 # (`<行番号>:<名前>` を返す。`lint-suppressions.py` と同じ出力形式)。
@@ -80,7 +80,7 @@ fi
 
 cat <<'MESSAGE'
 本体が同じテストヘルパーが、__tests__ に 2 つ以上あります(このブランチで新しく追加された分)。
-rules/testing.md「同じヘルパーを2つ以上のテストファイルに書いたら、その時点で共通化する」
+rules/testing.md「テスト用ヘルパーの置き場所」（同じヘルパーが 2 つ以上のテストファイルに現れたら共通化する）
 共通の setup へ寄せるか、汎用の操作なら実装側へ移してください。
 
 検出された行:

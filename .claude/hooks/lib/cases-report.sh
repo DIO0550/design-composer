@@ -18,11 +18,11 @@
 # `kinds_in_categories <表> <接頭辞>` を使う。
 #
 # **共有先を作ったのは、`.claude/hooks/lib/` の中に同じ関数が 2 本並んだため**
-# （`rules/coding.md`「同じ処理が2箇所に現れたら共通化する」）。どの判定表がどの関数を使っているかは
-# `.claude/hooks/README.md`「配線」の `lib/cases-report.sh` の行が持つ。
+# （`rules/coding.md`「実装の基本ルール」）。使う側の一覧は `.claude/hooks/README.md`「配線」の
+# `lib/cases-report.sh` の行が持つ。
 #
 # 判定は終了コードと報告の見出しを突き合わせて決める（`decide`）。終了コードを見る理由は
-# `.claude/hooks/README.md`「終了コードまで見る」。
+# `.claude/hooks/README.md`「動作確認」。
 
 # 食い違ったケースがあれば 1 になる。
 cases_failed=0
