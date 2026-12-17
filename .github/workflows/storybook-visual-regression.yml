@@ -182,7 +182,12 @@ jobs:
           # 公開後にコメント更新が途切れた場合、ラベルを付けた人が見た版とコメントが食い違う。
           # 上書き前に配信中の版を控える。取得できなければ今回のレポートで再承認を求める。
           mkdir -p "$RUNNER_TEMP/visual-evidence"
-          if [ "$PR_ACTION" = labeled ] && [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+          is_human_approval() {
+            [ "$PR_ACTION" = labeled ] || return 1
+            [ "$GITHUB_RUN_ATTEMPT" = 1 ] || return 1
+            jq -e '.sender.type == "User" and (.sender.id | type == "number")' "$GITHUB_EVENT_PATH" >/dev/null
+          }
+          if is_human_approval; then
             previous="$RUNNER_TEMP/visual-evidence/published.json"
             curl --fail --silent --show-error --max-time 20 "$PUBLIC_SUMMARY?before=$GITHUB_RUN_ID" -o "$previous" || rm -f "$previous"
           fi
@@ -238,10 +243,14 @@ jobs:
           #
           # 待ち時間を 10 分取るのは、キューに入ったデプロイが実測で 10 分 42 秒
           # かかったため。5 分では配信されているのに失敗と判定してしまう(#109)。
+          is_current_publication() {
+            local url="$PUBLIC_SUMMARY?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&poll=$1"
+            local published="$RUNNER_TEMP/published-visual-summary.json"
+            curl --fail --silent --show-error "$url" -o "$published" && cmp -s "$published" "$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/summary.json"
+          }
           wait_for_publication() {
             for attempt in $(seq 1 120); do
-              if curl --fail --silent --show-error "$PUBLIC_SUMMARY?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&poll=$attempt" -o /tmp/published-visual-summary.json \
-                && cmp -s /tmp/published-visual-summary.json "$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/summary.json"; then
+              if is_current_publication "$attempt"; then
                 return 0
               fi
               echo "Waiting for Pages report revision $REPORT_VERSION (attempt $attempt)..."
@@ -299,8 +308,13 @@ jobs:
           BODY_FILE="$RUNNER_TEMP/visual-comment.md"
           evidence="$RUNNER_TEMP/visual-evidence"
           verdict=1
+          export VISUAL_COMMENT_MARKER='<!-- sticky-comment: storybook-visual-regression -->'
+          export VISUAL_COMMENT_AUTHOR='github-actions[bot]'
 
-          if [ "$PUBLISH_OUTCOME" = "success" ] && [ -f "$SUMMARY" ]; then
+          is_report_published() {
+            [ "$PUBLISH_OUTCOME" = "success" ] && [ -f "$SUMMARY" ]
+          }
+          if is_report_published; then
             COUNTS=$(node -e 'const s = require("./visual-report/summary.json"); console.log(s.changed, s.new, s.deleted, s.passed)')
             set -- $COUNTS
             if [ "$1" -gt 0 ]; then
@@ -345,6 +359,6 @@ jobs:
           } >> "$BODY_FILE"
 
           bash .github/scripts/upsert-sticky-comment.sh \
-            --marker '<!-- sticky-comment: storybook-visual-regression -->' \
-            --author 'github-actions[bot]' --body-file "$BODY_FILE" --if-missing post
+            --marker "$VISUAL_COMMENT_MARKER" --author "$VISUAL_COMMENT_AUTHOR" \
+            --body-file "$BODY_FILE" --if-missing post
           exit "$verdict"

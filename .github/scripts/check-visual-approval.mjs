@@ -7,7 +7,8 @@ import { join } from "node:path";
 
 const [reportDir, evidenceDir] = process.argv.slice(2);
 const { GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, VISUAL_APPROVAL_LABEL } = process.env;
-const marker = "<!-- sticky-comment: storybook-visual-regression -->";
+const marker = process.env.VISUAL_COMMENT_MARKER ?? "<!-- sticky-comment: storybook-visual-regression -->";
+const author = process.env.VISUAL_COMMENT_AUTHOR ?? "github-actions[bot]";
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const evidence = (name) => readJson(join(evidenceDir, name + ".json"));
 
@@ -20,12 +21,17 @@ function storyImages(row) {
   const knownReason = pixel || reason === "layout-diff";
   const complete = hasActual === true && hasExpected === true;
   const validDiff = knownReason && hasDiff === pixel;
-  if (!complete || !validDiff) {
+  const hasRequiredImages = complete && validDiff;
+  if (!hasRequiredImages) {
     return null;
   }
 
   const image = (part) => sha256(readFileSync(join(reportDir, part, story + ".png")));
   return [story, reason, image("expected"), image("actual"), pixel ? image("diff") : null];
+}
+
+function isValidStoryId(story) {
+  return typeof story === "string" && /^[^/\\]+$/.test(story);
 }
 
 function reportDigest(summary) {
@@ -35,17 +41,16 @@ function reportDigest(summary) {
     if (!Object.hasOwn(counts, status)) {
       return null;
     }
-    if (typeof story !== "string" || !story) {
-      return null;
-    }
-    if (/[/\\]/.test(story) || stories.has(story)) {
+    const isUniqueStory = isValidStoryId(story) && !stories.has(story);
+    if (!isUniqueStory) {
       return null;
     }
     stories.add(story);
     counts[status]++;
   }
   const consistent = Object.keys(counts).every((status) => summary[status] === counts[status]);
-  if (!consistent || summary.failed !== counts.changed) {
+  const hasConsistentCounts = consistent && summary.failed === counts.changed;
+  if (!hasConsistentCounts) {
     return null;
   }
   const changes = summary.results.filter((row) => row.status === "changed").map(storyImages);
@@ -63,25 +68,29 @@ function deny(reason) {
 
 // SHA・run・試行は人に提示した版の特定に使う。画像が同じ別コミットにも承認は引き継ぐ。
 function isSamePublication(summary, report) {
-  return summary.pr === report.pr
-    && summary.reportVersion === report.reportVersion
-    && summary.runId === report.runId
-    && summary.runAttempt === report.runAttempt;
+  const sameRevision = summary.pr === report.pr && summary.reportVersion === report.reportVersion;
+  const sameRun = summary.runId === report.runId && summary.runAttempt === report.runAttempt;
+  return sameRevision && sameRun;
 }
 
-function validReport(report, current) {
-  if (report?.pr !== current.pr || report.digest !== current.digest) {
+function isValidReport(report, current) {
+  const sameChanges = report?.pr === current.pr && report.digest === current.digest;
+  if (!sameChanges) {
     return false;
   }
   if (!/^[a-f0-9]{40}$/.test(report.reportVersion)) {
     return false;
   }
-  return [report.runId, report.runAttempt].every((id) => typeof id === "string" && /^[1-9]\d*$/.test(id));
+  const isRunId = (id) => typeof id === "string" && /^[1-9]\d*$/.test(id);
+  return [report.runId, report.runAttempt].every(isRunId);
+}
+
+function isVisualComment(comment) {
+  return comment.user?.login === author && comment.body.split("\n", 1)[0] === marker;
 }
 
 function previousReport() {
-  const comments = evidence("comments").filter((comment) =>
-    comment.user?.login === "github-actions[bot]" && comment.body.startsWith(marker + "\n"));
+  const comments = evidence("comments").filter(isVisualComment);
   if (comments.length !== 1) {
     return null;
   }
@@ -93,18 +102,19 @@ function previousReport() {
   return { ...JSON.parse(records[0][1]), updatedAt: comment.updated_at };
 }
 
+function isApprovalEvent(item) {
+  return item.label?.name === VISUAL_APPROVAL_LABEL && ["labeled", "unlabeled"].includes(item.event);
+}
+
 function activeLabel() {
   const present = evidence("labels").some((label) => label.name === VISUAL_APPROVAL_LABEL);
   if (!present) {
     return null;
   }
-  const changes = evidence("events").filter((item) =>
-    item.label?.name === VISUAL_APPROVAL_LABEL && ["labeled", "unlabeled"].includes(item.event));
+  const changes = evidence("events").filter(isApprovalEvent);
   const latest = changes.sort((a, b) => a.id - b.id).at(-1);
-  if (latest?.event !== "labeled" || !Number.isSafeInteger(latest.id)) {
-    return null;
-  }
-  return latest;
+  const isActiveLabel = latest?.event === "labeled" && Number.isSafeInteger(latest.id);
+  return isActiveLabel ? latest : null;
 }
 
 // 付与時の再撮影は照合対象。承認元には付与前に公開・案内済みの候補だけを使う。
@@ -114,7 +124,7 @@ function approvalFor(current, event) {
     return null;
   }
   const previous = previousReport();
-  if (!validReport(previous?.candidate, current)) {
+  if (!isValidReport(previous?.candidate, current)) {
     return null;
   }
   const { candidate, approval, updatedAt } = previous;
@@ -122,14 +132,19 @@ function approvalFor(current, event) {
     return null;
   }
   if (approval?.eventId === label.id) {
-    return validReport(approval, current) ? approval : null;
+    return isValidReport(approval, current) ? approval : null;
   }
   const initialLabel = event.action === "labeled" && event.label?.name === VISUAL_APPROVAL_LABEL;
-  if (!initialLabel || GITHUB_RUN_ATTEMPT !== "1") {
+  const isNewApproval = initialLabel && GITHUB_RUN_ATTEMPT === "1";
+  if (!isNewApproval) {
+    return null;
+  }
+  if (label.actor?.id !== event.sender?.id) {
     return null;
   }
   const presentedBefore = Date.parse(updatedAt) < Date.parse(label.created_at);
-  if (!presentedBefore || candidate.reportVersion !== current.reportVersion) {
+  const isReviewedRevision = presentedBefore && candidate.reportVersion === current.reportVersion;
+  if (!isReviewedRevision) {
     return null;
   }
   if (!isSamePublication(evidence("published"), candidate)) {

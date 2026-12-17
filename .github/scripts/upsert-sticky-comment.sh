@@ -88,6 +88,10 @@ if [ -n "$author" ]; then
   filter=".[] | select(.user.login == \"$author\") | select((.body | split(\"\\n\"))[0] == \"$marker\") | .id"
 fi
 
+has_duplicate_targets() {
+  [ -n "$author" ] && [[ "$1" = *$'\n'* ]]
+}
+
 # 1 サイクルを走らせる。更新先が不正なら、やり直さずにスクリプトごと exit 1 で終わる。
 # @returns 0 = 済んだ、1 = 一覧か書き込みが失敗した(やり直す)
 #
@@ -99,7 +103,7 @@ fi
 upsert_once() {
   local ids existing
   ids="$(gh api --paginate "${comments_path}?per_page=100" --jq "$filter")" || return 1
-  if [ -n "$author" ] && [[ "$ids" = *$'\n'* ]]; then
+  if has_duplicate_targets "$ids"; then
     echo "同じ投稿者の更新先が複数ある。コメントは触らない" >&2
     exit 1
   fi
