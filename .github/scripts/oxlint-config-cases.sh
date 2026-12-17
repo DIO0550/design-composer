@@ -62,21 +62,17 @@ case_prefix=()
 
 # 1 ケースを `$work/c<番号>/` に置き、展開したケースの配列に足す。
 #
-# $1 期待
-# $2 規則
-# $3 ケース名
-# $4 置くパス(`{ext}` は展開済み)
-# $5 中身
+# 判定表の expected と rule を保持し、展開したケース名・パス・中身を渡す。
 place_case() {
   local number=$((${#case_prefix[@]} + 1))
   local dir="$work/c$number"
-  mkdir -p "$dir/$(dirname "$4")"
+  mkdir -p "$dir/$(dirname "$2")"
   cp "$config" "$dir/.oxlintrc.json"
-  printf '%b\n' "$5" >"$dir/$4"
-  case_expected+=("$1")
-  case_rule+=("$2")
-  case_label+=("$3")
-  case_prefix+=("c$number/$4:")
+  printf '%b\n' "$3" >"$dir/$2"
+  case_expected+=("$expected")
+  case_rule+=("$rule")
+  case_label+=("$1")
+  case_prefix+=("c$number/$2:")
 }
 
 # oxlint の unix 形式の出力で、error の診断の行に当たる正規表現。
@@ -230,11 +226,11 @@ CASES
 while IFS='|' read -r expected rule label path body; do
   [ -n "$label" ] || continue
   if [[ "$path" != *"{ext}"* ]]; then
-    place_case "$expected" "$rule" "$label" "$path" "$body"
+    place_case "$label" "$path" "$body"
     continue
   fi
   for ext in "${extensions[@]}"; do
-    place_case "$expected" "$rule" "$label (.$ext)" "${path//\{ext\}/$ext}" "$body"
+    place_case "$label (.$ext)" "${path//\{ext\}/$ext}" "$body"
   done
 done <<<"$cases"
 

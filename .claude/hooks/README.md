@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `block-npx.sh` | `PreToolUse`（Bash） | **npx / pnpm dlx 禁止**。パッケージは `pnpm add` で導入して使う |
 | `block-lint-suppress.sh` | `PreToolUse`（Edit/Write） | **lint 抑制コメント禁止**。`biome-ignore` / `eslint-disable` / `oxlint-disable` の追加を拒否。検出器異常終了時は止めずに通知 |
-| `post-edit-lint.sh` | `PostToolUse`（Edit/Write） | **編集後の自動リント**。oxlint / Biome を `--fix` 付きで実行し、残った診断をフィードバック |
+| `post-edit-lint.sh` | `PostToolUse`（Edit/Write） | **編集後の自動リント**。oxlint / Biome の自動修正後の診断と、ネスト・仮引数の検査結果を通知する |
 | `check-test-rules.sh` | `PostToolUse`（Edit/Write） | **テスト規約検証**（`rules/testing.md`）。`describe` 禁止・テスト内条件分岐禁止・命名・`__tests__/` 配置を検査 |
 | `pre-push-typecheck.sh` | `PreToolUse`（Bash） | **push 前の型チェック**（`pnpm run typecheck`） |
 | `pre-push-lint.sh` | `PreToolUse`（Bash） | **push 前の全体 lint**（oxlint / Biome） |
@@ -85,7 +85,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | 効かなくなるもの | CI / 層 2 の代替 |
 | --- | --- |
 | `block-lint-suppress.sh` | **あり**。`.github/scripts/check-added-lint-suppressions.sh` が追加行を CI と `pre-push` で検査（`lib/lint-suppressions.py` 共有） |
-| `post-edit-lint.sh` / `check-test-rules.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | **あり**。`pre-push` と CI（`rules-check`）が全体検査する（即時性のみ失われる） |
+| `post-edit-lint.sh` / `check-test-rules.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | **あり**。`pre-push` と CI（lint は `check`、ほかは `rules-check`）が全体検査する（即時性のみ失われる） |
 | `block-npx.sh` | **無し**（push 時に痕跡が残らない） |
 | `block-git-during-verification-agent.sh` | **無し**（実行タイミング起因でコミット後に痕跡が残らない） |
 | `session-url-notice.sh` | **無し**（着手時の案内のみ。ガードは破れない） |
@@ -98,7 +98,9 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |
 | `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。このフックは編集ツールだけを止め、ローカルの main へのコミットはフックが発火していても止めない。GitHub 側は main のルールセットに必須チェックがあり（一覧は `frontend.yml` の `check` ジョブのコメント）、push 時の GitHub 側の拒否は未確認） |
 
-仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。
+`post-edit-lint.sh` は編集したファイルだけを検査し、違反や解析失敗を `additionalContext` で知らせる。編集自体は拒否しない。ネスト 3 段と仮引数 3 個の上限は、`src/` の TypeScript（.ts / .tsx / .mts / .cts）と[ハーネスの Python・Shell](../../harness/githooks/README.md#ネストと仮引数の上限)に適用する。Claude Code の `pre-push-lint.sh` は仮引数と Python・Shell を検査しない。Git の `pre-push` と CI が全件を検査する。
+
+TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこの判定を実行しない。
 
 各フックが発火する環境でも残る主な穴:
 
@@ -128,7 +130,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 
 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。
 
-- **層 1・層 2 の両方に置く（計 39 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
+- **層 1・層 2 の両方に置く（計 39 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
 - **層 1（CI）のみに置く（計 3 本）**:
   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する
   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する
@@ -217,7 +219,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 
 ### 判定表・全体検査（推奨）
 
-まず `pre-push` で層 2 対象の全 52 本（判定表 39 本を含む）を一括確認する。
+まず `pre-push` で層 2 対象の全 52 本（判定表 39 ステップを含む）を一括確認する。
 
 ```bash
 PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo "exit=$?"

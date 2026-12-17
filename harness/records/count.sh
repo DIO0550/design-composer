@@ -316,25 +316,26 @@ loaded_lines() {
 }
 
 # 予算と実測を突き合わせて 1 行出し、ずれていれば 1 を返す。
-# 引数: <対象名> <実測> <予算> <予算を持つ変数名>
+# 引数: <対象名> <実測> <予算を持つ変数名>
 check_budget() {
-  if [ "$2" -gt "$3" ]; then
-    printf '%s が予算を超えています: %s / %s 行 — 足した分と同量を削るか、判例・フックへ移す\n' "$1" "$2" "$3"
+  local budget="${!3}"
+  if [ "$2" -gt "$budget" ]; then
+    printf '%s が予算を超えています: %s / %s 行 — 足した分と同量を削るか、判例・フックへ移す\n' "$1" "$2" "$budget"
     return 1
   fi
-  if [ "$2" -lt "$3" ]; then
-    printf '%s が予算を下回りました: %s / %s 行 — count.sh の %s を %s へ下げる(上げない)\n' "$1" "$2" "$3" "$4" "$2"
+  if [ "$2" -lt "$budget" ]; then
+    printf '%s が予算を下回りました: %s / %s 行 — count.sh の %s を %s へ下げる(上げない)\n' "$1" "$2" "$budget" "$3" "$2"
     return 1
   fi
-  printf '%s: %s / %s 行\n' "$1" "$2" "$3"
+  printf '%s: %s / %s 行\n' "$1" "$2" "$budget"
 }
 
 # 行数の予算を 2 つとも突き合わせる。どちらかがずれていれば 1 を返す。
 check_budgets() {
   status=0
-  check_budget "常時ロード(AGENTS.md + rules/)" "$(loaded_lines)" "$always_loaded_cap" always_loaded_cap || status=1
+  check_budget "常時ロード(AGENTS.md + rules/)" "$(loaded_lines)" always_loaded_cap || status=1
   check_budget "harness-growth/SKILL.md" "$(wc -l < ../../.claude/skills/harness-growth/SKILL.md)" \
-    "$growth_skill_cap" growth_skill_cap || status=1
+    growth_skill_cap || status=1
   return "$status"
 }
 

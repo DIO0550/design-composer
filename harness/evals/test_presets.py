@@ -33,10 +33,15 @@ class PresetTest(unittest.TestCase):
         return subprocess.run([sys.executable, str(self.cli_path), *map(str, args)], text=True,
                               capture_output=True, timeout=30)
 
-    def batch(self, label="batch", *, candidate="P-001-short", base="HEAD", replay=False):
+    def batch(self, label="batch", *, base="HEAD"):
+        return self.run_batch(label, ["prepare", "--candidate", "P-001-short", "--base", base])
+
+    def replay_batch(self, candidate="P-001-short"):
+        return self.run_batch("batch", ["run", "--adapter", "replay", "--candidate", candidate, "--base", "HEAD"])
+
+    def run_batch(self, label, command):
         directory = self.work / label
-        command = ["run", "--adapter", "replay"] if replay else ["prepare"]
-        result = self.cli(*command, "--candidate", candidate, "--base", base, "--out", directory)
+        result = self.cli(*command, "--out", directory)
         self.assertEqual(result.returncode, 0, result.stderr)
         return directory, json.loads((directory / "manifest.json").read_text())
 
@@ -77,7 +82,7 @@ class PresetTest(unittest.TestCase):
         self.assertEqual(first["condition_fingerprint"], pinned["condition_fingerprint"])
 
     def test_a_saved_run_uses_its_preset_snapshot_after_catalog_removal(self):
-        out, manifest = self.batch(replay=True)
+        out, manifest = self.replay_batch()
         self.assertEqual(manifest["version"], 3)
         preset = self.cli_path.parent / "presets/P-001-short.json"
         self.assertEqual(manifest["preset"], json.loads(preset.read_text()))
@@ -97,7 +102,7 @@ class PresetTest(unittest.TestCase):
         alternate["id"] = "P-002-test"
         (folder / "P-002-test.json").write_text(json.dumps(alternate))
         self.assertIn("P-002-test", self.cli("inventory").stdout)
-        out, manifest = self.batch(candidate="P-002-test", replay=True)
+        out, manifest = self.replay_batch("P-002-test")
         self.assertEqual(manifest["experiment"], "P-002-test")
         self.assertEqual(self.cli("report", out).returncode, 0)
 

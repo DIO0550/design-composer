@@ -56,11 +56,11 @@ result_json() {
 }
 
 run_case() {
-  local expected="$1" self="$2" closing="$3" others="$4" label="$5" total="${6:-}"
+  local expected="$1" self="$2" label="$3"
   local json actual
 
   json="$(mktemp)"
-  result_json "$closing" "$others" "$total" >"$json"
+  cat >"$json"
   actual="$(PR_NUMBER="$self" bash "$script" "$json" 2>&1)"
   rm -f "$json"
 
@@ -107,52 +107,60 @@ duplicate_600='[{"number":601,"closingIssuesReferences":{"nodes":[{"number":600}
 two_duplicates='[{"number":601,"closingIssuesReferences":{"nodes":[{"number":600}]}},{"number":602,"closingIssuesReferences":{"nodes":[{"number":600}]}}]'
 partial_overlap='[{"number":611,"closingIssuesReferences":{"nodes":[{"number":595},{"number":999}]}}]'
 
-run_case '[]'                                                     604 "$no_closing" "$no_others"     '閉じる Issue が無ければ重複なし'
-run_case '[]'                                                     604 "$issue_595"  "$no_others"     '他に open な PR が無ければ重複なし'
-run_case '[]'                                                     604 "$issue_595"  "$self_only"     '自分自身(同じ PR 番号)は候補から除く'
-run_case '[]'                                                     604 "$issue_595"  "$unrelated"     '別の Issue を閉じる PR は重複ではない'
-run_case '[{"pr":602,"issues":[595]}]'                            604 "$issue_595"  "$duplicate_595" 'pr-604 の実例(Issue #595 を #602 も閉じている)を捕まえる'
-run_case '[{"pr":601,"issues":[600]}]'                            605 "$issue_600"  "$duplicate_600" 'pr-605 の実例(Issue #600 を #601 も閉じている)を捕まえる'
-run_case '[{"pr":601,"issues":[600]},{"pr":602,"issues":[600]}]'  605 "$issue_600"  "$two_duplicates" '重複が 2 件あれば両方拾う'
-run_case '[{"pr":611,"issues":[595]}]'                            604 "$issue_595"  "$partial_overlap" '閉じる Issue が複数あっても、重なった番号だけを報告する'
+run_case '[]' 604 '閉じる Issue が無ければ重複なし' \
+  <<<"$(result_json "$no_closing" "$no_others")"
+run_case '[]' 604 '他に open な PR が無ければ重複なし' \
+  <<<"$(result_json "$issue_595" "$no_others")"
+run_case '[]' 604 '自分自身(同じ PR 番号)は候補から除く' \
+  <<<"$(result_json "$issue_595" "$self_only")"
+run_case '[]' 604 '別の Issue を閉じる PR は重複ではない' \
+  <<<"$(result_json "$issue_595" "$unrelated")"
+run_case '[{"pr":602,"issues":[595]}]' 604 'pr-604 の実例(Issue #595 を #602 も閉じている)を捕まえる' \
+  <<<"$(result_json "$issue_595" "$duplicate_595")"
+run_case '[{"pr":601,"issues":[600]}]' 605 'pr-605 の実例(Issue #600 を #601 も閉じている)を捕まえる' \
+  <<<"$(result_json "$issue_600" "$duplicate_600")"
+run_case '[{"pr":601,"issues":[600]},{"pr":602,"issues":[600]}]' 605 '重複が 2 件あれば両方拾う' \
+  <<<"$(result_json "$issue_600" "$two_duplicates")"
+run_case '[{"pr":611,"issues":[595]}]' 604 '閉じる Issue が複数あっても、重なった番号だけを報告する' \
+  <<<"$(result_json "$issue_595" "$partial_overlap")"
 
 # --- マージ済みの相手・クローズ済みの Issue ---
 
 run_case '[{"pr":627,"issues":[628],"merged":true}]
-注意: この PR が閉じようとしている Issue #628 は既にクローズされています' \
-  631 "$issue_628_closed_by_627" "$no_others" 'pr-631 の実例(#628 を先に #627 がマージで閉じていた)を捕まえる'
+注意: この PR が閉じようとしている Issue #628 は既にクローズされています' 631 'pr-631 の実例(#628 を先に #627 がマージで閉じていた)を捕まえる' \
+  <<<"$(result_json "$issue_628_closed_by_627" "$no_others")"
 run_case '[{"pr":636,"issues":[635],"merged":true}]
-注意: この PR が閉じようとしている Issue #635 は既にクローズされています' \
-  639 "$issue_635_closed_by_636" "$no_others" '#639 の実例(#635 を先に #636 がマージで閉じていた)を捕まえる'
-run_case '[{"pr":627,"issues":[628],"merged":true}]' \
-  631 "$issue_628_reopened" "$no_others" 'Issue が開き直されていても、マージ済みの相手は知らせる（クローズの注意は出さない）'
+注意: この PR が閉じようとしている Issue #635 は既にクローズされています' 639 '#639 の実例(#635 を先に #636 がマージで閉じていた)を捕まえる' \
+  <<<"$(result_json "$issue_635_closed_by_636" "$no_others")"
+run_case '[{"pr":627,"issues":[628],"merged":true}]' 631 'Issue が開き直されていても、マージ済みの相手は知らせる（クローズの注意は出さない）' \
+  <<<"$(result_json "$issue_628_reopened" "$no_others")"
 run_case '[]
-注意: この PR が閉じようとしている Issue #628 は既にクローズされています' \
-  631 "$issue_628_closed_by_hand" "$no_others" '閉じる Issue がクローズ済みなら、相手の PR が無くても知らせる'
-run_case '[{"pr":602,"issues":[595]}]' \
-  604 "$issue_595_open_602" "$duplicate_595" 'open な相手が両方の一覧に載っていても 1 回だけ出す'
-run_case '[{"pr":602,"issues":[595]}]' \
-  604 "$issue_595_open_602" "$no_others" 'open な PR の一覧から漏れた open な相手も、逆向きの一覧から拾う'
-run_case '[{"pr":602,"issues":[595,596]}]' \
-  604 "$issues_595_596_open_602" "$duplicate_595" '同じ相手が 2 つの一覧にまたがって複数の Issue を閉じていれば、1 件に束ねて全部並べる'
-run_case '[]' \
-  604 "$issue_595_closed_unmerged_612" "$no_others" 'マージされずに閉じた PR は重複ではない'
+注意: この PR が閉じようとしている Issue #628 は既にクローズされています' 631 '閉じる Issue がクローズ済みなら、相手の PR が無くても知らせる' \
+  <<<"$(result_json "$issue_628_closed_by_hand" "$no_others")"
+run_case '[{"pr":602,"issues":[595]}]' 604 'open な相手が両方の一覧に載っていても 1 回だけ出す' \
+  <<<"$(result_json "$issue_595_open_602" "$duplicate_595")"
+run_case '[{"pr":602,"issues":[595]}]' 604 'open な PR の一覧から漏れた open な相手も、逆向きの一覧から拾う' \
+  <<<"$(result_json "$issue_595_open_602" "$no_others")"
+run_case '[{"pr":602,"issues":[595,596]}]' 604 '同じ相手が 2 つの一覧にまたがって複数の Issue を閉じていれば、1 件に束ねて全部並べる' \
+  <<<"$(result_json "$issues_595_596_open_602" "$duplicate_595")"
+run_case '[]' 604 'マージされずに閉じた PR は重複ではない' \
+  <<<"$(result_json "$issue_595_closed_unmerged_612" "$no_others")"
 
 # 自分は MERGED で載せる。OPEN で載せると MERGED / OPEN の絞り込みを素通りするだけで、
 # 自分を除く条件を壊しても落ちない
-SELF_STATE=MERGED run_case '[]' \
-  631 "$issue_628_reopened_after_self" "$no_others" 'マージ済みの自分は、逆向きの一覧に載っていても相手に数えない'
-SELF_STATE=MERGED run_case '[]' \
-  631 "$issue_628_closed_by_self" "$no_others" '自分がマージで閉じた後は、閉じる Issue がクローズ済みでも注意を出さない'
+run_case '[]' 631 'マージ済みの自分は、逆向きの一覧に載っていても相手に数えない' \
+  <<<"$(SELF_STATE=MERGED result_json "$issue_628_reopened_after_self" "$no_others")"
+run_case '[]' 631 '自分がマージで閉じた後は、閉じる Issue がクローズ済みでも注意を出さない' \
+  <<<"$(SELF_STATE=MERGED result_json "$issue_628_closed_by_self" "$no_others")"
 
 # --- 切り詰め ---
 
 run_case '[]
-注記: open な PR は 120 件あり、更新の新しい 1 件だけを見た' \
-  604 "$issue_595" "$unrelated" 'open な PR が全部は見られなかったときは、見た範囲を添える' 120
+注記: open な PR は 120 件あり、更新の新しい 1 件だけを見た' 604 'open な PR が全部は見られなかったときは、見た範囲を添える' \
+  <<<"$(result_json "$issue_595" "$unrelated" 120)"
 run_case '[]
-注記: Issue #595 を閉じる PR は 25 件あり、1 件だけを見た' \
-  604 "$issue_595_truncated" "$no_others" 'Issue を閉じる PR が全部は見られなかったときは、見た範囲を添える'
+注記: Issue #595 を閉じる PR は 25 件あり、1 件だけを見た' 604 'Issue を閉じる PR が全部は見られなかったときは、見た範囲を添える' \
+  <<<"$(result_json "$issue_595_truncated" "$no_others")"
 
 # --- コメントの投稿 ---
 #
@@ -187,12 +195,12 @@ STUB
 }
 
 # 差し替えた `gh` を置いて走らせ、$dir に calls / body と、この検査の標準出力・標準エラーを合わせた output を
-# 残す。$4 は組み立て済みの問い合わせ結果
+# 残す。標準入力は組み立て済みの問い合わせ結果
 run_with_gh_stub() {
-  local dir="$1" existing="$2" fail_on="$3" result="$4"
+  local dir="$1" existing="$2" fail_on="$3"
 
   install_gh_stub "$dir"
-  printf '%s' "$result" >"$dir/result.json"
+  cat >"$dir/result.json"
   PATH="$dir/bin:$PATH" STUB_CALL_FILE="$dir/calls" STUB_BODY_FILE="$dir/body" \
     EXISTING_COMMENT_ID="$existing" FAIL_ON="$fail_on" STICKY_COMMENT_RETRY_WAIT=0 \
     GITHUB_REPOSITORY=owner/repo PR_NUMBER=604 \
@@ -200,11 +208,11 @@ run_with_gh_stub() {
 }
 
 run_comment_case() {
-  local expected="$1" existing="$2" fail_on="$3" result="$4" label="$5"
+  local expected="$1" existing="$2" label="$3"
   local dir calls actual=0
 
   dir="$(mktemp -d)"
-  run_with_gh_stub "$dir" "$existing" "$fail_on" "$result" || actual=$?
+  run_with_gh_stub "$dir" "$existing" '' || actual=$?
   calls="$(tr '\n' ' ' <"$dir/calls" 2>/dev/null || true)"
   rm -rf "$dir"
 
@@ -226,7 +234,7 @@ run_comment_failure_case() {
   local dir actual=0 warned=false
 
   dir="$(mktemp -d)"
-  run_with_gh_stub "$dir" "$existing" "$fail_on" "$with_duplicate" || actual=$?
+  run_with_gh_stub "$dir" "$existing" "$fail_on" <<<"$with_duplicate" || actual=$?
   grep -qF '::warning::' "$dir/output" && warned=true
   rm -rf "$dir"
 
@@ -244,11 +252,11 @@ with_duplicate="$(result_json "$issue_595" "$duplicate_595")"
 without_duplicate="$(result_json "$issue_595" "$unrelated")"
 with_closed_issue="$(result_json "$issue_628_closed_by_hand_for_604" "$no_others")"
 
-run_comment_case 'GET POST'  ''      ''      "$with_duplicate"    '重複があってコメントがまだ無ければ、新しく貼る'
-run_comment_case 'GET PATCH' '12345' ''      "$with_duplicate"    '重複があってコメントが既にあれば、差し替える'
-run_comment_case 'GET PATCH' '12345' ''      "$without_duplicate" '重複が無くなったら、貼ってあるコメントを差し替える'
-run_comment_case 'GET'       ''      ''      "$without_duplicate" '重複が無くてコメントも無ければ、何も貼らない'
-run_comment_case 'GET POST'  ''      ''      "$with_closed_issue" '閉じる Issue がクローズ済みなら、重複が無くても新しく貼る'
+run_comment_case 'GET POST' '' '重複があってコメントがまだ無ければ、新しく貼る' <<<"$with_duplicate"
+run_comment_case 'GET PATCH' '12345' '重複があってコメントが既にあれば、差し替える' <<<"$with_duplicate"
+run_comment_case 'GET PATCH' '12345' '重複が無くなったら、貼ってあるコメントを差し替える' <<<"$without_duplicate"
+run_comment_case 'GET' '' '重複が無くてコメントも無ければ、何も貼らない' <<<"$without_duplicate"
+run_comment_case 'GET POST' '' '閉じる Issue がクローズ済みなら、重複が無くても新しく貼る' <<<"$with_closed_issue"
 run_comment_failure_case ''      GET   'コメントの一覧を取れなくても赤にしない'
 run_comment_failure_case ''      POST  'コメントの投稿に失敗しても赤にしない'
 run_comment_failure_case '12345' PATCH 'コメントの差し替えに失敗しても赤にしない'
@@ -259,7 +267,7 @@ run_upsert_temp_file_failure_case() {
   local label="$1" dir actual=0
 
   dir="$(mktemp -d)"
-  TMPDIR="$dir/missing-dir" run_with_gh_stub "$dir" '' '' "$with_duplicate" || actual=$?
+  TMPDIR="$dir/missing-dir" run_with_gh_stub "$dir" '' '' <<<"$with_duplicate" || actual=$?
   rm -rf "$dir"
 
   if [ "$actual" = 3 ]; then
@@ -330,7 +338,7 @@ run_body_case() {
   local dir body
 
   dir="$(mktemp -d)"
-  run_with_gh_stub "$dir" '' '' "$result"
+  run_with_gh_stub "$dir" '' '' <<<"$result"
   body="$(cat "$dir/body" 2>/dev/null || true)"
   rm -rf "$dir"
 
@@ -361,7 +369,7 @@ run_body_case '- Issue #628' "$with_closed_issue" \
 # いちばん守りたいのは「3 回とも駄目なら赤」。この検査は判定では赤にしないので、
 # ここが黙って通るようになると、検査が動いていないことに誰も気づけない。
 run_fetch_case() {
-  local expected="$1" fail_times="$2" expected_calls="$3" label="$4"
+  local expected="$1" expected_calls="$2" label="$3"
   local dir actual=0 calls
 
   dir="$(mktemp -d)"
@@ -378,7 +386,7 @@ echo '{"data":{"repository":{"pullRequest":{"closingIssuesReferences":{"nodes":[
 STUB
   chmod +x "$dir/bin/gh"
 
-  PATH="$dir/bin:$PATH" STUB_COUNT_FILE="$dir/count" FAIL_TIMES="$fail_times" \
+  PATH="$dir/bin:$PATH" STUB_COUNT_FILE="$dir/count" FAIL_TIMES="$CASE_FAILURES" \
     GITHUB_REPOSITORY=owner/repo PR_NUMBER=604 \
     bash "$script" >/dev/null 2>&1 || actual=$?
   calls="$(cat "$dir/count" 2>/dev/null || echo 0)"
@@ -393,8 +401,8 @@ STUB
   failed=1
 }
 
-run_fetch_case 0 0 1 '問い合わせが通れば再試行しない'
-run_fetch_case 0 1 2 '一時的な 5xx は再試行して通る'
-run_fetch_case 1 9 3 '3 回とも失敗したら赤にする（握りつぶさない）'
+CASE_FAILURES=0 run_fetch_case 0 1 '問い合わせが通れば再試行しない'
+CASE_FAILURES=1 run_fetch_case 0 2 '一時的な 5xx は再試行して通る'
+CASE_FAILURES=9 run_fetch_case 1 3 '3 回とも失敗したら赤にする（握りつぶさない）'
 
 exit "$failed"

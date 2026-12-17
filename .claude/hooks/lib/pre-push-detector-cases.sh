@@ -40,10 +40,10 @@ source "$lib_dir/cases-fixtures.sh"
 # $1 期待
 # $2 ケース名
 # $3 フックへ渡すコマンド
-# $4 重複を置くなら `duplicate`、置かないなら `clean`
-# $5 `broken` なら起動できない python3 を PATH 先頭に置く(省略可)
+# CASE_FIXTURE は重複を置くなら `duplicate`、置かないなら `clean`
+# CASE_PYTHON が `broken` なら起動できない python3 を PATH 先頭に置く(省略可)
 check() {
-  local expected="$1" label="$2" command="$3" fixture="$4" python3_state="${5:-ok}"
+  local expected="$1" label="$2" command="$3" fixture="$CASE_FIXTURE" python3_state="$CASE_PYTHON"
   local output decision prefix
   rm -rf "$work/src"
   mkdir -p "$work/src"
@@ -76,10 +76,10 @@ place_stub_detectors() {
 # $1 期待(`violation` / `unchecked` / `pass`)
 # $2 ケース名
 # $3 フックへ渡すコマンド
-# $4 スタブの検出器の名前(`place_stub_detectors` が置いたもの)
-# $5 `broken` なら起動できない python3 を PATH 先頭に置く(省略可)
+# CASE_FIXTURE はスタブの検出器の名前(`place_stub_detectors` が置いたもの)
+# CASE_PYTHON が `broken` なら起動できない python3 を PATH 先頭に置く(省略可)
 check_violations() {
-  local expected="$1" label="$2" command="$3" stub="$4" python3_state="${5:-ok}"
+  local expected="$1" label="$2" command="$3" stub="$CASE_FIXTURE" python3_state="$CASE_PYTHON"
   local output reason decision prefix
   prefix="$(broken_command_path_prefix python3 "$python3_state" "$work")"
   output="$(bash_call_input "$command" | CLAUDE_PROJECT_DIR="$work" PATH="${prefix}${PATH}" \
@@ -96,21 +96,22 @@ check_violations() {
   report "$expected" "$decision" "$label"
 }
 
-check deny "重複があるときの git push を止める" "git push -u origin HEAD" duplicate
-check deny "連ねたコマンドの途中にある git push も止める" "cd sub && git push" duplicate
-check pass "重複が無ければ git push を止めない" "git push" clean
-check pass "git push 以外のコマンドは、重複があっても止めない" "git status" duplicate
-check pass "起動できない python3 しか無ければ、重複があっても git push を止めない" "git push" duplicate broken
+CASE_PYTHON=ok
+CASE_FIXTURE=duplicate check deny "重複があるときの git push を止める" "git push -u origin HEAD"
+CASE_FIXTURE=duplicate check deny "連ねたコマンドの途中にある git push も止める" "cd sub && git push"
+CASE_FIXTURE=clean check pass "重複が無ければ git push を止めない" "git push"
+CASE_FIXTURE=duplicate check pass "git push 以外のコマンドは、重複があっても止めない" "git status"
+CASE_PYTHON=broken CASE_FIXTURE=duplicate check pass "起動できない python3 しか無ければ、重複があっても git push を止めない" "git push"
 
 place_stub_detectors
-check_violations violation "報告の行を出して exit 1 で終わる検出器なら、違反として git push を止める" "git push" reports
-check_violations violation "報告の行のあとに大きな出力を続けて exit 1 で終わる検出器でも、違反として git push を止める" "git push" large-report
-check_violations pass "要約の行だけを出して exit 0 で終わる検出器なら、git push を止めない" "git push" clean
-check_violations unchecked "報告を出さずに traceback で落ちる検出器なら、検査できなかったとして git push を止める" "git push" crash
-check_violations unchecked "要約の行だけを出して exit 1 で終わる検出器なら、検査できなかったとして git push を止める" "git push" summary-exit1
-check_violations unchecked "使い方を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める" "git push" usage
-check_violations unchecked "報告の行を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める" "git push" reports-exit2
-check_violations pass "git push 以外のコマンドは、検出器が落ちても止めない" "git status" crash
-check_violations pass "起動できない python3 しか無ければ、git push を止めない" "git push" reports broken
+CASE_FIXTURE=reports check_violations violation "報告の行を出して exit 1 で終わる検出器なら、違反として git push を止める" "git push"
+CASE_FIXTURE=large-report check_violations violation "報告の行のあとに大きな出力を続けて exit 1 で終わる検出器でも、違反として git push を止める" "git push"
+CASE_FIXTURE=clean check_violations pass "要約の行だけを出して exit 0 で終わる検出器なら、git push を止めない" "git push"
+CASE_FIXTURE=crash check_violations unchecked "報告を出さずに traceback で落ちる検出器なら、検査できなかったとして git push を止める" "git push"
+CASE_FIXTURE=summary-exit1 check_violations unchecked "要約の行だけを出して exit 1 で終わる検出器なら、検査できなかったとして git push を止める" "git push"
+CASE_FIXTURE=usage check_violations unchecked "使い方を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める" "git push"
+CASE_FIXTURE=reports-exit2 check_violations unchecked "報告の行を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める" "git push"
+CASE_FIXTURE=crash check_violations pass "git push 以外のコマンドは、検出器が落ちても止めない" "git status"
+CASE_PYTHON=broken CASE_FIXTURE=reports check_violations pass "起動できない python3 しか無ければ、git push を止めない" "git push"
 
 exit "$cases_failed"
