@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 #
-# 編集後の自動リントチェック: Edit / Write されたファイルに oxlint / Biome を実行し、
-# 自動修正した上で残った診断結果を AI にフィードバックする PostToolUse フック。
+# 編集後の自動リントチェック。自動修正後の診断とネスト・仮引数の検査結果を通知する。
 # 由来: d-market-typescript / typescript-rules-plugin の post-edit-lint.sh
 set -euo pipefail
 
@@ -11,9 +10,15 @@ file="$(jq -r '.tool_input.file_path // .tool_input.path // empty' <<< "$input")
 
 # 対象拡張子のみ処理
 case "$file" in
-  *.ts|*.tsx|*.js|*.jsx|*.json) ;;
+  *.ts|*.tsx|*.mts|*.cts|*.js|*.jsx|*.json|*.py|*.sh|*harness/githooks/pre-push) ;;
   *) exit 0 ;;
 esac
+
+if [[ "$file" != /* ]]; then
+  cwd="$(jq -r '.cwd // empty' <<< "$input")"
+  [[ "$cwd" == /* ]] || cwd="$PWD"
+  file="$cwd/$file"
+fi
 
 # ファイルが存在しなければスキップ（削除の場合など）
 [ -f "$file" ] || exit 0
@@ -46,7 +51,40 @@ tool_available() {
   (cd "$root" && pnpm exec "$tool" --version >/dev/null 2>&1)
 }
 
+# 判定器はフックと同じ作業ツリーから読み、対象ファイルはプロジェクトルートを基準に判定する。
+check_limits() {
+  local root checker status result
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+  checker="$root/.github/scripts/check-harness-limits.mjs"
+  status=0
+  result="$(cd "${CLAUDE_PROJECT_DIR:-$root}" && node "$checker" --file "$file" 2>&1)" || status=$?
+  case "$status" in
+    0) ;;
+    1) diag="${diag}${result}" ;;
+    *) diag="${diag}ネスト・仮引数を検査できていません。$result" ;;
+  esac
+}
+
+report_lint() {
+  if [ -n "$diag" ]; then
+    jq -Rn --arg msg "$diag" '{
+      hookSpecificOutput: {
+        hookEventName: "PostToolUse",
+        additionalContext: ("Lint diagnostics:\n" + $msg + "\nFix the remaining issues above.")
+      }
+    }'
+  fi
+}
+
 diag=""
+case "$file" in
+  *.py|*.sh|*/harness/githooks/pre-push)
+    check_limits
+    report_lint
+    exit 0
+    ;;
+esac
+
 ran_lint=false
 start_dir="$(dirname "$file")"
 
@@ -91,12 +129,8 @@ ${result}
   fi
 fi
 
-# --- 診断結果をフィードバック ---
-if [ -n "$diag" ]; then
-  jq -Rn --arg msg "$diag" '{
-    hookSpecificOutput: {
-      hookEventName: "PostToolUse",
-      additionalContext: ("Lint diagnostics:\n" + $msg + "\nFix the remaining issues above.")
-    }
-  }'
-fi
+case "$file" in
+  *.ts|*.tsx|*.mts|*.cts) check_limits ;;
+esac
+
+report_lint

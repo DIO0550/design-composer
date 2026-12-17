@@ -36,11 +36,11 @@ result_json() {
 }
 
 run_case() {
-  local expected="$1" closing="$2" total="$3" files="$4" label="$5"
+  local expected="$1" result="$2" label="$3"
   local json actual=0
 
   json="$(mktemp)"
-  result_json "$closing" "$total" "$files" >"$json"
+  printf '%s\n' "$result" >"$json"
   bash "$script" "$json" >/dev/null 2>&1 || actual=$?
   rm -f "$json"
 
@@ -61,15 +61,15 @@ nested_path='[{"path":"docs/harness/records/pr-1.md","changeType":"ADDED"}]'
 records_readme='[{"path":"harness/records/README.md","changeType":"ADDED"}]'
 record_trailing_newline='[{"path":"harness/records/pr-1.md\n","changeType":"ADDED"}]'
 
-run_case 0 "$no_issue"  1 "$record"          '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'
-run_case 0 "$one_issue" 1 "$record"          '記録 PR に閉じる Issue があっても落とさない'
-run_case 1 "$no_issue"  2 "$record"          '1 件目が記録でも、2 ファイル以上あるなら閉じる Issue が要る'
-run_case 0 "$one_issue" 2 "$record"          '記録以外を含んでも閉じる Issue があれば通る'
-run_case 1 "$no_issue"  1 "$record_modified" '記録ファイルの変更だけの PR は記録 PR ではない'
-run_case 1 "$no_issue"  1 "$sibling_folder"  'harness/records- で始まる別フォルダは記録 PR ではない'
-run_case 1 "$no_issue"  1 "$nested_path"     'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'
-run_case 1 "$no_issue"  1 "$records_readme"  'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'
-run_case 1 "$no_issue"  1 "$record_trailing_newline" 'パスの末尾に改行が付いたものは記録 PR ではない'
+run_case 0 "$(result_json "$no_issue" 1 "$record")" '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'
+run_case 0 "$(result_json "$one_issue" 1 "$record")" '記録 PR に閉じる Issue があっても落とさない'
+run_case 1 "$(result_json "$no_issue" 2 "$record")" '1 件目が記録でも、2 ファイル以上あるなら閉じる Issue が要る'
+run_case 0 "$(result_json "$one_issue" 2 "$record")" '記録以外を含んでも閉じる Issue があれば通る'
+run_case 1 "$(result_json "$no_issue" 1 "$record_modified")" '記録ファイルの変更だけの PR は記録 PR ではない'
+run_case 1 "$(result_json "$no_issue" 1 "$sibling_folder")" 'harness/records- で始まる別フォルダは記録 PR ではない'
+run_case 1 "$(result_json "$no_issue" 1 "$nested_path")" 'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'
+run_case 1 "$(result_json "$no_issue" 1 "$records_readme")" 'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'
+run_case 1 "$(result_json "$no_issue" 1 "$record_trailing_newline")" 'パスの末尾に改行が付いたものは記録 PR ではない'
 
 # --- 問い合わせの再試行と問い合わせ直し ---
 #

@@ -23,7 +23,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 | --- | --- | --- |
 | 型・lint・規約検査（9 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |
 | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |
-| 検出器・フックの判定表（21 本） | 仮引数の上限 / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |
+| 検出器・フックの判定表（21 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |
 | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |
 | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |
 | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |
@@ -44,11 +44,21 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため
 - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため
 - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く
-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 38 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照
+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 38 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照
+
+### ネストと仮引数の上限
+
+`pnpm run lint` はハーネスを検査してから、従来の oxlint と `src/` の TypeScript 検査を実行する。ブロックは 3 段、仮引数は 3 個まで。編集時は同じ判定を 1 ファイルに絞る。判定表の `check-max-params-cases.mjs` は `check-harness-limits-cases.mjs` も読み込む。
+
+- 対象は `.claude/hooks/`、`.github/scripts/`、`harness/` 配下の `.py` と `.sh`、および `harness/githooks/pre-push`。関数に入ると深さをリセットし、`elif` は `if` と同じ段とする。
+- Python は標準の `ast` で分岐・ループ・例外処理・`with`・`match` を数える。関数、非同期関数、ラムダの `self`、可変長、キーワード専用の仮引数も各 1 個に数える。
+- Shell は `sh-syntax` の Bash 構文木で `if`、ループ、`case` を数える。関数内で `$4` や `${10}` のように第 4 位置以降を直接参照すると違反になる。トップレベルの CLI 引数、`shift` 後の位置や `$@` から取り出した値、呼び出し側の引数の数は追跡しない。
+- Bash の連想配列でドットを含むキーを使う場合は `declare -A files=(["a/b.txt"]=ok)` のように引用する。引用しないと Bash で動いても `sh-syntax` が解析に失敗することがある。
+- `node .github/scripts/check-harness-limits.mjs` は違反で終了 1、読取・解析失敗で終了 2。TypeScript の全件検査は後続の `run-lint.mjs` が担う。
 
 ### 道具がない環境でのスキップ条件
 
-**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 7 つ。
+下の表の 7 単位で検査を飛ばす。**pnpm と node_modules がある場合、lint には python3、仮引数の判定表には python3 と jq も必要**。これらが足りないと該当ステップが失敗し、push が止まる。
 
 | ないもの | 飛ぶ検査 |
 | --- | --- |
@@ -95,11 +105,11 @@ pre-push: 結果 失敗(失敗 1 / 通過 41 / 飛ばした 1)
 ```bash
 bash harness/githooks/pre-push; echo "exit=$?"   # 最後の行が「すべて通過」・exit=0
 
-# python3 が使えない環境で、飛ばしたことが出力に残るか。
+# pnpm と node_modules がある状態で python3 が使えなければ、lint が失敗する。
 # 起動すると 127 で落ちる python3 を PATH の先頭へ置いて走らせる
 dir="$(mktemp -d)"
 printf '#!/usr/bin/env bash\nexit 127\n' >"$dir/python3" && chmod +x "$dir/python3"
-PATH="$dir:$PATH" bash harness/githooks/pre-push; echo "exit=$?"                          # 「飛ばした検査があるまま通過」・exit=0
+PATH="$dir:$PATH" bash harness/githooks/pre-push; echo "exit=$?"                          # 「失敗」・exit=1
 PRE_PUSH_REQUIRE_ALL=1 PATH="$dir:$PATH" bash harness/githooks/pre-push; echo "exit=$?"   # 「失敗」・exit=1
 
 # 集計そのものの判定表

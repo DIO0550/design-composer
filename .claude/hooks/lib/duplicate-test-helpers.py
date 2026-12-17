@@ -328,6 +328,19 @@ def grown_since(
     }
 
 
+def report_lines(target: Path, base_root: Path | None) -> int:
+    """指定ファイルで重複したヘルパーの行番号と名前を出す。"""
+    target_resolved = target.resolve()
+    found = False
+    for places in groups_for_file(target, base_root):
+        for path, name, line in places:
+            if path.resolve() != target_resolved:
+                continue
+            print(f"{line}:{name}")
+            found = True
+    return 1 if found else 0
+
+
 def main() -> int:
     args = sys.argv[1:]
     if args[:1] == ["--all"]:
@@ -348,15 +361,7 @@ def main() -> int:
             return 0
         has_base_root = args[2:3] == ["--base-root"] and len(args) > 3
         base_root = Path(args[3]) if has_base_root else None
-        target_resolved = target.resolve()
-        found = False
-        for places in groups_for_file(target, base_root):
-            for path, name, line in places:
-                if path.resolve() != target_resolved:
-                    continue
-                print(f"{line}:{name}")
-                found = True
-        return 1 if found else 0
+        return report_lines(target, base_root)
 
     if not args:
         return 0

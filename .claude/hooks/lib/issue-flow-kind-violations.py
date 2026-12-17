@@ -169,6 +169,14 @@ class Segment(NamedTuple):
     written_to: tuple[str, ...]
 
 
+class GhCommand(NamedTuple):
+    """gh サブコマンドの実行環境、引数、標準入力を含むコマンド全体。"""
+
+    env: dict[str, str]
+    args: tuple[str, ...]
+    segment: Segment
+
+
 class Context(NamedTuple):
     """判定に要る周りの事実。`self_repo` が None なら、どのリポジトリも自分とみなす。
 
@@ -227,7 +235,7 @@ PFLAG_TRUE_VALUES = frozenset({"", "1", "t", "T", "true", "TRUE", "True"})
 
 
 def line_pattern(template: str) -> re.Pattern[str]:
-    """行の書式から、行頭から行末までに当てる正規表現を組む。`{reason}` は `reason` の群で取る。
+    r"""行の書式から、行頭から行末までに当てる正規表現を組む。`{reason}` は `reason` の群で取る。
 
     `{reason}` に空白以外の文字があるかは正規表現に入れず、`has_declaration_line()` が群を見て決める。
     `[^\n]*\S[^\n]*` と書くと、閉じ括弧の無い長い行でバックトラックが重なり、行の長さの 2 乗の時間がかかる。
@@ -1054,58 +1062,56 @@ def is_flow_label(label: str) -> bool:
     return has_value and UNSETTLED not in label
 
 
-def issue_create_finding(env: dict[str, str], args: tuple[str, ...], segment: Segment, context: Context) -> Finding | None:
+def issue_create_finding(command: GhCommand, context: Context) -> Finding | None:
     """`gh issue` の後ろの語が作成なら判定する。
 
-    @param env 頭の `VAR=val`
-    @param args `gh issue` の後ろの語
-    @param segment 作成のコマンド
+    @param command 環境変数と `gh issue` の引数、作成のコマンド
     @param context 判定の周りの事実
     @returns 違反なら Finding。対象外か、種類と本文の両方が揃っていれば None
     """
-    flags = parse_flags(args, ISSUE_CREATE_FLAGS)
+    flags = parse_flags(command.args, ISSUE_CREATE_FLAGS)
     positionals = [value for name, value in flags if name == ""]
     if positionals[:1] != ["create"]:
         return None
-    values = {name: [value for flag, value in flags if flag == name] for name in ("repo", "label", "body", "body-file", "web")}
-    repo = (values["repo"] or [env.get("GH_REPO")])[-1]
+    values = {name: [value for flag, value in flags if flag == name] for name in ("repo", "label", "web")}
+    repo = (values["repo"] or [command.env.get("GH_REPO")])[-1]
     # `--web` が真ならブラウザの画面で作るので、この呼び出しは作成しない。`--web=false` は作成する。
     opens_browser = bool(values["web"]) and values["web"][-1] in PFLAG_TRUE_VALUES
     creates_in_self = not opens_browser and targets_self(repo, context)
     if not creates_in_self:
         return None
     labels = [label.strip() for value in values["label"] for label in value.split(",")]
-    return judge("gh issue create", labels, sent_issue_body(values["body"], values["body-file"], segment, context))
+    return judge("gh issue create", labels, sent_issue_body(flags, command.segment, context))
 
 
-def sent_issue_body(body: list[str], body_file: list[str], segment: Segment, context: Context) -> list[str | Unreadable]:
+def sent_issue_body(flags: list[tuple[str, str]], segment: Segment, context: Context) -> list[str | Unreadable]:
     """`gh issue create` が実際に送る本文を返す。
 
     gh は同じフラグが複数あれば最後の値を使う。最後の `--body-file` が空でなければ `--body` より優先する。
 
-    @param body `--body` の値（出てきた順）
-    @param body_file `--body-file` の値（出てきた順）
+    @param flags フラグと値の並び（出てきた順）
     @param segment 作成のコマンド
     @param context 判定の周りの事実
     @returns 送る本文 1 つ（読めなければ Unreadable）。どちらも無ければ空
     """
-    path = body_file[-1] if body_file else ""
+    values = dict(flags)
+    path = values.get("body-file")
     if not path:
-        return list(body[-1:])
+        return [values["body"]] if "body" in values else []
     return [stdin_body(segment, "--body-file -") if path == "-" else read_body_file(path, context)]
 
 
-def api_field_body(name: str, value: str, segment: Segment, context: Context) -> str | Unreadable:
+def api_field_body(field: tuple[str, str], segment: Segment, context: Context) -> str | Unreadable:
     """`gh api` のフィールド `body=` の値を、送られる本文にする。
 
     `-F` / `--field` だけが `@path` をファイルの中身として読む。`-f` / `--raw-field` は字面のまま送る。
 
-    @param name フラグの正規名（`field` か `raw-field`）
-    @param value `body=` の後ろ
+    @param field フラグの正規名と `body=` の後ろの値
     @param segment 作成のコマンド
     @param context 判定の周りの事実
     @returns 本文。読めなければ Unreadable
     """
+    name, value = field
     reads_file = name == "field" and value.startswith("@")
     if not reads_file:
         return value
@@ -1187,7 +1193,7 @@ def api_fields(flags: list[tuple[str, str]], segment: Segment, context: Context)
     # gh は raw の後に typed を処理する。後から現れた raw が先行する typed を上書きすることはない。
     for name in ("field", "raw-field"):
         if name in body_fields:
-            return labels, [api_field_body(name, body_fields[name], segment, context)]
+            return labels, [api_field_body((name, body_fields[name]), segment, context)]
     return labels, []
 
 
@@ -1202,7 +1208,7 @@ def segment_finding(segment: Segment, context: Context) -> Finding | None:
     if words[:1] != ("gh",):
         return None
     if words[1:2] == ("issue",):
-        return issue_create_finding(env, words[2:], segment, context)
+        return issue_create_finding(GhCommand(env, words[2:], segment), context)
     if words[1:2] == ("api",):
         return api_finding(words[2:], segment, context)
     return None
