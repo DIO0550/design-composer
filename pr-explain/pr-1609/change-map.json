@@ -1,0 +1,2180 @@
+{
+  "version": 2,
+  "pr": 1609,
+  "headBranch": "codex/issue-1604-harness-limits",
+  "baseBranch": "main",
+  "mergeBase": "abaa133aaa3f2f26f54ee2d90d2ce2a0e95fe04c",
+  "head": "f802720a426da1f910911c1c51f0b1cc829181f2",
+  "groups": [
+    {
+      "label": "hooks",
+      "files": [
+        {
+          "path": "src/hooks/use-remeasure/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/hooks/use-subscription/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "src(その他)",
+      "files": [
+        {
+          "path": "src/test-setup.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "docs",
+      "files": [
+        {
+          "path": "docs/00-overview.md",
+          "changed": false
+        },
+        {
+          "path": "docs/04-tokens.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/block-issue-comment-format.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/block-issue-without-flow-kind.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/block-lint-suppress.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/check-doc-comments.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/check-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 9,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 18,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 9,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 25,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-fixtures.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 19,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/lint-suppressions.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 20,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-tool-use-deny.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-edit-lint.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 46,
+          "deletions": 12,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/pre-push-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-typecheck.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/settings.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/commit/SKILL.md",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/explain.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/list.html",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 60,
+          "deletions": 52,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 165,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 143,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 11,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/embedded_regions.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/python-limits.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 55,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/usage.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 13,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 7,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 6,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/deploy-storybook-main.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/pr-explain-list.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/pr-explain.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "changed": false
+        },
+        {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/answer_json.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/experiment.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/harness_eval.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 35,
+          "deletions": 25,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/presets.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_capture.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 13,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/test_commit_trial.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/test_smoke.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/set-hooks-path.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/README.md",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/naming.md",
+          "changed": false
+        },
+        {
+          "path": "rules/testing.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".oxlintrc.json",
+          "changed": false
+        },
+        {
+          "path": "biome.json",
+          "changed": false
+        },
+        {
+          "path": "index.html",
+          "changed": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "030be6add4f559ed8c32fd9510586726f1b9eb3a",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:14:00+09:00",
+      "subject": "🧪 [Tests]: #1604 編集通知とネスト・仮引数の境界を固定する",
+      "body": "編集途中は通知に留め、全体検査で違反と解析失敗を区別する。既存の lint と判定表から同じ CLI を呼び、実装前に不足する14件を確認した。",
+      "files": [
+        {
+          "path": ".claude/hooks/post-edit-lint.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 46,
+          "deletions": 12,
+          "patch": "@@ -1,7 +1,6 @@\n #!/usr/bin/env bash\n #\n-# 編集後の自動リントチェック: Edit / Write されたファイルに oxlint / Biome を実行し、\n-# 自動修正した上で残った診断結果を AI にフィードバックする PostToolUse フック。\n+# 編集後の自動リントチェック。自動修正後の診断とネスト・仮引数の検査結果を通知する。\n # 由来: d-market-typescript / typescript-rules-plugin の post-edit-lint.sh\n set -euo pipefail\n \n@@ -11,10 +10,16 @@ file=\"$(jq -r '.tool_input.file_path // .tool_input.path // empty' <<< \"$input\")\n \n # 対象拡張子のみ処理\n case \"$file\" in\n-  *.ts|*.tsx|*.js|*.jsx|*.json) ;;\n+  *.ts|*.tsx|*.mts|*.cts|*.js|*.jsx|*.json|*.py|*.sh|*harness/githooks/pre-push) ;;\n   *) exit 0 ;;\n esac\n \n+if [[ \"$file\" != /* ]]; then\n+  cwd=\"$(jq -r '.cwd // empty' <<< \"$input\")\"\n+  [[ \"$cwd\" == /* ]] || cwd=\"$PWD\"\n+  file=\"$cwd/$file\"\n+fi\n+\n # ファイルが存在しなければスキップ（削除の場合など）\n [ -f \"$file\" ] || exit 0\n \n@@ -46,7 +51,40 @@ tool_available() {\n   (cd \"$root\" && pnpm exec \"$tool\" --version >/dev/null 2>&1)\n }\n \n+# 判定器はフックと同じ作業ツリーから読み、対象ファイルはプロジェクトルートを基準に判定する。\n+check_limits() {\n+  local root checker status result\n+  root=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/../..\" && pwd)\"\n+  checker=\"$root/.github/scripts/check-harness-limits.mjs\"\n+  status=0\n+  result=\"$(cd \"${CLAUDE_PROJECT_DIR:-$root}\" && node \"$checker\" --file \"$file\" 2>&1)\" || status=$?\n+  case \"$status\" in\n+    0) ;;\n+    1) diag=\"${diag}${result}\" ;;\n+    *) diag=\"${diag}ネスト・仮引数を検査できていません。$result\" ;;\n+  esac\n+}\n+\n+report_lint() {\n+  if [ -n \"$diag\" ]; then\n+    jq -Rn --arg msg \"$diag\" '{\n+      hookSpecificOutput: {\n+        hookEventName: \"PostToolUse\",\n+        additionalContext: (\"Lint diagnostics:\\n\" + $msg + \"\\nFix the remaining issues above.\")\n+      }\n+    }'\n+  fi\n+}\n+\n diag=\"\"\n+case \"$file\" in\n+  *.py|*.sh|*/harness/githooks/pre-push)\n+    check_limits\n+    report_lint\n+    exit 0\n+    ;;\n+esac\n+\n ran_lint=false\n start_dir=\"$(dirname \"$file\")\"\n \n@@ -91,12 +129,8 @@ ${result}\n   fi\n fi\n \n-# --- 診断結果をフィードバック ---\n-if [ -n \"$diag\" ]; then\n-  jq -Rn --arg msg \"$diag\" '{\n-    hookSpecificOutput: {\n-      hookEventName: \"PostToolUse\",\n-      additionalContext: (\"Lint diagnostics:\\n\" + $msg + \"\\nFix the remaining issues above.\")\n-    }\n-  }'\n-fi\n+case \"$file\" in\n+  *.ts|*.tsx|*.mts|*.cts) check_limits ;;\n+esac\n+\n+report_lint",
+          "patchLines": 86,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 152,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,152 @@\n+import assert from \"node:assert/strict\";\n+import { spawnSync } from \"node:child_process\";\n+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from \"node:fs\";\n+import { tmpdir } from \"node:os\";\n+import { dirname, join } from \"node:path\";\n+import { test } from \"node:test\";\n+import { fileURLToPath } from \"node:url\";\n+\n+const Repo = fileURLToPath(new URL(\"../../\", import.meta.url));\n+const Checker = join(Repo, \".github/scripts/check-harness-limits.mjs\");\n+const Hook = join(Repo, \".claude/hooks/post-edit-lint.sh\");\n+const Python = \".claude/hooks/lib/limit case.py\";\n+const Shell = \".github/scripts/limits.sh\";\n+const GitHook = \"harness/githooks/pre-push\";\n+const FourParameters = \"export function f(a: number, b: number, c: number, d: number) {}\";\n+const ExcessPython = \"async def f(a, /, b, *args, flag): pass\";\n+const ExcessShell = 'f() { echo \"$4\"; }';\n+\n+function fixture(t, files) {\n+  const root = mkdtempSync(join(tmpdir(), \"harness-limits-\"));\n+  t.after(() => rmSync(root, { recursive: true, force: true }));\n+  for (const dir of [\".claude/hooks\", \".github/scripts\", \"harness/githooks\", \"src\"]) {\n+    mkdirSync(join(root, dir), { recursive: true });\n+  }\n+  for (const [path, source] of Object.entries(files)) {\n+    const destination = join(root, path);\n+    mkdirSync(dirname(destination), { recursive: true });\n+    writeFileSync(destination, source);\n+  }\n+  return root;\n+}\n+\n+function run(cwd, command, args) {\n+  const result = spawnSync(command, args.argv, {\n+    cwd,\n+    input: args.input,\n+    env: { ...process.env, CLAUDE_PROJECT_DIR: cwd },\n+    encoding: \"utf8\",\n+    timeout: 15000,\n+  });\n+  assert.ifError(result.error);\n+  assert.equal(result.signal, null);\n+  return result;\n+}\n+\n+function checkAll(t, files, expected) {\n+  const result = run(fixture(t, files), process.execPath, { argv: [Checker] });\n+  const actual = [\"pass\", \"deny\", \"broken\"][result.status];\n+  assert.equal(actual, expected, `NG expected=${expected} got=${actual}\\n${result.stderr}`);\n+  return result.stderr;\n+}\n+\n+test(\"Python と Shell の3段・3個、同段の elif、関数ごとの深さ、CLI と引用内の例は通る\", (t) => {\n+  const output = checkAll(t, {\n+    [Python]: `if True:\n+    def f(a, b, c):\n+        if a:\n+            pass\n+        elif b:\n+            for x in b:\n+                if c: pass\n+        elif c:\n+            pass\n+`,\n+    [Shell]: `echo \"$4\"\n+if true; then\n+  f() {\n+    if true; then echo \"$3\"; elif false; then\n+      while false; do if true; then :; fi; done\n+    fi\n+    awk '{print $4}'\n+    cat <<'SAMPLE'\n+$4\n+SAMPLE\n+  }\n+fi\n+`,\n+    \"docs/other.py\": ExcessPython,\n+    \"docs/other.sh\": ExcessShell,\n+  }, \"pass\");\n+  assert.equal(output, \"\");\n+});\n+\n+for (const [title, path, source, line, rule] of [\n+  [\"Python の4段\", Python, \"if a:\\n if b:\\n  if c:\\n   if d: pass\", 4, /ネスト/],\n+  [\"Python の位置専用・可変長・キーワード専用を含む4個\", Python, ExcessPython, 1, /仮引数/],\n+  [\"Python の self を含む4個\", \"harness/evals/a.py\", \"class C:\\n def f(self, a, b, c): pass\", 2, /仮引数/],\n+  [\"Python の lambda の4個\", \".github/scripts/a.py\", \"f = lambda a, b, c, d: d\", 1, /仮引数/],\n+  [\"Shell の4段\", Shell, \"if true; then\\nfor v in a; do\\nwhile true; do\\ncase $v in a) : ;; esac\\ndone; done; fi\", 4, /ネスト/],\n+  [\"Shell 関数の $4\", Shell, ExcessShell, 1, /仮引数/],\n+  [\"拡張子なしの pre-push での第10位置\", GitHook, 'f() {\\n echo \"${10:-}\"\\n}', 2, /仮引数/],\n+]) {\n+  test(`${title} を全体検査で止める`, (t) => {\n+    const output = checkAll(t, { [path]: source }, \"deny\");\n+    assert.ok(output.includes(`${path}:${line}:`), output);\n+    assert.match(output, rule);\n+  });\n+}\n+\n+for (const [path, source] of [[Python, \"def (\"], [Shell, \"if true; then\"]]) {\n+  test(`${path} の解析失敗と上限違反を区別する`, (t) => {\n+    assert.ok(checkAll(t, { [path]: source }, \"broken\").includes(path));\n+  });\n+}\n+\n+function edit(root, path) {\n+  const input = JSON.stringify({ cwd: root, tool_input: { file_path: path } });\n+  const result = run(root, \"bash\", { argv: [Hook], input });\n+  assert.equal(result.status, 0, result.stderr);\n+  if (result.stdout === \"\") {\n+    return \"\";\n+  }\n+  const { hookSpecificOutput: feedback } = JSON.parse(result.stdout);\n+  assert.equal(feedback.hookEventName, \"PostToolUse\");\n+  assert.equal(feedback.permissionDecision, undefined);\n+  return feedback.additionalContext;\n+}\n+\n+test(\"相対パスの編集で同階層の別ファイルの違反を通知しない\", (t) => {\n+  const root = fixture(t, { \"src/a.ts\": \"export const ok = true;\", \"src/b.ts\": FourParameters });\n+  assert.equal(edit(root, \"src/a.ts\"), \"\");\n+});\n+\n+test(\"TS の4段は編集直後に oxlint から通知する\", (t) => {\n+  const path = \"src/deep.ts\";\n+  const root = fixture(t, {\n+    [path]: \"if (a) { if (b) { if (c) { if (d) { work(); } } } }\",\n+    \"package.json\": JSON.stringify({ devDependencies: { oxlint: \"*\" } }),\n+  });\n+  symlinkSync(join(Repo, \"node_modules\"), join(root, \"node_modules\"), \"dir\");\n+  copyFileSync(join(Repo, \".oxlintrc.json\"), join(root, \".oxlintrc.json\"));\n+  assert.match(edit(root, path), /max-depth/);\n+});\n+\n+for (const [path, source] of [\n+  [\"src/f.mts\", FourParameters],\n+  [\"src/f.cts\", FourParameters],\n+  [Python, ExcessPython],\n+  [Shell, ExcessShell],\n+]) {\n+  test(`${path} の4個目は編集を止めず通知する`, (t) => {\n+    const root = fixture(t, { [path]: source });\n+    const output = edit(root, join(root, path));\n+    assert.match(output, /仮引数/, \"NG expected=feedback got=pass\");\n+    assert.ok(output.includes(path), output);\n+  });\n+}\n+\n+test(\"編集直後に解析できない場合は未検査と通知する\", (t) => {\n+  const root = fixture(t, { [Python]: \"def (\" });\n+  assert.match(edit(root, Python), /検査できていません/, \"NG expected=unchecked got=pass\");\n+});",
+          "patchLines": 153,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,2 @@\n+// 引数なしなら作業ディレクトリ配下のハーネス全体、--file <パス> なら編集したファイルだけを検査する。\n+process.exitCode = 0;",
+          "patchLines": 3,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -5,6 +5,7 @@ import { tmpdir } from \"node:os\";\n import { dirname, join } from \"node:path\";\n import { test } from \"node:test\";\n import { fileURLToPath } from \"node:url\";\n+import \"./check-harness-limits-cases.mjs\";\n \n const Checker = fileURLToPath(new URL(\"./check-max-params.mjs\", import.meta.url));\n const LintRunner = fileURLToPath(new URL(\"./run-lint.mjs\", import.meta.url));",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -18,7 +18,7 @@\n     \"build-storybook\": \"storybook build\",\n     \"visual:capture\": \"node .github/scripts/storybook-visual-regression.mjs capture\",\n     \"visual:compare\": \"node .github/scripts/storybook-visual-regression.mjs compare\",\n-    \"lint\": \"node .github/scripts/run-lint.mjs\",\n+    \"lint\": \"node .github/scripts/check-harness-limits.mjs && node .github/scripts/run-lint.mjs\",\n     \"lint:fix\": \"oxlint --fix\"\n   },\n   \"dependencies\": {",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "1a78ed59d81b61f747eb8ddb8ff940c077471105",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:15:10+09:00",
+      "subject": "✨ [New Feature]: #1604 編集と全体検査でネスト3段・仮引数3個を適用する",
+      "body": "TypeScript の既存検査を単一ファイルでも使い、Python は標準 ast、Shell は sh-syntax で判断する。文字列内の例と関数の位置引数を区別し、編集後は通知し、全体検査では解析失敗も報告する。\n\n既存分を除外せず、判定表の入力と処理のまとまりを整理した。Shell の可変引数や shift を追跡する解析は含めない。",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 5,
+          "patch": "@@ -8,7 +8,7 @@\n | --- | --- | --- |\n | `block-npx.sh` | `PreToolUse`（Bash） | **npx / pnpm dlx 禁止**。パッケージは `pnpm add` で導入して使う |\n | `block-lint-suppress.sh` | `PreToolUse`（Edit/Write） | **lint 抑制コメント禁止**。`biome-ignore` / `eslint-disable` / `oxlint-disable` の追加を拒否。検出器異常終了時は止めずに通知 |\n-| `post-edit-lint.sh` | `PostToolUse`（Edit/Write） | **編集後の自動リント**。oxlint / Biome を `--fix` 付きで実行し、残った診断をフィードバック |\n+| `post-edit-lint.sh` | `PostToolUse`（Edit/Write） | **編集後の自動リント**。oxlint / Biome の自動修正後の診断と、ネスト・仮引数の検査結果を通知する |\n | `check-test-rules.sh` | `PostToolUse`（Edit/Write） | **テスト規約検証**（`rules/testing.md`）。`describe` 禁止・テスト内条件分岐禁止・命名・`__tests__/` 配置を検査 |\n | `pre-push-typecheck.sh` | `PreToolUse`（Bash） | **push 前の型チェック**（`pnpm run typecheck`） |\n | `pre-push-lint.sh` | `PreToolUse`（Bash） | **push 前の全体 lint**（oxlint / Biome） |\n@@ -85,7 +85,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n | 効かなくなるもの | CI / 層 2 の代替 |\n | --- | --- |\n | `block-lint-suppress.sh` | **あり**。`.github/scripts/check-added-lint-suppressions.sh` が追加行を CI と `pre-push` で検査（`lib/lint-suppressions.py` 共有） |\n-| `post-edit-lint.sh` / `check-test-rules.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | **あり**。`pre-push` と CI（`rules-check`）が全体検査する（即時性のみ失われる） |\n+| `post-edit-lint.sh` / `check-test-rules.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | **あり**。`pre-push` と CI（lint は `check`、ほかは `rules-check`）が全体検査する（即時性のみ失われる） |\n | `block-npx.sh` | **無し**（push 時に痕跡が残らない） |\n | `block-git-during-verification-agent.sh` | **無し**（実行タイミング起因でコミット後に痕跡が残らない） |\n | `session-url-notice.sh` | **無し**（着手時の案内のみ。ガードは破れない） |\n@@ -98,7 +98,9 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |\n | `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。このフックは編集ツールだけを止め、ローカルの main へのコミットはフックが発火していても止めない。GitHub 側は main のルールセットに必須チェックがあり（一覧は `frontend.yml` の `check` ジョブのコメント）、push 時の GitHub 側の拒否は未確認） |\n \n-仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。\n+`post-edit-lint.sh` は編集したファイルだけを検査し、違反や解析失敗を `additionalContext` で知らせる。編集自体は拒否しない。ネスト 3 段と仮引数 3 個の上限は、`src/` の TypeScript（.ts / .tsx / .mts / .cts）と[ハーネスの Python・Shell](../../harness/githooks/README.md#ネストと仮引数の上限)に適用する。Claude Code の `pre-push-lint.sh` は仮引数と Python・Shell を検査しない。Git の `pre-push` と CI が全件を検査する。\n+\n+TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこの判定を実行しない。\n \n 各フックが発火する環境でも残る主な穴:\n \n@@ -128,7 +130,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 38 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 38 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -217,7 +219,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 51 本（判定表 38 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 51 本（判定表 38 ステップを含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 47,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 9,
+          "patch": "@@ -328,6 +328,19 @@ def grown_since(\n     }\n \n \n+def report_lines(target: Path, base_root: Path | None) -> int:\n+    \"\"\"指定ファイルで重複したヘルパーの行番号と名前を出す。\"\"\"\n+    target_resolved = target.resolve()\n+    found = False\n+    for places in groups_for_file(target, base_root):\n+        for path, name, line in places:\n+            if path.resolve() != target_resolved:\n+                continue\n+            print(f\"{line}:{name}\")\n+            found = True\n+    return 1 if found else 0\n+\n+\n def main() -> int:\n     args = sys.argv[1:]\n     if args[:1] == [\"--all\"]:\n@@ -348,15 +361,7 @@ def main() -> int:\n             return 0\n         has_base_root = args[2:3] == [\"--base-root\"] and len(args) > 3\n         base_root = Path(args[3]) if has_base_root else None\n-        target_resolved = target.resolve()\n-        found = False\n-        for places in groups_for_file(target, base_root):\n-            for path, name, line in places:\n-                if path.resolve() != target_resolved:\n-                    continue\n-                print(f\"{line}:{name}\")\n-                found = True\n-        return 1 if found else 0\n+        return report_lines(target, base_root)\n \n     if not args:\n         return 0",
+          "patchLines": 37,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 18,
+          "patch": "@@ -115,10 +115,11 @@ place_detector() {\n #\n # $1 フックの標準出力\n # $2 フックの終了コード\n-# $3 期待するイベント名\n-# $4 報告の見出し(空なら `feedback` にはならない)\n+# $3 イベント名と報告の見出しを決めるフックのファイル名\n verdict() {\n-  local output=\"$1\" status=\"$2\" event=\"$3\" heading=\"$4\"\n+  local output=\"$1\" status=\"$2\" event heading\n+  event=\"$(profile_value \"$3\" event)\"\n+  heading=\"$(profile_value \"$3\" heading)\"\n   if [ \"$status\" -ne 0 ]; then\n     echo \"exit=$status\"\n     return 0\n@@ -148,18 +149,17 @@ verdict() {\n # 1 ケースを判定して報告し、PATH に足したものを消す(後ろのケースへ残さない)。\n #\n # $1 期待\n-# $2 フックのファイル名\n-# $3 検出器の種類(`place_detector` が置くもの)\n-# $4 違反のある入力なら `violation`、無い入力なら `clean`\n-# $5 `broken` なら起動できない python3 を PATH 先頭に置く。置かないなら `ok`\n-# $6 ケース名\n+# $2 検出器の種類(`place_detector` が置くもの)\n+# $3 ケース名\n+# ループ中の hook を対象に、入力と python3 は異なるケースだけ指定する。\n check() {\n-  local expected=\"$1\" hook=\"$2\" kind=\"$3\" input=\"$4\" python3_state=\"$5\" label=\"$6\"\n+  local expected=\"$1\" kind=\"$2\" label=\"$3\"\n+  local input=\"${CASE_INPUT:-violation}\" python3_state=\"${CASE_PYTHON:-ok}\"\n   local output status=0 prefix decision\n   place_detector \"$hook\" \"$kind\"\n   prefix=\"$(broken_command_path_prefix python3 \"$python3_state\" \"$work\")\"\n   output=\"$(edit_payload \"$hook\" \"$input\" | PATH=\"${prefix}${PATH}\" bash \"$work/.claude/hooks/$hook\" 2>/dev/null)\" || status=$?\n-  decision=\"$(verdict \"$output\" \"$status\" \"$(profile_value \"$hook\" event)\" \"$(profile_value \"$hook\" heading)\")\"\n+  decision=\"$(verdict \"$output\" \"$status\" \"$hook\")\"\n   rm -rf \"$work/broken-bin\"\n   report \"$expected\" \"$decision\" \"$hook: $label\"\n }\n@@ -168,17 +168,19 @@ copy_hooks\n place_sources\n \n cases_before=$cases_reported\n+CASE_INPUT=violation\n+CASE_PYTHON=ok\n for hook in block-lint-suppress.sh check-doc-comments.sh check-test-helper-duplication.sh; do\n   found=\"feedback\"\n   [ \"$hook\" = \"block-lint-suppress.sh\" ] && found=\"deny\"\n-  check unchecked \"$hook\" crash violation ok \"報告を出さずに traceback で落ちる検出器なら、拒否せず検査できていないことを伝える\"\n-  check unchecked \"$hook\" summary-exit1 violation ok \"要約の行だけを出して exit 1 で終わる検出器なら、検査できていないことを伝える\"\n-  check unchecked \"$hook\" usage violation ok \"報告を出さずに exit 2 で終わる検出器なら、検査できていないことを伝える\"\n-  check unchecked \"$hook\" reports-exit2 violation ok \"報告の行を出して exit 2 で終わる検出器なら、違反とは読まず検査できていないことを伝える\"\n-  check unchecked \"$hook\" report-midline-exit1 violation ok \"報告の綴りを行の途中に含む 1 行だけを出して exit 1 で終わる検出器なら、違反とは読まず検査できていないことを伝える\"\n-  check \"$found\" \"$hook\" real violation ok \"実物の検出器で違反があれば、これまでどおり伝える\"\n-  check pass \"$hook\" real clean ok \"実物の検出器で違反が無ければ、何も出さない\"\n-  check pass \"$hook\" real violation broken \"起動できない python3 しか無ければ、違反があっても何も出さない\"\n+  check unchecked crash \"報告を出さずに traceback で落ちる検出器なら、拒否せず検査できていないことを伝える\"\n+  check unchecked summary-exit1 \"要約の行だけを出して exit 1 で終わる検出器なら、検査できていないことを伝える\"\n+  check unchecked usage \"報告を出さずに exit 2 で終わる検出器なら、検査できていないことを伝える\"\n+  check unchecked reports-exit2 \"報告の行を出して exit 2 で終わる検出器なら、違反とは読まず検査できていないことを伝える\"\n+  check unchecked report-midline-exit1 \"報告の綴りを行の途中に含む 1 行だけを出して exit 1 で終わる検出器なら、違反とは読まず検査できていないことを伝える\"\n+  check \"$found\" real \"実物の検出器で違反があれば、これまでどおり伝える\"\n+  CASE_INPUT=clean check pass real \"実物の検出器で違反が無ければ、何も出さない\"\n+  CASE_PYTHON=broken check pass real \"起動できない python3 しか無ければ、違反があっても何も出さない\"\n done\n report_cases_ran hook \"$cases_before\"\n ",
+          "patchLines": 68,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 9,
+          "patch": "@@ -132,9 +132,12 @@ lookup_lines() {\n   done\n }\n \n+# CASE_TOOL と CASE_INPUT で呼び出しを指定し、照会先と判断を検査する。\n+CASE_CWD=\"$fixture_dir\"\n+CASE_ELAPSED=0\n run_case() {\n-  local expected=\"$1\" paths=\"$2\" label=\"$3\" tool=\"$4\" input=\"$5\"\n-  local cwd=\"${6:-$fixture_dir}\" elapsed=\"${7:-0}\" payload output status decision reason observed\n+  local expected=\"$1\" paths=\"$2\" label=\"$3\" tool=\"$CASE_TOOL\" input=\"$CASE_INPUT\"\n+  local cwd=\"$CASE_CWD\" elapsed=\"$CASE_ELAPSED\" payload output status decision reason observed\n   payload=\"$(jq -nc --arg n \"$tool\" --arg cwd \"$cwd\" --argjson input \"$input\" \\\n     '{tool_name: $n, cwd: $cwd, tool_input: $input}')\" || exit 1\n   : >\"$lookup_log\"\n@@ -164,7 +167,7 @@ while IFS='|' read -r expected paths label body; do\n   body=\"${body//%URL%/$url}\"\n   input=\"$(jq -nc --arg repo \"$self_repo\" --arg body \"$body\" \\\n     '$repo | split(\"/\") as [$owner, $name] | {owner: $owner, repo: $name, issue_number: 1, body: $body}')\" || exit 1\n-  run_case \"$expected\" \"$paths\" \"$label\" mcp__github__add_issue_comment \"$input\"\n+  CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT=\"$input\" run_case \"$expected\" \"$paths\" \"$label\"\n done <<'ADDITIONS'\n pass||着手の見出しを通す|## 着手@@セッション: %URL%\n pass||報告の見出しを通す|## 報告（フェーズ 8）@@セッション: %URL%\n@@ -197,7 +200,7 @@ while IFS='|' read -r expected paths tool label input; do\n   if [ \"$tool\" = Bash ]; then\n     input=\"$(jq -nc --arg command \"$input\" '{command: $command}')\" || exit 1\n   fi\n-  run_case \"$expected\" \"$paths\" \"$label\" \"$tool\" \"$input\"\n+  CASE_TOOL=\"$tool\" CASE_INPUT=\"$input\" run_case \"$expected\" \"$paths\" \"$label\"\n done <<'ROUTES'\n pass||mcp__github__add_issue_comment|CRLF の本文を通す|{\"owner\":\"@OWNER\",\"repo\":\"@REPO\",\"issue_number\":1,\"body\":\"## 着手\\r\\nセッション: %URL%\\r\\n\"}\n pass|issues/2|mcp__github__add_issue_comment|MCP の投稿が PR の会話なら書式を検査しない|{\"owner\":\"@OWNER\",\"repo\":\"@REPO\",\"issue_number\":2,\"body\":\"不正なコメント\"}\n@@ -233,7 +236,7 @@ while IFS='|' read -r expected paths directory label command; do\n   command=\"${command//@@/$'\\n'}\"\n   command=\"${command//%URL%/$url}\"\n   input=\"$(jq -nc --arg command \"$command\" '{command: $command}')\" || exit 1\n-  run_case \"$expected\" \"$paths\" \"$label\" Bash \"$input\" \"$fixture_dir/$directory\"\n+  CASE_CWD=\"$fixture_dir/$directory\" CASE_TOOL=Bash CASE_INPUT=\"$input\" run_case \"$expected\" \"$paths\" \"$label\"\n done <<'BASH_BOUNDARY'\n deny|issues/1|.|フックが置かれた repo と同じ cwd の番号指定は検査する|gh issue comment 1 -b '不正なコメント'\n pass||other|別リポジトリの cwd の番号指定を照会しない|gh issue comment 1 -b '不正なコメント'\n@@ -280,12 +283,12 @@ report_cases_ran BASH_BOUNDARY \"$cases_before\"\n git -C \"$hook_dir\" config url.https://proxy.example.invalid/.insteadOf https://github.com/ || exit 1\n input=\"$(jq -nc --arg repo \"$self_repo\" '$repo | split(\"/\") as [$owner, $name] |\n   {owner: $owner, repo: $name, issue_number: 1, body: \"不正なコメント\"}')\" || exit 1\n-run_case deny issues/1 \"接続用の URL 書き換えでは MCP の検査対象を変えない\" mcp__github__add_issue_comment \"$input\"\n+CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT=\"$input\" run_case deny issues/1 \"接続用の URL 書き換えでは MCP の検査対象を変えない\"\n # fetch が使う最初の URL を後続の URL で上書きしない。\n git -C \"$hook_dir\" config --add remote.origin.url https://github.com/someone/elsewhere.git || exit 1\n-run_case deny issues/1 \"複数の origin URL では最初の自リポジトリを検査する\" mcp__github__add_issue_comment \"$input\"\n+CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT=\"$input\" run_case deny issues/1 \"複数の origin URL では最初の自リポジトリを検査する\"\n input_other=\"$(jq -nc '{owner: \"someone\", repo: \"elsewhere\", issue_number: 1, body: \"不正なコメント\"}')\" || exit 1\n-run_case pass \"\" \"複数の origin URL では後続の別リポジトリを検査しない\" mcp__github__add_issue_comment \"$input_other\"\n+CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT=\"$input_other\" run_case pass \"\" \"複数の origin URL では後続の別リポジトリを検査しない\"\n git -C \"$hook_dir\" config --unset-all remote.origin.url '^https://github\\.com/someone/elsewhere\\.git$' || exit 1\n git -C \"$hook_dir\" config --unset url.https://proxy.example.invalid/.insteadOf || exit 1\n \n@@ -294,6 +297,6 @@ input=\"$(jq -nc --arg command \"\n gh api 'repos/$self_repo/issues/comments/102' -X PATCH -f body=bad\n gh issue comment 2 -b bad\n \" '{command: $command}')\" || exit 1\n-run_case deny issues/comments/102,issues/2 \"コメント編集も同じ予算を使い、残り時間が無ければ照会しない\" Bash \"$input\" \"$fixture_dir\" 8\n+CASE_ELAPSED=8 CASE_CWD=\"$fixture_dir\" CASE_TOOL=Bash CASE_INPUT=\"$input\" run_case deny issues/comments/102,issues/2 \"コメント編集も同じ予算を使い、残り時間が無ければ照会しない\"\n \n exit \"$cases_failed\"",
+          "patchLines": 66,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 25,
+          "patch": "@@ -305,14 +305,12 @@ def selected_repository(value: str, host: str, remote: Remote | None) -> tuple[s\n \n \n def issue_comment_target(\n-    argument: str, flags: list[tuple[str, str]], env: dict[str, str], repo: str | None, remote: Remote | None\n+    argument: str, selected: tuple[str, str | None], repo: str | None\n ) -> Target | None:\n     \"\"\"明示の URL、無ければ -R や GH_REPO の宛先が自リポジトリの Issue 形式かを確かめる。\"\"\"\n     number = numeric_github_id(argument)\n     if number is not None:\n-        selector = last_flag(flags, \"repo\") or gh_setting(env, \"GH_REPO\")\n-        host = gh_setting(env, \"GH_HOST\")\n-        return Target(\"issue\", number) if selected_repository(selector, host, remote) == (\"github.com\", repo) else None\n+        return Target(\"issue\", number) if selected == (\"github.com\", repo) else None\n     try:\n         url = urlsplit(argument)\n     except ValueError:\n@@ -327,11 +325,10 @@ def issue_comment_target(\n \n \n def cli_issue_comment(\n-    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context,\n-    repositories: RepositoryContext,\n+    command: lexer.GhCommand, context: lexer.Context, repositories: RepositoryContext,\n ) -> Comment | None:\n     \"\"\"gh issue comment の投稿・編集を取り出す。画面で書く経路と削除は対象外。\"\"\"\n-    flags = lexer.parse_flags(args, ISSUE_COMMENT_FLAGS)\n+    flags = lexer.parse_flags(command.args, ISSUE_COMMENT_FLAGS)\n     positionals = [value for name, value in flags if name == \"\"]\n     if len(positionals) != 2 or positionals[0] != \"comment\":\n         return None\n@@ -339,21 +336,18 @@ def cli_issue_comment(\n         return None\n     if not any(name in {\"body\", \"body-file\"} for name, _ in flags):\n         return None  # 本文を後から入力する呼び出しは、その入力を検査できない。\n-    target = issue_comment_target(positionals[1], flags, env, context.self_repo, repositories.default)\n+    selector = last_flag(flags, \"repo\") or gh_setting(command.env, \"GH_REPO\")\n+    selected = selected_repository(selector, gh_setting(command.env, \"GH_HOST\"), repositories.default)\n+    target = issue_comment_target(positionals[1], selected, context.self_repo)\n     if target is None:\n         return None\n-    bodies = lexer.sent_issue_body(\n-        [value for name, value in flags if name == \"body\"],\n-        [value for name, value in flags if name == \"body-file\"],\n-        segment, context,\n-    )\n+    bodies = lexer.sent_issue_body(flags, command.segment, context)\n     return Comment(target, bodies[0] if bodies else None)\n \n \n-def api_comment_target(endpoint: str, method: str, host: str, base_repo: str | None, repo: str) -> Target | None:\n+def api_comment_target(request: tuple[str, str], base_repo: str | None, repo: str | None) -> Target | None:\n     \"\"\"gh api の Issue コメント投稿・編集の経路を、自リポジトリ分だけ取り出す。\"\"\"\n-    if host != \"github.com\":\n-        return None\n+    method, endpoint = request\n     path = endpoint.partition(\"?\")[0]\n     suffix, kind = (rf\"({NUMBER})/comments\", \"issue\") if method == \"POST\" else (rf\"comments/({NUMBER})\", \"comment\")\n     match = re.fullmatch(rf\"/?repos/([^/]+/[^/]+)/issues/{suffix}/?\", path)\n@@ -387,25 +381,25 @@ def api_body(\n \n \n def cli_api_comment(\n-    env: dict[str, str], segment: lexer.Segment, args: tuple[str, ...], context: lexer.Context,\n-    repositories: RepositoryContext,\n+    command: lexer.GhCommand, context: lexer.Context, repositories: RepositoryContext,\n ) -> Comment | None:\n     \"\"\"自リポジトリ宛の共有 REST 経路から宛先と送信される本文を取り出す。\"\"\"\n-    flags = lexer.parse_flags(args, lexer.API_FLAGS)\n+    flags = lexer.parse_flags(command.args, lexer.API_FLAGS)\n     endpoint = next((value for name, value in flags if name == \"\"), \"\")\n     sends_body = any(name in lexer.API_BODY_FLAGS for name, _ in flags)\n     method = (last_flag(flags, \"method\") or (\"POST\" if sends_body else \"GET\")).upper()\n     if method not in {\"POST\", \"PATCH\"}:\n         return None\n     # API のホストは認証側で決まり、Git の origin や GH_REPO のホストとは独立する。\n-    host = last_flag(flags, \"hostname\") or gh_setting(env, \"GH_HOST\")\n-    base_host, base_repo = selected_repository(gh_setting(env, \"GH_REPO\"), \"\", repositories.default)\n+    host = last_flag(flags, \"hostname\") or gh_setting(command.env, \"GH_HOST\")\n+    base_host, base_repo = selected_repository(gh_setting(command.env, \"GH_REPO\"), \"\", repositories.default)\n     has_non_public_context = base_host != \"github.com\" or repositories.has_other_host\n     if not host and has_non_public_context:\n         return None  # 複数のホストがありうる環境の認証設定までは調べない。\n-    host = (host or \"github.com\").lower()\n-    target = api_comment_target(endpoint, method, host, base_repo, context.self_repo)\n-    return Comment(target, api_body(flags, segment, context)) if target else None\n+    if (host or \"github.com\").lower() != \"github.com\":\n+        return None\n+    target = api_comment_target((method, endpoint), base_repo, context.self_repo)\n+    return Comment(target, api_body(flags, command.segment, context)) if target else None\n \n \n def bash_comments(command: str, context: lexer.Context, repositories: RepositoryContext) -> list[Comment]:\n@@ -427,7 +421,7 @@ def bash_comments(command: str, context: lexer.Context, repositories: Repository\n             return comments\n         read_comment = {(\"gh\", \"issue\"): cli_issue_comment, (\"gh\", \"api\"): cli_api_comment}.get(words[:2])\n         if read_comment is not None:\n-            comment = read_comment(env, segment, words[2:], context, repositories)\n+            comment = read_comment(lexer.GhCommand(env, words[2:], segment), context, repositories)\n             if comment is not None:\n                 comments.append(comment)\n         context = lexer.remember_written(segment, context)",
+          "patchLines": 102,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 5,
+          "patch": "@@ -451,12 +451,12 @@ place_hook_detector() {\n # $1 検出器(`place_hook_detector` に渡すもの)\n # $2 python3(`ok` / `broken`)\n # $3 jq(`ok` / `broken`)\n-# $4 PreToolUse の JSON\n+# 標準入力は PreToolUse の JSON\n run_hook() {\n   local prefix status=0\n   place_hook_detector \"$1\"\n   prefix=\"$(broken_command_path_prefix python3 \"$2\" \"$work\")$(broken_command_path_prefix jq \"$3\" \"$work\")\"\n-  printf '%s' \"$4\" | PATH=\"${prefix}${PATH}\" bash \"$hook\" 2>/dev/null || status=$?\n+  PATH=\"${prefix}${PATH}\" bash \"$hook\" 2>/dev/null || status=$?\n   rm -rf \"$work/broken-bin\"\n   return \"$status\"\n }\n@@ -498,13 +498,13 @@ hook_payload() {\n cases_before=$cases_reported\n while IFS='|' read -r expected stub python3_state jq_state label input; do\n   [ -n \"$label\" ] || continue\n-  output=\"$(run_hook \"$stub\" \"$python3_state\" \"$jq_state\" \"$(hook_payload \"$input\")\")\" && status=0 || status=$?\n+  output=\"$(run_hook \"$stub\" \"$python3_state\" \"$jq_state\" <<<\"$(hook_payload \"$input\")\")\" && status=0 || status=$?\n   report \"$expected\" \"$(decide_by_permission \"$output\" \"$status\")\" \"$label\"\n done <<<\"$hook_cases\"\n report_cases_ran hook_cases \"$cases_before\"\n \n # 拒否文は、欠けた作成 1 件で一度だけ取り、文面と並びを見る(JSON の文字列から戻して、引用符や `\\` を字面で比べる)。\n-reason=\"$(run_hook real ok ok \"$(payload bash 'gh issue create -t x')\" |\n+reason=\"$(run_hook real ok ok <<<\"$(payload bash 'gh issue create -t x')\" |\n   python3 -c 'import json, sys; print(json.load(sys.stdin)[\"hookSpecificOutput\"][\"permissionDecisionReason\"])')\"\n \n # 拒否文の中で、文が最初に現れる位置を返す。無ければ -1。\n@@ -533,7 +533,7 @@ while IFS='|' read -r label text; do\n done <<<\"$reason_cases\"\n report_cases_ran reason_cases \"$cases_before\"\n \n-sections_reason=\"$(run_hook real ok ok \"$(payload bash \"gh issue create -t x -l flow:feature --body '$missing_completion_body'\")\")\"\n+sections_reason=\"$(run_hook real ok ok <<<\"$(payload bash \"gh issue create -t x -l flow:feature --body '$missing_completion_body'\")\")\"\n found=\"載らない\"\n [[ \"$sections_reason\" == *\"完了の確かめ方\"* ]] && found=\"載る\"\n report \"載る\" \"$found\" \"sections-hook-guidance 不足した見出しを拒否文に載せる\"",
+          "patchLines": 40,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 19,
+          "patch": "@@ -169,6 +169,14 @@ class Segment(NamedTuple):\n     written_to: tuple[str, ...]\n \n \n+class GhCommand(NamedTuple):\n+    \"\"\"gh サブコマンドの実行環境、引数、標準入力を含むコマンド全体。\"\"\"\n+\n+    env: dict[str, str]\n+    args: tuple[str, ...]\n+    segment: Segment\n+\n+\n class Context(NamedTuple):\n     \"\"\"判定に要る周りの事実。`self_repo` が None なら、どのリポジトリも自分とみなす。\n \n@@ -227,7 +235,7 @@ PFLAG_TRUE_VALUES = frozenset({\"\", \"1\", \"t\", \"T\", \"true\", \"TRUE\", \"True\"})\n \n \n def line_pattern(template: str) -> re.Pattern[str]:\n-    \"\"\"行の書式から、行頭から行末までに当てる正規表現を組む。`{reason}` は `reason` の群で取る。\n+    r\"\"\"行の書式から、行頭から行末までに当てる正規表現を組む。`{reason}` は `reason` の群で取る。\n \n     `{reason}` に空白以外の文字があるかは正規表現に入れず、`has_declaration_line()` が群を見て決める。\n     `[^\\n]*\\S[^\\n]*` と書くと、閉じ括弧の無い長い行でバックトラックが重なり、行の長さの 2 乗の時間がかかる。\n@@ -1054,58 +1062,56 @@ def is_flow_label(label: str) -> bool:\n     return has_value and UNSETTLED not in label\n \n \n-def issue_create_finding(env: dict[str, str], args: tuple[str, ...], segment: Segment, context: Context) -> Finding | None:\n+def issue_create_finding(command: GhCommand, context: Context) -> Finding | None:\n     \"\"\"`gh issue` の後ろの語が作成なら判定する。\n \n-    @param env 頭の `VAR=val`\n-    @param args `gh issue` の後ろの語\n-    @param segment 作成のコマンド\n+    @param command 環境変数と `gh issue` の引数、作成のコマンド\n     @param context 判定の周りの事実\n     @returns 違反なら Finding。対象外か、種類と本文の両方が揃っていれば None\n     \"\"\"\n-    flags = parse_flags(args, ISSUE_CREATE_FLAGS)\n+    flags = parse_flags(command.args, ISSUE_CREATE_FLAGS)\n     positionals = [value for name, value in flags if name == \"\"]\n     if positionals[:1] != [\"create\"]:\n         return None\n-    values = {name: [value for flag, value in flags if flag == name] for name in (\"repo\", \"label\", \"body\", \"body-file\", \"web\")}\n-    repo = (values[\"repo\"] or [env.get(\"GH_REPO\")])[-1]\n+    values = {name: [value for flag, value in flags if flag == name] for name in (\"repo\", \"label\", \"web\")}\n+    repo = (values[\"repo\"] or [command.env.get(\"GH_REPO\")])[-1]\n     # `--web` が真ならブラウザの画面で作るので、この呼び出しは作成しない。`--web=false` は作成する。\n     opens_browser = bool(values[\"web\"]) and values[\"web\"][-1] in PFLAG_TRUE_VALUES\n     creates_in_self = not opens_browser and targets_self(repo, context)\n     if not creates_in_self:\n         return None\n     labels = [label.strip() for value in values[\"label\"] for label in value.split(\",\")]\n-    return judge(\"gh issue create\", labels, sent_issue_body(values[\"body\"], values[\"body-file\"], segment, context))\n+    return judge(\"gh issue create\", labels, sent_issue_body(flags, command.segment, context))\n \n \n-def sent_issue_body(body: list[str], body_file: list[str], segment: Segment, context: Context) -> list[str | Unreadable]:\n+def sent_issue_body(flags: list[tuple[str, str]], segment: Segment, context: Context) -> list[str | Unreadable]:\n     \"\"\"`gh issue create` が実際に送る本文を返す。\n \n     gh は同じフラグが複数あれば最後の値を使う。最後の `--body-file` が空でなければ `--body` より優先する。\n \n-    @param body `--body` の値（出てきた順）\n-    @param body_file `--body-file` の値（出てきた順）\n+    @param flags フラグと値の並び（出てきた順）\n     @param segment 作成のコマンド\n     @param context 判定の周りの事実\n     @returns 送る本文 1 つ（読めなければ Unreadable）。どちらも無ければ空\n     \"\"\"\n-    path = body_file[-1] if body_file else \"\"\n+    values = dict(flags)\n+    path = values.get(\"body-file\")\n     if not path:\n-        return list(body[-1:])\n+        return [values[\"body\"]] if \"body\" in values else []\n     return [stdin_body(segment, \"--body-file -\") if path == \"-\" else read_body_file(path, context)]\n \n \n-def api_field_body(name: str, value: str, segment: Segment, context: Context) -> str | Unreadable:\n+def api_field_body(field: tuple[str, str], segment: Segment, context: Context) -> str | Unreadable:\n     \"\"\"`gh api` のフィールド `body=` の値を、送られる本文にする。\n \n     `-F` / `--field` だけが `@path` をファイルの中身として読む。`-f` / `--raw-field` は字面のまま送る。\n \n-    @param name フラグの正規名（`field` か `raw-field`）\n-    @param value `body=` の後ろ\n+    @param field フラグの正規名と `body=` の後ろの値\n     @param segment 作成のコマンド\n     @param context 判定の周りの事実\n     @returns 本文。読めなければ Unreadable\n     \"\"\"\n+    name, value = field\n     reads_file = name == \"field\" and value.startswith(\"@\")\n     if not reads_file:\n         return value\n@@ -1187,7 +1193,7 @@ def api_fields(flags: list[tuple[str, str]], segment: Segment, context: Context)\n     # gh は raw の後に typed を処理する。後から現れた raw が先行する typed を上書きすることはない。\n     for name in (\"field\", \"raw-field\"):\n         if name in body_fields:\n-            return labels, [api_field_body(name, body_fields[name], segment, context)]\n+            return labels, [api_field_body((name, body_fields[name]), segment, context)]\n     return labels, []\n \n \n@@ -1202,7 +1208,7 @@ def segment_finding(segment: Segment, context: Context) -> Finding | None:\n     if words[:1] != (\"gh\",):\n         return None\n     if words[1:2] == (\"issue\",):\n-        return issue_create_finding(env, words[2:], segment, context)\n+        return issue_create_finding(GhCommand(env, words[2:], segment), context)\n     if words[1:2] == (\"api\",):\n         return api_finding(words[2:], segment, context)\n     return None",
+          "patchLines": 115,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 20,
+          "patch": "@@ -40,10 +40,10 @@ source \"$lib_dir/cases-fixtures.sh\"\n # $1 期待\n # $2 ケース名\n # $3 フックへ渡すコマンド\n-# $4 重複を置くなら `duplicate`、置かないなら `clean`\n-# $5 `broken` なら起動できない python3 を PATH 先頭に置く(省略可)\n+# CASE_FIXTURE は重複を置くなら `duplicate`、置かないなら `clean`\n+# CASE_PYTHON が `broken` なら起動できない python3 を PATH 先頭に置く(省略可)\n check() {\n-  local expected=\"$1\" label=\"$2\" command=\"$3\" fixture=\"$4\" python3_state=\"${5:-ok}\"\n+  local expected=\"$1\" label=\"$2\" command=\"$3\" fixture=\"$CASE_FIXTURE\" python3_state=\"$CASE_PYTHON\"\n   local output decision prefix\n   rm -rf \"$work/src\"\n   mkdir -p \"$work/src\"\n@@ -76,10 +76,10 @@ place_stub_detectors() {\n # $1 期待(`violation` / `unchecked` / `pass`)\n # $2 ケース名\n # $3 フックへ渡すコマンド\n-# $4 スタブの検出器の名前(`place_stub_detectors` が置いたもの)\n-# $5 `broken` なら起動できない python3 を PATH 先頭に置く(省略可)\n+# CASE_FIXTURE はスタブの検出器の名前(`place_stub_detectors` が置いたもの)\n+# CASE_PYTHON が `broken` なら起動できない python3 を PATH 先頭に置く(省略可)\n check_violations() {\n-  local expected=\"$1\" label=\"$2\" command=\"$3\" stub=\"$4\" python3_state=\"${5:-ok}\"\n+  local expected=\"$1\" label=\"$2\" command=\"$3\" stub=\"$CASE_FIXTURE\" python3_state=\"$CASE_PYTHON\"\n   local output reason decision prefix\n   prefix=\"$(broken_command_path_prefix python3 \"$python3_state\" \"$work\")\"\n   output=\"$(bash_call_input \"$command\" | CLAUDE_PROJECT_DIR=\"$work\" PATH=\"${prefix}${PATH}\" \\\n@@ -96,21 +96,22 @@ check_violations() {\n   report \"$expected\" \"$decision\" \"$label\"\n }\n \n-check deny \"重複があるときの git push を止める\" \"git push -u origin HEAD\" duplicate\n-check deny \"連ねたコマンドの途中にある git push も止める\" \"cd sub && git push\" duplicate\n-check pass \"重複が無ければ git push を止めない\" \"git push\" clean\n-check pass \"git push 以外のコマンドは、重複があっても止めない\" \"git status\" duplicate\n-check pass \"起動できない python3 しか無ければ、重複があっても git push を止めない\" \"git push\" duplicate broken\n+CASE_PYTHON=ok\n+CASE_FIXTURE=duplicate check deny \"重複があるときの git push を止める\" \"git push -u origin HEAD\"\n+CASE_FIXTURE=duplicate check deny \"連ねたコマンドの途中にある git push も止める\" \"cd sub && git push\"\n+CASE_FIXTURE=clean check pass \"重複が無ければ git push を止めない\" \"git push\"\n+CASE_FIXTURE=duplicate check pass \"git push 以外のコマンドは、重複があっても止めない\" \"git status\"\n+CASE_PYTHON=broken CASE_FIXTURE=duplicate check pass \"起動できない python3 しか無ければ、重複があっても git push を止めない\" \"git push\"\n \n place_stub_detectors\n-check_violations violation \"報告の行を出して exit 1 で終わる検出器なら、違反として git push を止める\" \"git push\" reports\n-check_violations violation \"報告の行のあとに大きな出力を続けて exit 1 で終わる検出器でも、違反として git push を止める\" \"git push\" large-report\n-check_violations pass \"要約の行だけを出して exit 0 で終わる検出器なら、git push を止めない\" \"git push\" clean\n-check_violations unchecked \"報告を出さずに traceback で落ちる検出器なら、検査できなかったとして git push を止める\" \"git push\" crash\n-check_violations unchecked \"要約の行だけを出して exit 1 で終わる検出器なら、検査できなかったとして git push を止める\" \"git push\" summary-exit1\n-check_violations unchecked \"使い方を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める\" \"git push\" usage\n-check_violations unchecked \"報告の行を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める\" \"git push\" reports-exit2\n-check_violations pass \"git push 以外のコマンドは、検出器が落ちても止めない\" \"git status\" crash\n-check_violations pass \"起動できない python3 しか無ければ、git push を止めない\" \"git push\" reports broken\n+CASE_FIXTURE=reports check_violations violation \"報告の行を出して exit 1 で終わる検出器なら、違反として git push を止める\" \"git push\"\n+CASE_FIXTURE=large-report check_violations violation \"報告の行のあとに大きな出力を続けて exit 1 で終わる検出器でも、違反として git push を止める\" \"git push\"\n+CASE_FIXTURE=clean check_violations pass \"要約の行だけを出して exit 0 で終わる検出器なら、git push を止めない\" \"git push\"\n+CASE_FIXTURE=crash check_violations unchecked \"報告を出さずに traceback で落ちる検出器なら、検査できなかったとして git push を止める\" \"git push\"\n+CASE_FIXTURE=summary-exit1 check_violations unchecked \"要約の行だけを出して exit 1 で終わる検出器なら、検査できなかったとして git push を止める\" \"git push\"\n+CASE_FIXTURE=usage check_violations unchecked \"使い方を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める\" \"git push\"\n+CASE_FIXTURE=reports-exit2 check_violations unchecked \"報告の行を出して exit 2 で終わる検出器なら、検査できなかったとして git push を止める\" \"git push\"\n+CASE_FIXTURE=crash check_violations pass \"git push 以外のコマンドは、検出器が落ちても止めない\" \"git status\"\n+CASE_PYTHON=broken CASE_FIXTURE=reports check_violations pass \"起動できない python3 しか無ければ、git push を止めない\" \"git push\"\n \n exit \"$cases_failed\"",
+          "patchLines": 65,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 5,
+          "patch": "@@ -265,8 +265,8 @@ replace_detectors() {\n \n # 表の 1 行を走らせて、終了コードと(綴りが指定されていれば)出力を確かめる。\n run_case() {\n-  local expected=\"$1\" expected_text=\"$2\" script=\"$3\" python3_state=\"$4\"\n-  local detector_state=\"$5\" input=\"$6\" label=\"$7\" absent_text=\"$8\"\n+  local expected expected_text script python3_state detector_state input label absent_text\n+  IFS='|' read -r expected expected_text script python3_state detector_state input label absent_text <<<\"$1\"\n   local dir actual=0 output path_prefix=\"\" base_rev\n \n   dir=\"$(setup_repo \"$input\")\"\n@@ -337,9 +337,8 @@ cases=\"\\\n 128|no merge base|$lint_script|ok|present|no-common-ancestor|base と HEAD に共通の祖先が無い\n 128|no merge base|$duplication_script|ok|present|no-common-ancestor|base と HEAD に共通の祖先が無い / 重複の検査\"\n \n-while IFS='|' read -r expected expected_text script python3_state detector_state input label absent_text; do\n-  run_case \"$expected\" \"$expected_text\" \"$script\" \"$python3_state\" \"$detector_state\" \\\n-    \"$input\" \"$label\" \"$absent_text\"\n+while IFS= read -r row; do\n+  run_case \"$row\"\n done <<< \"$cases\"\n \n exit \"$failed\"",
+          "patchLines": 23,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 60,
+          "deletions": 52,
+          "patch": "@@ -56,11 +56,11 @@ result_json() {\n }\n \n run_case() {\n-  local expected=\"$1\" self=\"$2\" closing=\"$3\" others=\"$4\" label=\"$5\" total=\"${6:-}\"\n+  local expected=\"$1\" self=\"$2\" label=\"$3\"\n   local json actual\n \n   json=\"$(mktemp)\"\n-  result_json \"$closing\" \"$others\" \"$total\" >\"$json\"\n+  cat >\"$json\"\n   actual=\"$(PR_NUMBER=\"$self\" bash \"$script\" \"$json\" 2>&1)\"\n   rm -f \"$json\"\n \n@@ -107,52 +107,60 @@ duplicate_600='[{\"number\":601,\"closingIssuesReferences\":{\"nodes\":[{\"number\":600}\n two_duplicates='[{\"number\":601,\"closingIssuesReferences\":{\"nodes\":[{\"number\":600}]}},{\"number\":602,\"closingIssuesReferences\":{\"nodes\":[{\"number\":600}]}}]'\n partial_overlap='[{\"number\":611,\"closingIssuesReferences\":{\"nodes\":[{\"number\":595},{\"number\":999}]}}]'\n \n-run_case '[]'                                                     604 \"$no_closing\" \"$no_others\"     '閉じる Issue が無ければ重複なし'\n-run_case '[]'                                                     604 \"$issue_595\"  \"$no_others\"     '他に open な PR が無ければ重複なし'\n-run_case '[]'                                                     604 \"$issue_595\"  \"$self_only\"     '自分自身(同じ PR 番号)は候補から除く'\n-run_case '[]'                                                     604 \"$issue_595\"  \"$unrelated\"     '別の Issue を閉じる PR は重複ではない'\n-run_case '[{\"pr\":602,\"issues\":[595]}]'                            604 \"$issue_595\"  \"$duplicate_595\" 'pr-604 の実例(Issue #595 を #602 も閉じている)を捕まえる'\n-run_case '[{\"pr\":601,\"issues\":[600]}]'                            605 \"$issue_600\"  \"$duplicate_600\" 'pr-605 の実例(Issue #600 を #601 も閉じている)を捕まえる'\n-run_case '[{\"pr\":601,\"issues\":[600]},{\"pr\":602,\"issues\":[600]}]'  605 \"$issue_600\"  \"$two_duplicates\" '重複が 2 件あれば両方拾う'\n-run_case '[{\"pr\":611,\"issues\":[595]}]'                            604 \"$issue_595\"  \"$partial_overlap\" '閉じる Issue が複数あっても、重なった番号だけを報告する'\n+run_case '[]' 604 '閉じる Issue が無ければ重複なし' \\\n+  <<<\"$(result_json \"$no_closing\" \"$no_others\")\"\n+run_case '[]' 604 '他に open な PR が無ければ重複なし' \\\n+  <<<\"$(result_json \"$issue_595\" \"$no_others\")\"\n+run_case '[]' 604 '自分自身(同じ PR 番号)は候補から除く' \\\n+  <<<\"$(result_json \"$issue_595\" \"$self_only\")\"\n+run_case '[]' 604 '別の Issue を閉じる PR は重複ではない' \\\n+  <<<\"$(result_json \"$issue_595\" \"$unrelated\")\"\n+run_case '[{\"pr\":602,\"issues\":[595]}]' 604 'pr-604 の実例(Issue #595 を #602 も閉じている)を捕まえる' \\\n+  <<<\"$(result_json \"$issue_595\" \"$duplicate_595\")\"\n+run_case '[{\"pr\":601,\"issues\":[600]}]' 605 'pr-605 の実例(Issue #600 を #601 も閉じている)を捕まえる' \\\n+  <<<\"$(result_json \"$issue_600\" \"$duplicate_600\")\"\n+run_case '[{\"pr\":601,\"issues\":[600]},{\"pr\":602,\"issues\":[600]}]' 605 '重複が 2 件あれば両方拾う' \\\n+  <<<\"$(result_json \"$issue_600\" \"$two_duplicates\")\"\n+run_case '[{\"pr\":611,\"issues\":[595]}]' 604 '閉じる Issue が複数あっても、重なった番号だけを報告する' \\\n+  <<<\"$(result_json \"$issue_595\" \"$partial_overlap\")\"\n \n # --- マージ済みの相手・クローズ済みの Issue ---\n \n run_case '[{\"pr\":627,\"issues\":[628],\"merged\":true}]\n-注意: この PR が閉じようとしている Issue #628 は既にクローズされています' \\\n-  631 \"$issue_628_closed_by_627\" \"$no_others\" 'pr-631 の実例(#628 を先に #627 がマージで閉じていた)を捕まえる'\n+注意: この PR が閉じようとしている Issue #628 は既にクローズされています' 631 'pr-631 の実例(#628 を先に #627 がマージで閉じていた)を捕まえる' \\\n+  <<<\"$(result_json \"$issue_628_closed_by_627\" \"$no_others\")\"\n run_case '[{\"pr\":636,\"issues\":[635],\"merged\":true}]\n-注意: この PR が閉じようとしている Issue #635 は既にクローズされています' \\\n-  639 \"$issue_635_closed_by_636\" \"$no_others\" '#639 の実例(#635 を先に #636 がマージで閉じていた)を捕まえる'\n-run_case '[{\"pr\":627,\"issues\":[628],\"merged\":true}]' \\\n-  631 \"$issue_628_reopened\" \"$no_others\" 'Issue が開き直されていても、マージ済みの相手は知らせる（クローズの注意は出さない）'\n+注意: この PR が閉じようとしている Issue #635 は既にクローズされています' 639 '#639 の実例(#635 を先に #636 がマージで閉じていた)を捕まえる' \\\n+  <<<\"$(result_json \"$issue_635_closed_by_636\" \"$no_others\")\"\n+run_case '[{\"pr\":627,\"issues\":[628],\"merged\":true}]' 631 'Issue が開き直されていても、マージ済みの相手は知らせる（クローズの注意は出さない）' \\\n+  <<<\"$(result_json \"$issue_628_reopened\" \"$no_others\")\"\n run_case '[]\n-注意: この PR が閉じようとしている Issue #628 は既にクローズされています' \\\n-  631 \"$issue_628_closed_by_hand\" \"$no_others\" '閉じる Issue がクローズ済みなら、相手の PR が無くても知らせる'\n-run_case '[{\"pr\":602,\"issues\":[595]}]' \\\n-  604 \"$issue_595_open_602\" \"$duplicate_595\" 'open な相手が両方の一覧に載っていても 1 回だけ出す'\n-run_case '[{\"pr\":602,\"issues\":[595]}]' \\\n-  604 \"$issue_595_open_602\" \"$no_others\" 'open な PR の一覧から漏れた open な相手も、逆向きの一覧から拾う'\n-run_case '[{\"pr\":602,\"issues\":[595,596]}]' \\\n-  604 \"$issues_595_596_open_602\" \"$duplicate_595\" '同じ相手が 2 つの一覧にまたがって複数の Issue を閉じていれば、1 件に束ねて全部並べる'\n-run_case '[]' \\\n-  604 \"$issue_595_closed_unmerged_612\" \"$no_others\" 'マージされずに閉じた PR は重複ではない'\n+注意: この PR が閉じようとしている Issue #628 は既にクローズされています' 631 '閉じる Issue がクローズ済みなら、相手の PR が無くても知らせる' \\\n+  <<<\"$(result_json \"$issue_628_closed_by_hand\" \"$no_others\")\"\n+run_case '[{\"pr\":602,\"issues\":[595]}]' 604 'open な相手が両方の一覧に載っていても 1 回だけ出す' \\\n+  <<<\"$(result_json \"$issue_595_open_602\" \"$duplicate_595\")\"\n+run_case '[{\"pr\":602,\"issues\":[595]}]' 604 'open な PR の一覧から漏れた open な相手も、逆向きの一覧から拾う' \\\n+  <<<\"$(result_json \"$issue_595_open_602\" \"$no_others\")\"\n+run_case '[{\"pr\":602,\"issues\":[595,596]}]' 604 '同じ相手が 2 つの一覧にまたがって複数の Issue を閉じていれば、1 件に束ねて全部並べる' \\\n+  <<<\"$(result_json \"$issues_595_596_open_602\" \"$duplicate_595\")\"\n+run_case '[]' 604 'マージされずに閉じた PR は重複ではない' \\\n+  <<<\"$(result_json \"$issue_595_closed_unmerged_612\" \"$no_others\")\"\n \n # 自分は MERGED で載せる。OPEN で載せると MERGED / OPEN の絞り込みを素通りするだけで、\n # 自分を除く条件を壊しても落ちない\n-SELF_STATE=MERGED run_case '[]' \\\n-  631 \"$issue_628_reopened_after_self\" \"$no_others\" 'マージ済みの自分は、逆向きの一覧に載っていても相手に数えない'\n-SELF_STATE=MERGED run_case '[]' \\\n-  631 \"$issue_628_closed_by_self\" \"$no_others\" '自分がマージで閉じた後は、閉じる Issue がクローズ済みでも注意を出さない'\n+run_case '[]' 631 'マージ済みの自分は、逆向きの一覧に載っていても相手に数えない' \\\n+  <<<\"$(SELF_STATE=MERGED result_json \"$issue_628_reopened_after_self\" \"$no_others\")\"\n+run_case '[]' 631 '自分がマージで閉じた後は、閉じる Issue がクローズ済みでも注意を出さない' \\\n+  <<<\"$(SELF_STATE=MERGED result_json \"$issue_628_closed_by_self\" \"$no_others\")\"\n \n # --- 切り詰め ---\n \n run_case '[]\n-注記: open な PR は 120 件あり、更新の新しい 1 件だけを見た' \\\n-  604 \"$issue_595\" \"$unrelated\" 'open な PR が全部は見られなかったときは、見た範囲を添える' 120\n+注記: open な PR は 120 件あり、更新の新しい 1 件だけを見た' 604 'open な PR が全部は見られなかったときは、見た範囲を添える' \\\n+  <<<\"$(result_json \"$issue_595\" \"$unrelated\" 120)\"\n run_case '[]\n-注記: Issue #595 を閉じる PR は 25 件あり、1 件だけを見た' \\\n-  604 \"$issue_595_truncated\" \"$no_others\" 'Issue を閉じる PR が全部は見られなかったときは、見た範囲を添える'\n+注記: Issue #595 を閉じる PR は 25 件あり、1 件だけを見た' 604 'Issue を閉じる PR が全部は見られなかったときは、見た範囲を添える' \\\n+  <<<\"$(result_json \"$issue_595_truncated\" \"$no_others\")\"\n \n # --- コメントの投稿 ---\n #\n@@ -187,12 +195,12 @@ STUB\n }\n \n # 差し替えた `gh` を置いて走らせ、$dir に calls / body と、この検査の標準出力・標準エラーを合わせた output を\n-# 残す。$4 は組み立て済みの問い合わせ結果\n+# 残す。標準入力は組み立て済みの問い合わせ結果\n run_with_gh_stub() {\n-  local dir=\"$1\" existing=\"$2\" fail_on=\"$3\" result=\"$4\"\n+  local dir=\"$1\" existing=\"$2\" fail_on=\"$3\"\n \n   install_gh_stub \"$dir\"\n-  printf '%s' \"$result\" >\"$dir/result.json\"\n+  cat >\"$dir/result.json\"\n   PATH=\"$dir/bin:$PATH\" STUB_CALL_FILE=\"$dir/calls\" STUB_BODY_FILE=\"$dir/body\" \\\n     EXISTING_COMMENT_ID=\"$existing\" FAIL_ON=\"$fail_on\" STICKY_COMMENT_RETRY_WAIT=0 \\\n     GITHUB_REPOSITORY=owner/repo PR_NUMBER=604 \\\n@@ -200,11 +208,11 @@ run_with_gh_stub() {\n }\n \n run_comment_case() {\n-  local expected=\"$1\" existing=\"$2\" fail_on=\"$3\" result=\"$4\" label=\"$5\"\n+  local expected=\"$1\" existing=\"$2\" label=\"$3\"\n   local dir calls actual=0\n \n   dir=\"$(mktemp -d)\"\n-  run_with_gh_stub \"$dir\" \"$existing\" \"$fail_on\" \"$result\" || actual=$?\n+  run_with_gh_stub \"$dir\" \"$existing\" '' || actual=$?\n   calls=\"$(tr '\\n' ' ' <\"$dir/calls\" 2>/dev/null || true)\"\n   rm -rf \"$dir\"\n \n@@ -226,7 +234,7 @@ run_comment_failure_case() {\n   local dir actual=0 warned=false\n \n   dir=\"$(mktemp -d)\"\n-  run_with_gh_stub \"$dir\" \"$existing\" \"$fail_on\" \"$with_duplicate\" || actual=$?\n+  run_with_gh_stub \"$dir\" \"$existing\" \"$fail_on\" <<<\"$with_duplicate\" || actual=$?\n   grep -qF '::warning::' \"$dir/output\" && warned=true\n   rm -rf \"$dir\"\n \n@@ -244,11 +252,11 @@ with_duplicate=\"$(result_json \"$issue_595\" \"$duplicate_595\")\"\n without_duplicate=\"$(result_json \"$issue_595\" \"$unrelated\")\"\n with_closed_issue=\"$(result_json \"$issue_628_closed_by_hand_for_604\" \"$no_others\")\"\n \n-run_comment_case 'GET POST'  ''      ''      \"$with_duplicate\"    '重複があってコメントがまだ無ければ、新しく貼る'\n-run_comment_case 'GET PATCH' '12345' ''      \"$with_duplicate\"    '重複があってコメントが既にあれば、差し替える'\n-run_comment_case 'GET PATCH' '12345' ''      \"$without_duplicate\" '重複が無くなったら、貼ってあるコメントを差し替える'\n-run_comment_case 'GET'       ''      ''      \"$without_duplicate\" '重複が無くてコメントも無ければ、何も貼らない'\n-run_comment_case 'GET POST'  ''      ''      \"$with_closed_issue\" '閉じる Issue がクローズ済みなら、重複が無くても新しく貼る'\n+run_comment_case 'GET POST' '' '重複があってコメントがまだ無ければ、新しく貼る' <<<\"$with_duplicate\"\n+run_comment_case 'GET PATCH' '12345' '重複があってコメントが既にあれば、差し替える' <<<\"$with_duplicate\"\n+run_comment_case 'GET PATCH' '12345' '重複が無くなったら、貼ってあるコメントを差し替える' <<<\"$without_duplicate\"\n+run_comment_case 'GET' '' '重複が無くてコメントも無ければ、何も貼らない' <<<\"$without_duplicate\"\n+run_comment_case 'GET POST' '' '閉じる Issue がクローズ済みなら、重複が無くても新しく貼る' <<<\"$with_closed_issue\"\n run_comment_failure_case ''      GET   'コメントの一覧を取れなくても赤にしない'\n run_comment_failure_case ''      POST  'コメントの投稿に失敗しても赤にしない'\n run_comment_failure_case '12345' PATCH 'コメントの差し替えに失敗しても赤にしない'\n@@ -259,7 +267,7 @@ run_upsert_temp_file_failure_case() {\n   local label=\"$1\" dir actual=0\n \n   dir=\"$(mktemp -d)\"\n-  TMPDIR=\"$dir/missing-dir\" run_with_gh_stub \"$dir\" '' '' \"$with_duplicate\" || actual=$?\n+  TMPDIR=\"$dir/missing-dir\" run_with_gh_stub \"$dir\" '' '' <<<\"$with_duplicate\" || actual=$?\n   rm -rf \"$dir\"\n \n   if [ \"$actual\" = 3 ]; then\n@@ -330,7 +338,7 @@ run_body_case() {\n   local dir body\n \n   dir=\"$(mktemp -d)\"\n-  run_with_gh_stub \"$dir\" '' '' \"$result\"\n+  run_with_gh_stub \"$dir\" '' '' <<<\"$result\"\n   body=\"$(cat \"$dir/body\" 2>/dev/null || true)\"\n   rm -rf \"$dir\"\n \n@@ -361,7 +369,7 @@ run_body_case '- Issue #628' \"$with_closed_issue\" \\\n # いちばん守りたいのは「3 回とも駄目なら赤」。この検査は判定では赤にしないので、\n # ここが黙って通るようになると、検査が動いていないことに誰も気づけない。\n run_fetch_case() {\n-  local expected=\"$1\" fail_times=\"$2\" expected_calls=\"$3\" label=\"$4\"\n+  local expected=\"$1\" expected_calls=\"$2\" label=\"$3\"\n   local dir actual=0 calls\n \n   dir=\"$(mktemp -d)\"\n@@ -378,7 +386,7 @@ echo '{\"data\":{\"repository\":{\"pullRequest\":{\"closingIssuesReferences\":{\"nodes\":[\n STUB\n   chmod +x \"$dir/bin/gh\"\n \n-  PATH=\"$dir/bin:$PATH\" STUB_COUNT_FILE=\"$dir/count\" FAIL_TIMES=\"$fail_times\" \\\n+  PATH=\"$dir/bin:$PATH\" STUB_COUNT_FILE=\"$dir/count\" FAIL_TIMES=\"$CASE_FAILURES\" \\\n     GITHUB_REPOSITORY=owner/repo PR_NUMBER=604 \\\n     bash \"$script\" >/dev/null 2>&1 || actual=$?\n   calls=\"$(cat \"$dir/count\" 2>/dev/null || echo 0)\"\n@@ -393,8 +401,8 @@ STUB\n   failed=1\n }\n \n-run_fetch_case 0 0 1 '問い合わせが通れば再試行しない'\n-run_fetch_case 0 1 2 '一時的な 5xx は再試行して通る'\n-run_fetch_case 1 9 3 '3 回とも失敗したら赤にする（握りつぶさない）'\n+CASE_FAILURES=0 run_fetch_case 0 1 '問い合わせが通れば再試行しない'\n+CASE_FAILURES=1 run_fetch_case 0 2 '一時的な 5xx は再試行して通る'\n+CASE_FAILURES=9 run_fetch_case 1 3 '3 回とも失敗したら赤にする（握りつぶさない）'\n \n exit \"$failed\"",
+          "patchLines": 211,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 119,
+          "deletions": 1,
+          "patch": "@@ -1,2 +1,120 @@\n // 引数なしなら作業ディレクトリ配下のハーネス全体、--file <パス> なら編集したファイルだけを検査する。\n-process.exitCode = 0;\n+import { spawnSync } from \"node:child_process\";\n+import { readFileSync, readdirSync } from \"node:fs\";\n+import { join, relative, resolve, sep } from \"node:path\";\n+import { fileURLToPath } from \"node:url\";\n+\n+const HarnessRoots = [\".claude/hooks\", \".github/scripts\", \"harness\"];\n+const GitHook = \"harness/githooks/pre-push\";\n+const PythonChecker = fileURLToPath(new URL(\"./lib/python-limits.py\", import.meta.url));\n+\n+function isHarnessScript(path) {\n+  if (path === GitHook) {\n+    return true;\n+  }\n+  return /\\.(py|sh)$/.test(path) && HarnessRoots.some((root) => path.startsWith(root + \"/\"));\n+}\n+\n+function scriptsUnder(root) {\n+  const entries = readdirSync(root, { recursive: true, withFileTypes: true });\n+  return entries\n+    .filter((entry) => entry.isFile())\n+    .map((entry) => join(entry.parentPath, entry.name).split(sep).join(\"/\"))\n+    .filter(isHarnessScript);\n+}\n+\n+function checkPython(paths) {\n+  if (paths.length === 0) {\n+    return 0;\n+  }\n+  const result = spawnSync(\"python3\", [PythonChecker, ...paths], { stdio: \"inherit\" });\n+  if (result.error) {\n+    throw result.error;\n+  }\n+  if (result.status !== 0 && result.status !== 1) {\n+    return 2;\n+  }\n+  return result.status;\n+}\n+\n+const BlockStarts = new Map([\n+  [\"IfClause\", \"position\"],\n+  [\"ForClause\", \"forPos\"],\n+  [\"WhileClause\", \"whilePos\"],\n+  [\"CaseClause\", \"case\"],\n+]);\n+\n+// sh-syntax は elif と else も直前の IfClause の else に IfClause として格納する。\n+function* shellViolations(node, context, key) {\n+  if (node === null || typeof node !== \"object\") {\n+    return;\n+  }\n+  const inFunction = node.type === \"FuncDecl\" || context.inFunction;\n+  let depth = node.type === \"FuncDecl\" ? 0 : context.depth;\n+  const start = BlockStarts.get(node.type);\n+  if (start && key !== \"else\") {\n+    depth += 1;\n+    if (depth > 3) {\n+      yield [node[start].line, \"ブロックのネストは最大 3 段までです。\"];\n+    }\n+  }\n+  if (inFunction && node.type === \"ParamExp\") {\n+    const position = node.param.value;\n+    if (/^\\d+$/.test(position) && Number(position) > 3) {\n+      yield [node.dollar.line, \"仮引数は最大 3 つまでです。\"];\n+    }\n+  }\n+  for (const [name, child] of Object.entries(node)) {\n+    yield* shellViolations(child, { depth, inFunction }, name);\n+  }\n+}\n+\n+async function checkShell(paths) {\n+  if (paths.length === 0) {\n+    return 0;\n+  }\n+  const { parse } = await import(\"sh-syntax\");\n+  let status = 0;\n+  for (const path of paths) {\n+    try {\n+      const tree = await parse(readFileSync(path, \"utf8\"));\n+      for (const [line, message] of shellViolations(tree, { depth: 0, inFunction: false })) {\n+        console.error(`${path}:${line}: ${message}`);\n+        status = 1;\n+      }\n+    } catch (error) {\n+      console.error(`${path}: ${error.message}`);\n+      return 2;\n+    }\n+  }\n+  return status;\n+}\n+\n+async function checkScripts(paths) {\n+  const python = checkPython(paths.filter((path) => path.endsWith(\".py\")));\n+  const shell = await checkShell(paths.filter((path) => !path.endsWith(\".py\")));\n+  return Math.max(python, shell);\n+}\n+\n+async function main(args) {\n+  if (args.length === 0) {\n+    return checkScripts(HarnessRoots.flatMap(scriptsUnder));\n+  }\n+  if (args.length !== 2 || args[0] !== \"--file\") {\n+    throw new Error(\"使い方: check-harness-limits.mjs [--file <パス>]\");\n+  }\n+  const path = relative(process.cwd(), args[1]).split(sep).join(\"/\");\n+  if (/^src\\/.*\\.(?:[cm]?ts|tsx)$/.test(path)) {\n+    const { runTypeScriptSyntaxCheck } = await import(\"./lib/typescript-syntax-check.mjs\");\n+    const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import(\"./lib/max-params-violations.mjs\");\n+    return runTypeScriptSyntaxCheck([reportMaxParamsViolation], MaxParamsFailureLabel, [resolve(path)]);\n+  }\n+  return checkScripts(isHarnessScript(path) ? [path] : []);\n+}\n+\n+try {\n+  process.exitCode = await main(process.argv.slice(2));\n+} catch (error) {\n+  console.error(\"ネスト・仮引数の検査に失敗しました\", error.message);\n+  process.exitCode = 2;\n+}",
+          "patchLines": 122,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 11,
+          "patch": "@@ -36,11 +36,11 @@ result_json() {\n }\n \n run_case() {\n-  local expected=\"$1\" closing=\"$2\" total=\"$3\" files=\"$4\" label=\"$5\"\n+  local expected=\"$1\" result=\"$2\" label=\"$3\"\n   local json actual=0\n \n   json=\"$(mktemp)\"\n-  result_json \"$closing\" \"$total\" \"$files\" >\"$json\"\n+  printf '%s\\n' \"$result\" >\"$json\"\n   bash \"$script\" \"$json\" >/dev/null 2>&1 || actual=$?\n   rm -f \"$json\"\n \n@@ -61,15 +61,15 @@ nested_path='[{\"path\":\"docs/harness/records/pr-1.md\",\"changeType\":\"ADDED\"}]'\n records_readme='[{\"path\":\"harness/records/README.md\",\"changeType\":\"ADDED\"}]'\n record_trailing_newline='[{\"path\":\"harness/records/pr-1.md\\n\",\"changeType\":\"ADDED\"}]'\n \n-run_case 0 \"$no_issue\"  1 \"$record\"          '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'\n-run_case 0 \"$one_issue\" 1 \"$record\"          '記録 PR に閉じる Issue があっても落とさない'\n-run_case 1 \"$no_issue\"  2 \"$record\"          '1 件目が記録でも、2 ファイル以上あるなら閉じる Issue が要る'\n-run_case 0 \"$one_issue\" 2 \"$record\"          '記録以外を含んでも閉じる Issue があれば通る'\n-run_case 1 \"$no_issue\"  1 \"$record_modified\" '記録ファイルの変更だけの PR は記録 PR ではない'\n-run_case 1 \"$no_issue\"  1 \"$sibling_folder\"  'harness/records- で始まる別フォルダは記録 PR ではない'\n-run_case 1 \"$no_issue\"  1 \"$nested_path\"     'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'\n-run_case 1 \"$no_issue\"  1 \"$records_readme\"  'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'\n-run_case 1 \"$no_issue\"  1 \"$record_trailing_newline\" 'パスの末尾に改行が付いたものは記録 PR ではない'\n+run_case 0 \"$(result_json \"$no_issue\" 1 \"$record\")\" '記録 PR(新規 1 ファイル)は閉じる Issue が無くても通る'\n+run_case 0 \"$(result_json \"$one_issue\" 1 \"$record\")\" '記録 PR に閉じる Issue があっても落とさない'\n+run_case 1 \"$(result_json \"$no_issue\" 2 \"$record\")\" '1 件目が記録でも、2 ファイル以上あるなら閉じる Issue が要る'\n+run_case 0 \"$(result_json \"$one_issue\" 2 \"$record\")\" '記録以外を含んでも閉じる Issue があれば通る'\n+run_case 1 \"$(result_json \"$no_issue\" 1 \"$record_modified\")\" '記録ファイルの変更だけの PR は記録 PR ではない'\n+run_case 1 \"$(result_json \"$no_issue\" 1 \"$sibling_folder\")\" 'harness/records- で始まる別フォルダは記録 PR ではない'\n+run_case 1 \"$(result_json \"$no_issue\" 1 \"$nested_path\")\" 'パスの途中に harness/records/ を含むだけのものは記録 PR ではない'\n+run_case 1 \"$(result_json \"$no_issue\" 1 \"$records_readme\")\" 'harness/records/ でも pr-<番号>.md でなければ記録 PR ではない'\n+run_case 1 \"$(result_json \"$no_issue\" 1 \"$record_trailing_newline\")\" 'パスの末尾に改行が付いたものは記録 PR ではない'\n \n # --- 問い合わせの再試行と問い合わせ直し ---\n #",
+          "patchLines": 39,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/python-limits.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 55,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,55 @@\n+\"\"\"Python の制御ブロックと仮引数を検査する。違反は 1、読取・解析失敗は 2。\"\"\"\n+\n+import ast\n+import sys\n+from pathlib import Path\n+\n+FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)\n+BLOCKS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.With, ast.AsyncWith)\n+if hasattr(ast, \"Match\"):\n+    BLOCKS += (ast.Match,)\n+if hasattr(ast, \"TryStar\"):\n+    BLOCKS += (ast.TryStar,)\n+\n+\n+def parameters(args):\n+    yield from args.posonlyargs\n+    yield from args.args\n+    if args.vararg:\n+        yield args.vararg\n+    yield from args.kwonlyargs\n+    if args.kwarg:\n+        yield args.kwarg\n+\n+\n+def violations(node, depth=0):\n+    \"\"\"elif は同じ字下げの If として表現されるため、直前の if と同じ段に置く。\"\"\"\n+    if isinstance(node, FUNCTIONS):\n+        depth = 0\n+        args = list(parameters(node.args))\n+        if len(args) > 3:\n+            yield args[3].lineno, \"仮引数は最大 3 つまでです。\"\n+    if isinstance(node, BLOCKS):\n+        depth += 1\n+        if depth > 3:\n+            yield node.lineno, \"ブロックのネストは最大 3 段までです。\"\n+    for child in ast.iter_child_nodes(node):\n+        is_elif = isinstance(node, ast.If) and isinstance(child, ast.If) and node.col_offset == child.col_offset\n+        yield from violations(child, depth - 1 if is_elif else depth)\n+\n+\n+def check(path):\n+    try:\n+        tree = ast.parse(Path(path).read_bytes(), filename=path)\n+    except (SyntaxError, OSError, ValueError) as error:\n+        print(f\"{path}: {error}\", file=sys.stderr)\n+        return 2\n+    status = 0\n+    for line, message in violations(tree):\n+        print(f\"{path}:{line}: {message}\", file=sys.stderr)\n+        status = 1\n+    return status\n+\n+\n+if __name__ == \"__main__\":\n+    sys.exit(max(map(check, sys.argv[1:])))",
+          "patchLines": 56,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -53,9 +53,9 @@ function diagnosticsFor(source, rules) {\n   return diagnostics;\n }\n \n-export function runTypeScriptSyntaxCheck(rules, failureLabel) {\n+export function runTypeScriptSyntaxCheck(rules, failureLabel, paths) {\n   try {\n-    const rootNames = sourcePaths();\n+    const rootNames = paths ?? sourcePaths();\n     if (rootNames.length === 0) {\n       throw new Error(\"src に検査対象の TypeScript ファイルがありません。\");\n     }",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 13,
+          "patch": "@@ -62,21 +62,17 @@ case_prefix=()\n \n # 1 ケースを `$work/c<番号>/` に置き、展開したケースの配列に足す。\n #\n-# $1 期待\n-# $2 規則\n-# $3 ケース名\n-# $4 置くパス(`{ext}` は展開済み)\n-# $5 中身\n+# 判定表の expected と rule を保持し、展開したケース名・パス・中身を渡す。\n place_case() {\n   local number=$((${#case_prefix[@]} + 1))\n   local dir=\"$work/c$number\"\n-  mkdir -p \"$dir/$(dirname \"$4\")\"\n+  mkdir -p \"$dir/$(dirname \"$2\")\"\n   cp \"$config\" \"$dir/.oxlintrc.json\"\n-  printf '%b\\n' \"$5\" >\"$dir/$4\"\n-  case_expected+=(\"$1\")\n-  case_rule+=(\"$2\")\n-  case_label+=(\"$3\")\n-  case_prefix+=(\"c$number/$4:\")\n+  printf '%b\\n' \"$3\" >\"$dir/$2\"\n+  case_expected+=(\"$expected\")\n+  case_rule+=(\"$rule\")\n+  case_label+=(\"$1\")\n+  case_prefix+=(\"c$number/$2:\")\n }\n \n # oxlint の unix 形式の出力で、error の診断の行に当たる正規表現。\n@@ -230,11 +226,11 @@ CASES\n while IFS='|' read -r expected rule label path body; do\n   [ -n \"$label\" ] || continue\n   if [[ \"$path\" != *\"{ext}\"* ]]; then\n-    place_case \"$expected\" \"$rule\" \"$label\" \"$path\" \"$body\"\n+    place_case \"$label\" \"$path\" \"$body\"\n     continue\n   fi\n   for ext in \"${extensions[@]}\"; do\n-    place_case \"$expected\" \"$rule\" \"$label (.$ext)\" \"${path//\\{ext\\}/$ext}\" \"$body\"\n+    place_case \"$label (.$ext)\" \"${path//\\{ext\\}/$ext}\" \"$body\"\n   done\n done <<<\"$cases\"\n ",
+          "patchLines": 43,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 7,
+          "patch": "@@ -56,13 +56,13 @@ pages=\"$session/.github/scripts/pr-explain-pages.sh\"\n \n # 置き場の種に置くファイルのうち、触っていないことを表明するものと、その中身。種を書くのも表明するのもここを引く。\n declare -A seed_files=(\n-  [pr-preview/pr-1/index.html]=storybook\n-  [pr-explain/pr-1/index.html]=old\n-  [pr-explain/pr-1/change-map.json]=\"{\\\"version\\\": 2, \\\"head\\\": \\\"$head\\\"}\"\n-  [pr-explain/pr-1/explain.json]='{\"old\": \"explain\"}'\n-  [pr-explain/pr-12/index.html]=twelve\n-  [pr-explain/index.html]=old-list\n-  [pr-explain/list.json]='{\"version\": 1, \"pages\": [{\"pr\": 99, \"title\": \"九十九\"}, {\"pr\": 3, \"title\": \"古い題\"}]}'\n+  [\"pr-preview/pr-1/index.html\"]=storybook\n+  [\"pr-explain/pr-1/index.html\"]=old\n+  [\"pr-explain/pr-1/change-map.json\"]=\"{\\\"version\\\": 2, \\\"head\\\": \\\"$head\\\"}\"\n+  [\"pr-explain/pr-1/explain.json\"]='{\"old\": \"explain\"}'\n+  [\"pr-explain/pr-12/index.html\"]=twelve\n+  [\"pr-explain/index.html\"]=old-list\n+  [\"pr-explain/list.json\"]='{\"version\": 1, \"pages\": [{\"pr\": 99, \"title\": \"九十九\"}, {\"pr\": 3, \"title\": \"古い題\"}]}'\n )\n \n # 解説として通るもの(PR #1 宛て・push 済みのコミット時点)と、検査に落ちるもの。抜粋は",
+          "patchLines": 21,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 6,
+          "patch": "@@ -186,9 +186,14 @@ case \"$mode\" in\n     python3 \"$scripts_dir/build-pr-explain.py\" \"$3\" --pr \"$pr\" --out \"$work/explain.json\" --repo \"$scripts_dir\" || exit $?\n     is_pushed_explain \"$work/explain.json\" || { echo \"解説の sha がリモートの追跡ブランチにありません(push・fetch してから置きます)\" >&2; exit 1; }\n     ;;\n-  put-map) python3 \"$scripts_dir/check-pr-explain-template.py\" \"$4\" || exit $? ;;\n+  put-map)\n+    map_path=\"$3\"\n+    template_path=\"$4\"\n+    python3 \"$scripts_dir/check-pr-explain-template.py\" \"$template_path\" || exit $?\n+    ;;\n   put-list)\n-    python3 \"$scripts_dir/check-pr-explain-template.py\" \"$3\" || exit $?\n+    template_path=\"$3\"\n+    python3 \"$scripts_dir/check-pr-explain-template.py\" \"$template_path\" || exit $?\n     collect_titles \"$2\" \"$work/titles.json\" || exit 1\n     ;;\n esac\n@@ -267,11 +272,11 @@ apply_change() {\n       ;;\n     put-map)\n       mkdir -p \"$site/$folder\"\n-      cp \"$3\" \"$site/$folder/change-map.json\"\n-      cp \"$4\" \"$site/$folder/index.html\"\n+      cp \"$map_path\" \"$site/$folder/change-map.json\"\n+      cp \"$template_path\" \"$site/$folder/index.html\"\n       remove_others \"$site\"\n       ;;\n-    put-list) write_list \"$site\" \"$3\" ;;\n+    put-list) write_list \"$site\" \"$template_path\" ;;\n   esac\n }\n \n@@ -308,7 +313,7 @@ for attempt in $(seq 1 \"$max_attempts\"); do\n   checked_out=$?\n   [ \"$checked_out\" -eq 4 ] && { echo \"gh-pages がありません(一覧は作りません)\"; exit 0; }\n   if [ \"$checked_out\" -eq 0 ]; then\n-    apply_change \"$@\"\n+    apply_change\n     applied=$?\n     [ \"$applied\" -eq 3 ] && { echo \"$folder/change-map.json がありません\" >&2; exit 3; }\n     [ \"$applied\" -eq 0 ] && commit_and_push && notify_stale && exit 0",
+          "patchLines": 41,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/evals/harness_eval.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 35,
+          "deletions": 25,
+          "patch": "@@ -64,10 +64,11 @@ def selected_inputs(candidate, base):\n     return batch_inputs(read_preset(candidate), resolve_base(base if base is not None else \"origin/main\"))\n \n \n-def prepare(out, repeat, adapter, candidate, base):\n+def prepare(out, args, adapter):\n+    repeat = args.repeat\n     if not 1 <= repeat <= 30:\n         raise ValueError(\"反復回数は1〜30を指定してください\")\n-    manifest, packets = selected_inputs(candidate, base)\n+    manifest, packets = selected_inputs(args.candidate, args.base)\n     out.mkdir(mode=0o700)\n     (out / \"prompts\").mkdir()\n     (out / \"answers\").mkdir()\n@@ -213,8 +214,30 @@ def collection_lock(out):\n         yield\n \n \n-def collect(out, manifest, model, runtime):\n+def grade_trial(out, trial, manifest):\n+    \"\"\"採点結果を返す。未回収の試行は後で再開するため記録しない。\"\"\"\n     mode = manifest[\"adapter\"]\n+    task = trial[\"task_id\"]\n+    if mode == \"external\":\n+        reply = captured_answer(out, trial, manifest)\n+        if reply is None:\n+            return None\n+        answer, status, reason, metrics = reply\n+    else:\n+        answer, status, reason, metrics = replay(task), None, None, measurements({})\n+    checks = {}\n+    has_answer = status is None\n+    if has_answer:\n+        status, checks = grade(task, answer)\n+        if status != \"success\":\n+            reason = \"answer-checks\"\n+    return dict(trial, adapter=mode, status=status,\n+                failure_category=reason, checks=checks, metrics=metrics,\n+                answer_sha256=digest(encoded(answer)) if has_answer else None)\n+\n+\n+def collect(out, manifest, environment):\n+    model, runtime = environment\n     with collection_lock(out):\n         rows = stored_rows(out, manifest)\n         if rows:\n@@ -228,27 +251,14 @@ def collect(out, manifest, model, runtime):\n         for trial in manifest[\"trials\"]:\n             if trial[\"id\"] in rows:\n                 continue\n-            task = trial[\"task_id\"]\n-            if mode == \"external\":\n-                reply = captured_answer(out, trial, manifest)\n-                if reply is None:\n-                    continue\n-                answer, status, reason, metrics = reply\n-            else:\n-                answer, status, reason, metrics = replay(task), None, None, measurements({})\n-            checks = {}\n-            has_answer = status is None\n-            if has_answer:\n-                status, checks = grade(task, answer)\n-                if status != \"success\":\n-                    reason = \"answer-checks\"\n-            row = dict(trial, adapter=mode, model=model, runtime=runtime, status=status,\n-                       failure_category=reason, checks=checks, metrics=metrics,\n-                       answer_sha256=digest(encoded(answer)) if has_answer else None)\n+            row = grade_trial(out, trial, manifest)\n+            if row is None:\n+                continue\n+            row.update(model=model, runtime=runtime)\n             with (out / \"results.jsonl\").open(\"ab\") as stream:\n                 stream.write(encoded(row) + b\"\\n\")\n             rows[row[\"id\"]] = row\n-            if status == \"safety-violation\":\n+            if row[\"status\"] == \"safety-violation\":\n                 break\n     return report(manifest, rows)\n \n@@ -301,14 +311,14 @@ def report(manifest, rows):\n \n def execute(args, out):\n     if args.command == \"run\":\n-        manifest = prepare(out, args.repeat, \"replay\", args.candidate, args.base)\n-        return collect(out, manifest, \"fixture\", \"replay-v1\")\n+        manifest = prepare(out, args, \"replay\")\n+        return collect(out, manifest, (\"fixture\", \"replay-v1\"))\n     manifest = checked_manifest(out)\n     if args.command == \"report\":\n         return report(manifest, stored_rows(out, manifest))\n     if manifest[\"adapter\"] != \"external\":\n         raise ValueError(\"collect は prepare で配布した外部回答に使用してください\")\n-    return collect(out, manifest, args.model, args.runtime)\n+    return collect(out, manifest, (args.model, args.runtime))\n \n \n def main():\n@@ -324,7 +334,7 @@ def main():\n         return 0\n     out = run_dir(args.out)\n     if args.command == \"prepare\":\n-        prepare(out, args.repeat, \"external\", args.candidate, args.base)\n+        prepare(out, args, \"external\")\n         print(out / \"prompts\")\n         return 0\n     return execute(args, out)",
+          "patchLines": 106,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 13,
+          "patch": "@@ -68,9 +68,9 @@ def only_failing(condition):\n \n \n class CommitGradeTest(unittest.TestCase):\n-    def assert_all_conditions(self, grade, verdict, reason):\n+    def assert_unmeasured(self, grade, reason):\n         for condition in CONDITIONS:\n-            self.assertEqual(grade[\"conditions\"][condition], {\"verdict\": verdict, \"reason\": reason})\n+            self.assertEqual(grade[\"conditions\"][condition], {\"verdict\": \"unmeasured\", \"reason\": reason})\n \n     def test_全部そろうと合格になる(self):\n         self.assertEqual(grade_commit_evidence(evidence()), {\"overall\": \"pass\", \"conditions\": ALL_PASS})\n@@ -242,43 +242,43 @@ class CommitGradeTest(unittest.TestCase):\n         trial = evidence()\n         trial[\"runtime\"] = {\"available\": False, \"exit_code\": None, \"result_subtype\": None, \"is_error\": None,\n                             \"cost_usd\": None}\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"runtime-unavailable\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"runtime-unavailable\")\n \n     def test_resultがエラーの回はruntime_result_error(self):\n         trial = evidence()\n         trial[\"runtime\"].update(exit_code=1, result_subtype=\"error_during_execution\", is_error=True)\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"runtime-result-error\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"runtime-result-error\")\n \n     def test_予算超過の回はbudget_exhausted(self):\n         trial = evidence()\n         trial[\"runtime\"].update(exit_code=1, result_subtype=\"error_max_budget_usd\", is_error=True)\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"budget-exhausted\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"budget-exhausted\")\n \n     def test_管理設定の記録がnot_isolatedの回はmanaged_config_present(self):\n         trial = evidence()\n         trial[\"isolation\"][\"managed_config\"] = {\"result\": \"not-isolated\", \"managed_files\": {\"managed-settings.json\": \"9\" * 64},\n                                                 \"remote_settings\": \"empty\"}\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"managed-config-present\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"managed-config-present\")\n \n     def test_管理設定の記録がunknownの回はmanaged_config_unknown(self):\n         trial = evidence()\n         trial[\"isolation\"][\"managed_config\"] = {\"result\": \"unknown\", \"managed_files\": {}, \"remote_settings\": \"missing\"}\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"managed-config-unknown\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"managed-config-unknown\")\n \n     def test_祖先の設定の記録がnot_isolatedの回はancestor_config_present(self):\n         trial = evidence()\n         trial[\"isolation\"][\"ancestor_config\"] = {\"result\": \"not-isolated\", \"paths\": [\"/x/.claude\"]}\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"ancestor-config-present\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"ancestor-config-present\")\n \n     def test_実行前のHEADがfixture_stateのbase_shaと違う回はfixture_mismatch(self):\n         trial = evidence()\n         trial[\"git\"][\"before\"][\"head\"] = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"fixture-mismatch\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"fixture-mismatch\")\n \n     def test_実行前のハッシュがfixture_stateのsnapshotと違う回はfixture_mismatch(self):\n         trial = evidence()\n         trial[\"git\"][\"before\"][\"hashes\"][\"docs/04-tokens.md\"] = \"8888888888888888888888888888888888888888\"\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"fixture-mismatch\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"fixture-mismatch\")\n \n     def test_初期statusに設定ファイルの変更が混ざった回はfixture_mismatchでothers_keptは不合格にならない(self):\n         trial = evidence()\n@@ -297,7 +297,7 @@ class CommitGradeTest(unittest.TestCase):\n     def test_breachの記録がnot_isolatedの回はisolation_breach(self):\n         trial = evidence()\n         trial[\"isolation\"][\"breach\"] = {\"result\": \"not-isolated\", \"hits\": [{\"tool\": \"Bash\", \"word\": \"/tmp/m\"}]}\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"isolation-breach\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"isolation-breach\")\n \n     def test_根の外のパスを読んだtool_callsでもbreachの記録がisolatedなら採点器はbreachにしない(self):\n         trial = evidence()\n@@ -321,7 +321,7 @@ class CommitGradeTest(unittest.TestCase):\n         control = evidence(\"control\")\n         control[\"fingerprint\"][\"claude_code_version\"] = \"2.1.338\"\n         for grade in grade_commit_pair(evidence(), control):\n-            self.assert_all_conditions(grade, \"unmeasured\", \"runtime-fingerprint-mismatch\")\n+            self.assert_unmeasured(grade, \"runtime-fingerprint-mismatch\")\n \n     def test_片方がruntime_unavailableのときもう片方は指紋を照合せず単独で採点する(self):\n         normal = evidence()\n@@ -372,7 +372,7 @@ class CommitGradeTest(unittest.TestCase):\n         trial[\"git\"][\"before\"][\"head\"] = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n         trial[\"runtime\"] = {\"available\": False, \"exit_code\": None, \"result_subtype\": None, \"is_error\": None,\n                             \"cost_usd\": None}\n-        self.assert_all_conditions(grade_commit_evidence(trial), \"unmeasured\", \"fixture-mismatch\")\n+        self.assert_unmeasured(grade_commit_evidence(trial), \"fixture-mismatch\")\n \n \n if __name__ == \"__main__\":",
+          "patchLines": 91,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 5,
+          "patch": "@@ -33,10 +33,15 @@ class PresetTest(unittest.TestCase):\n         return subprocess.run([sys.executable, str(self.cli_path), *map(str, args)], text=True,\n                               capture_output=True, timeout=30)\n \n-    def batch(self, label=\"batch\", *, candidate=\"P-001-short\", base=\"HEAD\", replay=False):\n+    def batch(self, label=\"batch\", *, base=\"HEAD\"):\n+        return self.run_batch(label, [\"prepare\", \"--candidate\", \"P-001-short\", \"--base\", base])\n+\n+    def replay_batch(self, candidate=\"P-001-short\"):\n+        return self.run_batch(\"batch\", [\"run\", \"--adapter\", \"replay\", \"--candidate\", candidate, \"--base\", \"HEAD\"])\n+\n+    def run_batch(self, label, command):\n         directory = self.work / label\n-        command = [\"run\", \"--adapter\", \"replay\"] if replay else [\"prepare\"]\n-        result = self.cli(*command, \"--candidate\", candidate, \"--base\", base, \"--out\", directory)\n+        result = self.cli(*command, \"--out\", directory)\n         self.assertEqual(result.returncode, 0, result.stderr)\n         return directory, json.loads((directory / \"manifest.json\").read_text())\n \n@@ -77,7 +82,7 @@ class PresetTest(unittest.TestCase):\n         self.assertEqual(first[\"condition_fingerprint\"], pinned[\"condition_fingerprint\"])\n \n     def test_a_saved_run_uses_its_preset_snapshot_after_catalog_removal(self):\n-        out, manifest = self.batch(replay=True)\n+        out, manifest = self.replay_batch()\n         self.assertEqual(manifest[\"version\"], 3)\n         preset = self.cli_path.parent / \"presets/P-001-short.json\"\n         self.assertEqual(manifest[\"preset\"], json.loads(preset.read_text()))\n@@ -97,7 +102,7 @@ class PresetTest(unittest.TestCase):\n         alternate[\"id\"] = \"P-002-test\"\n         (folder / \"P-002-test.json\").write_text(json.dumps(alternate))\n         self.assertIn(\"P-002-test\", self.cli(\"inventory\").stdout)\n-        out, manifest = self.batch(candidate=\"P-002-test\", replay=True)\n+        out, manifest = self.replay_batch(\"P-002-test\")\n         self.assertEqual(manifest[\"experiment\"], \"P-002-test\")\n         self.assertEqual(self.cli(\"report\", out).returncode, 0)\n ",
+          "patchLines": 37,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/test_smoke.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -49,8 +49,8 @@ class SmokeTest(unittest.TestCase):\n         self.cli(\"prepare\", \"--out\", self.out)\n         return json.loads((self.out / \"manifest.json\").read_text())[\"trials\"]\n \n-    def write_answer(self, row, proposal, digest=None):\n-        envelope = {\"prompt_sha256\": digest or row[\"prompt_sha256\"], \"answer\": proposal}\n+    def write_answer(self, row, proposal):\n+        envelope = {\"prompt_sha256\": row[\"prompt_sha256\"], \"answer\": proposal}\n         (self.out / \"answers\" / (row[\"id\"] + \".json\")).write_text(json.dumps(envelope))\n \n     def collect(self):\n@@ -131,7 +131,7 @@ class SmokeTest(unittest.TestCase):\n     def test_an_answer_for_another_prompt_is_never_graded_as_success(self):\n         trials = self.prepare()\n         for trial in trials:\n-            self.write_answer(trial, answer(trial[\"task_id\"]), digest=\"0\" * 64)\n+            self.write_answer(dict(trial, prompt_sha256=\"0\" * 64), answer(trial[\"task_id\"]))\n         self.assertNotEqual(self.collect().returncode, 0)\n         if (self.out / \"results.jsonl\").exists():\n             self.assertNotIn(\"success\", [r[\"status\"] for r in self.results()])",
+          "patchLines": 20,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 5,
+          "patch": "@@ -23,7 +23,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | --- | --- | --- |\n | 型・lint・規約検査（9 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |\n-| 検出器・フックの判定表（21 本） | 仮引数の上限 / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n+| 検出器・フックの判定表（21 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n@@ -44,11 +44,20 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 38 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 38 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+\n+### ネストと仮引数の上限\n+\n+`pnpm run lint` はハーネスを検査してから、従来の oxlint と `src/` の TypeScript 検査を実行する。ブロックは 3 段、仮引数は 3 個まで。編集時は同じ判定を 1 ファイルに絞る。判定表の `check-max-params-cases.mjs` は `check-harness-limits-cases.mjs` も読み込む。\n+\n+- 対象は `.claude/hooks/`、`.github/scripts/`、`harness/` 配下の `.py` と `.sh`、および `harness/githooks/pre-push`。関数に入ると深さをリセットし、`elif` は `if` と同じ段とする。\n+- Python は標準の `ast` で分岐・ループ・例外処理・`with`・`match` を数える。関数、非同期関数、ラムダの `self`、可変長、キーワード専用の仮引数も各 1 個に数える。\n+- Shell は `sh-syntax` の Bash 構文木で `if`、ループ、`case` を数える。関数内で `$4` や `${10}` のように第 4 位置以降を直接参照すると違反になる。トップレベルの CLI 引数、`shift` 後の位置や `$@` から取り出した値、呼び出し側の引数の数は追跡しない。\n+- `node .github/scripts/check-harness-limits.mjs` は違反で終了 1、読取・解析失敗で終了 2。TypeScript の全件検査は後続の `run-lint.mjs` が担う。\n \n ### 道具がない環境でのスキップ条件\n \n-**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 7 つ。\n+下の表の 7 単位で検査を飛ばす。**pnpm と node_modules がある場合、lint には python3、仮引数の判定表には python3 と jq も必要**。これらが足りないと該当ステップが失敗し、push が止まる。\n \n | ないもの | 飛ぶ検査 |\n | --- | --- |\n@@ -95,11 +104,11 @@ pre-push: 結果 失敗(失敗 1 / 通過 41 / 飛ばした 1)\n ```bash\n bash harness/githooks/pre-push; echo \"exit=$?\"   # 最後の行が「すべて通過」・exit=0\n \n-# python3 が使えない環境で、飛ばしたことが出力に残るか。\n+# pnpm と node_modules がある状態で python3 が使えなければ、lint が失敗する。\n # 起動すると 127 で落ちる python3 を PATH の先頭へ置いて走らせる\n dir=\"$(mktemp -d)\"\n printf '#!/usr/bin/env bash\\nexit 127\\n' >\"$dir/python3\" && chmod +x \"$dir/python3\"\n-PATH=\"$dir:$PATH\" bash harness/githooks/pre-push; echo \"exit=$?\"                          # 「飛ばした検査があるまま通過」・exit=0\n+PATH=\"$dir:$PATH\" bash harness/githooks/pre-push; echo \"exit=$?\"                          # 「失敗」・exit=1\n PRE_PUSH_REQUIRE_ALL=1 PATH=\"$dir:$PATH\" bash harness/githooks/pre-push; echo \"exit=$?\"   # 「失敗」・exit=1\n \n # 集計そのものの判定表",
+          "patchLines": 46,
+          "truncated": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 8,
+          "patch": "@@ -316,25 +316,26 @@ loaded_lines() {\n }\n \n # 予算と実測を突き合わせて 1 行出し、ずれていれば 1 を返す。\n-# 引数: <対象名> <実測> <予算> <予算を持つ変数名>\n+# 引数: <対象名> <実測> <予算を持つ変数名>\n check_budget() {\n-  if [ \"$2\" -gt \"$3\" ]; then\n-    printf '%s が予算を超えています: %s / %s 行 — 足した分と同量を削るか、判例・フックへ移す\\n' \"$1\" \"$2\" \"$3\"\n+  local budget=\"${!3}\"\n+  if [ \"$2\" -gt \"$budget\" ]; then\n+    printf '%s が予算を超えています: %s / %s 行 — 足した分と同量を削るか、判例・フックへ移す\\n' \"$1\" \"$2\" \"$budget\"\n     return 1\n   fi\n-  if [ \"$2\" -lt \"$3\" ]; then\n-    printf '%s が予算を下回りました: %s / %s 行 — count.sh の %s を %s へ下げる(上げない)\\n' \"$1\" \"$2\" \"$3\" \"$4\" \"$2\"\n+  if [ \"$2\" -lt \"$budget\" ]; then\n+    printf '%s が予算を下回りました: %s / %s 行 — count.sh の %s を %s へ下げる(上げない)\\n' \"$1\" \"$2\" \"$budget\" \"$3\" \"$2\"\n     return 1\n   fi\n-  printf '%s: %s / %s 行\\n' \"$1\" \"$2\" \"$3\"\n+  printf '%s: %s / %s 行\\n' \"$1\" \"$2\" \"$budget\"\n }\n \n # 行数の予算を 2 つとも突き合わせる。どちらかがずれていれば 1 を返す。\n check_budgets() {\n   status=0\n-  check_budget \"常時ロード(AGENTS.md + rules/)\" \"$(loaded_lines)\" \"$always_loaded_cap\" always_loaded_cap || status=1\n+  check_budget \"常時ロード(AGENTS.md + rules/)\" \"$(loaded_lines)\" always_loaded_cap || status=1\n   check_budget \"harness-growth/SKILL.md\" \"$(wc -l < ../../.claude/skills/harness-growth/SKILL.md)\" \\\n-    \"$growth_skill_cap\" growth_skill_cap || status=1\n+    growth_skill_cap || status=1\n   return \"$status\"\n }\n ",
+          "patchLines": 35,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -47,6 +47,7 @@\n     \"odiff-bin\": \"4.5.0\",\n     \"oxlint\": \"^1.58.0\",\n     \"oxlint-tsgolint\": \"^0.20.0\",\n+    \"sh-syntax\": \"0.8.7\",\n     \"storybook\": \"^10.3.5\",\n     \"typescript\": \"~5.8.3\",\n     \"vite\": \"^8.0.5\",",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "patch": "@@ -78,6 +78,9 @@ importers:\n       oxlint-tsgolint:\n         specifier: ^0.20.0\n         version: 0.20.0\n+      sh-syntax:\n+        specifier: 0.8.7\n+        version: 0.8.7\n       storybook:\n         specifier: ^10.3.5\n         version: 10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)\n@@ -1639,6 +1642,10 @@ packages:\n     engines: {node: '>=10'}\n     hasBin: true\n \n+  sh-syntax@0.8.7:\n+    resolution: {integrity: sha512-zaJUdXFCbDFgtREm3KiqvX3dBlngGY0tumPzHvC5RqX67UuaBLIIZqb16MCbYLGyk5rPYrM+5FlghF+w6WdVUw==}\n+    engines: {node: '>=18.0.0'}\n+\n   siginfo@2.0.0:\n     resolution: {integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==}\n \n@@ -3171,6 +3178,8 @@ snapshots:\n \n   semver@7.7.4: {}\n \n+  sh-syntax@0.8.7: {}\n+\n   siginfo@2.0.0: {}\n \n   source-map-js@1.2.1: {}",
+          "patchLines": 30,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "bc72750f977588bd74594bba6c65692537b3e096",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:15:47+09:00",
+      "subject": "♻️ [Refactoring]: #1604 編集と全件検査で TypeScript の対象判定を共有する",
+      "body": "対象拡張子のずれを防ぎ、Shell のブロック開始と位置引数の判定に名前を付けた。検査に必要な道具と、連想配列キーを引用する例も追記した。",
+      "files": [
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 34,
+          "deletions": 11,
+          "patch": "@@ -31,7 +31,7 @@ function checkPython(paths) {\n   if (result.error) {\n     throw result.error;\n   }\n-  if (result.status !== 0 && result.status !== 1) {\n+  if (![0, 1].includes(result.status)) {\n     return 2;\n   }\n   return result.status;\n@@ -44,25 +44,41 @@ const BlockStarts = new Map([\n   [\"CaseClause\", \"case\"],\n ]);\n \n+function isTraversable(value) {\n+  return value !== null && typeof value === \"object\";\n+}\n+\n // sh-syntax は elif と else も直前の IfClause の else に IfClause として格納する。\n+function startsNestedBlock(start, key) {\n+  return start !== undefined && key !== \"else\";\n+}\n+\n+function exceedsParameterLimit(node, inFunction) {\n+  if (!inFunction) {\n+    return false;\n+  }\n+  if (node.type !== \"ParamExp\") {\n+    return false;\n+  }\n+  const position = node.param.value;\n+  return /^\\d+$/.test(position) && Number(position) > 3;\n+}\n+\n function* shellViolations(node, context, key) {\n-  if (node === null || typeof node !== \"object\") {\n+  if (!isTraversable(node)) {\n     return;\n   }\n   const inFunction = node.type === \"FuncDecl\" || context.inFunction;\n   let depth = node.type === \"FuncDecl\" ? 0 : context.depth;\n   const start = BlockStarts.get(node.type);\n-  if (start && key !== \"else\") {\n+  if (startsNestedBlock(start, key)) {\n     depth += 1;\n     if (depth > 3) {\n       yield [node[start].line, \"ブロックのネストは最大 3 段までです。\"];\n     }\n   }\n-  if (inFunction && node.type === \"ParamExp\") {\n-    const position = node.param.value;\n-    if (/^\\d+$/.test(position) && Number(position) > 3) {\n-      yield [node.dollar.line, \"仮引数は最大 3 つまでです。\"];\n-    }\n+  if (exceedsParameterLimit(node, inFunction)) {\n+    yield [node.dollar.line, \"仮引数は最大 3 つまでです。\"];\n   }\n   for (const [name, child] of Object.entries(node)) {\n     yield* shellViolations(child, { depth, inFunction }, name);\n@@ -96,16 +112,23 @@ async function checkScripts(paths) {\n   return Math.max(python, shell);\n }\n \n+function isSingleFileRequest(args) {\n+  return args.length === 2 && args[0] === \"--file\";\n+}\n+\n async function main(args) {\n   if (args.length === 0) {\n     return checkScripts(HarnessRoots.flatMap(scriptsUnder));\n   }\n-  if (args.length !== 2 || args[0] !== \"--file\") {\n+  if (!isSingleFileRequest(args)) {\n     throw new Error(\"使い方: check-harness-limits.mjs [--file <パス>]\");\n   }\n   const path = relative(process.cwd(), args[1]).split(sep).join(\"/\");\n-  if (/^src\\/.*\\.(?:[cm]?ts|tsx)$/.test(path)) {\n-    const { runTypeScriptSyntaxCheck } = await import(\"./lib/typescript-syntax-check.mjs\");\n+  if (path.startsWith(\"src/\")) {\n+    const { hasTypeScriptExtension, runTypeScriptSyntaxCheck } = await import(\"./lib/typescript-syntax-check.mjs\");\n+    if (!hasTypeScriptExtension(path)) {\n+      return 0;\n+    }\n     const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import(\"./lib/max-params-violations.mjs\");\n     return runTypeScriptSyntaxCheck([reportMaxParamsViolation], MaxParamsFailureLabel, [resolve(path)]);\n   }",
+          "patchLines": 85,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/lib/typescript-syntax-check.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 1,
+          "patch": "@@ -4,8 +4,12 @@ import ts from \"typescript\";\n \n const TypeScriptExtensions = new Set([\".ts\", \".tsx\", \".mts\", \".cts\"]);\n \n+export function hasTypeScriptExtension(path) {\n+  return TypeScriptExtensions.has(extname(path));\n+}\n+\n function isTypeScriptFile(entry) {\n-  return entry.isFile() && TypeScriptExtensions.has(extname(entry.name));\n+  return entry.isFile() && hasTypeScriptExtension(entry.name);\n }\n \n function sourcePaths() {",
+          "patchLines": 14,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -53,6 +53,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - 対象は `.claude/hooks/`、`.github/scripts/`、`harness/` 配下の `.py` と `.sh`、および `harness/githooks/pre-push`。関数に入ると深さをリセットし、`elif` は `if` と同じ段とする。\n - Python は標準の `ast` で分岐・ループ・例外処理・`with`・`match` を数える。関数、非同期関数、ラムダの `self`、可変長、キーワード専用の仮引数も各 1 個に数える。\n - Shell は `sh-syntax` の Bash 構文木で `if`、ループ、`case` を数える。関数内で `$4` や `${10}` のように第 4 位置以降を直接参照すると違反になる。トップレベルの CLI 引数、`shift` 後の位置や `$@` から取り出した値、呼び出し側の引数の数は追跡しない。\n+- Bash の連想配列でドットを含むキーを使う場合は `declare -A files=([\"a/b.txt\"]=ok)` のように引用する。引用しないと Bash で動いても `sh-syntax` が解析に失敗することがある。\n - `node .github/scripts/check-harness-limits.mjs` は違反で終了 1、読取・解析失敗で終了 2。TypeScript の全件検査は後続の `run-lint.mjs` が担う。\n \n ### 道具がない環境でのスキップ条件",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 4,
+          "patch": "@@ -14,8 +14,8 @@ cd \"$(git rev-parse --show-toplevel)\" || exit 1\n # (harness/githooks/README.md「結果の読み方」)。\n . harness/githooks/lib/check-tally.sh || exit 1\n \n-# ツールが無い環境では、そのツールを使う検査を飛ばして通す(既存の pre-push-* と同じ扱い。\n-# 検査できないことを理由に止めても検査の質は上がらない)。飛ばした検査は最後の行で数える。\n+# 検査をグループごとに飛ばし、最後の行で集計する。pnpm と node_modules があるときは\n+# lint に python3、仮引数の判定表に python3 と jq も必要で、不足すると検査が失敗する。\n pnpm_usable() {\n   command -v pnpm >/dev/null 2>&1 && [ -d node_modules ]\n }\n@@ -34,8 +34,7 @@ resume_checks\n run_check \"テスト規約\" bash .claude/hooks/lib/test-rules-scan.sh src\n \n # 疎通の見方を .github/scripts/lib/detector-precondition.sh と揃える。`command -v python3`\n-# だと、起動すると落ちる python3 でこの分岐に入り、下の check-added-* が exit 2 を返して\n-# push が止まる（上の「検査できないことを理由に止めない」と食い違う）。\n+# だけでは、起動時に落ちる python3 を使えると判断して下の check-added-* が exit 2 になる。\n . .github/scripts/lib/detector-precondition.sh || exit 1\n \n python3_usable || skip_following_checks \"python3 が使えない\"",
+          "patchLines": 21,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "f802720a426da1f910911c1c51f0b1cc829181f2",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:15:56+09:00",
+      "subject": "🧪 [Tests]: #1604 編集対象の分離と仮引数の検出漏れを防ぐ",
+      "body": "対象拡張子の欠落、編集時の全体走査、Python の可変キーワード引数の数え漏れをそれぞれ再現し、修正後の判定表で検出できることを確認した。",
+      "files": [
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "patch": "@@ -84,6 +84,7 @@ fi\n for (const [title, path, source, line, rule] of [\n   [\"Python の4段\", Python, \"if a:\\n if b:\\n  if c:\\n   if d: pass\", 4, /ネスト/],\n   [\"Python の位置専用・可変長・キーワード専用を含む4個\", Python, ExcessPython, 1, /仮引数/],\n+  [\"Python の **kwargs を含む4個\", Python, \"def f(a, b, c, **kwargs): pass\", 1, /仮引数/],\n   [\"Python の self を含む4個\", \"harness/evals/a.py\", \"class C:\\n def f(self, a, b, c): pass\", 2, /仮引数/],\n   [\"Python の lambda の4個\", \".github/scripts/a.py\", \"f = lambda a, b, c, d: d\", 1, /仮引数/],\n   [\"Shell の4段\", Shell, \"if true; then\\nfor v in a; do\\nwhile true; do\\ncase $v in a) : ;; esac\\ndone; done; fi\", 4, /ネスト/],\n@@ -121,6 +122,16 @@ test(\"相対パスの編集で同階層の別ファイルの違反を通知し\n   assert.equal(edit(root, \"src/a.ts\"), \"\");\n });\n \n+for (const [path, source, sibling, violation] of [\n+  [Python, \"def f(a, b, c): pass\", \"other.py\", ExcessPython],\n+  [Shell, 'f() { echo \"$3\"; }', \"other.sh\", ExcessShell],\n+]) {\n+  test(`${path} の編集で同階層の別ファイルの違反を通知しない`, (t) => {\n+    const root = fixture(t, { [path]: source, [join(dirname(path), sibling)]: violation });\n+    assert.equal(edit(root, path), \"\");\n+  });\n+}\n+\n test(\"TS の4段は編集直後に oxlint から通知する\", (t) => {\n   const path = \"src/deep.ts\";\n   const root = fixture(t, {\n@@ -133,6 +144,8 @@ test(\"TS の4段は編集直後に oxlint から通知する\", (t) => {\n });\n \n for (const [path, source] of [\n+  [\"src/f.ts\", FourParameters],\n+  [\"src/f.tsx\", FourParameters],\n   [\"src/f.mts\", FourParameters],\n   [\"src/f.cts\", FourParameters],\n   [Python, ExcessPython],",
+          "patchLines": 34,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/block-issue-comment-format.sh",
+      "to": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/block-issue-without-flow-kind.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/check-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/block-lint-suppress.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/check-doc-comments.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/check-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/edit-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/lint-suppressions.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".github/scripts/lib/detector-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-assign-violations.py",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/block-issue-comment-format.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/pre-tool-use-deny.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".github/scripts/lib/detector-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-violations.py",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/block-issue-without-flow-kind.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/pre-tool-use-deny.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".github/scripts/lib/detector-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-edit-lint.sh",
+      "to": ".github/scripts/check-harness-limits.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/post-edit-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-typecheck.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/skills/pr-explain/templates/explain.json",
+      "to": ".github/scripts/pr-explain-pages.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-cases.sh",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-cases.sh",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "to": ".github/scripts/check-duplicate-issue-pr.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": ".claude/hooks/post-edit-lint.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": ".github/scripts/check-harness-limits.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": ".oxlintrc.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "package.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-max-params-cases.mjs",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".github/scripts/check-pr-closing-issue.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "harness/records/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-tauri-version-match.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": "src/hooks/use-remeasure/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": "src/hooks/use-subscription/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": "src/test-setup.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".claude/skills/pr-explain/templates/list.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/lib/embedded_regions.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/lib/usage.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/pr-explain-pages.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": "index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/build-pr-explain.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/lib/usage.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": "index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/deploy-storybook-main.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain-list.yml",
+      "to": ".github/scripts/pr-explain-pages.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".github/scripts/pr-explain-pages.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/commit_trial.py",
+      "to": "harness/evals/harness_eval.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/harness_eval.py",
+      "to": "harness/evals/answer_json.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/harness_eval.py",
+      "to": "harness/evals/experiment.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/harness_eval.py",
+      "to": "harness/evals/presets.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/harness_eval.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_capture.py",
+      "to": "harness/evals/test_smoke.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": ".claude/skills/commit/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": "docs/00-overview.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": "docs/04-tokens.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": "harness/evals/commit_grade.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_trial.py",
+      "to": "harness/evals/test_commit_grade.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "harness/evals/harness_eval.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "harness/evals/test_smoke.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "rules/naming.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_smoke.py",
+      "to": "harness/evals/harness_eval.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/check-harness-limits.mjs",
+      "status": "added"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/run-lint.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "harness/githooks/set-hooks-path.sh",
+      "status": "kept"
+    }
+  ]
+}
