@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1613,
+      "title": "📝 [Doc]: PR #1610 の実装方式の比較と検証の振り返りを記録"
+    },
+    {
       "pr": 1612,
       "title": "✨ [New Feature]: #1606 Storybook VRT の承認を確認済みの画像差分に紐づける"
     },
