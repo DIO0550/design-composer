@@ -1,7 +1,7 @@
 {
-  "reportVersion": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+  "reportVersion": "f7e65f6cd89795650ad41ba6c04bdf660dec9493",
   "pr": 1612,
-  "runId": "50081687455",
+  "runId": "50085019610",
   "runAttempt": "1",
   "maxDiffRatio": 0.002,
   "changed": 0,
@@ -679,12 +679,12 @@
       "title": "features/editor/features/assets/CreateComponent",
       "name": "ファイルが不正な間に部品名を打っている",
       "status": "passed",
-      "reason": "within-threshold",
-      "diffPixels": 5,
+      "reason": "match",
+      "diffPixels": 0,
       "diffRatio": 0,
       "hasExpected": true,
       "hasActual": true,
-      "hasDiff": true
+      "hasDiff": false
     },
     {
       "story": "features-editor-features-assets-createcomponent--instance-selected",
@@ -705,12 +705,12 @@
       "title": "features/editor/features/assets/CreateComponent",
       "name": "部品名を打っている",
       "status": "passed",
-      "reason": "within-threshold",
-      "diffPixels": 5,
+      "reason": "match",
+      "diffPixels": 0,
       "diffRatio": 0,
       "hasExpected": true,
       "hasActual": true,
-      "hasDiff": true
+      "hasDiff": false
     },
     {
       "story": "features-editor-features-assets-createcomponent--ready",
