@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1612,
+      "title": "✨ [New Feature]: #1606 Storybook VRT の承認を確認済みの画像差分に紐づける"
+    },
+    {
       "pr": 1610,
       "title": "✨ [New Feature]: #1605 実装方式に迷うときだけ arena で独立した試作を比較する"
     },
