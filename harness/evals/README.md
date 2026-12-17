@@ -6,6 +6,19 @@
 
 常時ロードから文を削るときの実験計画と採否は、[hillclimb の手順](../../.claude/skills/harness-growth/hillclimb.md)を参照。
 
+## 実装方式の試作
+
+[arena の手順](../../.claude/skills/arena/SKILL.md)で内容を確認した2〜3件のパッチを、ルートから入力順に試す。例では `$runs` に親が用意したパッチと共通の検査用スクリプトを置く。
+
+```bash
+python3 harness/evals/arena.py --allow src/utils/NumberEx.ts \
+  "$runs/A.patch" "$runs/B.patch" -- python3 "$runs/check.py"
+```
+
+- `--allow` は変更してよいファイルのルート相対パスごとに指定する。改名は移動元と移動先の両方が必要。検査コマンドと引数は `--` の後ろに並べる。
+- 開始時の `HEAD` から案ごとに独立した detached worktree を作り、パッチを適用してから変更範囲を照合する。検査はその木を作業ディレクトリとしてシェルを介さずに実行し、検査後に木を削除する。依存の準備を含む複数操作は共通の検査用スクリプトにまとめる。
+- 標準出力は入力順の JSON 配列。`status` が `checked` なら `returncode`・`stdout`・`stderr`、`rejected` なら `reason` を見る。全案の検査成功は終了0、拒否・検査失敗は終了1、引数誤りは終了2。正常な結果を取得できなければ採点しない。
+
 ## 実行手順
 
 前提: リポジトリルートで Python 3.10 以降・Git・Bash・awk が使える Linux/macOS。試行データはリポジトリ外の新しいディレクトリに保存する。A/B は同じエージェント・設定で実施する。

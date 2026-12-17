@@ -156,6 +156,8 @@ Issue: #<番号>
 分割の判断: <分けた / 分けなかった理由と、スコープ外にしたもの>
 ```
 
+`planner` が方式の分岐を返したら、親が [arena の発動条件](../arena/SKILL.md#発動条件)を確認し、該当すれば計画の確定前に試作を比較する。
+
 計画に書くのは次の 4 つとする。
 
 1. **変更するファイルと、そこに何を置くか。** 帰属先は `rules/architecture.md` で決める。行単位で直す記述があるなら「何行目のどの記述をどう直すか」まで書く。**公開 API を変える場合は、呼び出している `*.stories.tsx` と `__tests__/` も変更ファイルに含める**（数え漏らすと typecheck が落ちる状態で計画が固まる）。**アクション・状態の直和に枝を足す場合も同様に数える**（枝を足しても既存テストや typecheck は落ちず誰も教えてくれない）
@@ -279,7 +281,7 @@ Issue: #<番号>
 
 周回の扱いと、その背景は次のとおり。
 
-- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る
+- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の選択に実測が必要なら、親が [arena](../arena/SKILL.md) の条件に従って比較し、結果を採否の材料にする。比較の有無にかかわらず、方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る
 - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う
 - **エージェントをまたいで根本原因が同じ指摘は、対応方針を決めるときだけ束ねる。** 再検証する観点を失わないよう、束ねても出どころを残す。`harness-record` は元の指摘ごとに書く（出どころの書式は `.claude/skills/harness-record/templates/record.md`「出どころの語彙」）
 - `solution-reviewer` を 1 段目の前に単独で走らせることはしない（方式はフェーズ 4 で検証済みであり、「置き換え」になる頻度は低いため）
@@ -387,6 +389,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ�
 | `.claude/agents/investigation-reviewer.md` | 調査結果の検証観点（エージェントが読む） | `flow:investigation` の調査の検証 |
 | [`.claude/skills/grill/SKILL.md`](../grill/SKILL.md) | 新規 Issue・Epic の起票前に仕様と判断を詰める手順 | フェーズ 1 / 2 / 8 で対話起票するとき |
 | [`.claude/skills/claim-verification/SKILL.md`](../claim-verification/SKILL.md) | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |
+| [`.claude/skills/arena/SKILL.md`](../arena/SKILL.md) | 実装方式の独立した試作と比較 | フェーズ 3 / 6、前提の再確認 |
 | [`.claude/skills/verify-storybook/SKILL.md`](../verify-storybook/SKILL.md) | Storybook の実ブラウザ操作・途中撮影による表示確認 | 止める前の試作比較 / フェーズ 5・6 の UI 確認 |
 | [`.claude/skills/visual-parity/SKILL.md`](../visual-parity/SKILL.md) | UI 案と Storybook を同寸で撮影・比較する手順 | UI 案に見た目を揃えるとき |
 | [`.claude/skills/commit/SKILL.md`](../commit/SKILL.md) | コミットの件名・本文の書式と禁止コマンド | フェーズ 5 / 6 / 7 の commit 時 |
