@@ -265,8 +265,8 @@ replace_detectors() {
 
 # 表の 1 行を走らせて、終了コードと(綴りが指定されていれば)出力を確かめる。
 run_case() {
-  local expected="$1" expected_text="$2" script="$3" python3_state="$4"
-  local detector_state="$5" input="$6" label="$7" absent_text="$8"
+  local expected expected_text script python3_state detector_state input label absent_text
+  IFS='|' read -r expected expected_text script python3_state detector_state input label absent_text <<<"$1"
   local dir actual=0 output path_prefix="" base_rev
 
   dir="$(setup_repo "$input")"
@@ -337,9 +337,8 @@ cases="\
 128|no merge base|$lint_script|ok|present|no-common-ancestor|base と HEAD に共通の祖先が無い
 128|no merge base|$duplication_script|ok|present|no-common-ancestor|base と HEAD に共通の祖先が無い / 重複の検査"
 
-while IFS='|' read -r expected expected_text script python3_state detector_state input label absent_text; do
-  run_case "$expected" "$expected_text" "$script" "$python3_state" "$detector_state" \
-    "$input" "$label" "$absent_text"
+while IFS= read -r row; do
+  run_case "$row"
 done <<< "$cases"
 
 exit "$failed"

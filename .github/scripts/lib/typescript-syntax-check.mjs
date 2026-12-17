@@ -53,9 +53,9 @@ function diagnosticsFor(source, rules) {
   return diagnostics;
 }
 
-export function runTypeScriptSyntaxCheck(rules, failureLabel) {
+export function runTypeScriptSyntaxCheck(rules, failureLabel, paths) {
   try {
-    const rootNames = sourcePaths();
+    const rootNames = paths ?? sourcePaths();
     if (rootNames.length === 0) {
       throw new Error("src に検査対象の TypeScript ファイルがありません。");
     }

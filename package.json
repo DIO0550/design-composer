@@ -47,6 +47,7 @@
     "odiff-bin": "4.5.0",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^0.20.0",
+    "sh-syntax": "0.8.7",
     "storybook": "^10.3.5",
     "typescript": "~5.8.3",
     "vite": "^8.0.5",

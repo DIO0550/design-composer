@@ -451,12 +451,12 @@ place_hook_detector() {
 # $1 検出器(`place_hook_detector` に渡すもの)
 # $2 python3(`ok` / `broken`)
 # $3 jq(`ok` / `broken`)
-# $4 PreToolUse の JSON
+# 標準入力は PreToolUse の JSON
 run_hook() {
   local prefix status=0
   place_hook_detector "$1"
   prefix="$(broken_command_path_prefix python3 "$2" "$work")$(broken_command_path_prefix jq "$3" "$work")"
-  printf '%s' "$4" | PATH="${prefix}${PATH}" bash "$hook" 2>/dev/null || status=$?
+  PATH="${prefix}${PATH}" bash "$hook" 2>/dev/null || status=$?
   rm -rf "$work/broken-bin"
   return "$status"
 }
@@ -498,13 +498,13 @@ hook_payload() {
 cases_before=$cases_reported
 while IFS='|' read -r expected stub python3_state jq_state label input; do
   [ -n "$label" ] || continue
-  output="$(run_hook "$stub" "$python3_state" "$jq_state" "$(hook_payload "$input")")" && status=0 || status=$?
+  output="$(run_hook "$stub" "$python3_state" "$jq_state" <<<"$(hook_payload "$input")")" && status=0 || status=$?
   report "$expected" "$(decide_by_permission "$output" "$status")" "$label"
 done <<<"$hook_cases"
 report_cases_ran hook_cases "$cases_before"
 
 # 拒否文は、欠けた作成 1 件で一度だけ取り、文面と並びを見る(JSON の文字列から戻して、引用符や `\` を字面で比べる)。
-reason="$(run_hook real ok ok "$(payload bash 'gh issue create -t x')" |
+reason="$(run_hook real ok ok <<<"$(payload bash 'gh issue create -t x')" |
   python3 -c 'import json, sys; print(json.load(sys.stdin)["hookSpecificOutput"]["permissionDecisionReason"])')"
 
 # 拒否文の中で、文が最初に現れる位置を返す。無ければ -1。
@@ -533,7 +533,7 @@ while IFS='|' read -r label text; do
 done <<<"$reason_cases"
 report_cases_ran reason_cases "$cases_before"
 
-sections_reason="$(run_hook real ok ok "$(payload bash "gh issue create -t x -l flow:feature --body '$missing_completion_body'")")"
+sections_reason="$(run_hook real ok ok <<<"$(payload bash "gh issue create -t x -l flow:feature --body '$missing_completion_body'")")"
 found="載らない"
 [[ "$sections_reason" == *"完了の確かめ方"* ]] && found="載る"
 report "載る" "$found" "sections-hook-guidance 不足した見出しを拒否文に載せる"

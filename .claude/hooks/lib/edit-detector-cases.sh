@@ -115,10 +115,11 @@ place_detector() {
 #
 # $1 フックの標準出力
 # $2 フックの終了コード
-# $3 期待するイベント名
-# $4 報告の見出し(空なら `feedback` にはならない)
+# $3 イベント名と報告の見出しを決めるフックのファイル名
 verdict() {
-  local output="$1" status="$2" event="$3" heading="$4"
+  local output="$1" status="$2" event heading
+  event="$(profile_value "$3" event)"
+  heading="$(profile_value "$3" heading)"
   if [ "$status" -ne 0 ]; then
     echo "exit=$status"
     return 0
@@ -148,18 +149,17 @@ verdict() {
 # 1 ケースを判定して報告し、PATH に足したものを消す(後ろのケースへ残さない)。
 #
 # $1 期待
-# $2 フックのファイル名
-# $3 検出器の種類(`place_detector` が置くもの)
-# $4 違反のある入力なら `violation`、無い入力なら `clean`
-# $5 `broken` なら起動できない python3 を PATH 先頭に置く。置かないなら `ok`
-# $6 ケース名
+# $2 検出器の種類(`place_detector` が置くもの)
+# $3 ケース名
+# ループ中の hook を対象に、入力と python3 は異なるケースだけ指定する。
 check() {
-  local expected="$1" hook="$2" kind="$3" input="$4" python3_state="$5" label="$6"
+  local expected="$1" kind="$2" label="$3"
+  local input="${CASE_INPUT:-violation}" python3_state="${CASE_PYTHON:-ok}"
   local output status=0 prefix decision
   place_detector "$hook" "$kind"
   prefix="$(broken_command_path_prefix python3 "$python3_state" "$work")"
   output="$(edit_payload "$hook" "$input" | PATH="${prefix}${PATH}" bash "$work/.claude/hooks/$hook" 2>/dev/null)" || status=$?
-  decision="$(verdict "$output" "$status" "$(profile_value "$hook" event)" "$(profile_value "$hook" heading)")"
+  decision="$(verdict "$output" "$status" "$hook")"
   rm -rf "$work/broken-bin"
   report "$expected" "$decision" "$hook: $label"
 }
@@ -168,17 +168,19 @@ copy_hooks
 place_sources
 
 cases_before=$cases_reported
+CASE_INPUT=violation
+CASE_PYTHON=ok
 for hook in block-lint-suppress.sh check-doc-comments.sh check-test-helper-duplication.sh; do
   found="feedback"
   [ "$hook" = "block-lint-suppress.sh" ] && found="deny"
-  check unchecked "$hook" crash violation ok "報告を出さずに traceback で落ちる検出器なら、拒否せず検査できていないことを伝える"
-  check unchecked "$hook" summary-exit1 violation ok "要約の行だけを出して exit 1 で終わる検出器なら、検査できていないことを伝える"
-  check unchecked "$hook" usage violation ok "報告を出さずに exit 2 で終わる検出器なら、検査できていないことを伝える"
-  check unchecked "$hook" reports-exit2 violation ok "報告の行を出して exit 2 で終わる検出器なら、違反とは読まず検査できていないことを伝える"
-  check unchecked "$hook" report-midline-exit1 violation ok "報告の綴りを行の途中に含む 1 行だけを出して exit 1 で終わる検出器なら、違反とは読まず検査できていないことを伝える"
-  check "$found" "$hook" real violation ok "実物の検出器で違反があれば、これまでどおり伝える"
-  check pass "$hook" real clean ok "実物の検出器で違反が無ければ、何も出さない"
-  check pass "$hook" real violation broken "起動できない python3 しか無ければ、違反があっても何も出さない"
+  check unchecked crash "報告を出さずに traceback で落ちる検出器なら、拒否せず検査できていないことを伝える"
+  check unchecked summary-exit1 "要約の行だけを出して exit 1 で終わる検出器なら、検査できていないことを伝える"
+  check unchecked usage "報告を出さずに exit 2 で終わる検出器なら、検査できていないことを伝える"
+  check unchecked reports-exit2 "報告の行を出して exit 2 で終わる検出器なら、違反とは読まず検査できていないことを伝える"
+  check unchecked report-midline-exit1 "報告の綴りを行の途中に含む 1 行だけを出して exit 1 で終わる検出器なら、違反とは読まず検査できていないことを伝える"
+  check "$found" real "実物の検出器で違反があれば、これまでどおり伝える"
+  CASE_INPUT=clean check pass real "実物の検出器で違反が無ければ、何も出さない"
+  CASE_PYTHON=broken check pass real "起動できない python3 しか無ければ、違反があっても何も出さない"
 done
 report_cases_ran hook "$cases_before"
 

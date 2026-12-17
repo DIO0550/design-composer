@@ -56,13 +56,13 @@ pages="$session/.github/scripts/pr-explain-pages.sh"
 
 # 置き場の種に置くファイルのうち、触っていないことを表明するものと、その中身。種を書くのも表明するのもここを引く。
 declare -A seed_files=(
-  [pr-preview/pr-1/index.html]=storybook
-  [pr-explain/pr-1/index.html]=old
-  [pr-explain/pr-1/change-map.json]="{\"version\": 2, \"head\": \"$head\"}"
-  [pr-explain/pr-1/explain.json]='{"old": "explain"}'
-  [pr-explain/pr-12/index.html]=twelve
-  [pr-explain/index.html]=old-list
-  [pr-explain/list.json]='{"version": 1, "pages": [{"pr": 99, "title": "九十九"}, {"pr": 3, "title": "古い題"}]}'
+  ["pr-preview/pr-1/index.html"]=storybook
+  ["pr-explain/pr-1/index.html"]=old
+  ["pr-explain/pr-1/change-map.json"]="{\"version\": 2, \"head\": \"$head\"}"
+  ["pr-explain/pr-1/explain.json"]='{"old": "explain"}'
+  ["pr-explain/pr-12/index.html"]=twelve
+  ["pr-explain/index.html"]=old-list
+  ["pr-explain/list.json"]='{"version": 1, "pages": [{"pr": 99, "title": "九十九"}, {"pr": 3, "title": "古い題"}]}'
 )
 
 # 解説として通るもの(PR #1 宛て・push 済みのコミット時点)と、検査に落ちるもの。抜粋は

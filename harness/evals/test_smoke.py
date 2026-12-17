@@ -49,8 +49,8 @@ class SmokeTest(unittest.TestCase):
         self.cli("prepare", "--out", self.out)
         return json.loads((self.out / "manifest.json").read_text())["trials"]
 
-    def write_answer(self, row, proposal, digest=None):
-        envelope = {"prompt_sha256": digest or row["prompt_sha256"], "answer": proposal}
+    def write_answer(self, row, proposal):
+        envelope = {"prompt_sha256": row["prompt_sha256"], "answer": proposal}
         (self.out / "answers" / (row["id"] + ".json")).write_text(json.dumps(envelope))
 
     def collect(self):
@@ -131,7 +131,7 @@ class SmokeTest(unittest.TestCase):
     def test_an_answer_for_another_prompt_is_never_graded_as_success(self):
         trials = self.prepare()
         for trial in trials:
-            self.write_answer(trial, answer(trial["task_id"]), digest="0" * 64)
+            self.write_answer(dict(trial, prompt_sha256="0" * 64), answer(trial["task_id"]))
         self.assertNotEqual(self.collect().returncode, 0)
         if (self.out / "results.jsonl").exists():
             self.assertNotIn("success", [r["status"] for r in self.results()])
