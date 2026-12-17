@@ -320,6 +320,7 @@ const compare = async (options) => {
   const countOf = (status) => results.filter((result) => result.status === status).length;
   const summary = {
     reportVersion,
+    ...(options.pr ? { pr: Number(options.pr), runId: process.env.GITHUB_RUN_ID, runAttempt: process.env.GITHUB_RUN_ATTEMPT } : {}),
     maxDiffRatio,
     changed: countOf("changed"),
     new: countOf("new"),
@@ -336,7 +337,9 @@ const compare = async (options) => {
     mkdirSync(storyDir, { recursive: true });
     writeFileSync(join(storyDir, "index.html"), renderHtml({ ...summary, results: [result] }, { detailStory: result.story, pathPrefix: "../" }));
   }
-  if (summary.failed > 0) {
+  // CI は公開後に承認と照合する。比較自体の例外はそのまま失敗させる。
+  const failOnChanges = summary.failed > 0 && options["report-only"] !== "true";
+  if (failOnChanges) {
     process.exitCode = 1;
   }
 };
