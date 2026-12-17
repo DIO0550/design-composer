@@ -53,6 +53,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 - 対象は `.claude/hooks/`、`.github/scripts/`、`harness/` 配下の `.py` と `.sh`、および `harness/githooks/pre-push`。関数に入ると深さをリセットし、`elif` は `if` と同じ段とする。
 - Python は標準の `ast` で分岐・ループ・例外処理・`with`・`match` を数える。関数、非同期関数、ラムダの `self`、可変長、キーワード専用の仮引数も各 1 個に数える。
 - Shell は `sh-syntax` の Bash 構文木で `if`、ループ、`case` を数える。関数内で `$4` や `${10}` のように第 4 位置以降を直接参照すると違反になる。トップレベルの CLI 引数、`shift` 後の位置や `$@` から取り出した値、呼び出し側の引数の数は追跡しない。
+- Bash の連想配列でドットを含むキーを使う場合は `declare -A files=(["a/b.txt"]=ok)` のように引用する。引用しないと Bash で動いても `sh-syntax` が解析に失敗することがある。
 - `node .github/scripts/check-harness-limits.mjs` は違反で終了 1、読取・解析失敗で終了 2。TypeScript の全件検査は後続の `run-lint.mjs` が担う。
 
 ### 道具がない環境でのスキップ条件

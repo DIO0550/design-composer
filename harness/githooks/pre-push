@@ -14,8 +14,8 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 # (harness/githooks/README.md「結果の読み方」)。
 . harness/githooks/lib/check-tally.sh || exit 1
 
-# ツールが無い環境では、そのツールを使う検査を飛ばして通す(既存の pre-push-* と同じ扱い。
-# 検査できないことを理由に止めても検査の質は上がらない)。飛ばした検査は最後の行で数える。
+# 検査をグループごとに飛ばし、最後の行で集計する。pnpm と node_modules があるときは
+# lint に python3、仮引数の判定表に python3 と jq も必要で、不足すると検査が失敗する。
 pnpm_usable() {
   command -v pnpm >/dev/null 2>&1 && [ -d node_modules ]
 }
@@ -34,8 +34,7 @@ resume_checks
 run_check "テスト規約" bash .claude/hooks/lib/test-rules-scan.sh src
 
 # 疎通の見方を .github/scripts/lib/detector-precondition.sh と揃える。`command -v python3`
-# だと、起動すると落ちる python3 でこの分岐に入り、下の check-added-* が exit 2 を返して
-# push が止まる（上の「検査できないことを理由に止めない」と食い違う）。
+# だけでは、起動時に落ちる python3 を使えると判断して下の check-added-* が exit 2 になる。
 . .github/scripts/lib/detector-precondition.sh || exit 1
 
 python3_usable || skip_following_checks "python3 が使えない"

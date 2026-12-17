@@ -31,7 +31,7 @@ function checkPython(paths) {
   if (result.error) {
     throw result.error;
   }
-  if (result.status !== 0 && result.status !== 1) {
+  if (![0, 1].includes(result.status)) {
     return 2;
   }
   return result.status;
@@ -44,25 +44,41 @@ const BlockStarts = new Map([
   ["CaseClause", "case"],
 ]);
 
+function isTraversable(value) {
+  return value !== null && typeof value === "object";
+}
+
 // sh-syntax は elif と else も直前の IfClause の else に IfClause として格納する。
+function startsNestedBlock(start, key) {
+  return start !== undefined && key !== "else";
+}
+
+function exceedsParameterLimit(node, inFunction) {
+  if (!inFunction) {
+    return false;
+  }
+  if (node.type !== "ParamExp") {
+    return false;
+  }
+  const position = node.param.value;
+  return /^\d+$/.test(position) && Number(position) > 3;
+}
+
 function* shellViolations(node, context, key) {
-  if (node === null || typeof node !== "object") {
+  if (!isTraversable(node)) {
     return;
   }
   const inFunction = node.type === "FuncDecl" || context.inFunction;
   let depth = node.type === "FuncDecl" ? 0 : context.depth;
   const start = BlockStarts.get(node.type);
-  if (start && key !== "else") {
+  if (startsNestedBlock(start, key)) {
     depth += 1;
     if (depth > 3) {
       yield [node[start].line, "ブロックのネストは最大 3 段までです。"];
     }
   }
-  if (inFunction && node.type === "ParamExp") {
-    const position = node.param.value;
-    if (/^\d+$/.test(position) && Number(position) > 3) {
-      yield [node.dollar.line, "仮引数は最大 3 つまでです。"];
-    }
+  if (exceedsParameterLimit(node, inFunction)) {
+    yield [node.dollar.line, "仮引数は最大 3 つまでです。"];
   }
   for (const [name, child] of Object.entries(node)) {
     yield* shellViolations(child, { depth, inFunction }, name);
@@ -96,16 +112,23 @@ async function checkScripts(paths) {
   return Math.max(python, shell);
 }
 
+function isSingleFileRequest(args) {
+  return args.length === 2 && args[0] === "--file";
+}
+
 async function main(args) {
   if (args.length === 0) {
     return checkScripts(HarnessRoots.flatMap(scriptsUnder));
   }
-  if (args.length !== 2 || args[0] !== "--file") {
+  if (!isSingleFileRequest(args)) {
     throw new Error("使い方: check-harness-limits.mjs [--file <パス>]");
   }
   const path = relative(process.cwd(), args[1]).split(sep).join("/");
-  if (/^src\/.*\.(?:[cm]?ts|tsx)$/.test(path)) {
-    const { runTypeScriptSyntaxCheck } = await import("./lib/typescript-syntax-check.mjs");
+  if (path.startsWith("src/")) {
+    const { hasTypeScriptExtension, runTypeScriptSyntaxCheck } = await import("./lib/typescript-syntax-check.mjs");
+    if (!hasTypeScriptExtension(path)) {
+      return 0;
+    }
     const { MaxParamsFailureLabel, reportMaxParamsViolation } = await import("./lib/max-params-violations.mjs");
     return runTypeScriptSyntaxCheck([reportMaxParamsViolation], MaxParamsFailureLabel, [resolve(path)]);
   }

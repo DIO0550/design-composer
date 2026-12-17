@@ -4,8 +4,12 @@ import ts from "typescript";
 
 const TypeScriptExtensions = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
+export function hasTypeScriptExtension(path) {
+  return TypeScriptExtensions.has(extname(path));
+}
+
 function isTypeScriptFile(entry) {
-  return entry.isFile() && TypeScriptExtensions.has(extname(entry.name));
+  return entry.isFile() && hasTypeScriptExtension(entry.name);
 }
 
 function sourcePaths() {
