@@ -1,0 +1,344 @@
+{
+  "version": 2,
+  "pr": 1610,
+  "headBranch": "codex/1605-arena",
+  "baseBranch": "main",
+  "mergeBase": "abaa133aaa3f2f26f54ee2d90d2ce2a0e95fe04c",
+  "head": "0dd4f4263736ae8cda25bcc6648b69c513eefc21",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/arena-candidate.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/agents/planner.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/agents/solution-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/arena/SKILL.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 33,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/premise-recheck.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/arena.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 85,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/test_arena.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 141,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "23fcccd6b60a542999d0cf2135a85ee4b21f6ac8",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:32:31+09:00",
+      "subject": "🧪 [Tests]: #1605 試作を別々の作業ツリーで比較する条件を固定する",
+      "body": "- 同じコミットからの比較と元の編集内容の保持を、実際の Git で確かめる\n- 許可した範囲と候補数を超えた場合、検査に失敗した場合の期待を固定する\n\n背景\n比較のための試作で元の作業を変えたら、結果もその後の実装も信用できない。\n\n採用理由\n小さなリポジトリでインデックスや改名を実際に扱い、実装前に失敗箇所を確認できる。\n\n代替案\nGit の呼び方だけを検査すると作業先を取り違えても気付けない。\n\n影響とトレードオフ\nこの時点では CLI は空で、新しい9件が失敗する。次のコミットで実装する。\n\n参考\nIssue #1605",
+      "files": [
+        {
+          "path": "harness/evals/arena.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,9 @@\n+\"\"\"実装候補を同じ基準コミットから試す CLI。\"\"\"\n+\n+\n+def main():\n+    return 0\n+\n+\n+if __name__ == \"__main__\":\n+    raise SystemExit(main())",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/test_arena.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 129,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,129 @@\n+\"\"\"試作 CLI の比較条件・変更範囲・後片付けを実際の Git リポジトリで確認する。\"\"\"\n+\n+import json\n+import os\n+from pathlib import Path\n+import subprocess\n+import sys\n+import tempfile\n+import unittest\n+\n+\n+CLI = Path(__file__).resolve().with_name(\"arena.py\")\n+LITERAL = \"two words; $HOME *\"\n+PROBE = \"\"\"\n+import json, subprocess, sys\n+from pathlib import Path\n+\n+def git(*args):\n+    return subprocess.check_output([\"git\", *args], text=True).strip()\n+\n+value = Path(\"value\").read_text().strip()\n+print(json.dumps([value, git(\"rev-parse\", \"HEAD\"), git(\"rev-parse\", \"--show-toplevel\"), sys.argv[1]]))\n+print(\"checked \" + value, file=sys.stderr)\n+sys.exit(7 if value == \"fail\" else 0)\n+\"\"\"\n+\n+\n+def patch(value, path=\"value\"):\n+    \"\"\"基準の1行を差し替える統一差分を作る。\"\"\"\n+    return f\"--- a/{path}\\n+++ b/{path}\\n@@ -1 +1 @@\\n-base\\n+{value}\\n\"\n+\n+\n+class ArenaTest(unittest.TestCase):\n+    def setUp(self):\n+        tmp = tempfile.TemporaryDirectory()\n+        self.addCleanup(tmp.cleanup)\n+        self.root = Path(tmp.name).resolve()\n+        self.repo = self.root / \"repo\"\n+        self.repo.mkdir()\n+        self.env = {key: value for key, value in os.environ.items() if not key.startswith(\"GIT_\")}\n+        self.env[\"HOME\"] = str(self.root)\n+        self.git(\"init\", \"-q\")\n+        for path in (\"value\", \"protected\"):\n+            (self.repo / path).write_text(\"base\\n\")\n+        self.git(\"add\", \"value\", \"protected\")\n+        self.git(\"-c\", \"user.name=test\", \"-c\", \"user.email=test@example.org\", \"commit\", \"-qm\", \"base\")\n+        self.sha = self.git(\"rev-parse\", \"HEAD\").strip()\n+        self.trees = self.git(\"worktree\", \"list\", \"--porcelain\")\n+\n+    def git(self, *args):\n+        return subprocess.check_output([\"git\", *args], cwd=self.repo, env=self.env, text=True)\n+\n+    def run_cli(self, patches, env=None):\n+        files = []\n+        for index, content in enumerate(patches):\n+            path = self.root / f\"attempt {index}.patch\"\n+            path.write_text(content)\n+            files.append(str(path))\n+        args = [sys.executable, str(CLI), \"--allow\", \"value\", \"--allow\", \"renamed\", *files,\n+                \"--\", sys.executable, \"-c\", PROBE, LITERAL]\n+        return subprocess.run(args, cwd=self.repo, env=env or self.env, text=True, capture_output=True, timeout=30)\n+\n+    def results(self, process, expected=0):\n+        self.assertEqual(process.returncode, expected, process.stderr)\n+        self.assertTrue(process.stdout.strip(), \"候補別の出力がない\")\n+        return json.loads(process.stdout)\n+\n+    def test_one_candidate_is_rejected(self):\n+        self.assertEqual(self.run_cli([patch(\"a\")]).returncode, 2)\n+\n+    def test_four_candidates_are_rejected(self):\n+        self.assertEqual(self.run_cli([patch(v) for v in \"abcd\"]).returncode, 2)\n+\n+    def test_two_candidates_share_a_commit_but_have_distinct_worktrees(self):\n+        rows = self.results(self.run_cli([patch(\"a\"), patch(\"b\")]))\n+        self.assertEqual([row[\"status\"] for row in rows], [\"checked\", \"checked\"])\n+        self.assertEqual([row[\"returncode\"] for row in rows], [0, 0])\n+        probes = [json.loads(row[\"stdout\"]) for row in rows]\n+        self.assertEqual([(v, sha, arg) for v, sha, _, arg in probes], [(v, self.sha, LITERAL) for v in \"ab\"])\n+        roots = {Path(probe[2]) for probe in probes}\n+        self.assertEqual(len(roots), 2)\n+        self.assertNotIn(self.repo, roots)\n+        for root in roots:\n+            self.assertFalse(root.exists())\n+        self.assertEqual(self.git(\"worktree\", \"list\", \"--porcelain\"), self.trees)\n+\n+    def test_three_candidates_are_checked(self):\n+        rows = self.results(self.run_cli([patch(v) for v in \"abc\"]))\n+        self.assertEqual([row[\"stderr\"] for row in rows], [f\"checked {v}\\n\" for v in \"abc\"])\n+\n+    def assert_rejected(self, candidate):\n+        rows = self.results(self.run_cli([candidate, patch(\"ok\")]), 1)\n+        self.assertEqual([row[\"status\"] for row in rows], [\"rejected\", \"checked\"])\n+        self.assertNotIn(\"checked \", rows[0].get(\"stderr\", \"\"))\n+        self.assertEqual(rows[1][\"returncode\"], 0)\n+        self.assertEqual(self.git(\"worktree\", \"list\", \"--porcelain\"), self.trees)\n+\n+    def test_patch_without_matching_context_is_rejected(self):\n+        self.assert_rejected(patch(\"a\").replace(\"-base\", \"-missing\"))\n+\n+    def test_disallowed_file_among_allowed_changes_rejects_the_whole_candidate(self):\n+        self.assert_rejected(patch(\"a\") + patch(\"a\", \"protected\"))\n+\n+    def test_renaming_a_protected_file_into_an_allowed_path_is_rejected(self):\n+        self.assert_rejected(\"diff --git a/protected b/renamed\\nsimilarity index 100%\\n\"\n+                             \"rename from protected\\nrename to renamed\\n\")\n+\n+    def test_failed_check_does_not_prevent_the_next_check(self):\n+        rows = self.results(self.run_cli([patch(\"fail\"), patch(\"ok\")]), 1)\n+        self.assertEqual([row[\"returncode\"] for row in rows], [7, 0])\n+        self.assertEqual([row[\"stderr\"] for row in rows], [\"checked fail\\n\", \"checked ok\\n\"])\n+        self.assertEqual(self.git(\"worktree\", \"list\", \"--porcelain\"), self.trees)\n+\n+    def test_parent_index_local_edits_and_unrelated_worktree_survive(self):\n+        other = self.root / \"other\"\n+        self.git(\"worktree\", \"add\", \"-q\", \"--detach\", str(other), self.sha)\n+        trees = self.git(\"worktree\", \"list\", \"--porcelain\")\n+        value = self.repo / \"value\"\n+        value.write_text(\"staged\\n\")\n+        self.git(\"add\", \"value\")\n+        value.write_text(\"local\\n\")\n+        env = dict(self.env, GIT_DIR=str(self.repo / \".git\"), GIT_WORK_TREE=str(self.repo),\n+                   GIT_INDEX_FILE=str(self.repo / \".git/index\"))\n+        rows = self.results(self.run_cli([patch(\"a\"), patch(\"b\")], env))\n+        self.assertEqual([json.loads(row[\"stdout\"])[0] for row in rows], [\"a\", \"b\"])\n+        self.assertEqual(self.git(\"show\", \":value\"), \"staged\\n\")\n+        self.assertEqual(value.read_text(), \"local\\n\")\n+        self.assertEqual((other / \"value\").read_text(), \"base\\n\")\n+        self.assertEqual(self.git(\"worktree\", \"list\", \"--porcelain\"), trees)",
+          "patchLines": 130,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "9ee1fe7ec03f079a01c062f38aabfc12c12b94b6",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:32:44+09:00",
+      "subject": "✨ [New Feature]: #1605 実装方式が決まらないときに独立した試作を比較する",
+      "body": "- 計画と方式の再検討から条件が合うときだけ arena を呼ぶ\n- 読み取り専用の候補担当から差分を集め、同じ基準の別々の作業ツリーで検査する\n- 採用案と却下理由を記録して通常の検証へ戻す\n\n背景\n調査だけで方針を絞れないときに、比較のための最小実装と検査条件を揃える手段が必要だった。\n\n採用理由\n候補の作成だけ並列にすれば、書き込む担当の単独起動を維持できる。\n検査前に変更範囲を照合し、改名で消えたファイルも確認する。\n\n代替案\n候補ごとに本実装と PR を作ると、採用しない案にも全工程分の費用がかかる。\n\n影響とトレードオフ\n計測時間は案数に応じて増える。試作対象は通常2件、最大3件とし、同じ論点の再試行を抑える。\n\n参考\nIssue #1605、Epic #1484",
+      "files": [
+        {
+          "path": ".claude/agents/arena-candidate.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,15 @@\n+---\n+name: arena-candidate\n+description: 実装方式の比較で、担当する1案だけの試作コードを統一差分で返す。ファイルの編集・実行・採点は行わない。\n+tools: Read, Grep, Glob\n+model: inherit\n+---\n+\n+ゴール・確定仕様・基準コミット・変更可能なファイル・共通入力・担当方式を親から受け取る。不足や矛盾があれば理由を返す。\n+\n+指定された方式を検査できる最小の変更を考え、次を返す。\n+\n+- `git apply --index` で適用できる統一差分をコードブロックに1つ。リポジトリルートからのパスに `a/`・`b/` を付ける。前後の文脈と正確な行数を含め、テストや検査条件には触れない。\n+- 方式の根拠と限界。実行結果を推測で補わない。\n+\n+書き込み・コマンド実行・他候補の探索・外部への投稿は行わない。試作できなければ差分を作らず障害を報告する。",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/planner.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -37,6 +37,8 @@ model: inherit\n 1. フェーズ 3「計画に書くのは次の 4 つ」の 4 項目（書き方の要件もそこにある）\n 2. **確かめた事実と、確かめ方** — 走らせたコマンドと件数。確かめられなかった主張は未検証と明記する\n \n+調査で決められない実装方式が残ったら、未決の判断に論点・有力な各方式・試作で確かめる差を書く。[arena](../skills/arena/SKILL.md) の発動は親が決める。比較結果を受け取ったら、採否と根拠を計画に反映する。\n+\n ## ファイルを変更しない\n \n - **Issue・PR にも書かない。** 計画は返すだけで、記録は呼び出し側が行う",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/solution-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -42,6 +42,8 @@ model: inherit\n | 失敗時の影響範囲 | 失敗したときに壊れるもの（`.dcmp` の整合性境界を越えるか） |\n | 移行・巻き戻し | 既存のファイル形式・記録・呼び出し側への影響 |\n \n+方式の選択に実測が必要なときは、結論に添えて論点・比較対象・測ると判断が変わる差を返す。[arena](../skills/arena/SKILL.md) の発動は親が決める。\n+\n ## 結論\n \n 最後に次のどれか 1 つを、根拠 1〜2 行とともに書く。**方式の結論より先に、コードの修正案を書かない。**",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -299,4 +299,5 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts\n | `.claude/skills/pr-explain/` | PR 解説ページ生成・公開 | `build-pr-explain-cases.sh` ほか判定表 5 本 |\n | `.claude/skills/verify-storybook/` | Storybook 実ブラウザ操作検証 | `verify-storybook-cases.mjs` |\n | `.claude/skills/visual-parity/` | UI 案と Storybook の見た目比較 | `visual-parity-cases.mjs` / `visual-parity-browser-cases.mjs` |\n+| `.claude/skills/arena/` | 実装方式の試作と比較 | 候補担当は読み取り専用。既存の書き込み制限を維持 |\n | `.claude/skills/why/` | コードから設計判断と却下案の経緯を調査 | — |",
+          "patchLines": 6,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/arena/SKILL.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 33,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,33 @@\n+---\n+name: arena\n+description: \"実装方式に迷い、動かすと優劣が分かる場合にだけ、独立した試作を共通の条件で比較する。implementation-flow の計画時と方式の再検討時に親が使う。\"\n+---\n+\n+# 実装方式の比較\n+\n+## 発動条件\n+\n+親が次を上から確認し、すべて満たすときだけ起動する。明示的に呼ばれた場合も同じ。条件を外れたら呼び出し元の手順を続ける。\n+\n+1. [止める条件](../implementation-flow/SKILL.md#止める条件)を優先する。仕様未確定・並行作業の疑い・承認待ち・「必ず聞く」に当たる判断は対象外。人の判断や規約により既に決まったことも変えない。\n+2. 同じゴールに有力な方式が複数残り、調査だけでは選べず、**小さな試作で採否が変わる差**を測れること。例えば同じドラッグでの位置ずれや処理時間。単純な修正や、指摘の反復・置き換え提案だけでは起動しない。\n+3. 同じ Issue で同じ論点（対象と解決したい原因）につき自動起動は **1 回**。計画の版やセッションをまたいで本文・経過の試作記録を照合し、失敗・中断も数える。\n+\n+## 条件の固定と候補作成\n+\n+- 親が基準の `HEAD` の SHA、変更を許すファイル、共通の入力・検査コマンド、必須条件と優先順付きの評価軸（3〜6個）を先に決める。[方式の観点](../../agents/solution-reviewer.md#代替案を並べるとき)から観測できるものを選ぶ。性能は [計測の条件](../implementation-flow/perf.md)を揃える。採点基準は親の手元に留める。\n+- 起動前に作業ツリーが基準と一致し、書き込み担当の実行中でないことを確かめる。Issue の該当フェーズの報告へ「arena 開始」と論点、基準 SHA、候補数を記録する。記録できなければ起動しない。\n+- [arena-candidate](../../agents/arena-candidate.md) を通常2体、異なる有力な方式がもう1つあるときだけ3体、独立した新規コンテキストで並列に起動する。ゴール・確定仕様・基準・許可ファイル・入力は共通にし、各自には担当する方式だけを指定する。採点基準、他案、親の推奨は渡さない。読み取り専用の制限を確保できなければ実行しない。\n+\n+## 適用と検査\n+\n+1. 親が各差分を読み、対象外の変更、テスト・計測方法の変更、外部書き込みや秘密情報へのアクセスがないことを確認する。worktree はセキュリティ境界ではない。未返却・危険・適用条件の違う案は除き、検査可能な案が2件に満たなければ比較不成立とする。\n+2. 確認済みの差分だけをリポジトリ外の専用一時ディレクトリにファイルとして保存する。候補の応答をシェルに展開しない。親は基準 SHA と作業状態を再確認し、[比較 CLI](../../../harness/evals/README.md#実装方式の試作) を同期実行する。検査は親が用意し、依存が必要なら各作業ツリー内で同じ固定版を準備する。本作業の依存ディレクトリや使用中のポートとは分ける。\n+3. 全案の終了まで他の Git 操作を挟まない。前後の `git worktree list --porcelain`、`git status --porcelain`、基準 SHA を照合し、差異や後始末の失敗があれば採用を止めて残ったパス・理由を報告する。試作を本作業ツリーへ適用・コミット・公開しない。\n+\n+## 独立評価と復帰\n+\n+- 親と、候補作成に参加していない新規の読み取り専用評価担当（例：`Explore`）が、互いの結論を見ずに各案を評価する。評価担当には匿名の差分・検査結果・固定した基準だけを渡す。可能なら別のモデル系列を使い、使えなかった場合は明記する。\n+- 実際に共通検査を実行できた案が2件未満なら比較不成立とする。未検査、検査失敗、必須条件に違反した案は採用しない。各軸の実測値と根拠を照合し、不一致は差分と実測に戻って判断する。同点なら変更範囲と保守負担の小さい案を優先する。比較不成立、全案不合格、独立評価の欠落、根拠不足なら勝者を決めず、未決のまま呼び出し元へ返す。\n+- 親が同じ論点の報告に共通条件・評価軸、各案の値・脱落や却下の理由、独立評価と採否、他案から取り込む点と出典を残す。記録後は自分が用意した一時ファイルだけを片付ける。\n+- 計画時は結果を `planner` へ戻し、採用した方針・却下理由を計画に反映して通常の計画検証を受ける。再検討時は元の手順で戻り先を判定する。検証の周回数をリセットせず、本実装・実装検証を省略しない。PR は本実装の1本だけとする。",
+          "patchLines": 34,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "patch": "@@ -156,6 +156,8 @@ Issue: #<番号>\n 分割の判断: <分けた / 分けなかった理由と、スコープ外にしたもの>\n ```\n \n+`planner` が方式の分岐を返したら、親が [arena の発動条件](../arena/SKILL.md#発動条件)を確認し、該当すれば計画の確定前に試作を比較する。\n+\n 計画に書くのは次の 4 つとする。\n \n 1. **変更するファイルと、そこに何を置くか。** 帰属先は `rules/architecture.md` で決める。行単位で直す記述があるなら「何行目のどの記述をどう直すか」まで書く。**公開 API を変える場合は、呼び出している `*.stories.tsx` と `__tests__/` も変更ファイルに含める**（数え漏らすと typecheck が落ちる状態で計画が固まる）。**アクション・状態の直和に枝を足す場合も同様に数える**（枝を足しても既存テストや typecheck は落ちず誰も教えてくれない）\n@@ -279,7 +281,7 @@ Issue: #<番号>\n \n 周回の扱いと、その背景は次のとおり。\n \n-- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る\n+- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の選択に実測が必要なら、親が [arena](../arena/SKILL.md) の条件に従って比較し、結果を採否の材料にする。方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る\n - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う\n - **エージェントをまたいで根本原因が同じ指摘は、対応方針を決めるときだけ束ねる。** 再検証する観点を失わないよう、束ねても出どころを残す。`harness-record` は元の指摘ごとに書く（出どころの書式は `.claude/skills/harness-record/templates/record.md`「出どころの語彙」）\n - `solution-reviewer` を 1 段目の前に単独で走らせることはしない（方式はフェーズ 4 で検証済みであり、「置き換え」になる頻度は低いため）\n@@ -387,6 +389,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ\n | `.claude/agents/investigation-reviewer.md` | 調査結果の検証観点（エージェントが読む） | `flow:investigation` の調査の検証 |\n | [`.claude/skills/grill/SKILL.md`](../grill/SKILL.md) | 新規 Issue・Epic の起票前に仕様と判断を詰める手順 | フェーズ 1 / 2 / 8 で対話起票するとき |\n | [`.claude/skills/claim-verification/SKILL.md`](../claim-verification/SKILL.md) | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |\n+| [`.claude/skills/arena/SKILL.md`](../arena/SKILL.md) | 実装方式の独立した試作と比較 | フェーズ 3 / 6、前提の再確認 |\n | [`.claude/skills/verify-storybook/SKILL.md`](../verify-storybook/SKILL.md) | Storybook の実ブラウザ操作・途中撮影による表示確認 | 止める前の試作比較 / フェーズ 5・6 の UI 確認 |\n | [`.claude/skills/visual-parity/SKILL.md`](../visual-parity/SKILL.md) | UI 案と Storybook を同寸で撮影・比較する手順 | UI 案に見た目を揃えるとき |\n | [`.claude/skills/commit/SKILL.md`](../commit/SKILL.md) | コミットの件名・本文の書式と禁止コマンド | フェーズ 5 / 6 / 7 の commit 時 |",
+          "patchLines": 26,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/premise-recheck.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -22,7 +22,7 @@\n ## 前提を確かめ直す手順\n \n 1. **局所修正を止め、既存の記録を突き合わせる。** Issue の決定・計画と差分・検証結果や失敗ログを読み、ゴールと完了条件・作業の種類・方式（責務の帰属先や型の境界など）・拠り所（仕様や必須検査の設定など）のどれが反復の原因か、あるいは手元と CI の環境差だけかを確かめる\n-2. **切り分けの試作は最小限に留める。** 追加検証が必要なら、[止める前にすること](SKILL.md#止める前にすること) の試作範囲と制約に従って行い、確認できた事実と未確定事項を分ける\n+2. **切り分けの試作は最小限に留める。** 追加検証が必要なら、[止める前にすること](SKILL.md#止める前にすること) の試作範囲と制約に従って行い、方式の分岐が残るときは [arena](../arena/SKILL.md) の条件に従って比較する。確認できた事実と未確定事項を分ける\n 3. **確認結果から [止める条件](SKILL.md#止める条件) を当て直し、下表を上から順に判定する。** 合図や上限だけでは人の判断を待たず、対話中か無人起動かにかかわらず停止条件に当たるときだけ判断待ちにする\n 4. **判断と戻り先を Issue に残す。** [経過コメントの書式](issue-comment-format.md) に従い、移る前のフェーズ番号で `## 報告（フェーズ <N>）`（判断待ちなら `## 判断待ち（フェーズ <N>）`）へ「移った理由（合図または上限）・疑った前提と確認結果および根拠・未解決の指摘や検査・戻る先と再開条件」を書く。中断を選んだ場合だけ、別途 `## 中断` に引き継ぎ情報を残す\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "patch": "@@ -6,6 +6,19 @@\n \n 常時ロードから文を削るときの実験計画と採否は、[hillclimb の手順](../../.claude/skills/harness-growth/hillclimb.md)を参照。\n \n+## 実装方式の試作\n+\n+[arena の手順](../../.claude/skills/arena/SKILL.md)で内容を確認した2〜3件のパッチを、ルートから入力順に試す。例では `$runs` に親が用意したパッチと共通の検査用スクリプトを置く。\n+\n+```bash\n+python3 harness/evals/arena.py --allow src/utils/NumberEx.ts \\\n+  \"$runs/A.patch\" \"$runs/B.patch\" -- python3 \"$runs/check.py\"\n+```\n+\n+- `--allow` は変更してよいファイルのルート相対パスごとに指定する。改名は移動元と移動先の両方が必要。検査コマンドと引数は `--` の後ろに並べる。\n+- 開始時の `HEAD` から案ごとに独立した detached worktree を作り、パッチを適用してから変更範囲を照合する。検査はその木を作業ディレクトリとしてシェルを介さずに実行し、検査後に木を削除する。依存の準備を含む複数操作は共通の検査用スクリプトにまとめる。\n+- 標準出力は入力順の JSON 配列。`status` が `checked` なら `returncode`・`stdout`・`stderr`、`rejected` なら `reason` を見る。全案の検査成功は終了0、拒否・検査失敗は終了1、引数誤りは終了2。正常な結果を取得できなければ採点しない。\n+\n ## 実行手順\n \n 前提: リポジトリルートで Python 3.10 以降・Git・Bash・awk が使える Linux/macOS。試行データはリポジトリ外の新しいディレクトリに保存する。A/B は同じエージェント・設定で実施する。",
+          "patchLines": 20,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/arena.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 78,
+          "deletions": 2,
+          "patch": "@@ -1,9 +1,85 @@\n \"\"\"実装候補を同じ基準コミットから試す CLI。\"\"\"\n \n+import argparse\n+import json\n+import os\n+from pathlib import Path\n+import subprocess\n+import sys\n+import tempfile\n+\n+\n+def read_options():\n+    \"\"\"検査コマンドの引数を変換せずに受け取る。\"\"\"\n+    parser = argparse.ArgumentParser(usage=\"%(prog)s --allow FILE ... A.patch B.patch [C.patch] -- COMMAND ...\")\n+    parser.add_argument(\"--allow\", action=\"append\", required=True)\n+    parser.add_argument(\"patches\", nargs=\"+\")\n+    split = sys.argv.index(\"--\") if \"--\" in sys.argv else len(sys.argv)\n+    options = parser.parse_args(sys.argv[1:split])\n+    options.command = sys.argv[split + 1:]\n+    if not options.command:\n+        parser.error(\"検査コマンドが空です\")\n+    if not 2 <= len(options.patches) <= 3:\n+        parser.error(\"候補は2件か3件を指定してください\")\n+    return options\n+\n+\n+def isolated_git(root, *args):\n+    \"\"\"試作元または指定した作業ツリーの Git を呼ぶ。\"\"\"\n+    return subprocess.run([\"git\", *args], cwd=root, capture_output=True, check=True).stdout\n+\n+\n+def measure_candidate(tree, patch, options):\n+    \"\"\"候補を適用して同一条件で検査する。\"\"\"\n+    isolated_git(tree, \"apply\", \"--index\", \"--\", str(Path(patch).resolve()))\n+    # 改名をまとめると、許可していない移動元が一覧から消える。\n+    names = isolated_git(tree, \"diff\", \"--cached\", \"--name-only\", \"--no-renames\", \"-z\")\n+    changed = set(map(os.fsdecode, names.split(b\"\\0\")[:-1]))\n+    if not changed:\n+        return {\"status\": \"rejected\", \"reason\": \"差分が空です\"}\n+    outside = changed.difference(options.allow)\n+    if outside:\n+        return {\"status\": \"rejected\", \"reason\": f\"対象外の変更: {sorted(outside)}\"}\n+    check = subprocess.run(options.command, cwd=tree, capture_output=True,\n+                           text=True, errors=\"replace\", check=False)\n+    return {\"status\": \"checked\", \"returncode\": check.returncode, \"stdout\": check.stdout, \"stderr\": check.stderr}\n+\n+\n+def run_candidate(base, patch, options):\n+    \"\"\"今回の試作用に追加した作業ツリーだけを削除する。\"\"\"\n+    with tempfile.TemporaryDirectory(prefix=\"arena-\") as directory:\n+        tree = Path(directory) / \"trial\"\n+        added = False\n+        try:\n+            isolated_git(\".\", \"worktree\", \"add\", \"--detach\", str(tree), base)\n+            added = True\n+            return measure_candidate(tree, patch, options)\n+        except subprocess.CalledProcessError as error:\n+            return {\"status\": \"rejected\", \"reason\": f\"{error}: {error.stderr.decode(errors='replace')}\"}\n+        except OSError as error:\n+            return {\"status\": \"rejected\", \"reason\": str(error)}\n+        finally:\n+            # post-checkout が失敗すると add が非0でも作業ツリーが登録されている。\n+            registered = added or (tree / \".git\").is_file()\n+            if registered:\n+                isolated_git(\".\", \"worktree\", \"remove\", \"--force\", str(tree))\n+\n \n def main():\n-    return 0\n+    \"\"\"全候補の検査が成功したときだけ終了コードを0にする。\"\"\"\n+    options = read_options()\n+    # GIT_DIR などを引き継ぐと別の木からも親を編集できてしまう。プロトコル制限の GIT_ALLOW_PROTOCOL は残す。\n+    for key in isolated_git(\".\", \"rev-parse\", \"--local-env-vars\").decode().splitlines():\n+        os.environ.pop(key, None)\n+    base = isolated_git(\".\", \"rev-parse\", \"--verify\", \"HEAD\").decode().strip()\n+    results = [run_candidate(base, patch, options) for patch in options.patches]\n+    print(json.dumps(results, ensure_ascii=False))\n+    return 0 if all(row.get(\"returncode\") == 0 for row in results) else 1\n \n \n if __name__ == \"__main__\":\n-    raise SystemExit(main())\n+    try:\n+        raise SystemExit(main())\n+    except subprocess.CalledProcessError as error:\n+        sys.stderr.buffer.write(error.stderr)\n+        raise SystemExit(1) from error",
+          "patchLines": 88,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "dc16bc2d3f5d4c9004c6610123be2f1d740a6f8a",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:32:56+09:00",
+      "subject": "📝 [Doc]: #1605 試作先での依存準備と方式変更後の戻り先を明示する",
+      "body": "- 試作中は共有の Git 設定・参照を保持する\n- 比較した後も方式を置き換えるときは計画へ戻す\n\n背景\n依存のインストールだけでも prepare が親のフック設定を書き換える。\n\n採用理由\n試作環境の準備時だけインストールスクリプトを止め、共通検査が触る範囲を限定する。\n\n代替案\n既存設定の退避と復元では並行作業の変更まで巻き戻す可能性がある。\n\n影響とトレードオフ\nインストール時のスクリプトが必要な検査はそのままでは実行できない。\n\n参考\nIssue #1605 の方式・安全性レビュー",
+      "files": [
+        {
+          "path": ".claude/skills/arena/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -22,7 +22,7 @@ description: \"実装方式に迷い、動かすと優劣が分かる場合にだ\n ## 適用と検査\n \n 1. 親が各差分を読み、対象外の変更、テスト・計測方法の変更、外部書き込みや秘密情報へのアクセスがないことを確認する。worktree はセキュリティ境界ではない。未返却・危険・適用条件の違う案は除き、検査可能な案が2件に満たなければ比較不成立とする。\n-2. 確認済みの差分だけをリポジトリ外の専用一時ディレクトリにファイルとして保存する。候補の応答をシェルに展開しない。親は基準 SHA と作業状態を再確認し、[比較 CLI](../../../harness/evals/README.md#実装方式の試作) を同期実行する。検査は親が用意し、依存が必要なら各作業ツリー内で同じ固定版を準備する。本作業の依存ディレクトリや使用中のポートとは分ける。\n+2. 確認済みの差分だけをリポジトリ外の専用一時ディレクトリにファイルとして保存する。候補の応答をシェルに展開しない。親は基準 SHA と作業状態を再確認し、[比較 CLI](../../../harness/evals/README.md#実装方式の試作) を同期実行する。親が用意する共通検査では、共有の Git 設定や参照を変更しない。依存が必要なら各作業ツリーで `pnpm install --frozen-lockfile --ignore-scripts` を使い、親と共有する `core.hooksPath` を書き換える `prepare` を実行しない。本作業の依存ディレクトリや使用中のポートとは分ける。\n 3. 全案の終了まで他の Git 操作を挟まない。前後の `git worktree list --porcelain`、`git status --porcelain`、基準 SHA を照合し、差異や後始末の失敗があれば採用を止めて残ったパス・理由を報告する。試作を本作業ツリーへ適用・コミット・公開しない。\n \n ## 独立評価と復帰",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -281,7 +281,7 @@ Issue: #<番号>\n \n 周回の扱いと、その背景は次のとおり。\n \n-- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の選択に実測が必要なら、親が [arena](../arena/SKILL.md) の条件に従って比較し、結果を採否の材料にする。方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る\n+- **`solution-reviewer` を呼んだ周では、まず方式の結論を読む。** [前提の再確認](premise-recheck.md) に移る場合はその結論を根拠に使う。それ以外で方式の選択に実測が必要なら、親が [arena](../arena/SKILL.md) の条件に従って比較し、結果を採否の材料にする。比較の有無にかかわらず、方式の「置き換え」を採るなら、局所的な修正と分けてフェーズ 3 へ戻る。ゴールや種類を変えるならフェーズ 1 へ戻る\n - 人の判断が論点になったときは、[止める条件](#止める条件)に当たるかを確かめ、そこで定めた手順に従う\n - **エージェントをまたいで根本原因が同じ指摘は、対応方針を決めるときだけ束ねる。** 再検証する観点を失わないよう、束ねても出どころを残す。`harness-record` は元の指摘ごとに書く（出どころの書式は `.claude/skills/harness-record/templates/record.md`「出どころの語彙」）\n - `solution-reviewer` を 1 段目の前に単独で走らせることはしない（方式はフェーズ 4 で検証済みであり、「置き換え」になる頻度は低いため）",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "0dd4f4263736ae8cda25bcc6648b69c513eefc21",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:33:09+09:00",
+      "subject": "🧪 [Tests]: #1605 空の試作と作業ツリー作成中の失敗を検出する",
+      "body": "- 適用しても内容が変わらない候補を拒否することを確かめる\n- post-checkout が失敗しても作業ツリーの登録が残らないことを確かめる\n\n背景\n実装を意図的に壊す検査で、この2つの退行が既存のテストを通過した。\n\n採用理由\n本物の Git で失敗させ、比較結果と作業ツリー一覧を両方検証できる。\n\n代替案\n成功時の後片付けだけでは、登録後に作成コマンドが失敗する場合を検出できない。\n\n影響とトレードオフ\nテスト用リポジトリ内だけに終了コード1のフックを配置する。\n\n参考\nIssue #1605 のミューテーション検証",
+      "files": [
+        {
+          "path": "harness/evals/test_arena.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 0,
+          "patch": "@@ -127,3 +127,15 @@ class ArenaTest(unittest.TestCase):\n         self.assertEqual(value.read_text(), \"local\\n\")\n         self.assertEqual((other / \"value\").read_text(), \"base\\n\")\n         self.assertEqual(self.git(\"worktree\", \"list\", \"--porcelain\"), trees)\n+\n+    def test_unchanged_patch_is_rejected(self):\n+        self.assert_rejected(patch(\"base\"))\n+\n+    def test_failed_post_checkout_leaves_no_worktrees(self):\n+        self.git(\"config\", \"--local\", \"core.hooksPath\", str(self.root))\n+        hook = self.root / \"post-checkout\"\n+        hook.write_text(\"#!/bin/sh\\nexit 1\\n\")\n+        hook.chmod(0o755)\n+        rows = self.results(self.run_cli([patch(\"a\"), patch(\"b\")]), 1)\n+        self.assertEqual([row[\"status\"] for row in rows], [\"rejected\", \"rejected\"])\n+        self.assertEqual(self.git(\"worktree\", \"list\", \"--porcelain\"), self.trees)",
+          "patchLines": 16,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_arena.py",
+      "to": "harness/evals/arena.py",
+      "status": "added"
+    }
+  ]
+}
