@@ -1,0 +1,1336 @@
+{
+  "version": 2,
+  "pr": 1612,
+  "headBranch": "codex/issue-1606-vrt-approval",
+  "baseBranch": "main",
+  "mergeBase": "abaa133aaa3f2f26f54ee2d90d2ce2a0e95fe04c",
+  "head": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 199,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-visual-approval.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 198,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/usage.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 17,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 22,
+          "deletions": 7,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 54,
+          "deletions": 51,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        },
+        {
+          "path": "rules/ui-verification.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".oxlintrc.json",
+          "changed": false
+        },
+        {
+          "path": "index.html",
+          "changed": false
+        },
+        {
+          "path": "package.json",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:37:11+09:00",
+      "subject": "🧪 [Tests]: #1606 VRT の承認を引き継げる条件とコメントの更新先を固定する",
+      "body": "- 再撮影、ラベルの付け直し、配信中のレポートとのずれを判定表で再現する\n- コメント更新に著者指定の引数を用意し、別人と複数候補の扱いを固定する\n- pre-push と frontend の検査で同じ表を実行する\n\n背景\n前のコミットで付けたラベルだけでは、追加の変更を人が確認したか分からない。\n\n採用理由\n一度提示したコメントを次の実行で読み直し、承認前後で画像のどれが変わったかを検査する。\n\n代替案\n画像の枚数だけを比べると、同じ枚数で画像を差し替えた場合を検出できない。\n\n影響とトレードオフ\nこの時点では承認の判定表で30件、コメント更新で3件が失敗する。次のコミットで実装する。\n\n参考\nIssue #1606 計画 v2",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -60,7 +60,7 @@\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 32 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 33 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 11 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（19 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n@@ -128,7 +128,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 38 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 39 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -217,7 +217,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 51 本（判定表 38 本を含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 52 本（判定表 39 本を含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 162,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,162 @@\n+#!/usr/bin/env bash\n+# 使い方: bash .github/scripts/check-visual-approval-cases.sh\n+# CLI の出力を次の実行で実際に読み直す。画像はバイト列の同一性だけを見るので中身の違う短いファイルで代用する。\n+set -euo pipefail\n+\n+scripts_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+source \"$scripts_dir/../../.claude/hooks/lib/cases-report.sh\"\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+cd \"$work\"\n+\n+export GITHUB_EVENT_PATH=\"$work/event.json\" GITHUB_REPOSITORY=owner/repo VISUAL_APPROVAL_LABEL=visual-approved\n+export GITHUB_RUN_ATTEMPT=1 GITHUB_RUN_ID=100\n+sha_a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n+sha_b=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n+head_sha=\"$sha_a\"\n+marker='<!-- sticky-comment: storybook-visual-regression -->'\n+mkdir report report/{expected,actual,diff} evidence\n+printf '[]\\n' | tee evidence/comments.json evidence/events.json >evidence/labels.json\n+\n+# ピクセル差分と寸法差分が混在するレポート。後者の diff 画像は存在しない。\n+cat >base.json <<'JSON'\n+[\n+  {\"story\":\"canvas\",\"status\":\"changed\",\"reason\":\"pixel-diff\",\"hasExpected\":true,\"hasActual\":true,\"hasDiff\":true},\n+  {\"story\":\"panel\",\"status\":\"changed\",\"reason\":\"layout-diff\",\"hasExpected\":true,\"hasActual\":true,\"hasDiff\":false}\n+]\n+JSON\n+cp base.json stories.json\n+for part in expected actual diff; do\n+  printf 'canvas-%s' \"$part\" >\"report/$part/canvas.png\"\n+  cp \"report/$part/canvas.png\" \"report/$part/copy.png\"\n+done\n+printf 'small' >report/expected/panel.png\n+printf 'large' >report/actual/panel.png\n+\n+# $1 期待する判定、$2 イベントの action、$3 ケース名。直近の本文を次に配信するため残す。\n+check_approval() {\n+  local status=0\n+  GITHUB_RUN_ID=$((GITHUB_RUN_ID + 1))\n+  jq -n --arg action \"$2\" --arg sha \"$head_sha\" --argjson number \"$pr\" '\n+    {number:$number, action:$action, pull_request:{number:$number, head:{sha:$sha}}}\n+    + (if $action == \"labeled\" or $action == \"unlabeled\" then {label:{name:env.VISUAL_APPROVAL_LABEL}} else {} end)\n+  ' >\"$GITHUB_EVENT_PATH\"\n+  jq --arg sha \"$head_sha\" --argjson number \"$pr\" '\n+    def count($status): map(select(.status == $status)) | length;\n+    {pr:$number,reportVersion:$sha,runId:env.GITHUB_RUN_ID,runAttempt:env.GITHUB_RUN_ATTEMPT,\n+     maxDiffRatio:0.002,changed:count(\"changed\"),failed:count(\"changed\"),passed:count(\"passed\"),\n+     new:count(\"new\"),deleted:count(\"deleted\"),results:.}\n+  ' stories.json >report/summary.json\n+  if [ \"$summary_filter\" != . ]; then\n+    jq \"$summary_filter\" report/summary.json >current.json\n+    mv current.json report/summary.json\n+  fi\n+  node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || status=$?\n+  report \"$1\" \"$(decide \"$(cat body.md)\" \"$status\" '^未承認')\" \"$3\"\n+}\n+\n+# $1 で指定した時刻に前回の比較結果とコメントを提示する。\n+publish_report() {\n+  cp report/summary.json evidence/published.json\n+  jq -n --arg time \"$1\" --arg marker \"$marker\" --rawfile body body.md '\n+    [{id:42,user:{login:\"github-actions[bot]\",type:\"Bot\"},updated_at:$time,body:($marker+\"\\n\"+$body)}]\n+  ' >evidence/comments.json\n+}\n+\n+# $1 の API 応答だけを $2 で変えて、付与時に承認できないことを確認する。\n+reject_evidence() {\n+  local path=\"evidence/$1.json\"\n+  cp \"$path\" saved.json\n+  jq \"$2\" saved.json >\"$path\"\n+  check_approval deny labeled \"$3\"\n+  mv saved.json \"$path\"\n+}\n+\n+pr=12\n+summary_filter=.\n+check_approval deny opened '承認前の差分 A'\n+publish_report 2026-01-01T01:00:00Z\n+echo '[{\"name\":\"visual-approved\"}]' >evidence/labels.json\n+echo '[{\"id\":11,\"event\":\"labeled\",\"label\":{\"name\":\"visual-approved\"},\"created_at\":\"2026-01-01T01:01:00Z\"}]' >evidence/events.json\n+\n+reject_evidence comments '[]' 'ラベルがあっても証跡がない'\n+reject_evidence comments '.[0].user = {login:\"visitor\",type:\"User\"}' '他者が書いた証跡'\n+reject_evidence comments '.[0].body |= .[0:60]' '壊れた証跡'\n+reject_evidence comments '. + [ (.[0] | .id = 43) ]' 'bot の候補が複数'\n+reject_evidence comments '.[0].updated_at = \"2026-01-01T01:01:00Z\"' '付与と同秒の候補'\n+reject_evidence comments '.[0].updated_at = \"2026-01-01T01:02:00Z\"' '付与より後の候補'\n+reject_evidence published '.pr = 99' '配信済み PR 不一致'\n+reject_evidence published '.reportVersion = \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"' '配信済み head 不一致'\n+reject_evidence published '.runId = \"999\"' '公開だけ B でコメント A'\n+reject_evidence published '.runAttempt = \"2\"' '配信済み attempt 不一致'\n+mv evidence/published.json saved.json\n+check_approval deny labeled '配信済み summary 取得失敗'\n+mv saved.json evidence/published.json\n+head_sha=\"$sha_b\" check_approval deny labeled '付与時の head と異なる候補'\n+GITHUB_RUN_ATTEMPT=2 check_approval deny labeled '付与の再実行では候補を承認しない'\n+\n+before=$cases_reported\n+for part in actual expected diff; do\n+  mv \"report/$part/canvas.png\" saved.png\n+  printf 'different' >\"report/$part/canvas.png\"\n+  check_approval deny labeled \"付与時の再撮影で $part だけが変わった\"\n+  mv saved.png \"report/$part/canvas.png\"\n+done\n+report_cases_ran part \"$before\"\n+\n+check_approval pass labeled '提示済みの A を承認（寸法差分は diff なし）'\n+publish_report 2026-01-01T01:02:00Z\n+check_approval pass synchronize '承認した A の再撮影'\n+head_sha=\"$sha_b\"\n+check_approval pass synchronize '別 SHA でも同じ差分を維持'\n+pr=99 check_approval deny synchronize '別 PR の承認を流用しない'\n+mv evidence/labels.json saved.json\n+echo '[]' >evidence/labels.json\n+check_approval deny synchronize '承認時と画像が同じでも現在のラベルがない'\n+mv saved.json evidence/labels.json\n+mv evidence/events.json saved.json\n+check_approval deny synchronize 'イベントの照会失敗'\n+mv saved.json evidence/events.json\n+jq '.[0].id = 12' evidence/events.json >next.json\n+mv evidence/events.json original.json\n+mv next.json evidence/events.json\n+check_approval deny synchronize '別の付与イベントでは承認を継続しない'\n+mv original.json evidence/events.json\n+\n+jq 'reverse' base.json >stories.json\n+check_approval pass synchronize 'story の順序だけが変わった'\n+jq '. + [(.[0] | .story = \"copy\")]' base.json >stories.json\n+check_approval deny synchronize 'changed story が増えた'\n+jq '.[0:1]' base.json >stories.json\n+check_approval deny synchronize 'changed story が減った'\n+jq '.[0].story = \"copy\"' base.json >stories.json\n+check_approval deny synchronize '同じ画像の story が改名された'\n+jq '.[0] |= (.reason = \"layout-diff\" | .hasDiff = false)' base.json >stories.json\n+mv report/diff/canvas.png saved.png\n+check_approval deny synchronize 'ピクセル差分が寸法差分に変わった'\n+cp base.json stories.json\n+check_approval deny synchronize 'ピクセル差分の必須画像が欠けた'\n+mv saved.png report/diff/canvas.png\n+summary_filter='.changed = 0' check_approval deny synchronize 'changed の集計不整合'\n+\n+printf 'B' >report/actual/canvas.png\n+check_approval deny synchronize '承認済みラベルを残したまま差分 B に変わった'\n+publish_report 2026-01-01T01:03:00Z\n+GITHUB_RUN_ATTEMPT=2 check_approval deny labeled '古い付与の再実行で B を承認しない'\n+echo '[]' >evidence/labels.json\n+echo '[{\"id\":12,\"event\":\"unlabeled\",\"label\":{\"name\":\"visual-approved\"},\"created_at\":\"2026-01-01T01:04:00Z\"}]' >evidence/events.json\n+check_approval deny unlabeled 'ラベルを解除した'\n+publish_report 2026-01-01T01:05:00Z\n+echo '[{\"name\":\"visual-approved\"}]' >evidence/labels.json\n+echo '[{\"id\":13,\"event\":\"labeled\",\"label\":{\"name\":\"visual-approved\"},\"created_at\":\"2026-01-01T01:06:00Z\"}]' >evidence/events.json\n+check_approval pass labeled 'B の提示後にラベルを付け直した'\n+\n+echo '[]' >evidence/labels.json\n+echo '[{\"story\":\"canvas\",\"status\":\"new\",\"reason\":\"no-baseline\",\"hasActual\":true,\"hasExpected\":false,\"hasDiff\":false}]' >stories.json\n+check_approval pass opened '初回で新規のみ'\n+echo '[{\"story\":\"panel\",\"status\":\"deleted\",\"reason\":\"no-current\",\"hasActual\":false,\"hasExpected\":true,\"hasDiff\":false}]' >stories.json\n+check_approval pass synchronize '削除のみ'\n+echo '[{\"story\":\"canvas\",\"status\":\"passed\",\"reason\":\"match\",\"hasActual\":true,\"hasExpected\":true,\"hasDiff\":false}]' >stories.json\n+check_approval pass synchronize '差分なし'\n+\n+exit \"$cases_failed\"",
+          "patchLines": 163,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-visual-approval.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,3 @@\n+#!/usr/bin/env node\n+// node check-visual-approval.mjs <今回のレポート> <照合資料>。標準出力は VRT コメントに載せる本文。\n+// 正常なら終了 0、承認できなければ「未承認」で始まる行を出して終了 1。",
+          "patchLines": 4,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 0,
+          "patch": "@@ -157,6 +157,20 @@ dir=\"$(new_case \\\n report 'exit=0 calls=GET PATCH 101' \"$(run_upsert \"$dir\" \"${post[@]}\")\" \\\n   'marker で始まるコメントが 2 件以上あれば、先に並ぶほうを差し替える'\n \n+bot_post=(\"${post[@]}\" --author 'github-actions[bot]')\n+other_author='[{\"id\":101,\"user\":{\"login\":\"visitor\"},\"body\":\"<!-- sticky-comment: cases -->\\n引用\"}]'\n+bot_101='[{\"id\":101,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"<!-- sticky-comment: cases -->\\n以前\"}]'\n+bot_202='[{\"id\":202,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"<!-- sticky-comment: cases -->\\n前の本文\"}]'\n+\n+dir=\"$(new_case \"$other_author\")\"\n+report 'exit=0 calls=GET POST' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '他者だけなら新規投稿'\n+\n+dir=\"$(new_case \"$other_author\" \"$bot_202\")\"\n+report 'exit=0 calls=GET PATCH 202' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '他者を除き次頁の bot を更新'\n+\n+dir=\"$(new_case \"$bot_101\" \"$bot_202\")\"\n+report 'exit=1 calls=GET' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '複数の bot は書き込まず失敗'\n+\n # --- やり直し ---\n \n dir=\"$(new_case \"$no_comments\")\"",
+          "patchLines": 21,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "patch": "@@ -4,10 +4,11 @@\n # その本文を差し替え、無ければ `--if-missing` の指定に従って新しく貼るか何もしない。\n #\n # 使い方:\n-#   upsert-sticky-comment.sh --marker '<!-- 名前 -->' --body-file <本文のファイル> --if-missing post|skip\n+#   upsert-sticky-comment.sh --marker '<!-- 名前 -->' --body-file <本文のファイル> --if-missing post|skip [--author github-actions[bot]]\n #\n #   --marker      コメントの 1 行目に置き、次の実行がそれで始まるコメントを探す目印\n #                 (`<!-- ` と ` -->` で囲んだ英数字・`:`・`_`・空白・`-` だけ)\n+#   --author      更新先のコメントの投稿者\n #   --body-file   marker の行に続ける本文。起動時に 1 度だけ読む\n #   --if-missing  marker で始まるコメントが無いとき、`post` なら新しく貼り、`skip` なら何もしない\n #\n@@ -47,11 +48,12 @@ temp_file_failed() {\n   exit 3\n }\n \n-marker=\"\" body_file=\"\" if_missing=\"\"\n+marker=\"\" body_file=\"\" if_missing=\"\" author=\"\"\n while [ $# -gt 0 ]; do\n   [ $# -ge 2 ] || usage\n   case \"$1\" in\n     --marker) marker=\"$2\" ;;\n+    --author) author=\"$2\" ;;\n     --body-file) body_file=\"$2\" ;;\n     --if-missing) if_missing=\"$2\" ;;\n     *) usage ;;",
+          "patchLines": 27,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -289,6 +289,9 @@ jobs:\n       - name: VRT の比較元の取得の判定表\n         run: bash .github/scripts/fetch-visual-baseline-cases.sh\n \n+      - name: VRT の承認の判定表\n+        run: bash .github/scripts/check-visual-approval-cases.sh\n+\n       - name: レビューエージェントの選定の判定表\n         run: bash .github/scripts/select-reviewers-cases.sh\n ",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 51 本）\n+### `pre-push` が呼ぶ検査一覧（計 52 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -25,7 +25,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |\n | 検出器・フックの判定表（21 本） | 仮引数の上限 / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n-| Storybook・UI 比較の判定表（3 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh` |\n+| Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n | PR 運用・記録・集計（7 本） | 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / `pre-push` の結果行の判定表 | `harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n@@ -41,14 +41,14 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n - **検査本体は `.claude/hooks/lib/` と共有する。** Claude Code のフックは同じスクリプトを走らせる即時フィードバック版とし、二重管理を避ける\n - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ。層 3 と共有する差分ベースの検出器（`added-component-story-violations.py`）は、上の検査本体と同じく `.claude/hooks/lib/` に置き、判定表もその隣に置く\n-- **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n+- **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 4 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 38 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の各 `*-cases.*` 計 39 本）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### 道具がない環境でのスキップ条件\n \n-**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 7 つ。\n+**道具がない環境では、その道具を使う検査だけを飛ばす。** 既存の `pre-push-*` と同じく、検査できないことを理由に push を止めても検査の質は上がらないため。飛ばす単位は 8 つ。\n \n | ないもの | 飛ぶ検査 |\n | --- | --- |\n@@ -58,6 +58,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n+| `node`（同上・Node 24 未満）または `jq` | VRT の承認の判定表 |\n | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |\n \n **飛ばしたことを出力に「飛ばします」と残し、最後の行の件数にも数える。** 通常の成功と同じ出力だと、検査が本当に走った証拠にならないため。",
+          "patchLines": 44,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 2,
+          "patch": "@@ -84,8 +84,12 @@ core_runnable || skip_following_checks \"python3 が使えない / node が無い\n run_check \"解説ページの核の判定表\" bash .github/scripts/pr-explain-core-cases.sh\n resume_checks\n \n-node -e 'process.exit(Number(process.versions.node.split(\".\")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||\n-  skip_following_checks \"node が無いか古い(Node 24 未満)\"\n+require_node24() {\n+  node -e 'process.exit(Number(process.versions.node.split(\".\")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||\n+    skip_following_checks \"node が無いか古い(Node 24 未満)\"\n+}\n+\n+require_node24\n run_check \"Storybook の動作検証の判定表\" node .github/scripts/verify-storybook-cases.mjs\n pnpm_usable || skip_following_checks \"pnpm / node_modules が無い\"\n run_check \"UI 案と Storybook の画像比較の判定表\" node .github/scripts/visual-parity-cases.mjs\n@@ -94,6 +98,11 @@ resume_checks\n # VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。\n run_check \"VRT の比較元の取得の判定表\" bash .github/scripts/fetch-visual-baseline-cases.sh\n \n+require_node24\n+command -v jq >/dev/null 2>&1 || skip_following_checks \"jq が無い\"\n+run_check \"VRT の承認の判定表\" bash .github/scripts/check-visual-approval-cases.sh\n+resume_checks\n+\n # implementation-flow フェーズ 6 のレビューエージェントの選定の判定表。bash と git だけで走るので飛ばさない。\n run_check \"レビューエージェントの選定の判定表\" bash .github/scripts/select-reviewers-cases.sh\n ",
+          "patchLines": 27,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "00796c3391c985493464bc9c1a0f096299770d03",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:39:14+09:00",
+      "subject": "✨ [New Feature]: #1606 VRT で人が確認した画像差分に承認を紐づける",
+      "body": "- 変更のある story ごとに比較元、撮影画像、差分画像を照合する\n- 承認元と次の確認候補を固定コメントで区別し、ラベルの付け直しを検知する\n- 撮影・比較・公開の失敗を分離し、同じ判定をコメントと終了コードに反映する\n\n背景\nラベルを付けた直後にも撮影が走り、同じコミットでも既に見た差分とは限らない。\n\n採用理由\n公開先を置き換える前に提示済みの版を特定し、同じ内容の画像だけに承認を引き継ぐ。\n\n代替案\nコミットだけの照合では画像が変わらない push にも再承認を求めてしまう。ラベルだけの判定では新たな画像差分も通る。\n\n影響とトレードオフ\n記録を特定できなければ再承認が必要になる。画面の変化を検出するしきい値は維持する。\n\n参考\nIssue #1606 計画 v2",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -63,8 +63,8 @@\n - **撮影・公開の失敗は画像差分と分ける**: 撮影・比較・レポート公開の失敗で現行結果を確かめられない場合は [CI の失敗](#ci-の失敗) として扱い、ラベルで通さない。レポート未取得・旧版・実行未照合の間は判定を保留する\n - **承認と `visual-approved` ラベルを再照合する**:\n   - 承認が要る差分は、対象 story・比較画像・run・試行を示して**人へ判断を返す**。人が `visual-approved` を付けたら対象 run・試行と比較画像を記録する。意図しない差分は `implementer` へ渡す（[`flow:refactor` では承認ラベルで通さない](refactor.md#フェーズ-7-vrt-の差分を承認しない)）\n-  - `visual-approved` は PR 単位で付き、ワークフローは承認対象の SHA を照合しないうえ再撮影で比較元が変わりうる。**緑でも承認対象を取り違えない**よう、引き渡しに使う再実行の成果物を承認時の成果物と story ごと（比較元・撮影画像・差分）で突き合わせる\n-  - 現行版に承認が必要な差分があり、旧 head・比較元や差分の変化・承認対象不明で対応を裏付けられないときは再度人へ確認する。承認が必要な差分がないと確認できた場合は再承認を求めない\n+  - CI はラベル付与前に公開・案内した版を特定し、変更対象の story ごとに比較元・撮影画像・差分を照合する。追加 push や再撮影でも同じ画像差分なら承認を引き継ぐ。固定コメントの承認元と今回の実行を確認する\n+  - 画像差分が変わった場合や承認元を確認できない場合は再度人へ判断を返す。ラベルが残っているときは、外して最新の公開レポートを確認してから付け直してもらう。承認が必要な差分がないときは再承認を求めない\n \n ## 修正を検査して反映\n ",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 180,
+          "deletions": 0,
+          "patch": "@@ -1,3 +1,183 @@\n #!/usr/bin/env node\n // node check-visual-approval.mjs <今回のレポート> <照合資料>。標準出力は VRT コメントに載せる本文。\n // 正常なら終了 0、承認できなければ「未承認」で始まる行を出して終了 1。\n+import { createHash } from \"node:crypto\";\n+import { readFileSync } from \"node:fs\";\n+import { join } from \"node:path\";\n+\n+const [reportDir, evidenceDir] = process.argv.slice(2);\n+const { GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, VISUAL_APPROVAL_LABEL } = process.env;\n+const marker = \"<!-- sticky-comment: storybook-visual-regression -->\";\n+const readJson = (path) => JSON.parse(readFileSync(path, \"utf8\"));\n+const evidence = (name) => readJson(join(evidenceDir, name + \".json\"));\n+\n+const sha256 = (bytes) => createHash(\"sha256\").update(bytes).digest(\"hex\");\n+\n+// 寸法が違えば odiff は差分画像を作らない。ピクセル差分のファイル欠損とは別に記録する。\n+function storyImages(row) {\n+  const { story, reason, hasActual, hasExpected, hasDiff } = row;\n+  const pixel = reason === \"pixel-diff\";\n+  const knownReason = pixel || reason === \"layout-diff\";\n+  const complete = hasActual === true && hasExpected === true;\n+  const validDiff = knownReason && hasDiff === pixel;\n+  if (!complete || !validDiff) {\n+    return null;\n+  }\n+\n+  const image = (part) => sha256(readFileSync(join(reportDir, part, story + \".png\")));\n+  return [story, reason, image(\"expected\"), image(\"actual\"), pixel ? image(\"diff\") : null];\n+}\n+\n+function reportDigest(summary) {\n+  const counts = { changed: 0, passed: 0, new: 0, deleted: 0 };\n+  const stories = new Set();\n+  for (const { story, status } of summary.results) {\n+    if (!Object.hasOwn(counts, status)) {\n+      return null;\n+    }\n+    if (typeof story !== \"string\" || !story) {\n+      return null;\n+    }\n+    if (/[/\\\\]/.test(story) || stories.has(story)) {\n+      return null;\n+    }\n+    stories.add(story);\n+    counts[status]++;\n+  }\n+  const consistent = Object.keys(counts).every((status) => summary[status] === counts[status]);\n+  if (!consistent || summary.failed !== counts.changed) {\n+    return null;\n+  }\n+  const changes = summary.results.filter((row) => row.status === \"changed\").map(storyImages);\n+  if (changes.includes(null)) {\n+    return null;\n+  }\n+  changes.sort(([left], [right]) => Buffer.compare(Buffer.from(left), Buffer.from(right)));\n+  return sha256(JSON.stringify(changes));\n+}\n+\n+function deny(reason) {\n+  console.log(\"未承認。\" + reason);\n+  process.exitCode = 1;\n+}\n+\n+// SHA・run・試行は人に提示した版の特定に使う。画像が同じ別コミットにも承認は引き継ぐ。\n+function isSamePublication(summary, report) {\n+  return summary.pr === report.pr\n+    && summary.reportVersion === report.reportVersion\n+    && summary.runId === report.runId\n+    && summary.runAttempt === report.runAttempt;\n+}\n+\n+function validReport(report, current) {\n+  if (report?.pr !== current.pr || report.digest !== current.digest) {\n+    return false;\n+  }\n+  if (!/^[a-f0-9]{40}$/.test(report.reportVersion)) {\n+    return false;\n+  }\n+  return [report.runId, report.runAttempt].every((id) => typeof id === \"string\" && /^[1-9]\\d*$/.test(id));\n+}\n+\n+function previousReport() {\n+  const comments = evidence(\"comments\").filter((comment) =>\n+    comment.user?.login === \"github-actions[bot]\" && comment.body.startsWith(marker + \"\\n\"));\n+  if (comments.length !== 1) {\n+    return null;\n+  }\n+  const [comment] = comments;\n+  const records = [...comment.body.matchAll(/^<!-- vrt-v1 (.+) -->$/gm)];\n+  if (records.length !== 1) {\n+    return null;\n+  }\n+  return { ...JSON.parse(records[0][1]), updatedAt: comment.updated_at };\n+}\n+\n+function activeLabel() {\n+  const present = evidence(\"labels\").some((label) => label.name === VISUAL_APPROVAL_LABEL);\n+  if (!present) {\n+    return null;\n+  }\n+  const changes = evidence(\"events\").filter((item) =>\n+    item.label?.name === VISUAL_APPROVAL_LABEL && [\"labeled\", \"unlabeled\"].includes(item.event));\n+  const latest = changes.sort((a, b) => a.id - b.id).at(-1);\n+  if (latest?.event !== \"labeled\" || !Number.isSafeInteger(latest.id)) {\n+    return null;\n+  }\n+  return latest;\n+}\n+\n+// 付与時の再撮影は照合対象。承認元には付与前に公開・案内済みの候補だけを使う。\n+function approvalFor(current, event) {\n+  const label = activeLabel();\n+  if (!label) {\n+    return null;\n+  }\n+  const previous = previousReport();\n+  if (!validReport(previous?.candidate, current)) {\n+    return null;\n+  }\n+  const { candidate, approval, updatedAt } = previous;\n+  if (event.action === \"unlabeled\") {\n+    return null;\n+  }\n+  if (approval?.eventId === label.id) {\n+    return validReport(approval, current) ? approval : null;\n+  }\n+  const initialLabel = event.action === \"labeled\" && event.label?.name === VISUAL_APPROVAL_LABEL;\n+  if (!initialLabel || GITHUB_RUN_ATTEMPT !== \"1\") {\n+    return null;\n+  }\n+  const presentedBefore = Date.parse(updatedAt) < Date.parse(label.created_at);\n+  if (!presentedBefore || candidate.reportVersion !== current.reportVersion) {\n+    return null;\n+  }\n+  if (!isSamePublication(evidence(\"published\"), candidate)) {\n+    return null;\n+  }\n+  return { ...candidate, eventId: label.id };\n+}\n+\n+function announce(candidate, event) {\n+  let approval = null;\n+  try {\n+    approval = approvalFor(candidate, event);\n+  } catch {\n+    console.error(\"前回の VRT 承認を確認できませんでした。\");\n+  }\n+  console.log(\"<!-- vrt-v1 \" + JSON.stringify({ candidate, approval }) + \" -->\");\n+  if (!approval) {\n+    return deny(\"今回のレポートを確認し、意図した変更なら人が `\" + VISUAL_APPROVAL_LABEL + \"` を付けてください。既に付いていれば一度外して付け直してください。\");\n+  }\n+  const source = \"https://github.com/\" + GITHUB_REPOSITORY + \"/actions/runs/\" + approval.runId + \"/attempts/\" + approval.runAttempt;\n+  console.log(\"確認済みの画像差分と一致しました。承認元 [\" + approval.reportVersion + \"](\" + source + \")\");\n+}\n+\n+function check() {\n+  const event = readJson(GITHUB_EVENT_PATH);\n+  const summary = readJson(join(reportDir, \"summary.json\"));\n+  const current = {\n+    pr: event.number,\n+    reportVersion: event.pull_request.head.sha,\n+    runId: GITHUB_RUN_ID,\n+    runAttempt: GITHUB_RUN_ATTEMPT,\n+  };\n+  if (!isSamePublication(summary, current)) {\n+    return deny(\"今回の撮影結果を特定できません。\");\n+  }\n+  const digest = reportDigest(summary);\n+  if (!digest) {\n+    return deny(\"比較結果が不正です。\");\n+  }\n+  if (!summary.changed) {\n+    return console.log(\"承認が必要な差分はありません。\");\n+  }\n+  announce({ ...current, digest }, event);\n+}\n+\n+try {\n+  check();\n+} catch (error) {\n+  console.error(error.message);\n+  deny(\"レポートまたは承認の記録を読み取れませんでした。\");\n+}",
+          "patchLines": 184,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 1,
+          "patch": "@@ -320,6 +320,7 @@ const compare = async (options) => {\n   const countOf = (status) => results.filter((result) => result.status === status).length;\n   const summary = {\n     reportVersion,\n+    ...(options.pr ? { pr: Number(options.pr), runId: process.env.GITHUB_RUN_ID, runAttempt: process.env.GITHUB_RUN_ATTEMPT } : {}),\n     maxDiffRatio,\n     changed: countOf(\"changed\"),\n     new: countOf(\"new\"),\n@@ -336,7 +337,9 @@ const compare = async (options) => {\n     mkdirSync(storyDir, { recursive: true });\n     writeFileSync(join(storyDir, \"index.html\"), renderHtml({ ...summary, results: [result] }, { detailStory: result.story, pathPrefix: \"../\" }));\n   }\n-  if (summary.failed > 0) {\n+  // CI は公開後に承認と照合する。比較自体の例外はそのまま失敗させる。\n+  const failOnChanges = summary.failed > 0 && options[\"report-only\"] !== \"true\";\n+  if (failOnChanges) {\n     process.exitCode = 1;\n   }\n };",
+          "patchLines": 19,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 7,
+          "patch": "@@ -8,7 +8,7 @@\n #\n #   --marker      コメントの 1 行目に置き、次の実行がそれで始まるコメントを探す目印\n #                 (`<!-- ` と ` -->` で囲んだ英数字・`:`・`_`・空白・`-` だけ)\n-#   --author      更新先のコメントの投稿者\n+#   --author      github-actions[bot] のみ指定可。先頭行全体が marker と一致する同 bot の 1 件に限定する\n #   --body-file   marker の行に続ける本文。起動時に 1 度だけ読む\n #   --if-missing  marker で始まるコメントが無いとき、`post` なら新しく貼り、`skip` なら何もしない\n #\n@@ -20,7 +20,7 @@\n #\n # 終了コード:\n #   0 = 貼った / 差し替えた / 無くて貼らない指定だった\n-#   1 = 一覧か書き込みが 3 回とも失敗した・一覧が数値でない ID を返した。`gh` は 5xx も権限の誤り\n+#   1 = 一覧か書き込みが 3 回とも失敗した・ID が不正・著者指定時の更新先が複数。`gh` は 5xx も権限の誤り\n #       (403 等)も区別せず失敗で返す(`gh help exit-codes`)ので、権限の誤りもここに入る。\n #       exit 1 を受け流す呼び出し側では、権限の誤りでも赤にならず `::warning::` が残るだけになる\n #   2 = 使い方の誤り(`gh` を呼ぶ前に返す)\n@@ -53,7 +53,7 @@ while [ $# -gt 0 ]; do\n   [ $# -ge 2 ] || usage\n   case \"$1\" in\n     --marker) marker=\"$2\" ;;\n-    --author) author=\"$2\" ;;\n+    --author) [ \"$2\" = 'github-actions[bot]' ] || usage; author=\"$2\" ;;\n     --body-file) body_file=\"$2\" ;;\n     --if-missing) if_missing=\"$2\" ;;\n     *) usage ;;\n@@ -83,17 +83,26 @@ trap 'rm -f \"$body_with_marker\"' EXIT\n \n comments_path=\"repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments\"\n \n-# 1 サイクルを走らせる。一覧が数値でない ID を返したら、やり直さずにスクリプトごと exit 1 で終わる。\n+filter=\"[.[] | select(.body | startswith(\\\"$marker\\\"))][0].id // empty\"\n+if [ -n \"$author\" ]; then\n+  filter=\".[] | select(.user.login == \\\"$author\\\") | select((.body | split(\\\"\\\\n\\\"))[0] == \\\"$marker\\\") | .id\"\n+fi\n+\n+# 1 サイクルを走らせる。更新先が不正なら、やり直さずにスクリプトごと exit 1 で終わる。\n # @returns 0 = 済んだ、1 = 一覧か書き込みが失敗した(やり直す)\n #\n # **ページを送って全部見る。** `--if-missing skip` の呼び出し側は知らせることが出たときにしか貼らず、\n # コメントが積もった後に貼られると 1 ページ目に載らない(実測: `per_page=1` で `rel=\"next\"` が返る)。\n-# `--paginate` はページごとに `--jq` の結果を返すので先頭行だけを採る。`head` へのパイプで切らないのは、\n+# 著者指定時は承認の記録を 1 件に絞るため全ページの候補を残す。通常は従来どおり先頭行を採る。\n+# `head` へのパイプで切らないのは、\n # `gh` が SIGPIPE で落ちて失敗に読まれるため\n upsert_once() {\n   local ids existing\n-  ids=\"$(gh api --paginate \"${comments_path}?per_page=100\" \\\n-    --jq \"[.[] | select(.body | startswith(\\\"$marker\\\"))][0].id // empty\")\" || return 1\n+  ids=\"$(gh api --paginate \"${comments_path}?per_page=100\" --jq \"$filter\")\" || return 1\n+  if [ -n \"$author\" ] && [[ \"$ids\" = *$'\\n'* ]]; then\n+    echo \"同じ投稿者の更新先が複数ある。コメントは触らない\" >&2\n+    exit 1\n+  fi\n   existing=\"${ids%%$'\\n'*}\"\n \n   if [ -z \"$existing\" ]; then",
+          "patchLines": 58,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 38,
+          "deletions": 49,
+          "patch": "@@ -7,7 +7,7 @@ on:\n     types: [opened, reopened, synchronize, closed, labeled, unlabeled]\n \n env:\n-  # このラベルが付いている間、差分があってもチェックを通す(下の「意図した差分の承認」参照)。\n+  # ラベル付与前に提示した画像差分と一致する間だけ承認を引き継ぐ。\n   VISUAL_APPROVAL_LABEL: visual-approved\n \n permissions:\n@@ -117,18 +117,19 @@ jobs:\n       - name: Compare screenshots\n         if: steps.pages.outputs.treatment == 'publish'\n         id: compare\n-        continue-on-error: true\n         run: >-\n           pnpm visual:compare --\n           --expected visual-baseline\n           --actual visual-actual\n           --out visual-report\n           --max-diff-ratio 0.002\n+          --report-only true\n+          --pr ${{ github.event.pull_request.number }}\n           --report-version ${{ github.event.pull_request.head.sha }}\n \n       - name: Verify visual report UI\n         id: verify-report\n-        if: always() && steps.pages.outputs.treatment == 'publish'\n+        if: steps.pages.outputs.treatment == 'publish'\n         env:\n           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}\n         run: |\n@@ -144,6 +145,7 @@ jobs:\n           node -e 'const summary = require(\"./visual-report/summary.json\"); if (summary.reportVersion !== process.env.REPORT_VERSION) process.exit(1)'\n           # Changed / New / Deleted / Passed の集計がコメント生成の前提になる。\n           node -e 'const summary = require(\"./visual-report/summary.json\"); for (const key of [\"changed\", \"new\", \"deleted\", \"passed\"]) if (typeof summary[key] !== \"number\") process.exit(1)'\n+          echo \"changed=$(jq -r '.changed' visual-report/summary.json)\" >> \"$GITHUB_OUTPUT\"\n           RESULTS=$(node -e 'console.log(require(\"./visual-report/summary.json\").results.length)')\n           if [ \"$RESULTS\" -gt 0 ]; then\n             grep -Fq 'id=\"story-navigation\"' visual-report/index.html\n@@ -168,6 +170,7 @@ jobs:\n           PR: ${{ github.event.pull_request.number }}\n           REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}\n           VISUAL_REPORT_DIR: visual-report\n+          PR_ACTION: ${{ github.event.action }}\n           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}\n         run: |\n           git config user.name \"github-actions[bot]\"\n@@ -175,6 +178,15 @@ jobs:\n \n           if [ \"$REMOVE\" = \"true\" ]; then ACTION=removed; else ACTION=updated; fi\n \n+          PUBLIC_SUMMARY=\"https://${GITHUB_REPOSITORY%%/*}.github.io/${GITHUB_REPOSITORY#*/}/visual-regression/pr-${PR}/summary.json\"\n+          # 公開後にコメント更新が途切れた場合、ラベルを付けた人が見た版とコメントが食い違う。\n+          # 上書き前に配信中の版を控える。取得できなければ今回のレポートで再承認を求める。\n+          mkdir -p \"$RUNNER_TEMP/visual-evidence\"\n+          if [ \"$PR_ACTION\" = labeled ] && [ \"$GITHUB_RUN_ATTEMPT\" = 1 ]; then\n+            previous=\"$RUNNER_TEMP/visual-evidence/published.json\"\n+            curl --fail --silent --show-error --max-time 20 \"$PUBLIC_SUMMARY?before=$GITHUB_RUN_ID\" -o \"$previous\" || rm -f \"$previous\"\n+          fi\n+\n           success=false\n           for attempt in 1 2 3 4 5; do\n             git worktree remove --force /tmp/gh-pages 2>/dev/null || true\n@@ -228,8 +240,8 @@ jobs:\n           # かかったため。5 分では配信されているのに失敗と判定してしまう(#109)。\n           wait_for_publication() {\n             for attempt in $(seq 1 120); do\n-              if curl --fail --silent --show-error \"$PUBLIC_SUMMARY\" -o /tmp/published-visual-summary.json \\\n-                && node -e 'const summary = require(\"/tmp/published-visual-summary.json\"); if (summary.reportVersion !== process.env.REPORT_VERSION) process.exit(1)'; then\n+              if curl --fail --silent --show-error \"$PUBLIC_SUMMARY?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&poll=$attempt\" -o /tmp/published-visual-summary.json \\\n+                && cmp -s /tmp/published-visual-summary.json \"$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/summary.json\"; then\n                 return 0\n               fi\n               echo \"Waiting for Pages report revision $REPORT_VERSION (attempt $attempt)...\"\n@@ -239,10 +251,6 @@ jobs:\n           }\n \n           if [ \"$REMOVE\" != \"true\" ]; then\n-            OWNER=\"${GITHUB_REPOSITORY%%/*}\"\n-            REPO_NAME=\"${GITHUB_REPOSITORY#*/}\"\n-            PUBLIC_SUMMARY=\"https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR}/summary.json?revision=${REPORT_VERSION}\"\n-\n             # 通常は push が起こしたビルドで配信される。\n             # ただし短い間隔で 2 回 push すると、後の push のツリーが\n             # デプロイされないまま終わることがある(#110 で実際に発生。\n@@ -262,7 +270,7 @@ jobs:\n       # 承認ラベルはリポジトリに実在しないと PR へ付けられない。差分が出て初めて\n       # 要るものなので、案内を出す直前にこの場で用意する(既にあれば何もしない)。\n       - name: Ensure visual approval label exists\n-        if: always() && steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'\n+        if: steps.pages.outputs.treatment == 'publish' && steps.verify-report.outputs.changed != '0'\n         env:\n           GH_TOKEN: ${{ github.token }}\n         run: |\n@@ -271,12 +279,14 @@ jobs:\n             --color BFD4F2 \\\n             || echo \"ラベルは既にあるので作らない\"\n \n-      - name: Comment visual report\n-        if: always() && steps.pages.outputs.treatment == 'publish'\n+      - name: Comment visual report and check approval\n+        if: ${{ !cancelled() && steps.pages.outputs.treatment == 'publish' }}\n+        shell: bash\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PR_NUMBER: ${{ github.event.pull_request.number }}\n-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\n+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}\n+          REPORT_VERSION: ${{ github.event.pull_request.head.sha }}\n           COMPARE_OUTCOME: ${{ steps.compare.outcome }}\n           VERIFY_OUTCOME: ${{ steps.verify-report.outcome }}\n           PUBLISH_OUTCOME: ${{ steps.publish-report.outcome }}\n@@ -284,37 +294,35 @@ jobs:\n           REPO_NAME=\"${GITHUB_REPOSITORY#*/}\"\n           OWNER=\"${GITHUB_REPOSITORY%%/*}\"\n           PREVIEW_URL=\"https://${OWNER}.github.io/${REPO_NAME}/pr-preview/pr-${PR_NUMBER}/\"\n-          REPORT_URL=\"https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR_NUMBER}/?revision=${{ github.event.pull_request.head.sha }}\"\n+          REPORT_URL=\"https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR_NUMBER}/?revision=$REPORT_VERSION&run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"\n           SUMMARY=\"visual-report/summary.json\"\n-          BODY_FILE=visual-comment.md\n+          BODY_FILE=\"$RUNNER_TEMP/visual-comment.md\"\n+          evidence=\"$RUNNER_TEMP/visual-evidence\"\n+          verdict=1\n \n           if [ \"$PUBLISH_OUTCOME\" = \"success\" ] && [ -f \"$SUMMARY\" ]; then\n             COUNTS=$(node -e 'const s = require(\"./visual-report/summary.json\"); console.log(s.changed, s.new, s.deleted, s.passed)')\n             set -- $COUNTS\n-            # 差分がある間はチェックが赤になる。赤を見た人が次に何をすればよいか\n-            # (レポートを見て、意図した変更ならラベルを付ける)をここに書いておく。\n-            # 見出しだけだと「壊したのか意図した変更なのか」を読み取れないため。\n             if [ \"$1\" -gt 0 ]; then\n-              if gh api \"repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels\" --jq '.[].name' \\\n-                | grep -Fxq \"$VISUAL_APPROVAL_LABEL\"; then\n-                HEADLINE=\"差分がありますが、\\`${VISUAL_APPROVAL_LABEL}\\` ラベルで承認済みのためチェックは通しています。\"\n-              else\n-                HEADLINE=\"差分が見つかりました。レポートで確認し、意図した変更なら \\`${VISUAL_APPROVAL_LABEL}\\` ラベルを付けてください（付けるとチェックが通ります）。意図しない変更ならコードを直してください。\"\n-              fi\n-            else\n-              HEADLINE=\"差分はありませんでした。\"\n+              for endpoint in comments events labels; do\n+                path=\"repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/$endpoint?per_page=100\"\n+                # 途中のページで失敗したら部分的な応答から承認を復元しない。\n+                gh api --paginate \"$path\" | jq -sce 'add | arrays' >\"$evidence/$endpoint.json\" || rm -f \"$evidence/$endpoint.json\"\n+              done\n             fi\n+            verdict=0\n+            node .github/scripts/check-visual-approval.mjs visual-report \"$evidence\" >\"$evidence/result.md\" || verdict=$?\n             {\n               echo \"## Storybook visual regression\"\n               echo \"\"\n-              echo \"$HEADLINE\"\n+              cat \"$evidence/result.md\"\n               echo \"\"\n               # 玉の色はレポート画面の分類アイコンと揃えてある。\n               echo \"| 🔴 Changed | ⚪ New | ⚫ Deleted | 🔵 Passed |\"\n               echo \"| ---: | ---: | ---: | ---: |\"\n               echo \"| $1 | $2 | $3 | $4 |\"\n               echo \"\"\n-              echo \"- [VRT](${REPORT_URL})\"\n+              echo \"- [VRT](${REPORT_URL}) — ${REPORT_VERSION}\"\n             } > \"$BODY_FILE\"\n           else\n             {\n@@ -338,24 +346,5 @@ jobs:\n \n           bash .github/scripts/upsert-sticky-comment.sh \\\n             --marker '<!-- sticky-comment: storybook-visual-regression -->' \\\n-            --body-file \"$BODY_FILE\" --if-missing post\n-\n-      # 差分は「壊した」と「意図して変えた」の区別が付かないので、既定では落として\n-      # レビューを止める。意図した変更だと確認できたら承認ラベルで通す。\n-      #\n-      # ラベルを見るのに event の payload(`github.event.pull_request.labels`)ではなく\n-      # API を引くのは、実行中にラベルが付いたときも今の状態で判定するため。\n-      # payload は実行開始時点のスナップショットなので、撮影中に承認しても古いままになる。\n-      - name: Fail on visual differences\n-        if: steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'\n-        env:\n-          GH_TOKEN: ${{ github.token }}\n-          PR_NUMBER: ${{ github.event.pull_request.number }}\n-        run: |\n-          if gh api \"repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels\" --jq '.[].name' \\\n-            | grep -Fxq \"$VISUAL_APPROVAL_LABEL\"; then\n-            echo \"差分は ${VISUAL_APPROVAL_LABEL} ラベルで承認済みのため、チェックは通す。\"\n-            exit 0\n-          fi\n-          echo \"差分が見つかった。意図した変更なら ${VISUAL_APPROVAL_LABEL} ラベルを付けると通る。\"\n-          exit 1\n+            --author 'github-actions[bot]' --body-file \"$BODY_FILE\" --if-missing post\n+          exit \"$verdict\"",
+          "patchLines": 190,
+          "truncated": false
+        },
+        {
+          "path": "rules/ui-verification.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -34,7 +34,7 @@ UI を実装・変更したら、**必ず実ブラウザで表示を確認**し\n \n PR の `Storybook Visual Regression` が赤になったときは、VRT レポートの差分画像を確認する。\n \n-- **意図した変更**: PR に `visual-approved` ラベルを付けてチェックを再実行する\n+- **意図した変更**: 人が最新の公開レポートを確認して PR に `visual-approved` ラベルを付ける（再承認が必要なら一度外し、最新の画像を確認して付け直す）\n - **意図しない変更**: コードを直す（ラベルで通さない）\n \n ### 差分ではなく撮影で落ちることがある",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "04152d2b325e8b8120c6590f7cc14c906300c1cc",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:45:45+09:00",
+      "subject": "🐛 [Bug Fix]: #1606 VRT の表示画像と承認した人を照合する",
+      "body": "- 一覧と詳細のリンク、比較モードを切り替えた先まで実行と試行を URL に引き継ぐ\n- 初回の付与を人が操作したときだけ配信中の版を控え、履歴の付与者と照合する\n- 固定コメントを読む条件と更新先を選ぶ条件を揃え、各判定に名前を付ける\n\n背景\n一覧が最新でも画像の URL が同じなら、前回のキャッシュが表示されることがある。\n\n採用理由\n人が確認した画像と、そのときの付与者をどちらも区別して新規承認を記録する。\n\n代替案\n一覧だけに識別子を付けても、相対リンクで読み込む画像には引き継がれない。\n\n影響とトレードオフ\n別の撮影では画像を取り直す。ローカル比較の URL は維持する。\n\n参考\nIssue #1606 の実装検証第 1 周",
+      "files": [
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -83,6 +83,8 @@ reject_evidence comments '[]' 'ラベルがあっても証跡がない'\n reject_evidence comments '.[0].user = {login:\"visitor\",type:\"User\"}' '他者が書いた証跡'\n reject_evidence comments '.[0].body |= .[0:60]' '壊れた証跡'\n reject_evidence comments '. + [ (.[0] | .id = 43) ]' 'bot の候補が複数'\n+reject_evidence comments '. + [ (.[0] | .id = 43 | .body |= split(\"\\n\")[0]) ]' 'marker だけの bot 投稿も更新先に数える'\n+reject_evidence events '.[0].actor = {id:999,type:\"Bot\"}' '付与者と異なる Bot が後から付けたラベル'\n reject_evidence comments '.[0].updated_at = \"2026-01-01T01:01:00Z\"' '付与と同秒の候補'\n reject_evidence comments '.[0].updated_at = \"2026-01-01T01:02:00Z\"' '付与より後の候補'\n reject_evidence published '.pr = 99' '配信済み PR 不一致'",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-visual-approval.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 41,
+          "deletions": 26,
+          "patch": "@@ -7,7 +7,8 @@ import { join } from \"node:path\";\n \n const [reportDir, evidenceDir] = process.argv.slice(2);\n const { GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, VISUAL_APPROVAL_LABEL } = process.env;\n-const marker = \"<!-- sticky-comment: storybook-visual-regression -->\";\n+const marker = process.env.VISUAL_COMMENT_MARKER ?? \"<!-- sticky-comment: storybook-visual-regression -->\";\n+const author = process.env.VISUAL_COMMENT_AUTHOR ?? \"github-actions[bot]\";\n const readJson = (path) => JSON.parse(readFileSync(path, \"utf8\"));\n const evidence = (name) => readJson(join(evidenceDir, name + \".json\"));\n \n@@ -20,7 +21,8 @@ function storyImages(row) {\n   const knownReason = pixel || reason === \"layout-diff\";\n   const complete = hasActual === true && hasExpected === true;\n   const validDiff = knownReason && hasDiff === pixel;\n-  if (!complete || !validDiff) {\n+  const hasRequiredImages = complete && validDiff;\n+  if (!hasRequiredImages) {\n     return null;\n   }\n \n@@ -28,6 +30,10 @@ function storyImages(row) {\n   return [story, reason, image(\"expected\"), image(\"actual\"), pixel ? image(\"diff\") : null];\n }\n \n+function isValidStoryId(story) {\n+  return typeof story === \"string\" && /^[^/\\\\]+$/.test(story);\n+}\n+\n function reportDigest(summary) {\n   const counts = { changed: 0, passed: 0, new: 0, deleted: 0 };\n   const stories = new Set();\n@@ -35,17 +41,16 @@ function reportDigest(summary) {\n     if (!Object.hasOwn(counts, status)) {\n       return null;\n     }\n-    if (typeof story !== \"string\" || !story) {\n-      return null;\n-    }\n-    if (/[/\\\\]/.test(story) || stories.has(story)) {\n+    const isUniqueStory = isValidStoryId(story) && !stories.has(story);\n+    if (!isUniqueStory) {\n       return null;\n     }\n     stories.add(story);\n     counts[status]++;\n   }\n   const consistent = Object.keys(counts).every((status) => summary[status] === counts[status]);\n-  if (!consistent || summary.failed !== counts.changed) {\n+  const hasConsistentCounts = consistent && summary.failed === counts.changed;\n+  if (!hasConsistentCounts) {\n     return null;\n   }\n   const changes = summary.results.filter((row) => row.status === \"changed\").map(storyImages);\n@@ -63,25 +68,29 @@ function deny(reason) {\n \n // SHA・run・試行は人に提示した版の特定に使う。画像が同じ別コミットにも承認は引き継ぐ。\n function isSamePublication(summary, report) {\n-  return summary.pr === report.pr\n-    && summary.reportVersion === report.reportVersion\n-    && summary.runId === report.runId\n-    && summary.runAttempt === report.runAttempt;\n+  const sameRevision = summary.pr === report.pr && summary.reportVersion === report.reportVersion;\n+  const sameRun = summary.runId === report.runId && summary.runAttempt === report.runAttempt;\n+  return sameRevision && sameRun;\n }\n \n-function validReport(report, current) {\n-  if (report?.pr !== current.pr || report.digest !== current.digest) {\n+function isValidReport(report, current) {\n+  const sameChanges = report?.pr === current.pr && report.digest === current.digest;\n+  if (!sameChanges) {\n     return false;\n   }\n   if (!/^[a-f0-9]{40}$/.test(report.reportVersion)) {\n     return false;\n   }\n-  return [report.runId, report.runAttempt].every((id) => typeof id === \"string\" && /^[1-9]\\d*$/.test(id));\n+  const isRunId = (id) => typeof id === \"string\" && /^[1-9]\\d*$/.test(id);\n+  return [report.runId, report.runAttempt].every(isRunId);\n+}\n+\n+function isVisualComment(comment) {\n+  return comment.user?.login === author && comment.body.split(\"\\n\", 1)[0] === marker;\n }\n \n function previousReport() {\n-  const comments = evidence(\"comments\").filter((comment) =>\n-    comment.user?.login === \"github-actions[bot]\" && comment.body.startsWith(marker + \"\\n\"));\n+  const comments = evidence(\"comments\").filter(isVisualComment);\n   if (comments.length !== 1) {\n     return null;\n   }\n@@ -93,18 +102,19 @@ function previousReport() {\n   return { ...JSON.parse(records[0][1]), updatedAt: comment.updated_at };\n }\n \n+function isApprovalEvent(item) {\n+  return item.label?.name === VISUAL_APPROVAL_LABEL && [\"labeled\", \"unlabeled\"].includes(item.event);\n+}\n+\n function activeLabel() {\n   const present = evidence(\"labels\").some((label) => label.name === VISUAL_APPROVAL_LABEL);\n   if (!present) {\n     return null;\n   }\n-  const changes = evidence(\"events\").filter((item) =>\n-    item.label?.name === VISUAL_APPROVAL_LABEL && [\"labeled\", \"unlabeled\"].includes(item.event));\n+  const changes = evidence(\"events\").filter(isApprovalEvent);\n   const latest = changes.sort((a, b) => a.id - b.id).at(-1);\n-  if (latest?.event !== \"labeled\" || !Number.isSafeInteger(latest.id)) {\n-    return null;\n-  }\n-  return latest;\n+  const isActiveLabel = latest?.event === \"labeled\" && Number.isSafeInteger(latest.id);\n+  return isActiveLabel ? latest : null;\n }\n \n // 付与時の再撮影は照合対象。承認元には付与前に公開・案内済みの候補だけを使う。\n@@ -114,7 +124,7 @@ function approvalFor(current, event) {\n     return null;\n   }\n   const previous = previousReport();\n-  if (!validReport(previous?.candidate, current)) {\n+  if (!isValidReport(previous?.candidate, current)) {\n     return null;\n   }\n   const { candidate, approval, updatedAt } = previous;\n@@ -122,14 +132,19 @@ function approvalFor(current, event) {\n     return null;\n   }\n   if (approval?.eventId === label.id) {\n-    return validReport(approval, current) ? approval : null;\n+    return isValidReport(approval, current) ? approval : null;\n   }\n   const initialLabel = event.action === \"labeled\" && event.label?.name === VISUAL_APPROVAL_LABEL;\n-  if (!initialLabel || GITHUB_RUN_ATTEMPT !== \"1\") {\n+  const isNewApproval = initialLabel && GITHUB_RUN_ATTEMPT === \"1\";\n+  if (!isNewApproval) {\n+    return null;\n+  }\n+  if (label.actor?.id !== event.sender?.id) {\n     return null;\n   }\n   const presentedBefore = Date.parse(updatedAt) < Date.parse(label.created_at);\n-  if (!presentedBefore || candidate.reportVersion !== current.reportVersion) {\n+  const isReviewedRevision = presentedBefore && candidate.reportVersion === current.reportVersion;\n+  if (!isReviewedRevision) {\n     return null;\n   }\n   if (!isSamePublication(evidence(\"published\"), candidate)) {",
+          "patchLines": 150,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 7,
+          "patch": "@@ -331,11 +331,14 @@ const compare = async (options) => {\n     results,\n   };\n   writeFileSync(join(out, \"summary.json\"), JSON.stringify(summary, null, 2));\n-  writeFileSync(join(out, \"index.html\"), renderHtml(summary));\n+  // 一覧だけを更新しても相対 URL の画像には前の撮影のキャッシュが残り得る。\n+  const hasRun = summary.runId && summary.runAttempt;\n+  const runQuery = hasRun ? `?run=${encodeURIComponent(summary.runId)}-${encodeURIComponent(summary.runAttempt)}` : \"\";\n+  writeFileSync(join(out, \"index.html\"), renderHtml(summary, { runQuery }));\n   for (const result of results) {\n     const storyDir = join(out, result.story);\n     mkdirSync(storyDir, { recursive: true });\n-    writeFileSync(join(storyDir, \"index.html\"), renderHtml({ ...summary, results: [result] }, { detailStory: result.story, pathPrefix: \"../\" }));\n+    writeFileSync(join(storyDir, \"index.html\"), renderHtml({ ...summary, results: [result] }, { detailStory: result.story, pathPrefix: \"../\", runQuery }));\n   }\n   // CI は公開後に承認と照合する。比較自体の例外はそのまま失敗させる。\n   const failOnChanges = summary.failed > 0 && options[\"report-only\"] !== \"true\";\n@@ -387,7 +390,7 @@ const thumbnailKind = (result) => {\n \n // 詳細ページ(<story>/index.html)からは画像が1階層上、リンク先は自分自身になる。\n const assetPrefix = (options) => options.pathPrefix ?? \"\";\n-const storyHref = (story, options) => (options.detailStory ? \"./\" : `${story}/`);\n+const storyHref = (story, options) => (options.detailStory ? \"./\" : `${story}/`) + options.runQuery;\n \n const groupByCategory = (results) => CATEGORIES\n   .map((category) => ({ ...category, results: results.filter((result) => result.status === category.key) }))\n@@ -436,7 +439,7 @@ const renderCard = (result, options) => {\n     : (REASON_LABELS[result.reason] ?? result.status);\n   return `<li class=\"card card--${result.status}\">\n           <a class=\"card__open\" href=\"${storyHref(story, options)}\" data-open=\"${story}\" aria-label=\"Open ${story}\">\n-            <span class=\"card__thumb checker\"><img loading=\"lazy\" src=\"${assetPrefix(options)}${thumbnailKind(result)}/${story}.png\" alt=\"${story}\"></span>\n+            <span class=\"card__thumb checker\"><img loading=\"lazy\" src=\"${assetPrefix(options)}${thumbnailKind(result)}/${story}.png${options.runQuery}\" alt=\"${story}\"></span>\n             <span class=\"card__badge\">${ball(result.status)}</span>\n           </a>\n           <div class=\"card__meta\">\n@@ -481,6 +484,7 @@ const renderViewer = () => `<div class=\"viewer\" data-viewer hidden>\n // summary.json をそのまま埋めるとレポートが重くなるので、ビューアが必要とする項目だけ渡す。\n const reportData = (summary, options) => JSON.stringify({\n   pathPrefix: options.pathPrefix ?? \"\",\n+  runQuery: options.runQuery,\n   initialStory: options.detailStory ?? null,\n   items: orderResults(summary.results).map((result) => ({\n     story: result.story,\n@@ -656,7 +660,7 @@ const renderScript = () => `\n     let mode = \"diff\";\n     let disposeStage = null;\n \n-    const src = (kind, story) => prefix + kind + \"/\" + encodeURIComponent(story) + \".png\";\n+    const src = (kind, story) => prefix + kind + \"/\" + encodeURIComponent(story) + \".png\" + data.runQuery;\n \n     const image = (kind, item, overlay) => {\n       const img = document.createElement(\"img\");\n@@ -925,7 +929,7 @@ const renderScript = () => `\n     const requested = data.initialStory ?? decodeURIComponent(window.location.hash.slice(1));\n     if (requested && indexOfStory.has(requested)) show(indexOfStory.get(requested));`;\n \n-const renderHtml = (summary, options = {}) => {\n+const renderHtml = (summary, options) => {\n   const totals = CATEGORIES.map((category) => `<span class=\"total\">${ball(category.key)}<span>${category.label}</span><span>${summary[category.key] ?? 0}</span></span>`).join(\"\");\n   const heading = options.detailStory ? escapeHtml(options.detailStory) : \"Report detail\";\n   return `<!doctype html>\n@@ -941,7 +945,7 @@ const renderHtml = (summary, options = {}) => {\n   <div class=\"app\">\n     ${renderSidebar(summary, options)}\n     <main>\n-      ${options.detailStory ? '<a class=\"backlink\" href=\"../\">← All items</a>' : \"\"}\n+      ${options.detailStory ? `<a class=\"backlink\" href=\"../${options.runQuery}\">← All items</a>` : \"\"}\n       <h1>${heading}</h1>\n       <p class=\"lede\">Open an item to compare it with Diff, Slide, 2up, Blend and Toggle. Threshold: ${summary.maxDiffRatio} diff ratio.</p>\n       <div class=\"totals\">${totals}</div>",
+          "patchLines": 70,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 1,
+          "patch": "@@ -88,6 +88,10 @@ if [ -n \"$author\" ]; then\n   filter=\".[] | select(.user.login == \\\"$author\\\") | select((.body | split(\\\"\\\\n\\\"))[0] == \\\"$marker\\\") | .id\"\n fi\n \n+has_duplicate_targets() {\n+  [ -n \"$author\" ] && [[ \"$1\" = *$'\\n'* ]]\n+}\n+\n # 1 サイクルを走らせる。更新先が不正なら、やり直さずにスクリプトごと exit 1 で終わる。\n # @returns 0 = 済んだ、1 = 一覧か書き込みが失敗した(やり直す)\n #\n@@ -99,7 +103,7 @@ fi\n upsert_once() {\n   local ids existing\n   ids=\"$(gh api --paginate \"${comments_path}?per_page=100\" --jq \"$filter\")\" || return 1\n-  if [ -n \"$author\" ] && [[ \"$ids\" = *$'\\n'* ]]; then\n+  if has_duplicate_targets \"$ids\"; then\n     echo \"同じ投稿者の更新先が複数ある。コメントは触らない\" >&2\n     exit 1\n   fi",
+          "patchLines": 20,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 6,
+          "patch": "@@ -182,7 +182,12 @@ jobs:\n           # 公開後にコメント更新が途切れた場合、ラベルを付けた人が見た版とコメントが食い違う。\n           # 上書き前に配信中の版を控える。取得できなければ今回のレポートで再承認を求める。\n           mkdir -p \"$RUNNER_TEMP/visual-evidence\"\n-          if [ \"$PR_ACTION\" = labeled ] && [ \"$GITHUB_RUN_ATTEMPT\" = 1 ]; then\n+          is_human_approval() {\n+            [ \"$PR_ACTION\" = labeled ] || return 1\n+            [ \"$GITHUB_RUN_ATTEMPT\" = 1 ] || return 1\n+            jq -e '.sender.type == \"User\" and (.sender.id | type == \"number\")' \"$GITHUB_EVENT_PATH\" >/dev/null\n+          }\n+          if is_human_approval; then\n             previous=\"$RUNNER_TEMP/visual-evidence/published.json\"\n             curl --fail --silent --show-error --max-time 20 \"$PUBLIC_SUMMARY?before=$GITHUB_RUN_ID\" -o \"$previous\" || rm -f \"$previous\"\n           fi\n@@ -238,10 +243,14 @@ jobs:\n           #\n           # 待ち時間を 10 分取るのは、キューに入ったデプロイが実測で 10 分 42 秒\n           # かかったため。5 分では配信されているのに失敗と判定してしまう(#109)。\n+          is_current_publication() {\n+            local url=\"$PUBLIC_SUMMARY?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&poll=$1\"\n+            local published=\"$RUNNER_TEMP/published-visual-summary.json\"\n+            curl --fail --silent --show-error \"$url\" -o \"$published\" && cmp -s \"$published\" \"$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/summary.json\"\n+          }\n           wait_for_publication() {\n             for attempt in $(seq 1 120); do\n-              if curl --fail --silent --show-error \"$PUBLIC_SUMMARY?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&poll=$attempt\" -o /tmp/published-visual-summary.json \\\n-                && cmp -s /tmp/published-visual-summary.json \"$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/summary.json\"; then\n+              if is_current_publication \"$attempt\"; then\n                 return 0\n               fi\n               echo \"Waiting for Pages report revision $REPORT_VERSION (attempt $attempt)...\"\n@@ -299,8 +308,13 @@ jobs:\n           BODY_FILE=\"$RUNNER_TEMP/visual-comment.md\"\n           evidence=\"$RUNNER_TEMP/visual-evidence\"\n           verdict=1\n+          export VISUAL_COMMENT_MARKER='<!-- sticky-comment: storybook-visual-regression -->'\n+          export VISUAL_COMMENT_AUTHOR='github-actions[bot]'\n \n-          if [ \"$PUBLISH_OUTCOME\" = \"success\" ] && [ -f \"$SUMMARY\" ]; then\n+          is_report_published() {\n+            [ \"$PUBLISH_OUTCOME\" = \"success\" ] && [ -f \"$SUMMARY\" ]\n+          }\n+          if is_report_published; then\n             COUNTS=$(node -e 'const s = require(\"./visual-report/summary.json\"); console.log(s.changed, s.new, s.deleted, s.passed)')\n             set -- $COUNTS\n             if [ \"$1\" -gt 0 ]; then\n@@ -345,6 +359,6 @@ jobs:\n           } >> \"$BODY_FILE\"\n \n           bash .github/scripts/upsert-sticky-comment.sh \\\n-            --marker '<!-- sticky-comment: storybook-visual-regression -->' \\\n-            --author 'github-actions[bot]' --body-file \"$BODY_FILE\" --if-missing post\n+            --marker \"$VISUAL_COMMENT_MARKER\" --author \"$VISUAL_COMMENT_AUTHOR\" \\\n+            --body-file \"$BODY_FILE\" --if-missing post\n           exit \"$verdict\"",
+          "patchLines": 55,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T23:52:53+09:00",
+      "subject": "🧪 [Tests]: #1606 再付与後のラベル履歴と承認元の案内を検査する",
+      "body": "- 解除と再付与、別ラベルと別の固定コメントが同時にある例を加える\n- 前回の承認元と今回の撮影を区別し、付け直しの案内も確かめる\n\n背景\n履歴が一件しかない入力では最初の付与と最新の付与を取り違えても検出できなかった。\n\n採用理由\n記録を一つだけ壊した場合も拒否し、同じ画像のときには元の実行に戻れることを確かめる。\n\n代替案\n終了コードだけを調べると、人が確認した回とは別のリンクを表示しても成功してしまう。\n\n影響とトレードオフ\n判定表の実行が増える。補った観点を壊す 11 通りの変更はすべて検出し、元に戻すと通過した。\n\n参考\nIssue #1606 実装の検証第 2 段",
+      "files": [
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 35,
+          "deletions": 0,
+          "patch": "@@ -161,4 +161,39 @@ check_approval pass synchronize '削除のみ'\n echo '[{\"story\":\"canvas\",\"status\":\"passed\",\"reason\":\"match\",\"hasActual\":true,\"hasExpected\":true,\"hasDiff\":false}]' >stories.json\n check_approval pass synchronize '差分なし'\n \n+cp base.json stories.json\n+head_sha=\"$sha_a\"\n+GITHUB_RUN_ATTEMPT=2 check_approval deny synchronize '再撮影で初めて差分を提示'\n+reviewed_run=\"$GITHUB_RUN_ID\"\n+publish_report 2026-01-01T02:00:00Z\n+echo '[{\"name\":\"visual-approved\"}]' >evidence/labels.json\n+cat >evidence/events.json <<'JSON'\n+[\n+  {\"id\":20,\"event\":\"labeled\",\"label\":{\"name\":\"visual-approved\"},\"created_at\":\"2026-01-01T01:55:00Z\"},\n+  {\"id\":21,\"event\":\"unlabeled\",\"label\":{\"name\":\"visual-approved\"},\"created_at\":\"2026-01-01T01:58:00Z\"},\n+  {\"id\":22,\"event\":\"labeled\",\"label\":{\"name\":\"visual-approved\"},\"created_at\":\"2026-01-01T02:01:00Z\",\"actor\":{\"id\":77,\"type\":\"User\"}},\n+  {\"id\":23,\"event\":\"labeled\",\"label\":{\"name\":\"other\"},\"created_at\":\"2026-01-01T02:02:00Z\"}\n+]\n+JSON\n+reject_evidence events '.[2] |= (.event = \"unlabeled\" | del(.actor))' 'ラベル一覧に残っていても最終操作が解除なら拒否'\n+check_approval deny labeled '履歴の付与者と照合する送信者 ID が欠けている'\n+jq '.sender = {id:77,type:\"User\"}' \"$GITHUB_EVENT_PATH\" >sender.json\n+sender_status=0\n+GITHUB_EVENT_PATH=\"$work/sender.json\" node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || sender_status=$?\n+report pass \"$(decide \"$(cat body.md)\" \"$sender_status\" '^未承認')\" '別ラベルを除いた最新の付与者と送信者が一致'\n+publish_report 2026-01-01T02:03:00Z\n+head_sha=\"$sha_b\"\n+summary_filter='.runId = \"999\"' check_approval deny synchronize '今回の実行と比較結果の実行が不一致'\n+jq '. + [ (.[0] | .id = 43 | .body = \"<!-- sticky-comment: other -->\") ]' evidence/comments.json >next.json\n+mv next.json evidence/comments.json\n+check_approval pass synchronize '同じ bot の別の固定コメントを除いて承認を継続'\n+source_link=\"[$sha_a](https://github.com/$GITHUB_REPOSITORY/actions/runs/$reviewed_run/attempts/2)\"\n+report 1 \"$(grep -Fc \"$source_link\" body.md)\" '別 SHA でも付与前に提示した SHA・実行・試行を案内'\n+\n+sed -n 's/^<!-- vrt-v1 \\(.*\\) -->$/\\1/p' body.md | jq -er '.approval.digest = \"broken\" | \"<!-- vrt-v1 \\(tojson) -->\"' >broken.md\n+mv broken.md body.md\n+publish_report 2026-01-01T02:04:00Z\n+check_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'\n+report 1 \"$(grep -Ec '^未承認.*visual-approved.*外して.*付け直' body.md)\" '既存ラベルを外して付け直す手順を案内'\n+\n exit \"$cases_failed\"",
+          "patchLines": 40,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -168,6 +168,9 @@ report 'exit=0 calls=GET POST' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '他者\n dir=\"$(new_case \"$other_author\" \"$bot_202\")\"\n report 'exit=0 calls=GET PATCH 202' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '他者を除き次頁の bot を更新'\n \n+dir=\"$(new_case \"${bot_101/cases/other}\" \"$bot_202\")\"\n+report 'exit=0 calls=GET PATCH 202' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '同じ bot でも先頭行の marker が一致する投稿だけ更新'\n+\n dir=\"$(new_case \"$bot_101\" \"$bot_202\")\"\n report 'exit=1 calls=GET' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '複数の bot は書き込まず失敗'\n ",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-duplicate-issue-pr.sh",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-visual-approval-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-visual-approval-cases.sh",
+      "to": ".github/scripts/check-visual-approval.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/storybook-visual-regression.mjs",
+      "to": "index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/upsert-sticky-comment.sh",
+      "to": ".github/scripts/lib/usage.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/check-visual-approval.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/fetch-visual-baseline.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "index.html",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    }
+  ]
+}
