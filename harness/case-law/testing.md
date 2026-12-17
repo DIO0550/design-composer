@@ -126,6 +126,8 @@ grep -qE "\[Error/.*${heading}" <<<"$lines" && has_error=1
 
 ## `duplication-test` — テストヘルパーの重複
 
+**この判断のうち「`__tests__/` を跨いだ重複」は PR #494（`.claude/hooks/lib/duplicate-test-helpers.py` の全体横断化）で更新された。** 現在はプロジェクト全体の `__tests__/` を横断して機械判定し、定数・入れ子関数・似ているだけのヘルパーを `duplication-reviewer` が補う。
+
 `check-test-helper-duplication.sh` が機械判定する。ただし対象は**編集したファイルが絡む・
 同じ `__tests__/` フォルダ内・関数本体のみ**で、**定数の重複と `__tests__/` を跨いだ重複は
 見ていない**（#179）。差分で複数のテストファイルを触ったら、フックが拾わない範囲を

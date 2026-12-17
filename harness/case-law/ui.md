@@ -94,6 +94,8 @@ UI 案どおりにしなくても、オーナーが実際に見る／操作す�
   差分画像（または実測値）を確認してから `visual-approved` を付ける・付けないを判断する
   （pr-307）
 
+**この判断のうち「新しいコンポーネント」は PR #1594（#1583、`.claude/hooks/lib/added-component-story-violations.py` と `@story-none` / `@story-shown-in`）で更新された。** 変更ではなく base から追加されたコンポーネントに絞ることで既存コンポーネントの誤検出を避け、push 前と CI で機械検査している（新しい状態・スクロール枠に隠れる行の 2 つは引き続き対象外）。
+
 **新しいコンポーネント・新しい状態・スクロール枠に隠れる行の 3 通りとも、`.claude/hooks/` の検出器では
 拾えない。** `src/components/` `features/*/components/` の `index.tsx` は約 2 割（60 件中 12 件）
 がストーリーを持たずに存在しており（非表示の Provider、スタイル専用モジュール、親ストーリー
