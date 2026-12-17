@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "pr": 1612,
+  "sha": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+  "issue": 1606,
+  "overview": {
+    "title": "画面のどの差分を承認したか",
+    "lead": "ラベルを残したまま画面が変わった例で、承認を引き継ぐ条件と、もう一度確認してもらう条件を追います。",
+    "before": [
+      {
+        "text": "以前の変更で付けたラベルが、別の差分にも効いていた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "比較元と撮影結果を含めて一致する差分だけに承認が効く。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "再撮影で変わった場合",
+        "text": "承認元の決め方と画像の照合を見る。",
+        "go": {
+          "kind": "file",
+          "path": ".github/scripts/check-visual-approval.mjs"
+        }
+      },
+      {
+        "title": "判定と案内",
+        "text": "判定をコメントと検査の両方に使う。",
+        "go": {
+          "kind": "file",
+          "path": ".github/workflows/storybook-visual-regression.yml"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "approval",
+      "label": "画像差分の承認",
+      "role": "人が目にした画像と、いま判定している画像の組み合わせを照合する。",
+      "review": [
+        "別の変更が古いラベルだけで通らないか。",
+        "同一画像で余分な承認を求めないか。"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/workflows/storybook-visual-regression.yml",
+      "name": "画像比較の実行",
+      "role": "撮影し、レポートを公開して結果を案内する。",
+      "feature": "approval"
+    },
+    {
+      "path": ".github/scripts/check-visual-approval.mjs",
+      "name": "承認の照合",
+      "role": "変更された画面の画像と承認記録を照らし合わせる。",
+      "feature": "approval"
+    },
+    {
+      "path": ".github/scripts/check-visual-approval-cases.sh",
+      "name": "承認の判定表",
+      "role": "ラベルと画像の変化を順番に再現する。",
+      "feature": "approval"
+    },
+    {
+      "path": ".github/scripts/upsert-sticky-comment.sh",
+      "name": "固定コメントの更新",
+      "role": "対象の投稿を見つけて差し替える。",
+      "feature": "approval"
+    },
+    {
+      "path": ".github/scripts/storybook-visual-regression.mjs",
+      "name": "画像の比較",
+      "role": "撮影結果を比較して差分を分類する。",
+      "feature": "approval"
+    }
+  ],
+  "suites": [
+    {
+      "id": "vrt",
+      "label": "承認を引き継げる条件",
+      "file": ".github/scripts/check-visual-approval-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "approve",
+      "suite": "vrt",
+      "name": "提示済みの A を承認（寸法差分は diff なし）",
+      "why": "レビューで見た差分と、ラベルを付けてからの再撮影が一致するか確かめる。",
+      "given": "寸法が変わった画像と、色が変わった画像を含むレポートを公開した。",
+      "when": "人がラベルを付け、同じ画像を再撮影する。",
+      "then": "直前に公開した結果を承認元にできる。",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "commit": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 109,
+        "end": 109,
+        "text": "check_approval pass labeled '提示済みの A を承認（寸法差分は diff なし）'"
+      }
+    },
+    {
+      "id": "reuse",
+      "suite": "vrt",
+      "name": "別 SHA でも同じ差分を維持",
+      "why": "画像を変えない修正のたびに同じ作業を求めない。",
+      "given": "承認済みの差分がある。",
+      "when": "別のコミットで、同じ比較元と同じ結果を得る。",
+      "then": "以前の承認が有効なまま検査を通過する。",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "commit": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 112,
+        "end": 113,
+        "text": "head_sha=\"$sha_b\"\ncheck_approval pass synchronize '別 SHA でも同じ差分を維持'"
+      }
+    },
+    {
+      "id": "changed",
+      "suite": "vrt",
+      "name": "承認済みラベルを残したまま差分 B に変わった",
+      "why": "別の変更が過去の承認だけで通るのを防ぐ。",
+      "given": "承認済みのラベルがある。",
+      "when": "同じストーリーの撮影画像を差し替えて再実行する。",
+      "then": "未承認になり、確認した後の再承認が必要になる。",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "commit": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 144,
+        "end": 145,
+        "text": "printf 'B' >report/actual/canvas.png\ncheck_approval deny synchronize '承認済みラベルを残したまま差分 B に変わった'"
+      }
+    },
+    {
+      "id": "partial",
+      "suite": "vrt",
+      "name": "公開だけ B でコメント A",
+      "why": "公開に成功した直後に中断すると、案内の内容だけ前回のまま残りうる。",
+      "given": "公開済みの画像とコメントが別の実行を指す。",
+      "when": "人がラベルを付ける。",
+      "then": "何を承認したか確定できないため検査を止める。",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "commit": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 92,
+        "end": 92,
+        "text": "reject_evidence published '.runId = \"999\"' '公開だけ B でコメント A'"
+      }
+    },
+    {
+      "id": "retry",
+      "suite": "vrt",
+      "name": "古い付与の再実行で B を承認しない",
+      "why": "再実行は人が承認したことを示さない。",
+      "given": "前の承認から画像が変わった。",
+      "when": "以前のラベル付与時の処理を再実行する。",
+      "then": "新しい画像は承認されない。",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "commit": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 146,
+        "end": 147,
+        "text": "publish_report 2026-01-01T01:03:00Z\nGITHUB_RUN_ATTEMPT=2 check_approval deny labeled '古い付与の再実行で B を承認しない'"
+      }
+    },
+    {
+      "id": "renew",
+      "suite": "vrt",
+      "name": "B の提示後にラベルを付け直した",
+      "why": "変更後も人が同じ手順で承認できる必要がある。",
+      "given": "未承認の新しい差分が公開され、元のラベルを外した。",
+      "when": "画像を確認してラベルを付け直す。",
+      "then": "新たに確認した画像と同じなら検査を通過する。",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "commit": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 154,
+        "end": 154,
+        "text": "check_approval pass labeled 'B の提示後にラベルを付け直した'"
+      }
+    },
+    {
+      "id": "history",
+      "name": "別ラベルを除いた最新の付与者と送信者が一致",
+      "why": "解除前の付与や別のラベルによる誤判定を検出する。",
+      "given": "承認、解除、再付与、別ラベルの付与が履歴にある。",
+      "when": "最後に承認ラベルを付けた人の操作を照合する。",
+      "then": "再付与を選び、承認される。",
+      "suite": "vrt",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "commit": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 179,
+        "end": 183,
+        "text": "check_approval deny labeled '履歴の付与者と照合する送信者 ID が欠けている'\njq '.sender = {id:77,type:\"User\"}' \"$GITHUB_EVENT_PATH\" >sender.json\nsender_status=0\nGITHUB_EVENT_PATH=\"$work/sender.json\" node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || sender_status=$?\nreport pass \"$(decide \"$(cat body.md)\" \"$sender_status\" '^未承認')\" '別ラベルを除いた最新の付与者と送信者が一致'"
+      }
+    },
+    {
+      "id": "origin",
+      "name": "別 SHA でも付与前に提示した SHA・実行・試行を案内",
+      "why": "承認元に再撮影した回が出ると、確認した人が見た結果を追えない。",
+      "given": "再実行で公開された画像を確認してラベルを付けた。",
+      "when": "同じ差分の別のコミットで再検査する。",
+      "then": "ラベル付与前のコミットと二回目の試行へのリンクを案内する。",
+      "suite": "vrt",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "commit": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 189,
+        "end": 191,
+        "text": "check_approval pass synchronize '同じ bot の別の固定コメントを除いて承認を継続'\nsource_link=\"[$sha_a](https://github.com/$GITHUB_REPOSITORY/actions/runs/$reviewed_run/attempts/2)\"\nreport 1 \"$(grep -Fc \"$source_link\" body.md)\" '別 SHA でも付与前に提示した SHA・実行・試行を案内'"
+      }
+    },
+    {
+      "id": "corrupt",
+      "name": "候補が正しくても承認済みの画像の記録だけが壊れた",
+      "why": "次の候補と承認済みの画像の記録は別々に確認する必要がある。",
+      "given": "承認済みの画像を表す値だけが壊れている。",
+      "when": "同じ画像でもう一度検査する。",
+      "then": "再承認を求める。",
+      "suite": "vrt",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "commit": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 193,
+        "end": 196,
+        "text": "sed -n 's/^<!-- vrt-v1 \\(.*\\) -->$/\\1/p' body.md | jq -er '.approval.digest = \"broken\" | \"<!-- vrt-v1 \\(tojson) -->\"' >broken.md\nmv broken.md body.md\npublish_report 2026-01-01T02:04:00Z\ncheck_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'"
+      }
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "5dc6bb9028b631f7a73164b662fd2ba3f298a242",
+      "phase": "prep",
+      "role": "確認済みの例と未確認の例を分ける",
+      "why": "承認の基準を実装前に固定しておく。",
+      "flows": [
+        "rerun"
+      ]
+    },
+    {
+      "sha": "00796c3391c985493464bc9c1a0f096299770d03",
+      "phase": "core",
+      "role": "画像と承認の記録を照合する",
+      "why": "同じラベルでも、承認後に画像が変わる場合がある。",
+      "flows": [
+        "rerun"
+      ]
+    },
+    {
+      "sha": "04152d2b325e8b8120c6590f7cc14c906300c1cc",
+      "phase": "revise",
+      "role": "表示する画像とラベルを付けた人を確認する",
+      "why": "同じアドレスに前回の画像が残る場合や、自動で付けられたラベルによる誤承認を防ぐ。",
+      "flows": [
+        "rerun"
+      ]
+    },
+    {
+      "sha": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+      "phase": "revise",
+      "role": "承認が失われる場面と承認元の表示を検査する",
+      "why": "ラベル操作が一件だけの例では、古い付与を選んだり、他のラベルを誤って選んだりしても気付けない。",
+      "flows": [
+        "rerun"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "再確認が必要になるとき",
+    "lead": "変更された画面があるときは、前回の確認内容に応じて案内が変わります。",
+    "changed": {
+      "before": [
+        {
+          "text": "ラベルを付けておくと、その後に変わった画像も承認済みと扱われました。"
+        }
+      ],
+      "after": [
+        {
+          "text": "確認した画像が変わると、最新の差分の確認とラベルの付け直しが必要になります。"
+        }
+      ],
+      "primers": [
+        "digest",
+        "run"
+      ]
+    },
+    "kept": [
+      {
+        "text": "画像に違いがない場合、再承認の操作は要りません。",
+        "tests": [
+          "reuse"
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "label": "追加変更後の扱い",
+        "rowHeads": [
+          {
+            "id": "same",
+            "label": "同じ画像"
+          },
+          {
+            "id": "different",
+            "label": "画像が変化"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "existing",
+            "label": "以前の承認が残る"
+          },
+          {
+            "id": "renewed",
+            "label": "確認して付け直す"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "same",
+            "columnHead": "existing",
+            "result": "承認を引き継ぐ",
+            "tests": [
+              "reuse"
+            ]
+          },
+          {
+            "rowHead": "same",
+            "columnHead": "renewed",
+            "result": "改めて承認できる",
+            "tests": [
+              "approve"
+            ]
+          },
+          {
+            "rowHead": "different",
+            "columnHead": "existing",
+            "result": "再確認が必要",
+            "was": "以前の承認で通過",
+            "tests": [
+              "changed",
+              "retry"
+            ]
+          },
+          {
+            "rowHead": "different",
+            "columnHead": "renewed",
+            "result": "新しい差分で承認",
+            "tests": [
+              "renew"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "gist": "画像の比較後に、承認元を照合する段階を追加した。",
+    "review": [
+      "判定の失敗がコメントに反映され、検査も失敗するか。"
+    ],
+    "boxes": [
+      {
+        "id": "job",
+        "module": ".github/workflows/storybook-visual-regression.yml",
+        "name": "visual-regression",
+        "role": "撮影・比較・公開・判定をつなぐ",
+        "status": "changed",
+        "was": "ラベルの有無で最終判断する",
+        "now": "照合の結果で最終判断する"
+      },
+      {
+        "id": "images",
+        "module": ".github/scripts/storybook-visual-regression.mjs",
+        "name": "compare",
+        "role": "画面を分類して画像とレポートを作る",
+        "status": "changed",
+        "was": "要承認の差分があると非ゼロで終了する",
+        "now": "CI では比較を終えた後に承認の判定を別途行う"
+      },
+      {
+        "id": "approval",
+        "module": ".github/scripts/check-visual-approval.mjs",
+        "name": "approvalFor",
+        "role": "承認の裏付けを確認する",
+        "status": "added",
+        "now": "画像一式とラベルの履歴、提示済みの候補を突き合わせる"
+      },
+      {
+        "id": "upsert",
+        "module": ".github/scripts/upsert-sticky-comment.sh",
+        "name": "upsert_once",
+        "role": "同じコメントを更新する",
+        "status": "changed",
+        "was": "目印の文字列で更新先を選ぶ",
+        "now": "VRT では先頭行と投稿者が一致する一件を選ぶ"
+      }
+    ],
+    "edges": [
+      {
+        "id": "createReport",
+        "from": "job",
+        "to": "images",
+        "code": "pnpm visual:compare",
+        "status": "changed",
+        "was": "差分を検出して終了する",
+        "now": "比較を行い、次に照合できるよう結果を残す"
+      },
+      {
+        "id": "readEvidence",
+        "from": "job",
+        "to": "approval",
+        "code": "check-visual-approval.mjs",
+        "status": "added",
+        "now": "レポートと照合資料を渡す"
+      },
+      {
+        "id": "publishVerdict",
+        "from": "job",
+        "to": "upsert",
+        "code": "upsert-sticky-comment.sh",
+        "status": "changed",
+        "was": "差分件数とリンクを案内する",
+        "now": "次回の照合に使う記録も含めて投稿する"
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "id": "retry",
+      "kind": "yesno",
+      "title": "ラベルと追加変更",
+      "prompt": "ラベルを付けたあと、同じ画面の比較元だけが変わりました。以前の承認を引き継げますか？",
+      "holds": false,
+      "why": "比較元を含む画像の組み合わせが変わると再確認が必要です。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/check-visual-approval.mjs"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "compare",
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "name": "撮影結果を比較する",
+      "code": "pnpm visual:compare",
+      "kind": "cmd",
+      "via": "exec"
+    },
+    {
+      "id": "lookup",
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/check-visual-approval.mjs",
+      "name": "承認の記録と照合する",
+      "code": "check-visual-approval.mjs",
+      "kind": "qry",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "comment",
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "name": "確認結果を記録する",
+      "code": "upsert-sticky-comment.sh",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "changed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "rerun",
+      "label": "追加変更後の確認",
+      "steps": [
+        "compare",
+        "lookup",
+        "comment"
+      ],
+      "beforeSteps": [
+        "compare",
+        "comment"
+      ],
+      "gist": "ラベルが残っていても、前回確認した画像が変われば再承認を求める。",
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "画像一式を照合し、ラベルの履歴と突き合わせる。"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 3,
+          "beforeText": "ラベルの有無で案内する。",
+          "afterText": "判定結果と次に確認する候補を同じ固定コメントに載せる。"
+        }
+      ]
+    }
+  ],
+  "primers": [
+    {
+      "id": "digest",
+      "kind": "language",
+      "category": "ハッシュ",
+      "label": "SHA-256",
+      "gist": "画像ファイルの内容を短い固定長の値にまとめ、前回の画像と比較します。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "比較元・撮影画像・差分画像の値を、画面の識別子と差分の理由と一緒にまとめます。順序の違いで結果が変わらないよう、識別子で並べてから全体の値を計算します。"
+        },
+        {
+          "kind": "text",
+          "text": "画像はファイルのバイト列で照合します。見た目が同じでも保存されている内容が変われば、再承認を求める場合があります。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/check-visual-approval.mjs",
+          "text": "変更がある画面ごとに画像を読み取る箇所。"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "kind": "codebase",
+      "category": "再撮影",
+      "label": "同じコミットを再実行したとき",
+      "gist": "同じコードをもう一度撮影しても、比較元や撮影結果が同じとは限りません。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "公開レポートの識別には PR 番号、コミット、実行番号と試行番号を使います。承認の引き継ぎには画像の照合結果を使います。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "text": "公開の前後で確認するレポートの識別情報。"
+        }
+      ]
+    }
+  ]
+}
