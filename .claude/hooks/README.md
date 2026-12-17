@@ -299,4 +299,5 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts
 | `.claude/skills/pr-explain/` | PR 解説ページ生成・公開 | `build-pr-explain-cases.sh` ほか判定表 5 本 |
 | `.claude/skills/verify-storybook/` | Storybook 実ブラウザ操作検証 | `verify-storybook-cases.mjs` |
 | `.claude/skills/visual-parity/` | UI 案と Storybook の見た目比較 | `visual-parity-cases.mjs` / `visual-parity-browser-cases.mjs` |
+| `.claude/skills/arena/` | 実装方式の試作と比較 | 候補担当は読み取り専用。既存の書き込み制限を維持 |
 | `.claude/skills/why/` | コードから設計判断と却下案の経緯を調査 | — |
