@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1610,
+      "title": "✨ [New Feature]: #1605 実装方式に迷うときだけ arena で独立した試作を比較する"
+    },
+    {
       "pr": 1609,
       "title": "✨ [New Feature]: #1604 ネスト3段・仮引数3個の上限を編集時に通知し、pre-push と CI で検査する"
     },
