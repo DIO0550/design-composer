@@ -163,6 +163,7 @@ check_approval pass synchronize '差分なし'
 
 cp base.json stories.json
 head_sha="$sha_a"
+printf 'canvas-actual' >report/actual/canvas.png
 GITHUB_RUN_ATTEMPT=2 check_approval deny synchronize '再撮影で初めて差分を提示'
 reviewed_run="$GITHUB_RUN_ID"
 publish_report 2026-01-01T02:00:00Z
@@ -176,11 +177,18 @@ cat >evidence/events.json <<'JSON'
 ]
 JSON
 reject_evidence events '.[2] |= (.event = "unlabeled" | del(.actor))' 'ラベル一覧に残っていても最終操作が解除なら拒否'
-check_approval deny labeled '履歴の付与者と照合する送信者 ID が欠けている'
-jq '.sender = {id:77,type:"User"}' "$GITHUB_EVENT_PATH" >sender.json
-sender_status=0
-GITHUB_EVENT_PATH="$work/sender.json" node "$scripts_dir/check-visual-approval.mjs" report evidence >body.md || sender_status=$?
-report pass "$(decide "$(cat body.md)" "$sender_status" '^未承認')" '別ラベルを除いた最新の付与者と送信者が一致'
+mv evidence/published.json saved-publication.json
+reject_evidence events 'del(.[2].actor)' '付与者・送信者とも不明で付与前の公開版を取得できない'
+mv saved-publication.json evidence/published.json
+
+approve_as_reviewer() {
+  local sender_status=0
+  check_approval deny labeled "送信者 ID が欠けた場合は拒否（$1）"
+  jq '.sender = {id:77,type:"User"}' "$GITHUB_EVENT_PATH" >sender.json
+  GITHUB_EVENT_PATH="$work/sender.json" node "$scripts_dir/check-visual-approval.mjs" report evidence >body.md || sender_status=$?
+  report pass "$(decide "$(cat body.md)" "$sender_status" '^未承認')" "$1"
+}
+approve_as_reviewer '別ラベルを除いた最新の付与者と送信者が一致'
 publish_report 2026-01-01T02:03:00Z
 head_sha="$sha_b"
 summary_filter='.runId = "999"' check_approval deny synchronize '今回の実行と比較結果の実行が不一致'
@@ -190,9 +198,27 @@ check_approval pass synchronize '同じ bot の別の固定コメントを除い
 source_link="[$sha_a](https://github.com/$GITHUB_REPOSITORY/actions/runs/$reviewed_run/attempts/2)"
 report 1 "$(grep -Fc "$source_link" body.md)" '別 SHA でも付与前に提示した SHA・実行・試行を案内'
 
+publish_report 2026-01-01T02:04:00Z
+printf 'B' >report/actual/canvas.png
+echo '[]' >evidence/labels.json
+jq '. + [ (.[2] | .id = 24 | .event = "unlabeled" | .created_at = "2026-01-01T02:05:00Z") ]' evidence/events.json >next.json
+mv next.json evidence/events.json
+check_approval deny unlabeled '差分 B の確認のために A の承認を解除'
+unlabeled_run="$GITHUB_RUN_ID"
+publish_report 2026-01-01T02:06:00Z
+echo '[{"name":"visual-approved"}]' >evidence/labels.json
+jq '. + [ (.[2] | .id = 25 | .created_at = "2026-01-01T02:07:00Z") ]' evidence/events.json >next.json
+mv next.json evidence/events.json
+approve_as_reviewer '同じ人が確認した差分 B にラベルを再付与'
+publish_report 2026-01-01T02:08:00Z
+GITHUB_RUN_ID=$((unlabeled_run - 1)) GITHUB_RUN_ATTEMPT=2 check_approval pass unlabeled '以前の解除を再実行しても B の承認は残る'
+publish_report 2026-01-01T02:09:00Z
+head_sha="$sha_a"
+check_approval pass synchronize '以前の解除を再実行した後の push にも B の承認が続く'
+
 sed -n 's/^<!-- vrt-v1 \(.*\) -->$/\1/p' body.md | jq -er '.approval.digest = "broken" | "<!-- vrt-v1 \(tojson) -->"' >broken.md
 mv broken.md body.md
-publish_report 2026-01-01T02:04:00Z
+publish_report 2026-01-01T02:10:00Z
 check_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'
 report 1 "$(grep -Ec '^未承認.*visual-approved.*外して.*付け直' body.md)" '既存ラベルを外して付け直す手順を案内'
 

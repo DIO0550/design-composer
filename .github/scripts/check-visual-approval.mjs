@@ -128,9 +128,7 @@ function approvalFor(current, event) {
     return null;
   }
   const { candidate, approval, updatedAt } = previous;
-  if (event.action === "unlabeled") {
-    return null;
-  }
+  // 過去の解除を再実行しても、その後に付け直したラベルの承認は有効。
   if (approval?.eventId === label.id) {
     return isValidReport(approval, current) ? approval : null;
   }
