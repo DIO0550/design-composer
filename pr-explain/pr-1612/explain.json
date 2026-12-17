@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 1612,
-  "sha": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+  "sha": "f7e65f6cd89795650ad41ba6c04bdf660dec9493",
   "issue": 1606,
   "overview": {
     "title": "画面のどの差分を承認したか",
@@ -263,9 +263,9 @@
       ],
       "excerpt": {
         "path": ".github/scripts/check-visual-approval-cases.sh",
-        "start": 179,
-        "end": 183,
-        "text": "check_approval deny labeled '履歴の付与者と照合する送信者 ID が欠けている'\njq '.sender = {id:77,type:\"User\"}' \"$GITHUB_EVENT_PATH\" >sender.json\nsender_status=0\nGITHUB_EVENT_PATH=\"$work/sender.json\" node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || sender_status=$?\nreport pass \"$(decide \"$(cat body.md)\" \"$sender_status\" '^未承認')\" '別ラベルを除いた最新の付与者と送信者が一致'"
+        "start": 187,
+        "end": 191,
+        "text": "  jq '.sender = {id:77,type:\"User\"}' \"$GITHUB_EVENT_PATH\" >sender.json\n  GITHUB_EVENT_PATH=\"$work/sender.json\" node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || sender_status=$?\n  report pass \"$(decide \"$(cat body.md)\" \"$sender_status\" '^未承認')\" \"$1\"\n}\napprove_as_reviewer '別ラベルを除いた最新の付与者と送信者が一致'"
       }
     },
     {
@@ -289,8 +289,8 @@
       ],
       "excerpt": {
         "path": ".github/scripts/check-visual-approval-cases.sh",
-        "start": 189,
-        "end": 191,
+        "start": 197,
+        "end": 199,
         "text": "check_approval pass synchronize '同じ bot の別の固定コメントを除いて承認を継続'\nsource_link=\"[$sha_a](https://github.com/$GITHUB_REPOSITORY/actions/runs/$reviewed_run/attempts/2)\"\nreport 1 \"$(grep -Fc \"$source_link\" body.md)\" '別 SHA でも付与前に提示した SHA・実行・試行を案内'"
       }
     },
@@ -315,9 +315,35 @@
       ],
       "excerpt": {
         "path": ".github/scripts/check-visual-approval-cases.sh",
-        "start": 193,
-        "end": 196,
-        "text": "sed -n 's/^<!-- vrt-v1 \\(.*\\) -->$/\\1/p' body.md | jq -er '.approval.digest = \"broken\" | \"<!-- vrt-v1 \\(tojson) -->\"' >broken.md\nmv broken.md body.md\npublish_report 2026-01-01T02:04:00Z\ncheck_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'"
+        "start": 219,
+        "end": 222,
+        "text": "sed -n 's/^<!-- vrt-v1 \\(.*\\) -->$/\\1/p' body.md | jq -er '.approval.digest = \"broken\" | \"<!-- vrt-v1 \\(tojson) -->\"' >broken.md\nmv broken.md body.md\npublish_report 2026-01-01T02:10:00Z\ncheck_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'"
+      }
+    },
+    {
+      "id": "oldRemoval",
+      "name": "以前の解除を再実行しても B の承認は残る",
+      "why": "過去の処理をやり直しただけで、人の新しい判断が取り消されるのを防ぐ。",
+      "given": "最初の画像を承認した後、ラベルを外して変更後の画像を確認し、もう一度承認した。",
+      "when": "過去にラベルを外したときの処理を再実行し、別のコミットでも同じ画像を撮影する。",
+      "then": "現在の付与記録が有効なため、承認を引き継ぐ。",
+      "suite": "vrt",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "commit": "32db299cb0f6e03eeebf9d4849078c79645c359c",
+      "targets": [
+        ".github/scripts/check-visual-approval.mjs"
+      ],
+      "covers": [
+        "lookup"
+      ],
+      "excerpt": {
+        "path": ".github/scripts/check-visual-approval-cases.sh",
+        "start": 212,
+        "end": 217,
+        "text": "approve_as_reviewer '同じ人が確認した差分 B にラベルを再付与'\npublish_report 2026-01-01T02:08:00Z\nGITHUB_RUN_ID=$((unlabeled_run - 1)) GITHUB_RUN_ATTEMPT=2 check_approval pass unlabeled '以前の解除を再実行しても B の承認は残る'\npublish_report 2026-01-01T02:09:00Z\nhead_sha=\"$sha_a\"\ncheck_approval pass synchronize '以前の解除を再実行した後の push にも B の承認が続く'"
       }
     }
   ],
@@ -357,6 +383,21 @@
       "flows": [
         "rerun"
       ]
+    },
+    {
+      "sha": "32db299cb0f6e03eeebf9d4849078c79645c359c",
+      "phase": "revise",
+      "role": "古い解除処理の再実行で承認を失わないようにする",
+      "why": "人が付け直した後でも過去の解除処理を再実行できます。今も有効な付与と同じ画像を先に確かめます。",
+      "flows": [
+        "rerun"
+      ]
+    },
+    {
+      "sha": "f7e65f6cd89795650ad41ba6c04bdf660dec9493",
+      "phase": "revise",
+      "role": "同時に追加された検査と組み合わせる",
+      "why": "本流のネスト・引数検査と今回の画像承認をどちらも実行し、検査の案内を揃える。"
     }
   ],
   "impact": {
@@ -380,9 +421,10 @@
     },
     "kept": [
       {
-        "text": "画像に違いがない場合、再承認の操作は要りません。",
+        "text": "前回承認した画像差分が変わらなければ、再確認の操作は要りません。",
         "tests": [
-          "reuse"
+          "reuse",
+          "oldRemoval"
         ]
       }
     ],
