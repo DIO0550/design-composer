@@ -84,6 +84,7 @@ fi
 for (const [title, path, source, line, rule] of [
   ["Python の4段", Python, "if a:\n if b:\n  if c:\n   if d: pass", 4, /ネスト/],
   ["Python の位置専用・可変長・キーワード専用を含む4個", Python, ExcessPython, 1, /仮引数/],
+  ["Python の **kwargs を含む4個", Python, "def f(a, b, c, **kwargs): pass", 1, /仮引数/],
   ["Python の self を含む4個", "harness/evals/a.py", "class C:\n def f(self, a, b, c): pass", 2, /仮引数/],
   ["Python の lambda の4個", ".github/scripts/a.py", "f = lambda a, b, c, d: d", 1, /仮引数/],
   ["Shell の4段", Shell, "if true; then\nfor v in a; do\nwhile true; do\ncase $v in a) : ;; esac\ndone; done; fi", 4, /ネスト/],
@@ -121,6 +122,16 @@ test("相対パスの編集で同階層の別ファイルの違反を通知し�
   assert.equal(edit(root, "src/a.ts"), "");
 });
 
+for (const [path, source, sibling, violation] of [
+  [Python, "def f(a, b, c): pass", "other.py", ExcessPython],
+  [Shell, 'f() { echo "$3"; }', "other.sh", ExcessShell],
+]) {
+  test(`${path} の編集で同階層の別ファイルの違反を通知しない`, (t) => {
+    const root = fixture(t, { [path]: source, [join(dirname(path), sibling)]: violation });
+    assert.equal(edit(root, path), "");
+  });
+}
+
 test("TS の4段は編集直後に oxlint から通知する", (t) => {
   const path = "src/deep.ts";
   const root = fixture(t, {
@@ -133,6 +144,8 @@ test("TS の4段は編集直後に oxlint から通知する", (t) => {
 });
 
 for (const [path, source] of [
+  ["src/f.ts", FourParameters],
+  ["src/f.tsx", FourParameters],
   ["src/f.mts", FourParameters],
   ["src/f.cts", FourParameters],
   [Python, ExcessPython],
