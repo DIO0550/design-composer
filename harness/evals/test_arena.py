@@ -127,3 +127,15 @@ class ArenaTest(unittest.TestCase):
         self.assertEqual(value.read_text(), "local\n")
         self.assertEqual((other / "value").read_text(), "base\n")
         self.assertEqual(self.git("worktree", "list", "--porcelain"), trees)
+
+    def test_unchanged_patch_is_rejected(self):
+        self.assert_rejected(patch("base"))
+
+    def test_failed_post_checkout_leaves_no_worktrees(self):
+        self.git("config", "--local", "core.hooksPath", str(self.root))
+        hook = self.root / "post-checkout"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        rows = self.results(self.run_cli([patch("a"), patch("b")]), 1)
+        self.assertEqual([row["status"] for row in rows], ["rejected", "rejected"])
+        self.assertEqual(self.git("worktree", "list", "--porcelain"), self.trees)
