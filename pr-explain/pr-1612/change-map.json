@@ -3,8 +3,8 @@
   "pr": 1612,
   "headBranch": "codex/issue-1606-vrt-approval",
   "baseBranch": "main",
-  "mergeBase": "abaa133aaa3f2f26f54ee2d90d2ce2a0e95fe04c",
-  "head": "ac9783cf2adedf891da4d381c8b746dbcd93e252",
+  "mergeBase": "707cef2348759f78bd19946e14dbef6b9e92734e",
+  "head": "f7e65f6cd89795650ad41ba6c04bdf660dec9493",
   "groups": [
     {
       "label": "ハーネス",
@@ -172,6 +172,14 @@
           "changed": false
         },
         {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
           "path": ".github/scripts/check-if-statement-cases.mjs",
           "changed": false
         },
@@ -195,7 +203,7 @@
           "path": ".github/scripts/check-visual-approval-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 199,
+          "additions": 225,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -204,7 +212,7 @@
           "path": ".github/scripts/check-visual-approval.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 198,
+          "additions": 196,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -318,8 +326,8 @@
           "path": "harness/githooks/README.md",
           "status": "M",
           "oldPath": null,
-          "additions": 6,
-          "deletions": 5,
+          "additions": 5,
+          "deletions": 4,
           "changed": true,
           "target": null
         },
@@ -704,6 +712,59 @@
           ]
         }
       ]
+    },
+    {
+      "sha": "32db299cb0f6e03eeebf9d4849078c79645c359c",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T00:01:14+09:00",
+      "subject": "🐛 [Bug Fix]: #1606 古い解除の再実行でも再付与後の承認を保持する",
+      "body": "- 現在の有効な付与と画像が一致するときは承認を引き継ぐ\n- 同じ人の付与と再付与、過去の解除の再実行、次の push までを検証する\n- 両者の ID と公開版が欠けた場合に承認しないことも調べる\n\n背景\n過去の解除を再実行すると、現在の承認と画像が一致していても承認記録を消していた。\n\n採用理由\n有効な付与 ID を特定してから画像を照合しているので、過去の処理の名前でその結果を覆す必要はない。\n\n代替案\n再実行をすべて無効にすると、変更のない差分を同じ人がもう一度承認することになる。\n\n影響とトレードオフ\n新しい承認は引き続き初回の付与だけに限定する。実際に解除されたラベルや新しい画像では引き継げない。\n\n参考\nPR #1612 のラベル解除と承認者のテストに関する指摘",
+      "files": [
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 6,
+          "patch": "@@ -163,6 +163,7 @@ check_approval pass synchronize '差分なし'\n \n cp base.json stories.json\n head_sha=\"$sha_a\"\n+printf 'canvas-actual' >report/actual/canvas.png\n GITHUB_RUN_ATTEMPT=2 check_approval deny synchronize '再撮影で初めて差分を提示'\n reviewed_run=\"$GITHUB_RUN_ID\"\n publish_report 2026-01-01T02:00:00Z\n@@ -176,11 +177,18 @@ cat >evidence/events.json <<'JSON'\n ]\n JSON\n reject_evidence events '.[2] |= (.event = \"unlabeled\" | del(.actor))' 'ラベル一覧に残っていても最終操作が解除なら拒否'\n-check_approval deny labeled '履歴の付与者と照合する送信者 ID が欠けている'\n-jq '.sender = {id:77,type:\"User\"}' \"$GITHUB_EVENT_PATH\" >sender.json\n-sender_status=0\n-GITHUB_EVENT_PATH=\"$work/sender.json\" node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || sender_status=$?\n-report pass \"$(decide \"$(cat body.md)\" \"$sender_status\" '^未承認')\" '別ラベルを除いた最新の付与者と送信者が一致'\n+mv evidence/published.json saved-publication.json\n+reject_evidence events 'del(.[2].actor)' '付与者・送信者とも不明で付与前の公開版を取得できない'\n+mv saved-publication.json evidence/published.json\n+\n+approve_as_reviewer() {\n+  local sender_status=0\n+  check_approval deny labeled \"送信者 ID が欠けた場合は拒否（$1）\"\n+  jq '.sender = {id:77,type:\"User\"}' \"$GITHUB_EVENT_PATH\" >sender.json\n+  GITHUB_EVENT_PATH=\"$work/sender.json\" node \"$scripts_dir/check-visual-approval.mjs\" report evidence >body.md || sender_status=$?\n+  report pass \"$(decide \"$(cat body.md)\" \"$sender_status\" '^未承認')\" \"$1\"\n+}\n+approve_as_reviewer '別ラベルを除いた最新の付与者と送信者が一致'\n publish_report 2026-01-01T02:03:00Z\n head_sha=\"$sha_b\"\n summary_filter='.runId = \"999\"' check_approval deny synchronize '今回の実行と比較結果の実行が不一致'\n@@ -190,9 +198,27 @@ check_approval pass synchronize '同じ bot の別の固定コメントを除い\n source_link=\"[$sha_a](https://github.com/$GITHUB_REPOSITORY/actions/runs/$reviewed_run/attempts/2)\"\n report 1 \"$(grep -Fc \"$source_link\" body.md)\" '別 SHA でも付与前に提示した SHA・実行・試行を案内'\n \n+publish_report 2026-01-01T02:04:00Z\n+printf 'B' >report/actual/canvas.png\n+echo '[]' >evidence/labels.json\n+jq '. + [ (.[2] | .id = 24 | .event = \"unlabeled\" | .created_at = \"2026-01-01T02:05:00Z\") ]' evidence/events.json >next.json\n+mv next.json evidence/events.json\n+check_approval deny unlabeled '差分 B の確認のために A の承認を解除'\n+unlabeled_run=\"$GITHUB_RUN_ID\"\n+publish_report 2026-01-01T02:06:00Z\n+echo '[{\"name\":\"visual-approved\"}]' >evidence/labels.json\n+jq '. + [ (.[2] | .id = 25 | .created_at = \"2026-01-01T02:07:00Z\") ]' evidence/events.json >next.json\n+mv next.json evidence/events.json\n+approve_as_reviewer '同じ人が確認した差分 B にラベルを再付与'\n+publish_report 2026-01-01T02:08:00Z\n+GITHUB_RUN_ID=$((unlabeled_run - 1)) GITHUB_RUN_ATTEMPT=2 check_approval pass unlabeled '以前の解除を再実行しても B の承認は残る'\n+publish_report 2026-01-01T02:09:00Z\n+head_sha=\"$sha_a\"\n+check_approval pass synchronize '以前の解除を再実行した後の push にも B の承認が続く'\n+\n sed -n 's/^<!-- vrt-v1 \\(.*\\) -->$/\\1/p' body.md | jq -er '.approval.digest = \"broken\" | \"<!-- vrt-v1 \\(tojson) -->\"' >broken.md\n mv broken.md body.md\n-publish_report 2026-01-01T02:04:00Z\n+publish_report 2026-01-01T02:10:00Z\n check_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'\n report 1 \"$(grep -Ec '^未承認.*visual-approved.*外して.*付け直' body.md)\" '既存ラベルを外して付け直す手順を案内'\n ",
+          "patchLines": 61,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "cat >evidence/events.json <<'JSON'",
+              "new": "cat >evidence/events.json <<'JSON'"
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-visual-approval.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 3,
+          "patch": "@@ -128,9 +128,7 @@ function approvalFor(current, event) {\n     return null;\n   }\n   const { candidate, approval, updatedAt } = previous;\n-  if (event.action === \"unlabeled\") {\n-    return null;\n-  }\n+  // 過去の解除を再実行しても、その後に付け直したラベルの承認は有効。\n   if (approval?.eventId === label.id) {\n     return isValidReport(approval, current) ? approval : null;\n   }",
+          "patchLines": 11,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "f7e65f6cd89795650ad41ba6c04bdf660dec9493",
+      "merge": true,
+      "author": "DIO0550",
+      "date": "2026-12-18T00:07:37+09:00",
+      "subject": "🔧 [Config]: #1606 main の検査上限と VRT 承認の判定表を統合する",
+      "body": "- #1609 で導入した制限の検査と VRT の判定表を両方維持する\n- 競合した 2 つの README を、判定表 39 ステップを含む全 52 本の記載に揃える\n\n背景\nPR の検証中に main 側でも同じ検査一覧が変わった。\n\n採用理由\n両方の検査を実行できることを一覧と実際の配線で確かめる。\n\n代替案\n一方の一覧を採用すると検査の数か新しい制限の説明が欠ける。\n\n影響とトレードオフ\n差分は main からの取り込みと検査一覧の調整。承認条件は保持する。\n\n参考\nPR #1609、PR #1612",
+      "files": []
     }
   ],
   "dependencies": [
@@ -720,6 +781,16 @@
     {
       "from": ".github/scripts/check-duplicate-issue-pr.sh",
       "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
       "status": "kept"
     },
     {
