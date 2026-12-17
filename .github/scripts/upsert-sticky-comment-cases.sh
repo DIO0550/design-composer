@@ -168,6 +168,9 @@ report 'exit=0 calls=GET POST' "$(run_upsert "$dir" "${bot_post[@]}")" '他者�
 dir="$(new_case "$other_author" "$bot_202")"
 report 'exit=0 calls=GET PATCH 202' "$(run_upsert "$dir" "${bot_post[@]}")" '他者を除き次頁の bot を更新'
 
+dir="$(new_case "${bot_101/cases/other}" "$bot_202")"
+report 'exit=0 calls=GET PATCH 202' "$(run_upsert "$dir" "${bot_post[@]}")" '同じ bot でも先頭行の marker が一致する投稿だけ更新'
+
 dir="$(new_case "$bot_101" "$bot_202")"
 report 'exit=1 calls=GET' "$(run_upsert "$dir" "${bot_post[@]}")" '複数の bot は書き込まず失敗'
 

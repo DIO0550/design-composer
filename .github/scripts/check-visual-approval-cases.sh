@@ -161,4 +161,39 @@ check_approval pass synchronize '削除のみ'
 echo '[{"story":"canvas","status":"passed","reason":"match","hasActual":true,"hasExpected":true,"hasDiff":false}]' >stories.json
 check_approval pass synchronize '差分なし'
 
+cp base.json stories.json
+head_sha="$sha_a"
+GITHUB_RUN_ATTEMPT=2 check_approval deny synchronize '再撮影で初めて差分を提示'
+reviewed_run="$GITHUB_RUN_ID"
+publish_report 2026-01-01T02:00:00Z
+echo '[{"name":"visual-approved"}]' >evidence/labels.json
+cat >evidence/events.json <<'JSON'
+[
+  {"id":20,"event":"labeled","label":{"name":"visual-approved"},"created_at":"2026-01-01T01:55:00Z"},
+  {"id":21,"event":"unlabeled","label":{"name":"visual-approved"},"created_at":"2026-01-01T01:58:00Z"},
+  {"id":22,"event":"labeled","label":{"name":"visual-approved"},"created_at":"2026-01-01T02:01:00Z","actor":{"id":77,"type":"User"}},
+  {"id":23,"event":"labeled","label":{"name":"other"},"created_at":"2026-01-01T02:02:00Z"}
+]
+JSON
+reject_evidence events '.[2] |= (.event = "unlabeled" | del(.actor))' 'ラベル一覧に残っていても最終操作が解除なら拒否'
+check_approval deny labeled '履歴の付与者と照合する送信者 ID が欠けている'
+jq '.sender = {id:77,type:"User"}' "$GITHUB_EVENT_PATH" >sender.json
+sender_status=0
+GITHUB_EVENT_PATH="$work/sender.json" node "$scripts_dir/check-visual-approval.mjs" report evidence >body.md || sender_status=$?
+report pass "$(decide "$(cat body.md)" "$sender_status" '^未承認')" '別ラベルを除いた最新の付与者と送信者が一致'
+publish_report 2026-01-01T02:03:00Z
+head_sha="$sha_b"
+summary_filter='.runId = "999"' check_approval deny synchronize '今回の実行と比較結果の実行が不一致'
+jq '. + [ (.[0] | .id = 43 | .body = "<!-- sticky-comment: other -->") ]' evidence/comments.json >next.json
+mv next.json evidence/comments.json
+check_approval pass synchronize '同じ bot の別の固定コメントを除いて承認を継続'
+source_link="[$sha_a](https://github.com/$GITHUB_REPOSITORY/actions/runs/$reviewed_run/attempts/2)"
+report 1 "$(grep -Fc "$source_link" body.md)" '別 SHA でも付与前に提示した SHA・実行・試行を案内'
+
+sed -n 's/^<!-- vrt-v1 \(.*\) -->$/\1/p' body.md | jq -er '.approval.digest = "broken" | "<!-- vrt-v1 \(tojson) -->"' >broken.md
+mv broken.md body.md
+publish_report 2026-01-01T02:04:00Z
+check_approval deny synchronize '候補が正しくても承認済みの画像の記録だけが壊れた'
+report 1 "$(grep -Ec '^未承認.*visual-approved.*外して.*付け直' body.md)" '既存ラベルを外して付け直す手順を案内'
+
 exit "$cases_failed"
