@@ -157,6 +157,20 @@ dir="$(new_case \
 report 'exit=0 calls=GET PATCH 101' "$(run_upsert "$dir" "${post[@]}")" \
   'marker で始まるコメントが 2 件以上あれば、先に並ぶほうを差し替える'
 
+bot_post=("${post[@]}" --author 'github-actions[bot]')
+other_author='[{"id":101,"user":{"login":"visitor"},"body":"<!-- sticky-comment: cases -->\n引用"}]'
+bot_101='[{"id":101,"user":{"login":"github-actions[bot]"},"body":"<!-- sticky-comment: cases -->\n以前"}]'
+bot_202='[{"id":202,"user":{"login":"github-actions[bot]"},"body":"<!-- sticky-comment: cases -->\n前の本文"}]'
+
+dir="$(new_case "$other_author")"
+report 'exit=0 calls=GET POST' "$(run_upsert "$dir" "${bot_post[@]}")" '他者だけなら新規投稿'
+
+dir="$(new_case "$other_author" "$bot_202")"
+report 'exit=0 calls=GET PATCH 202' "$(run_upsert "$dir" "${bot_post[@]}")" '他者を除き次頁の bot を更新'
+
+dir="$(new_case "$bot_101" "$bot_202")"
+report 'exit=1 calls=GET' "$(run_upsert "$dir" "${bot_post[@]}")" '複数の bot は書き込まず失敗'
+
 # --- やり直し ---
 
 dir="$(new_case "$no_comments")"

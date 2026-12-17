@@ -84,8 +84,12 @@ core_runnable || skip_following_checks "python3 が使えない / node が無い
 run_check "解説ページの核の判定表" bash .github/scripts/pr-explain-core-cases.sh
 resume_checks
 
-node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||
-  skip_following_checks "node が無いか古い(Node 24 未満)"
+require_node24() {
+  node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)' >/dev/null 2>&1 ||
+    skip_following_checks "node が無いか古い(Node 24 未満)"
+}
+
+require_node24
 run_check "Storybook の動作検証の判定表" node .github/scripts/verify-storybook-cases.mjs
 pnpm_usable || skip_following_checks "pnpm / node_modules が無い"
 run_check "UI 案と Storybook の画像比較の判定表" node .github/scripts/visual-parity-cases.mjs
@@ -93,6 +97,11 @@ resume_checks
 
 # VRT の比較元の取得の判定表。bash と git だけで走るので飛ばさない。
 run_check "VRT の比較元の取得の判定表" bash .github/scripts/fetch-visual-baseline-cases.sh
+
+require_node24
+command -v jq >/dev/null 2>&1 || skip_following_checks "jq が無い"
+run_check "VRT の承認の判定表" bash .github/scripts/check-visual-approval-cases.sh
+resume_checks
 
 # implementation-flow フェーズ 6 のレビューエージェントの選定の判定表。bash と git だけで走るので飛ばさない。
 run_check "レビューエージェントの選定の判定表" bash .github/scripts/select-reviewers-cases.sh

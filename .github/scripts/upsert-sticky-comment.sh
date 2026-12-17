@@ -4,10 +4,11 @@
 # その本文を差し替え、無ければ `--if-missing` の指定に従って新しく貼るか何もしない。
 #
 # 使い方:
-#   upsert-sticky-comment.sh --marker '<!-- 名前 -->' --body-file <本文のファイル> --if-missing post|skip
+#   upsert-sticky-comment.sh --marker '<!-- 名前 -->' --body-file <本文のファイル> --if-missing post|skip [--author github-actions[bot]]
 #
 #   --marker      コメントの 1 行目に置き、次の実行がそれで始まるコメントを探す目印
 #                 (`<!-- ` と ` -->` で囲んだ英数字・`:`・`_`・空白・`-` だけ)
+#   --author      更新先のコメントの投稿者
 #   --body-file   marker の行に続ける本文。起動時に 1 度だけ読む
 #   --if-missing  marker で始まるコメントが無いとき、`post` なら新しく貼り、`skip` なら何もしない
 #
@@ -47,11 +48,12 @@ temp_file_failed() {
   exit 3
 }
 
-marker="" body_file="" if_missing=""
+marker="" body_file="" if_missing="" author=""
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || usage
   case "$1" in
     --marker) marker="$2" ;;
+    --author) author="$2" ;;
     --body-file) body_file="$2" ;;
     --if-missing) if_missing="$2" ;;
     *) usage ;;
