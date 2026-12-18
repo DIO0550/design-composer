@@ -11,7 +11,7 @@
     ],
     "after": [
       {
-        "text": "開始画面で「開く」を押し、ツリーの名前を変更・取り消し・やり直しのたびに読み取ります。",
+        "text": "開始画面からファイルを開き、改名・取り消し・やり直しのたびに、ツリーの行の読み上げ名と表示文字を両方確かめます。",
         "message": "check"
       }
     ],
@@ -40,7 +40,8 @@
       "label": "変更履歴の検証",
       "role": "日本語のシナリオで操作と期待結果を対にする。",
       "review": [
-        "取り消した時点の元の名前を確認しているか。"
+        "取り消した時点の元の名前を確認しているか。",
+        "同じ行の読み上げ名と、画面に表示された文字を両方確認しているか。"
       ]
     },
     {
@@ -51,16 +52,23 @@
   ],
   "concepts": [
     {
-      "path": "e2e/features/layer-history.feature",
+      "path": "e2e/features/layers/history.feature",
       "name": "日本語のシナリオ",
       "role": "英語のキーワードに続けて、前提・操作・期待する名前を日本語で書く。",
       "feature": "history",
       "graph": true
     },
     {
-      "path": "e2e/steps/layer-history.mjs",
+      "path": "e2e/steps/documents/document.given.mjs",
+      "name": "ファイルを開く前提",
+      "role": "開始画面の「開く」を押し、指定したファイルのタブが開くことを確かめる。",
+      "feature": "history",
+      "graph": true
+    },
+    {
+      "path": "e2e/steps/layers/history.steps.mjs",
       "name": "画面操作と照合",
-      "role": "日本語の各行を、ブラウザのクリック、キー入力、表示確認へ結び付ける。",
+      "role": "ツリーの行で名前を変え、改名・取り消し・やり直しの後に表示文字と行数を確認する。",
       "feature": "history",
       "graph": true
     },
@@ -112,6 +120,13 @@
       "role": "日本語の文章を他の言語として色付けしないように、拡張子を登録する。",
       "feature": "browser",
       "graph": false
+    },
+    {
+      "path": "rules/testing.md",
+      "name": "ブラウザ E2E の規約",
+      "role": "シナリオとステップの置き場所、前提の共有方法、表示の検証方法を定める。",
+      "feature": "history",
+      "graph": false
     }
   ],
   "actors": [
@@ -145,7 +160,7 @@
     },
     {
       "id": "open",
-      "from": "e2e/steps/layer-history.mjs",
+      "from": "e2e/steps/documents/document.given.mjs",
       "to": "app",
       "name": "開始画面から開く",
       "code": "getByRole(...).click()",
@@ -155,7 +170,7 @@
     },
     {
       "id": "rename",
-      "from": "e2e/steps/layer-history.mjs",
+      "from": "e2e/steps/layers/history.steps.mjs",
       "to": "app",
       "name": "改名を確定",
       "code": "field.press(\"Enter\")",
@@ -165,17 +180,17 @@
     },
     {
       "id": "check",
-      "from": "e2e/steps/layer-history.mjs",
+      "from": "e2e/steps/layers/history.steps.mjs",
       "to": "app",
-      "name": "ツリーの名前と件数を照合",
-      "code": "layerRow(this.tree, name).waitFor()",
+      "name": "同じ行の読み上げ名と表示文字を確認",
+      "code": "row.getByText(name, { exact: true }).waitFor({ state: \"visible\" })",
       "via": "call",
       "status": "added",
       "kind": "qry"
     },
     {
       "id": "undo",
-      "from": "e2e/steps/layer-history.mjs",
+      "from": "e2e/steps/layers/history.steps.mjs",
       "to": "app",
       "name": "変更を取り消す",
       "code": "ControlOrMeta+z",
@@ -185,7 +200,7 @@
     },
     {
       "id": "redo",
-      "from": "e2e/steps/layer-history.mjs",
+      "from": "e2e/steps/layers/history.steps.mjs",
       "to": "app",
       "name": "変更をやり直す",
       "code": "ControlOrMeta+Shift+z",
@@ -264,7 +279,7 @@
     {
       "id": "browser",
       "label": "ブラウザでの編集操作",
-      "file": "e2e/features/layer-history.feature"
+      "file": "e2e/features/layers/history.feature"
     }
   ],
   "tests": [
@@ -276,12 +291,12 @@
         "state",
         "regression"
       ],
-      "why": "取り消しの行を省いた対照では、旧名を探す箇所で失敗しました。",
+      "why": "取り消しの行を省いた対照では、旧名を探す箇所で失敗しました。 また、読み上げ名だけを更新して表示文字を旧名に固定すると、改名直後に失敗しました。",
       "given": "開始画面で `demo.dcmp` を開き、ツリーに `home-title` がある。",
       "when": "名前を `home-caption` に変えたあと、取り消し、やり直しを順に行う。",
-      "then": "各操作の直後に、期待する名前の行だけが見える。",
+      "then": "ツリーには1行だけがあり、各操作の直後にその行の読み上げ名と表示文字がどちらも期待する名前に一致する。",
       "excerpt": {
-        "path": "e2e/features/layer-history.feature",
+        "path": "e2e/features/layers/history.feature",
         "start": 3,
         "end": 10,
         "emphasis": [
@@ -319,8 +334,9 @@
         ]
       },
       "targets": [
-        "e2e/features/layer-history.feature",
-        "e2e/steps/layer-history.mjs",
+        "e2e/features/layers/history.feature",
+        "e2e/steps/documents/document.given.mjs",
+        "e2e/steps/layers/history.steps.mjs",
         "e2e/support/browser.mjs",
         "e2e/support/tauri.mjs"
       ],
@@ -372,7 +388,7 @@
       {
         "id": "then",
         "name": "Then",
-        "module": "e2e/steps/layer-history.mjs",
+        "module": "e2e/steps/layers/history.steps.mjs",
         "role": "結果をツリーの表示で判定する。",
         "status": "added",
         "now": "結果をツリーの表示で判定する。"
@@ -380,10 +396,10 @@
       {
         "id": "row",
         "name": "layerRow",
-        "module": "e2e/steps/layer-history.mjs",
-        "role": "ツリーから名前の一致する行を探す。",
+        "module": "e2e/steps/layers/history.steps.mjs",
+        "role": "ツリーから読み上げ名が一致する行を探す。",
         "status": "added",
-        "now": "ツリーから名前の一致する行を探す。"
+        "now": "ツリーから読み上げ名が一致する行を探す。"
       }
     ],
     "edges": [
@@ -399,9 +415,9 @@
         "id": "match",
         "from": "then",
         "to": "row",
-        "code": "layerRow(this.tree, name)",
+        "code": "layerRow(tree, name)",
         "status": "added",
-        "now": "ツリーの中だけで表示名を照合。"
+        "now": "読み上げ名で対象の行を特定し、その中で表示文字も確認。"
       }
     ]
   },
@@ -459,7 +475,7 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "e2e/features/layer-history.feature",
+            "path": "e2e/features/layers/history.feature",
             "start": 1,
             "end": 10,
             "text": "Feature: レイヤー名の編集履歴\n\n  Scenario: レイヤー名の変更を取り消してやり直す\n    Given 「開く」から \"demo.dcmp\" を開いている\n    When レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    Then ツリーのレイヤー名は \"home-caption\" になる\n    When 変更を取り消す\n    Then ツリーのレイヤー名は \"home-title\" になる\n    When 変更をやり直す\n    Then ツリーのレイヤー名は \"home-caption\" になる"
@@ -472,12 +488,68 @@
       ],
       "occurrences": [
         {
-          "path": "e2e/features/layer-history.feature",
+          "path": "e2e/features/layers/history.feature",
           "lineRange": {
             "start": 1,
             "end": 10
           },
           "text": "英語のキーワードと日本語の操作文"
+        }
+      ]
+    },
+    {
+      "id": "organization",
+      "label": "前提をどこまで共有するか",
+      "gist": "「開く」はドキュメントの操作です。別のシナリオでも同じ文を使えるように、レイヤーのツリーを探す処理は履歴のステップに置きます。",
+      "kind": "codebase",
+      "category": "実行の仕組み",
+      "status": "added",
+      "tests": [
+        "history"
+      ],
+      "flows": [
+        "history"
+      ],
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/steps/documents/document.given.mjs",
+            "start": 4,
+            "end": 9,
+            "text": "Given(\"「開く」から {string} を開いている\", async function (file) {\n  await this.page.getByRole(\"button\", { name: \"開く\", exact: true }).click();\n  const tabs = this.page.getByRole(\"navigation\", { name: \"開いているドキュメント\" });\n  await tabs.getByRole(\"button\", { name: file, exact: true }).waitFor();\n  assert.deepEqual(await this.page.getByRole(\"alert\").allTextContents(), []);\n});"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "ここではタブが開き、警告が出ていないことまで確かめます。Cucumber がステップ定義をまとめて読み込むので、履歴側からこのファイルを読み込む必要はありません。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "rules/testing.md",
+            "start": 12,
+            "end": 17,
+            "text": "- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "e2e/steps/documents/document.given.mjs",
+          "lineRange": {
+            "start": 4,
+            "end": 9
+          },
+          "text": "ファイルを開く共通の前提"
+        },
+        {
+          "path": "rules/testing.md",
+          "lineRange": {
+            "start": 12,
+            "end": 17
+          },
+          "text": "領域ごとの配置と共有の規約"
         }
       ]
     },
@@ -498,23 +570,23 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "e2e/steps/layer-history.mjs",
-            "start": 18,
-            "end": 36,
-            "text": "When(\"レイヤー {string} の名前を {string} に変更する\", async function (before, after) {\n  await layerRow(this.tree, before).dblclick();\n  const field = this.tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n  await field.fill(after);\n  await field.press(\"Enter\");\n});\n\nWhen(\"変更を取り消す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+z\");\n});\n\nWhen(\"変更をやり直す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n});\n\nThen(\"ツリーのレイヤー名は {string} になる\", async function (name) {\n  await layerRow(this.tree, name).waitFor();\n  assert.equal(await this.tree.getByRole(\"button\").count(), 1);\n});"
+            "path": "e2e/steps/layers/history.steps.mjs",
+            "start": 9,
+            "end": 35,
+            "text": "/** 読み上げ名が指定した名前と完全に一致する行を探す。 */\nfunction layerRow(tree, name) {\n  return tree.getByRole(\"button\", { name, exact: true });\n}\n\nWhen(\"レイヤー {string} の名前を {string} に変更する\", async function (before, after) {\n  const tree = layerTree(this.page);\n  await layerRow(tree, before).dblclick();\n  const field = tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n  await field.fill(after);\n  await field.press(\"Enter\");\n});\n\nWhen(\"変更を取り消す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+z\");\n});\n\nWhen(\"変更をやり直す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n});\n\nThen(\"ツリーのレイヤー名は {string} になる\", async function (name) {\n  const tree = layerTree(this.page);\n  const row = layerRow(tree, name);\n  await row.getByText(name, { exact: true }).waitFor({ state: \"visible\" });\n  assert.equal(await tree.getByRole(\"button\").count(), 1);\n});"
           }
         },
         {
           "kind": "text",
-          "text": "入力後に Enter を押して確定します。取り消しとやり直しにはショートカットを使い、毎回、目的の名前の行が見えてボタンが1個だけであることを確かめます。"
+          "text": "取り消しとやり直しにはキーボードを使います。ボタンの読み上げ名だけが更新されると、画面には旧名が残っていても行の検索は成功します。そこで、その行の中で期待する文字列が完全一致で見えるまで待ち、ツリー内のボタンが1個であることも確認します。"
         }
       ],
       "occurrences": [
         {
-          "path": "e2e/steps/layer-history.mjs",
+          "path": "e2e/steps/layers/history.steps.mjs",
           "lineRange": {
-            "start": 18,
-            "end": 36
+            "start": 9,
+            "end": 35
           },
           "text": "Playwright が探す画面上の名前"
         }
@@ -674,7 +746,7 @@
     }
   ],
   "pr": 1617,
-  "sha": "2ed5feccea0355c403a2936cbd598355540d8dce",
+  "sha": "58798aceaf25ab1069ac51e792b8127b25765531",
   "commitStories": [
     {
       "sha": "145633a0c2dc53887276b1689b12be2590b491ac",
@@ -811,6 +883,50 @@
           "end": 10,
           "feature": "history",
           "text": "キーワードを Feature・Scenario・Given・When・Then に変更。"
+        }
+      ]
+    },
+    {
+      "sha": "58798aceaf25ab1069ac51e792b8127b25765531",
+      "phase": "revise",
+      "role": "前提を領域ごとに分け、表示文字も照合",
+      "why": "ファイルを開く前提を他のシナリオで再利用しやすくしました。レビューで指摘された、読み上げ名だけ更新されて表示文字が取り残される場合も検出します。",
+      "flows": [
+        "history"
+      ],
+      "review": [
+        "ドキュメントの前提がツリーの構造に依存していないか。",
+        "行の中に期待した文字が実際に表示されているか。"
+      ],
+      "notes": [
+        {
+          "path": "e2e/steps/layers/history.steps.mjs",
+          "start": 32,
+          "end": 34,
+          "text": "読み上げ名で行を絞り、同じ行に見える文字を完全一致で確認します。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "e2e/steps/documents/document.given.mjs",
+          "start": 4,
+          "end": 9,
+          "feature": "history",
+          "text": "ファイルを開いてタブを確認する前提を独立させます。"
+        },
+        {
+          "path": "e2e/steps/layers/history.steps.mjs",
+          "start": 30,
+          "end": 35,
+          "feature": "history",
+          "text": "履歴の操作ごとにツリーの表示を確認します。"
+        },
+        {
+          "path": "rules/testing.md",
+          "start": 10,
+          "end": 17,
+          "feature": "history",
+          "text": "領域別の配置と表示確認の規約を追加します。"
         }
       ]
     }
