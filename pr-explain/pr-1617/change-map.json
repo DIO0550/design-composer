@@ -4,7 +4,7 @@
   "headBranch": "codex/1616-cucumber-e2e",
   "baseBranch": "main",
   "mergeBase": "e64df7dad13ac975e062a81ce0d6fd7efe350ab8",
-  "head": "2b1be8613da396c2959447eab2e2ff8d595cf04b",
+  "head": "03ebcc99c9eac08e2c9f91a8574ca11f77f13c59",
   "groups": [
     {
       "label": "ハーネス",
@@ -356,7 +356,12 @@
         },
         {
           "path": "biome.json",
-          "changed": false
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
         },
         {
           "path": "e2e/features/layers/history.feature",
@@ -368,37 +373,37 @@
           "target": null
         },
         {
-          "path": "e2e/steps/documents/document.given.mjs",
+          "path": "e2e/steps/documents/document.given.ts",
           "status": "A",
           "oldPath": null,
-          "additions": 9,
+          "additions": 15,
           "deletions": 0,
           "changed": true,
           "target": null
         },
         {
-          "path": "e2e/steps/layers/history.steps.mjs",
+          "path": "e2e/steps/layers/history.steps.ts",
           "status": "A",
           "oldPath": null,
-          "additions": 35,
+          "additions": 43,
           "deletions": 0,
           "changed": true,
           "target": null
         },
         {
-          "path": "e2e/support/browser.mjs",
+          "path": "e2e/support/browser.ts",
           "status": "A",
           "oldPath": null,
-          "additions": 48,
+          "additions": 59,
           "deletions": 0,
           "changed": true,
           "target": null
         },
         {
-          "path": "e2e/support/tauri.mjs",
+          "path": "e2e/support/tauri.ts",
           "status": "A",
           "oldPath": null,
-          "additions": 42,
+          "additions": 50,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -420,6 +425,19 @@
           "deletions": 30,
           "changed": true,
           "target": null
+        },
+        {
+          "path": "tsconfig.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
         }
       ]
     }
@@ -659,6 +677,116 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "03ebcc99c9eac08e2c9f91a8574ca11f77f13c59",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T22:50:44+09:00",
+      "subject": "test: Cucumber のステップと起動処理を TypeScript に移行する",
+      "body": "Node.js 24 で直接読み込み、ブラウザのページとステップ引数を既存の型検査で確認する。E2E の TypeScript も Biome の対象に含める。",
+      "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -62,7 +62,7 @@ pnpm run tauri dev\n \n [`e2e/features/`](e2e/features/) の日本語シナリオを、Vite で起動したアプリに対して実行する。最初のシナリオは、開始画面の「開く」からレイヤー名の変更・取り消し・やり直しまでを確認する。Tauri の通信だけをテスト用に置き換えるため、OS のダイアログや Rust による実ファイルの読み書きは検証範囲に含まない。\n \n-`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。\n+Node.js 24 でステップ定義と起動処理の TypeScript を直接実行する。型検査は `pnpm typecheck` で行う。`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。\n \n ```bash\n pnpm exec playwright install --only-shell chromium  # 初回と Playwright 更新時\n@@ -74,7 +74,7 @@ Dev Container などでダウンロードが制限される場合は、利用で\n #### シナリオとステップ定義の規約\n \n - シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n-- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.ts`、個別のシナリオに必要な定義は `*.steps.ts` にまとめる。\n - 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n - 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n - 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": "biome.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -8,6 +8,7 @@\n   \"files\": {\n     \"includes\": [\n       \"src/**/*.{ts,tsx}\",\n+      \"e2e/**/*.ts\",\n       \"vite.config.ts\",\n       \"package.json\",\n       \"tsconfig*.json\",",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/documents/document.given.mjs",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 9,
+          "patch": null,
+          "patchLines": 0,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/documents/document.given.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,15 @@\n+import assert from \"node:assert/strict\";\n+import { Given } from \"@cucumber/cucumber\";\n+import type { BrowserWorld } from \"../../support/browser.ts\";\n+\n+Given<BrowserWorld>(\n+  \"「開く」から {string} を開いている\",\n+  async function (file: string) {\n+    await this.page.getByRole(\"button\", { name: \"開く\", exact: true }).click();\n+    const tabs = this.page.getByRole(\"navigation\", {\n+      name: \"開いているドキュメント\",\n+    });\n+    await tabs.getByRole(\"button\", { name: file, exact: true }).waitFor();\n+    assert.deepEqual(await this.page.getByRole(\"alert\").allTextContents(), []);\n+  },\n+);",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/layers/history.steps.mjs",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 35,
+          "patch": null,
+          "patchLines": 0,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/layers/history.steps.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 43,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,43 @@\n+import assert from \"node:assert/strict\";\n+import { Then, When } from \"@cucumber/cucumber\";\n+import type { Locator, Page } from \"playwright\";\n+import type { BrowserWorld } from \"../../support/browser.ts\";\n+\n+/** レイヤーの操作と表示確認を左ペインのツリーに限る。 */\n+function layerTree(page: Page) {\n+  return page.getByRole(\"region\", { name: \"ツリー\", exact: true });\n+}\n+\n+/** 読み上げ名が指定した名前と完全に一致する行を探す。 */\n+function layerRow(tree: Locator, name: string) {\n+  return tree.getByRole(\"button\", { name, exact: true });\n+}\n+\n+When<BrowserWorld>(\n+  \"レイヤー {string} の名前を {string} に変更する\",\n+  async function (before: string, after: string) {\n+    const tree = layerTree(this.page);\n+    await layerRow(tree, before).dblclick();\n+    const field = tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n+    await field.fill(after);\n+    await field.press(\"Enter\");\n+  },\n+);\n+\n+When<BrowserWorld>(\"変更を取り消す\", async function () {\n+  await this.page.keyboard.press(\"ControlOrMeta+z\");\n+});\n+\n+When<BrowserWorld>(\"変更をやり直す\", async function () {\n+  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n+});\n+\n+Then<BrowserWorld>(\n+  \"ツリーのレイヤー名は {string} になる\",\n+  async function (name: string) {\n+    const tree = layerTree(this.page);\n+    const row = layerRow(tree, name);\n+    await row.getByText(name, { exact: true }).waitFor({ state: \"visible\" });\n+    assert.equal(await tree.getByRole(\"button\").count(), 1);\n+  },\n+);",
+          "patchLines": 44,
+          "truncated": false
+        },
+        {
+          "path": "e2e/support/browser.ts",
+          "status": "R",
+          "oldPath": "e2e/support/browser.mjs",
+          "additions": 22,
+          "deletions": 11,
+          "patch": "@@ -1,15 +1,24 @@\n import assert from \"node:assert/strict\";\n-import { After, AfterAll, Before, BeforeAll, setDefaultTimeout } from \"@cucumber/cucumber\";\n-import { chromium } from \"playwright\";\n-import { createServer } from \"vite\";\n+import {\n+  After,\n+  AfterAll,\n+  Before,\n+  BeforeAll,\n+  setDefaultTimeout,\n+} from \"@cucumber/cucumber\";\n+import { type Browser, chromium, type Page } from \"playwright\";\n+import { createServer, type ViteDevServer } from \"vite\";\n+\n+/** 各シナリオのステップが共有するブラウザのページ。 */\n+export type BrowserWorld = { page: Page };\n \n setDefaultTimeout(30_000);\n \n-let server;\n-let browser;\n+let server: ViteDevServer;\n+let browser: Browser;\n let scenarioStarted = false;\n \n-BeforeAll(async function () {\n+BeforeAll(async () => {\n   server = await createServer({\n     server: { host: \"127.0.0.1\", port: 0, hmr: false },\n     plugins: [\n@@ -19,7 +28,7 @@ BeforeAll(async function () {\n           return [\n             {\n               tag: \"script\",\n-              attrs: { type: \"module\", src: \"/e2e/support/tauri.mjs\" },\n+              attrs: { type: \"module\", src: \"/e2e/support/tauri.ts\" },\n               injectTo: \"head-prepend\",\n             },\n           ];\n@@ -31,18 +40,20 @@ BeforeAll(async function () {\n   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });\n });\n \n-Before(async function () {\n+Before<Partial<BrowserWorld>>(async function () {\n   scenarioStarted = true;\n+  const serverUrl = server.resolvedUrls?.local[0];\n+  assert.ok(serverUrl, \"Vite の接続先がありません\");\n   this.page = await browser.newPage({ viewport: { width: 1440, height: 900 } });\n   this.page.setDefaultTimeout(15_000);\n-  await this.page.goto(server.resolvedUrls.local[0]);\n+  await this.page.goto(serverUrl);\n });\n \n-After(async function () {\n+After<Partial<BrowserWorld>>(async function () {\n   await this.page?.close();\n });\n \n-AfterAll(async function () {\n+AfterAll(async () => {\n   await Promise.all([browser?.close(), server?.close()]);\n   assert.ok(scenarioStarted, \"実行対象のシナリオがありません\");\n });",
+          "patchLines": 65,
+          "truncated": false
+        },
+        {
+          "path": "e2e/support/tauri.ts",
+          "status": "R",
+          "oldPath": "e2e/support/tauri.mjs",
+          "additions": 12,
+          "deletions": 4,
+          "patch": "@@ -1,3 +1,4 @@\n+import type { InvokeArgs } from \"@tauri-apps/api/core\";\n import { mockIPC } from \"@tauri-apps/api/mocks\";\n \n const DocumentPath = \"/tmp/demo.dcmp\";\n@@ -12,23 +13,30 @@ const DocumentText = JSON.stringify({\n       height: 240,\n       props: { layout: \"column\" },\n       children: [\n-        { name: \"home-title\", type: \"Box\", props: { layout: \"column\" }, children: [] },\n+        {\n+          name: \"home-title\",\n+          type: \"Box\",\n+          props: { layout: \"column\" },\n+          children: [],\n+        },\n       ],\n     },\n   ],\n });\n \n /** 開始画面で選べるファイルを一つだけ用意する。 */\n-function invoke(command, args) {\n+function invoke(command: string, args: InvokeArgs = {}) {\n   switch (command) {\n     case \"choose_open_document_path\":\n       return DocumentPath;\n     case \"canonicalize_document_path\":\n-    case \"load_document\":\n-      if (args.path !== DocumentPath) {\n+    case \"load_document\": {\n+      const path = \"path\" in args ? args.path : undefined;\n+      if (path !== DocumentPath) {\n         return Promise.reject(\"選択されていないファイルです\");\n       }\n       return command === \"load_document\" ? DocumentText : DocumentPath;\n+    }\n     case \"load_app_state\":\n     case \"save_app_state\":\n     case \"save_document\":",
+          "patchLines": 40,
+          "truncated": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -11,7 +11,7 @@\n     \"typecheck\": \"tsc -b\",\n     \"test\": \"vitest\",\n     \"test:run\": \"vitest run --passWithNoTests\",\n-    \"test:e2e\": \"cucumber-js \\\"e2e/features/**/*.feature\\\" --import e2e/support/browser.mjs --import \\\"e2e/steps/**/*.mjs\\\"\",\n+    \"test:e2e\": \"cucumber-js \\\"e2e/features/**/*.feature\\\" --import e2e/support/browser.ts --import \\\"e2e/steps/**/*.ts\\\"\",\n     \"test:coverage\": \"vitest run --coverage\",\n     \"preview\": \"vite preview\",\n     \"tauri\": \"tauri\",",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "tsconfig.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -24,6 +24,6 @@\n     \"noUnusedParameters\": true,\n     \"noFallthroughCasesInSwitch\": true\n   },\n-  \"include\": [\"src\"],\n+  \"include\": [\"src\", \"e2e\"],\n   \"references\": [{ \"path\": \"./tsconfig.node.json\" }]\n }",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -700,6 +828,11 @@
     {
       "from": ".claude/hooks/pre-push-typecheck.sh",
       "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": "biome.json",
       "status": "kept"
     },
     {
@@ -1058,6 +1191,11 @@
       "status": "kept"
     },
     {
+      "from": "biome.json",
+      "to": "vite.config.ts",
+      "status": "kept"
+    },
+    {
       "from": "harness/evals/experiment.py",
       "to": "rules/testing.md",
       "status": "kept"
@@ -1104,7 +1242,7 @@
     },
     {
       "from": "package.json",
-      "to": "e2e/support/browser.mjs",
+      "to": "e2e/support/browser.ts",
       "status": "added"
     },
     {
