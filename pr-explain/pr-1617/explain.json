@@ -110,7 +110,7 @@
     {
       "path": "README.md",
       "name": "実行ガイド",
-      "role": "ブラウザの準備方法と検証範囲を示す。",
+      "role": "ブラウザの準備方法、検証範囲とシナリオ・ステップ定義の規約を示す。",
       "feature": "browser",
       "graph": false
     },
@@ -124,7 +124,7 @@
     {
       "path": "rules/testing.md",
       "name": "ブラウザ E2E の規約",
-      "role": "シナリオとステップの置き場所、前提の共有方法、表示の検証方法を定める。",
+      "role": "ブラウザ E2E を領域ごとに配置することを定め、詳しい規約へ案内する。",
       "feature": "history",
       "graph": false
     }
@@ -527,10 +527,10 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "rules/testing.md",
-            "start": 12,
-            "end": 17,
-            "text": "- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。"
+            "path": "README.md",
+            "start": 74,
+            "end": 81,
+            "text": "#### シナリオとステップ定義の規約\n\n- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。"
           }
         }
       ],
@@ -544,10 +544,10 @@
           "text": "ファイルを開く共通の前提"
         },
         {
-          "path": "rules/testing.md",
+          "path": "README.md",
           "lineRange": {
-            "start": 12,
-            "end": 17
+            "start": 74,
+            "end": 81
           },
           "text": "領域ごとの配置と共有の規約"
         }
@@ -746,7 +746,7 @@
     }
   ],
   "pr": 1617,
-  "sha": "58798aceaf25ab1069ac51e792b8127b25765531",
+  "sha": "2b1be8613da396c2959447eab2e2ff8d595cf04b",
   "commitStories": [
     {
       "sha": "145633a0c2dc53887276b1689b12be2590b491ac",
@@ -927,6 +927,43 @@
           "end": 17,
           "feature": "history",
           "text": "領域別の配置と表示確認の規約を追加します。"
+        }
+      ]
+    },
+    {
+      "sha": "2b1be8613da396c2959447eab2e2ff8d595cf04b",
+      "phase": "revise",
+      "role": "既存の配置例と新しい規約を両立",
+      "why": "Vitest の配置例を省くと、例を短くした場合の効果を測る既存の検査が失敗しました。例を元に戻し、ブラウザの検証手順と規約を一緒に読めるようにしました。",
+      "flows": [
+        "history"
+      ],
+      "review": [
+        "評価に使うディレクトリ例が維持されているか。",
+        "テスト規約からブラウザのステップ定義の説明に移動できるか。"
+      ],
+      "notes": [
+        {
+          "path": "rules/testing.md",
+          "start": 17,
+          "end": 17,
+          "text": "領域別に配置する原則を記し、詳しい手順へ案内します。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "README.md",
+          "start": 74,
+          "end": 81,
+          "feature": "history",
+          "text": "ステップの分割と共通化、表示確認の基準をまとめました。"
+        },
+        {
+          "path": "rules/testing.md",
+          "start": 17,
+          "end": 17,
+          "feature": "history",
+          "text": "既存の配置例を保ち、ブラウザ E2E の規約へ案内します。"
         }
       ]
     }
