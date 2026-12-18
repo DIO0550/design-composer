@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "pr": 1615,
+  "headBranch": "claude/affectionate-hypatia-yogcnz",
+  "baseBranch": "main",
+  "mergeBase": "e64df7dad13ac975e062a81ce0d6fd7efe350ab8",
+  "head": "5a8ea05b255f4d2394caabe70125353b679338a0",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/ui-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/ui.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/pr-1602.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "acc853384af87a3a00c96b3232e751a11a0d9bfa",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-18T00:02:06Z",
+      "subject": "📝 [Doc]: #1614 ui に補助の情報を選択中の対象から引き離す判例を足す",
+      "body": "pr-1602 の人の指摘 2 件（依存の確認で選択中のテストから離れる／依存図の箱が\n確かめたい対象でない）を判例 ui.md に NG / OK と判定の分かれ目として置き、\nui-reviewer にその入口を 1 行足す。\n\nhook は前回の介入層（pr-1527）で候補外、かつ「何が補助か」は画面の目的で\n決まり白黒が付かないため採らない。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PzySHspDJE89vzWe1",
+      "files": [
+        {
+          "path": ".claude/agents/ui-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -32,3 +32,4 @@ model: opus\n - **UI 案に対象がないのに、実測値・`grep` 件数などの根拠だけで決めて実装していないか。** UI 案が明示していない対象への当てはめは推測であり、`rules/ui-verification.md`「UIの拠り所は `docs/Design Composer.html`」の事前確認の対象になる\n - **確認を仰いだ記録（Issue のコメント等）が計画・PR 本文にあるか。** なければ、黙って決めて実装した形なので指摘する\n - **UI 案どおりに揃えたこと自体は、確認が不要な根拠にならない。** 対象が UI 案に実在するかを確認する必要がある（`harness/case-law/ui.md`「`ui-fidelity` — UI 案が対象を描いていない」）\n+- **補助の情報（依存・根拠コード・差分）を開く導線が、読み手の選択中の対象を捨てる画面遷移になっていないか。図や一覧の要素が、読み手の確かめたい対象（概念・ファイル）になっているか**（判例「`ui` — 補助の情報を、読み手がいま見ている対象から引き離して見せる」）",
+          "patchLines": 5,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/ui.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 0,
+          "patch": "@@ -121,3 +121,22 @@ pr-1081 で人のレビューに 4 件届いた。どれも VRT が通り、テ\n - VRT の green はこれらの証明にならない（→ `vrt-blind-spot`）\n \n 機械化できない理由: 幅ごとの折り返しの有無と、色が読みやすいかは見た目の判断で、検出器は白黒を付けられない。\n+\n+## `ui` — 補助の情報を、読み手がいま見ている対象から引き離して見せる\n+\n+pr-1602 で人の指摘が 2 件届いた。どちらも UI 案の無い画面（PR 解説ページ）で、試作を見た読み手が選び直した形だった。\n+\n+| 届いた指摘 | NG | OK |\n+|---|---|---|\n+| 依存の確認で選択中のテストから離れてしまう | 依存を確かめる導線が、別画面（構造マップ）へ移す | 同じタブの中で、選択中のテストに絞った依存図を開閉する |\n+| 依存図で確かめたい対象が分からない | シナリオ（テスト）を図の箱にする | テストは表示範囲を絞るのに使い、箱は概念名か実ファイルのパスにする |\n+\n+判定の分かれ目: **補助の情報（依存・根拠コード・差分）は、読み手がいま選んでいる対象を保ったまま開けるか、\n+と、図や一覧の要素が読み手の確かめたいもの（概念・ファイル）そのものか、で見る。** 読み手の選択を\n+絞り込みの条件に使うのはよいが、選択そのものを要素に並べたり、選択を捨てる画面遷移で見せたりしない。\n+\n+- 導線を足す前に「それを開いた後、読み手はどこへ戻るか」を書き出し、戻り先が別画面ならその場で開ける形を先に考える\n+- 図の要素を決める前に「読み手がこの図で何を確かめるか」を 1 文で書き、その名詞を要素にする\n+- UI 案に無い画面なので、決めた形は試作を見せて確かめる（→ `ui-fidelity` — UI 案が対象を描いていない）\n+\n+機械化できない理由: どの情報が「補助」で、読み手が何を確かめたいかは画面の目的で決まり、検出器は白黒を付けられない。",
+          "patchLines": 23,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "5a8ea05b255f4d2394caabe70125353b679338a0",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-18T00:02:29Z",
+      "subject": "📝 [Doc]: #1614 pr-1602 の記録に ui の対策済を足す",
+      "body": "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PzySHspDJE89vzWe1",
+      "files": [
+        {
+          "path": "harness/records/pr-1602.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -179,3 +179,4 @@\n ## 規約への反映\n \n 無し。今回はマージ後の記録のみで、規約やフックの変更は行っていない。\n+- 対策済: `ui` 層=case-law at pr-1615",
+          "patchLines": 5,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
