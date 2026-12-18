@@ -38,7 +38,7 @@ source of truth は JSON で、その可読性は AI と Git diff のレビュ�
 | デスクトップ | Tauri v2 |
 | フロントエンド | React 19 / Vite / TypeScript（strict） |
 | スタイル | Tailwind CSS v4 |
-| テスト | Vitest（happy-dom） |
+| テスト | Vitest（happy-dom） / Cucumber.js + Playwright（Chromium） |
 | UI カタログ | Storybook |
 | Lint / Format | oxlint / Biome |
 | パッケージマネージャ | pnpm |
@@ -57,6 +57,19 @@ pnpm run tauri dev
 `pnpm-workspace.yaml` の `allowBuilds` で `false` にしてある依存（`esbuild` など）について、`pnpm install` が `ERR_PNPM_IGNORED_BUILDS` で落ちるときは、`node_modules` を消して入れ直す（`rm -rf node_modules && pnpm install`）。pnpm 10 は前回の install で無視したインストールスクリプトの記録を `node_modules` の中に残し、`allowBuilds` に `false` と書く前の記録も失敗として数えるため。`allowBuilds` を足す前に入れた `node_modules` で起きる。
 
 コマンドの一覧（開発サーバー・型チェック・テスト・Lint・Storybook）は [AGENTS.md](AGENTS.md) の「Common Commands」にある。依存インストールと Tauri 側の設定項目は [TAURI_SETUP.md](TAURI_SETUP.md) を参照。
+
+### ブラウザ E2E
+
+[`e2e/features/`](e2e/features/) の日本語シナリオを、Vite で起動したアプリに対して実行する。最初のシナリオは、開始画面の「開く」からレイヤー名の変更・取り消し・やり直しまでを確認する。Tauri の通信だけをテスト用に置き換えるため、OS のダイアログや Rust による実ファイルの読み書きは検証範囲に含まない。
+
+`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。
+
+```bash
+pnpm exec playwright install --only-shell chromium  # 初回と Playwright 更新時
+pnpm test:e2e
+```
+
+Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。
 
 ## 開発環境（Dev Container）
 
@@ -90,6 +103,7 @@ src/                # React フロントエンド
 ├── utils/          # 汎用純粋関数
 └── types/          # 純粋な型定義
 src-tauri/          # Tauri（Rust 側）。JSON の読み書きと file watch
+e2e/                # ブラウザ E2E のシナリオ・ステップ定義・起動準備
 docs/               # 仕様書
 rules/              # 実装規約（常時ロード）
 harness/            # 判例・git hooks・振り返りの記録・評価
