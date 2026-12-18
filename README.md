@@ -71,6 +71,8 @@ pnpm test:e2e
 
 Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。
 
+シナリオやステップ定義を追加するときは、[ブラウザ E2E の規約](rules/testing.md#ブラウザ-e2e) に従う。
+
 ## 開発環境（Dev Container）
 
 必要なのは Docker と VS Code、[Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)。VS Code でプロジェクトを開き、コマンドパレット（`F1`）→ **Dev Containers: Reopen in Container** を選ぶ。Ubuntu 24.04 ベースのコンテナに、Tauri のビルドに必要なシステムライブラリ・Node.js 24・Rust ツールチェーンを組み込んである（[`.devcontainer/`](.devcontainer/)）。
