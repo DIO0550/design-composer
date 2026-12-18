@@ -4,11 +4,15 @@
   "headBranch": "codex/1616-cucumber-e2e",
   "baseBranch": "main",
   "mergeBase": "e64df7dad13ac975e062a81ce0d6fd7efe350ab8",
-  "head": "2ed5feccea0355c403a2936cbd598355540d8dce",
+  "head": "58798aceaf25ab1069ac51e792b8127b25765531",
   "groups": [
     {
       "label": "ハーネス",
       "files": [
+        {
+          "path": ".claude/hooks/check-test-rules.sh",
+          "changed": false
+        },
         {
           "path": ".claude/hooks/lib/added-component-story-cases.sh",
           "changed": false
@@ -119,6 +123,10 @@
         },
         {
           "path": ".claude/hooks/pre-push-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-test-helper-duplication.sh",
           "changed": false
         },
         {
@@ -280,6 +288,30 @@
           "changed": false
         },
         {
+          "path": "harness/evals/experiment.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/harness_eval.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/presets.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/presets/P-001-short.json",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/reports/P-001-short-2026-11-24.json",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "changed": false
+        },
+        {
           "path": "harness/githooks/lib/check-tally-cases.sh",
           "changed": false
         },
@@ -294,6 +326,15 @@
         {
           "path": "harness/records/count.sh",
           "changed": false
+        },
+        {
+          "path": "rules/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 9,
+          "changed": true,
+          "target": null
         }
       ]
     },
@@ -301,10 +342,14 @@
       "label": "その他",
       "files": [
         {
+          "path": ".oxlintrc.json",
+          "changed": false
+        },
+        {
           "path": "README.md",
           "status": "M",
           "oldPath": null,
-          "additions": 15,
+          "additions": 17,
           "deletions": 1,
           "changed": true,
           "target": null
@@ -314,7 +359,7 @@
           "changed": false
         },
         {
-          "path": "e2e/features/layer-history.feature",
+          "path": "e2e/features/layers/history.feature",
           "status": "A",
           "oldPath": null,
           "additions": 10,
@@ -323,10 +368,19 @@
           "target": null
         },
         {
-          "path": "e2e/steps/layer-history.mjs",
+          "path": "e2e/steps/documents/document.given.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 36,
+          "additions": 9,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "e2e/steps/layers/history.steps.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 35,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -505,9 +559,94 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "58798aceaf25ab1069ac51e792b8127b25765531",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T20:33:13+09:00",
+      "subject": "test: E2E を領域別に整理し、履歴操作後の表示名も確認する",
+      "body": "ファイルを開く前提をツリーから独立させ、共有と分割の基準を規約に残す。読み上げ名だけ更新される不具合を検出するため、同じ行の表示文字も検証する。",
+      "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -71,6 +71,8 @@ pnpm test:e2e\n \n Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。\n \n+シナリオやステップ定義を追加するときは、[ブラウザ E2E の規約](rules/testing.md#ブラウザ-e2e) に従う。\n+\n ## 開発環境（Dev Container）\n \n 必要なのは Docker と VS Code、[Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)。VS Code でプロジェクトを開き、コマンドパレット（`F1`）→ **Dev Containers: Reopen in Container** を選ぶ。Ubuntu 24.04 ベースのコンテナに、Tauri のビルドに必要なシステムライブラリ・Node.js 24・Rust ツールチェーンを組み込んである（[`.devcontainer/`](.devcontainer/)）。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "e2e/features/layers/history.feature",
+          "status": "R",
+          "oldPath": "e2e/features/layer-history.feature",
+          "additions": 0,
+          "deletions": 0,
+          "patch": "",
+          "patchLines": 0,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/documents/document.given.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,9 @@\n+import assert from \"node:assert/strict\";\n+import { Given } from \"@cucumber/cucumber\";\n+\n+Given(\"「開く」から {string} を開いている\", async function (file) {\n+  await this.page.getByRole(\"button\", { name: \"開く\", exact: true }).click();\n+  const tabs = this.page.getByRole(\"navigation\", { name: \"開いているドキュメント\" });\n+  await tabs.getByRole(\"button\", { name: file, exact: true }).waitFor();\n+  assert.deepEqual(await this.page.getByRole(\"alert\").allTextContents(), []);\n+});",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/layer-history.mjs",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 36,
+          "patch": null,
+          "patchLines": 0,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/layers/history.steps.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 35,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,35 @@\n+import assert from \"node:assert/strict\";\n+import { Then, When } from \"@cucumber/cucumber\";\n+\n+/** レイヤーの操作と表示確認を左ペインのツリーに限る。 */\n+function layerTree(page) {\n+  return page.getByRole(\"region\", { name: \"ツリー\", exact: true });\n+}\n+\n+/** 読み上げ名が指定した名前と完全に一致する行を探す。 */\n+function layerRow(tree, name) {\n+  return tree.getByRole(\"button\", { name, exact: true });\n+}\n+\n+When(\"レイヤー {string} の名前を {string} に変更する\", async function (before, after) {\n+  const tree = layerTree(this.page);\n+  await layerRow(tree, before).dblclick();\n+  const field = tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n+  await field.fill(after);\n+  await field.press(\"Enter\");\n+});\n+\n+When(\"変更を取り消す\", async function () {\n+  await this.page.keyboard.press(\"ControlOrMeta+z\");\n+});\n+\n+When(\"変更をやり直す\", async function () {\n+  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n+});\n+\n+Then(\"ツリーのレイヤー名は {string} になる\", async function (name) {\n+  const tree = layerTree(this.page);\n+  const row = layerRow(tree, name);\n+  await row.getByText(name, { exact: true }).waitFor({ state: \"visible\" });\n+  assert.equal(await tree.getByRole(\"button\").count(), 1);\n+});",
+          "patchLines": 36,
+          "truncated": false
+        },
+        {
+          "path": "rules/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 9,
+          "patch": "@@ -4,17 +4,17 @@\n \n ## 配置と命名\n \n-テストはモジュールフォルダ内の `__tests__/` に置く（`rules/architecture.md`「モジュールの公開API」）。\n+- Vitest のテストは `<モジュールフォルダ>/__tests__/{対象ドメイン名}.{カテゴリ}.test.ts` に置く（`rules/architecture.md`「モジュールの公開API」）。\n+- カテゴリは `normal` / `edge` / 特定の仕様領域など観点を表すラベルとし、`describe` のネストの代わりにファイルを分ける。\n \n-```\n-<モジュールフォルダ>/\n-  index.ts\n-  __tests__/\n-    <対象ドメイン名>.<カテゴリ>.test.ts\n-```\n+## ブラウザ E2E\n \n-- 命名規則: `{対象ドメイン名}.{カテゴリ}.test.ts`（カテゴリは `normal` / `edge` / 特定の仕様領域など観点を表すラベル）\n-- `describe` のネストの代わりにカテゴリファイルで分割する\n+- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n+- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n+- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n+- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n+- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。\n \n ## 古典学派のテスト\n ",
+          "patchLines": 27,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
+    {
+      "from": ".claude/hooks/check-test-rules.sh",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/test-rules-scan.sh",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
     {
       "from": ".claude/hooks/lib/verification-agent-cases.sh",
       "to": "README.md",
@@ -524,8 +663,18 @@
       "status": "kept"
     },
     {
+      "from": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
       "from": ".claude/hooks/pre-push-typecheck.sh",
       "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": "rules/testing.md",
       "status": "kept"
     },
     {
@@ -869,8 +1018,43 @@
       "status": "kept"
     },
     {
+      "from": ".oxlintrc.json",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
       "from": "biome.json",
       "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/experiment.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/harness_eval.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/presets.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/presets/P-001-short.json",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/reports/P-001-short-2026-11-24.json",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "rules/testing.md",
       "status": "kept"
     },
     {
