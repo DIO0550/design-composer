@@ -29,7 +29,7 @@
         "text": "ファイルを選んで読み取るときに、テストが何を返すかを確認できます。",
         "go": {
           "kind": "file",
-          "path": "e2e/support/tauri.mjs"
+          "path": "e2e/support/tauri.ts"
         }
       }
     ]
@@ -59,28 +59,28 @@
       "graph": true
     },
     {
-      "path": "e2e/steps/documents/document.given.mjs",
+      "path": "e2e/steps/documents/document.given.ts",
       "name": "ファイルを開く前提",
       "role": "開始画面の「開く」を押し、指定したファイルのタブが開くことを確かめる。",
       "feature": "history",
       "graph": true
     },
     {
-      "path": "e2e/steps/layers/history.steps.mjs",
+      "path": "e2e/steps/layers/history.steps.ts",
       "name": "画面操作と照合",
       "role": "ツリーの行で名前を変え、改名・取り消し・やり直しの後に表示文字と行数を確認する。",
       "feature": "history",
       "graph": true
     },
     {
-      "path": "e2e/support/browser.mjs",
+      "path": "e2e/support/browser.ts",
       "name": "テストの起動と終了",
       "role": "シナリオごとに新しいページを開き、実行後に閉じる。対象が空なら失敗にする。",
       "feature": "browser",
       "graph": true
     },
     {
-      "path": "e2e/support/tauri.mjs",
+      "path": "e2e/support/tauri.ts",
       "name": "テスト用のファイル選択",
       "role": "アプリからのファイル選択と読み出しに、固定のパスと内容を返す。",
       "feature": "browser",
@@ -127,6 +127,20 @@
       "role": "ブラウザ E2E を領域ごとに配置することを定め、詳しい規約へ案内する。",
       "feature": "history",
       "graph": false
+    },
+    {
+      "path": "tsconfig.json",
+      "name": "型検査の対象",
+      "role": "アプリと一緒にブラウザテストの型を検査する。",
+      "feature": "browser",
+      "graph": false
+    },
+    {
+      "path": "biome.json",
+      "name": "テストコードの整形",
+      "role": "ブラウザテストの TypeScript も整形と静的検査の対象に含める。",
+      "feature": "browser",
+      "graph": false
     }
   ],
   "actors": [
@@ -150,8 +164,8 @@
     },
     {
       "id": "ipc",
-      "from": "e2e/support/browser.mjs",
-      "to": "e2e/support/tauri.mjs",
+      "from": "e2e/support/browser.ts",
+      "to": "e2e/support/tauri.ts",
       "name": "テスト用の通信を登録",
       "code": "transformIndexHtml",
       "via": "file",
@@ -160,7 +174,7 @@
     },
     {
       "id": "open",
-      "from": "e2e/steps/documents/document.given.mjs",
+      "from": "e2e/steps/documents/document.given.ts",
       "to": "app",
       "name": "開始画面から開く",
       "code": "getByRole(...).click()",
@@ -170,7 +184,7 @@
     },
     {
       "id": "rename",
-      "from": "e2e/steps/layers/history.steps.mjs",
+      "from": "e2e/steps/layers/history.steps.ts",
       "to": "app",
       "name": "改名を確定",
       "code": "field.press(\"Enter\")",
@@ -180,7 +194,7 @@
     },
     {
       "id": "check",
-      "from": "e2e/steps/layers/history.steps.mjs",
+      "from": "e2e/steps/layers/history.steps.ts",
       "to": "app",
       "name": "同じ行の読み上げ名と表示文字を確認",
       "code": "row.getByText(name, { exact: true }).waitFor({ state: \"visible\" })",
@@ -190,7 +204,7 @@
     },
     {
       "id": "undo",
-      "from": "e2e/steps/layers/history.steps.mjs",
+      "from": "e2e/steps/layers/history.steps.ts",
       "to": "app",
       "name": "変更を取り消す",
       "code": "ControlOrMeta+z",
@@ -200,7 +214,7 @@
     },
     {
       "id": "redo",
-      "from": "e2e/steps/layers/history.steps.mjs",
+      "from": "e2e/steps/layers/history.steps.ts",
       "to": "app",
       "name": "変更をやり直す",
       "code": "ControlOrMeta+Shift+z",
@@ -335,10 +349,10 @@
       },
       "targets": [
         "e2e/features/layers/history.feature",
-        "e2e/steps/documents/document.given.mjs",
-        "e2e/steps/layers/history.steps.mjs",
-        "e2e/support/browser.mjs",
-        "e2e/support/tauri.mjs"
+        "e2e/steps/documents/document.given.ts",
+        "e2e/steps/layers/history.steps.ts",
+        "e2e/support/browser.ts",
+        "e2e/support/tauri.ts"
       ],
       "covers": [
         "open",
@@ -356,7 +370,7 @@
       {
         "id": "start",
         "name": "BeforeAll",
-        "module": "e2e/support/browser.mjs",
+        "module": "e2e/support/browser.ts",
         "role": "テスト専用の設定で開発用サーバーとブラウザを起動する。",
         "status": "added",
         "now": "テスト専用の設定で開発用サーバーとブラウザを起動する。"
@@ -364,7 +378,7 @@
       {
         "id": "hook",
         "name": "transformIndexHtml",
-        "module": "e2e/support/browser.mjs",
+        "module": "e2e/support/browser.ts",
         "role": "テスト用の外部モジュールをアプリより先に読み込ませる。",
         "status": "added",
         "now": "テスト用の外部モジュールをアプリより先に読み込ませる。"
@@ -372,7 +386,7 @@
       {
         "id": "mock",
         "name": "mockIPC",
-        "module": "e2e/support/tauri.mjs",
+        "module": "e2e/support/tauri.ts",
         "role": "ブラウザで通信を受け取る。",
         "status": "added",
         "now": "ブラウザで通信を受け取る。"
@@ -380,7 +394,7 @@
       {
         "id": "file",
         "name": "invoke",
-        "module": "e2e/support/tauri.mjs",
+        "module": "e2e/support/tauri.ts",
         "role": "選択したパスに対応するドキュメントの文字列を返す。",
         "status": "added",
         "now": "選択したパスに対応するドキュメントの文字列を返す。"
@@ -388,7 +402,7 @@
       {
         "id": "then",
         "name": "Then",
-        "module": "e2e/steps/layers/history.steps.mjs",
+        "module": "e2e/steps/layers/history.steps.ts",
         "role": "結果をツリーの表示で判定する。",
         "status": "added",
         "now": "結果をツリーの表示で判定する。"
@@ -396,7 +410,7 @@
       {
         "id": "row",
         "name": "layerRow",
-        "module": "e2e/steps/layers/history.steps.mjs",
+        "module": "e2e/steps/layers/history.steps.ts",
         "role": "ツリーから読み上げ名が一致する行を探す。",
         "status": "added",
         "now": "ツリーから読み上げ名が一致する行を探す。"
@@ -514,10 +528,10 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "e2e/steps/documents/document.given.mjs",
-            "start": 4,
-            "end": 9,
-            "text": "Given(\"「開く」から {string} を開いている\", async function (file) {\n  await this.page.getByRole(\"button\", { name: \"開く\", exact: true }).click();\n  const tabs = this.page.getByRole(\"navigation\", { name: \"開いているドキュメント\" });\n  await tabs.getByRole(\"button\", { name: file, exact: true }).waitFor();\n  assert.deepEqual(await this.page.getByRole(\"alert\").allTextContents(), []);\n});"
+            "path": "e2e/steps/documents/document.given.ts",
+            "start": 5,
+            "end": 15,
+            "text": "Given<BrowserWorld>(\n  \"「開く」から {string} を開いている\",\n  async function (file: string) {\n    await this.page.getByRole(\"button\", { name: \"開く\", exact: true }).click();\n    const tabs = this.page.getByRole(\"navigation\", {\n      name: \"開いているドキュメント\",\n    });\n    await tabs.getByRole(\"button\", { name: file, exact: true }).waitFor();\n    assert.deepEqual(await this.page.getByRole(\"alert\").allTextContents(), []);\n  },\n);"
           }
         },
         {
@@ -530,16 +544,16 @@
             "path": "README.md",
             "start": 74,
             "end": 81,
-            "text": "#### シナリオとステップ定義の規約\n\n- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。"
+            "text": "#### シナリオとステップ定義の規約\n\n- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.ts`、個別のシナリオに必要な定義は `*.steps.ts` にまとめる。\n- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。"
           }
         }
       ],
       "occurrences": [
         {
-          "path": "e2e/steps/documents/document.given.mjs",
+          "path": "e2e/steps/documents/document.given.ts",
           "lineRange": {
-            "start": 4,
-            "end": 9
+            "start": 5,
+            "end": 15
           },
           "text": "ファイルを開く共通の前提"
         },
@@ -550,6 +564,66 @@
             "end": 81
           },
           "text": "領域ごとの配置と共有の規約"
+        }
+      ]
+    },
+    {
+      "id": "types",
+      "label": "ブラウザの操作を型で確かめる",
+      "gist": "シナリオごとに開くページの型をステップ間で共有します。たとえば、名前の入力欄に文字列の代わりに数値を渡すと、実行前の型検査で分かります。",
+      "kind": "codebase",
+      "category": "実行の仕組み",
+      "status": "added",
+      "tests": [
+        "history"
+      ],
+      "flows": [
+        "history"
+      ],
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/support/browser.ts",
+            "start": 9,
+            "end": 13,
+            "text": "import { type Browser, chromium, type Page } from \"playwright\";\nimport { createServer, type ViteDevServer } from \"vite\";\n\n/** 各シナリオのステップが共有するブラウザのページ。 */\nexport type BrowserWorld = { page: Page };"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "Node.js 24 は型の情報を取り除いてステップを実行します。型が正しいかは別に確認する必要があるので、既存の `pnpm typecheck` の対象に `e2e` を加えました。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/steps/layers/history.steps.ts",
+            "start": 16,
+            "end": 25,
+            "text": "When<BrowserWorld>(\n  \"レイヤー {string} の名前を {string} に変更する\",\n  async function (before: string, after: string) {\n    const tree = layerTree(this.page);\n    await layerRow(tree, before).dblclick();\n    const field = tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n    await field.fill(after);\n    await field.press(\"Enter\");\n  },\n);"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`before` と `after` はそれぞれ改名前と改名後の文字列です。`field.fill(after)` に渡す値の型と、実際に表示される名前の両方を検証できます。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "e2e/support/browser.ts",
+          "lineRange": {
+            "start": 12,
+            "end": 13
+          },
+          "text": "シナリオごとに共有するページの型"
+        },
+        {
+          "path": "tsconfig.json",
+          "lineRange": {
+            "start": 27,
+            "end": 27
+          },
+          "text": "ブラウザテストを型検査に追加"
         }
       ]
     },
@@ -570,10 +644,10 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "e2e/steps/layers/history.steps.mjs",
-            "start": 9,
-            "end": 35,
-            "text": "/** 読み上げ名が指定した名前と完全に一致する行を探す。 */\nfunction layerRow(tree, name) {\n  return tree.getByRole(\"button\", { name, exact: true });\n}\n\nWhen(\"レイヤー {string} の名前を {string} に変更する\", async function (before, after) {\n  const tree = layerTree(this.page);\n  await layerRow(tree, before).dblclick();\n  const field = tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n  await field.fill(after);\n  await field.press(\"Enter\");\n});\n\nWhen(\"変更を取り消す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+z\");\n});\n\nWhen(\"変更をやり直す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n});\n\nThen(\"ツリーのレイヤー名は {string} になる\", async function (name) {\n  const tree = layerTree(this.page);\n  const row = layerRow(tree, name);\n  await row.getByText(name, { exact: true }).waitFor({ state: \"visible\" });\n  assert.equal(await tree.getByRole(\"button\").count(), 1);\n});"
+            "path": "e2e/steps/layers/history.steps.ts",
+            "start": 11,
+            "end": 43,
+            "text": "/** 読み上げ名が指定した名前と完全に一致する行を探す。 */\nfunction layerRow(tree: Locator, name: string) {\n  return tree.getByRole(\"button\", { name, exact: true });\n}\n\nWhen<BrowserWorld>(\n  \"レイヤー {string} の名前を {string} に変更する\",\n  async function (before: string, after: string) {\n    const tree = layerTree(this.page);\n    await layerRow(tree, before).dblclick();\n    const field = tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n    await field.fill(after);\n    await field.press(\"Enter\");\n  },\n);\n\nWhen<BrowserWorld>(\"変更を取り消す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+z\");\n});\n\nWhen<BrowserWorld>(\"変更をやり直す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n});\n\nThen<BrowserWorld>(\n  \"ツリーのレイヤー名は {string} になる\",\n  async function (name: string) {\n    const tree = layerTree(this.page);\n    const row = layerRow(tree, name);\n    await row.getByText(name, { exact: true }).waitFor({ state: \"visible\" });\n    assert.equal(await tree.getByRole(\"button\").count(), 1);\n  },\n);"
           }
         },
         {
@@ -583,10 +657,10 @@
       ],
       "occurrences": [
         {
-          "path": "e2e/steps/layers/history.steps.mjs",
+          "path": "e2e/steps/layers/history.steps.ts",
           "lineRange": {
-            "start": 9,
-            "end": 35
+            "start": 11,
+            "end": 43
           },
           "text": "Playwright が探す画面上の名前"
         }
@@ -609,10 +683,10 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "e2e/support/tauri.mjs",
-            "start": 21,
-            "end": 42,
-            "text": "/** 開始画面で選べるファイルを一つだけ用意する。 */\nfunction invoke(command, args) {\n  switch (command) {\n    case \"choose_open_document_path\":\n      return DocumentPath;\n    case \"canonicalize_document_path\":\n    case \"load_document\":\n      if (args.path !== DocumentPath) {\n        return Promise.reject(\"選択されていないファイルです\");\n      }\n      return command === \"load_document\" ? DocumentText : DocumentPath;\n    case \"load_app_state\":\n    case \"save_app_state\":\n    case \"save_document\":\n    case \"watch_document\":\n    case \"unwatch_document\":\n      return null;\n  }\n  return Promise.reject(`未定義の Tauri コマンド: ${command}`);\n}\n\nmockIPC(invoke, { shouldMockEvents: true });"
+            "path": "e2e/support/tauri.ts",
+            "start": 27,
+            "end": 50,
+            "text": "/** 開始画面で選べるファイルを一つだけ用意する。 */\nfunction invoke(command: string, args: InvokeArgs = {}) {\n  switch (command) {\n    case \"choose_open_document_path\":\n      return DocumentPath;\n    case \"canonicalize_document_path\":\n    case \"load_document\": {\n      const path = \"path\" in args ? args.path : undefined;\n      if (path !== DocumentPath) {\n        return Promise.reject(\"選択されていないファイルです\");\n      }\n      return command === \"load_document\" ? DocumentText : DocumentPath;\n    }\n    case \"load_app_state\":\n    case \"save_app_state\":\n    case \"save_document\":\n    case \"watch_document\":\n    case \"unwatch_document\":\n      return null;\n  }\n  return Promise.reject(`未定義の Tauri コマンド: ${command}`);\n}\n\nmockIPC(invoke, { shouldMockEvents: true });"
           }
         },
         {
@@ -622,10 +696,10 @@
       ],
       "occurrences": [
         {
-          "path": "e2e/support/tauri.mjs",
+          "path": "e2e/support/tauri.ts",
           "lineRange": {
-            "start": 21,
-            "end": 42
+            "start": 27,
+            "end": 50
           },
           "text": "Tauri の通信をどこで置き換えるか"
         }
@@ -648,10 +722,10 @@
         {
           "kind": "excerpt",
           "excerpt": {
-            "path": "e2e/support/browser.mjs",
-            "start": 34,
-            "end": 48,
-            "text": "Before(async function () {\n  scenarioStarted = true;\n  this.page = await browser.newPage({ viewport: { width: 1440, height: 900 } });\n  this.page.setDefaultTimeout(15_000);\n  await this.page.goto(server.resolvedUrls.local[0]);\n});\n\nAfter(async function () {\n  await this.page?.close();\n});\n\nAfterAll(async function () {\n  await Promise.all([browser?.close(), server?.close()]);\n  assert.ok(scenarioStarted, \"実行対象のシナリオがありません\");\n});"
+            "path": "e2e/support/browser.ts",
+            "start": 43,
+            "end": 59,
+            "text": "Before<Partial<BrowserWorld>>(async function () {\n  scenarioStarted = true;\n  const serverUrl = server.resolvedUrls?.local[0];\n  assert.ok(serverUrl, \"Vite の接続先がありません\");\n  this.page = await browser.newPage({ viewport: { width: 1440, height: 900 } });\n  this.page.setDefaultTimeout(15_000);\n  await this.page.goto(serverUrl);\n});\n\nAfter<Partial<BrowserWorld>>(async function () {\n  await this.page?.close();\n});\n\nAfterAll(async () => {\n  await Promise.all([browser?.close(), server?.close()]);\n  assert.ok(scenarioStarted, \"実行対象のシナリオがありません\");\n});"
           }
         },
         {
@@ -661,10 +735,10 @@
       ],
       "occurrences": [
         {
-          "path": "e2e/support/browser.mjs",
+          "path": "e2e/support/browser.ts",
           "lineRange": {
-            "start": 34,
-            "end": 48
+            "start": 43,
+            "end": 59
           },
           "text": "シナリオが見つからない場合"
         }
@@ -730,7 +804,7 @@
       "go": [
         {
           "kind": "file",
-          "path": "e2e/support/tauri.mjs"
+          "path": "e2e/support/tauri.ts"
         }
       ]
     }
@@ -746,7 +820,7 @@
     }
   ],
   "pr": 1617,
-  "sha": "2b1be8613da396c2959447eab2e2ff8d595cf04b",
+  "sha": "03ebcc99c9eac08e2c9f91a8574ca11f77f13c59",
   "commitStories": [
     {
       "sha": "145633a0c2dc53887276b1689b12be2590b491ac",
@@ -964,6 +1038,63 @@
           "end": 17,
           "feature": "history",
           "text": "既存の配置例を保ち、ブラウザ E2E の規約へ案内します。"
+        }
+      ]
+    },
+    {
+      "sha": "03ebcc99c9eac08e2c9f91a8574ca11f77f13c59",
+      "phase": "revise",
+      "role": "ブラウザテストを TypeScript に統一",
+      "why": "入力する名前やページの扱いを既存の型検査で確かめられるようにしました。Node.js 24 で直接読み込めるため、変換用の依存は増えません。",
+      "flows": [
+        "history"
+      ],
+      "review": [
+        "ステップ定義と起動処理を型検査できるか。",
+        "テストの起動時に Vite が通信の代替を読み込んでいるか。"
+      ],
+      "notes": [
+        {
+          "path": "e2e/support/browser.ts",
+          "start": 12,
+          "end": 13,
+          "text": "シナリオのステップが使うページの型を共有します。"
+        },
+        {
+          "path": "tsconfig.json",
+          "start": 27,
+          "end": 27,
+          "text": "アプリに加えてブラウザのテストも同じ設定で型検査します。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "e2e/steps/documents/document.given.ts",
+          "start": 5,
+          "end": 15,
+          "feature": "history",
+          "text": "開くファイルの名前を文字列として受け取ります。"
+        },
+        {
+          "path": "e2e/steps/layers/history.steps.ts",
+          "start": 16,
+          "end": 25,
+          "feature": "history",
+          "text": "改名前後の名前を型付けします。"
+        },
+        {
+          "path": "e2e/support/browser.ts",
+          "start": 43,
+          "end": 50,
+          "feature": "browser",
+          "text": "接続先を確認してページを開きます。"
+        },
+        {
+          "path": "e2e/support/tauri.ts",
+          "start": 28,
+          "end": 38,
+          "feature": "browser",
+          "text": "ファイルのパスを受け取ったことを確認します。"
         }
       ]
     }
