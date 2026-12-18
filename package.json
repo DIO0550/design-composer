@@ -11,7 +11,7 @@
     "typecheck": "tsc -b",
     "test": "vitest",
     "test:run": "vitest run --passWithNoTests",
-    "test:e2e": "cucumber-js \"e2e/features/**/*.feature\" --import e2e/support/browser.mjs --import \"e2e/steps/**/*.mjs\"",
+    "test:e2e": "cucumber-js \"e2e/features/**/*.feature\" --import e2e/support/browser.ts --import \"e2e/steps/**/*.ts\"",
     "test:coverage": "vitest run --coverage",
     "preview": "vite preview",
     "tauri": "tauri",

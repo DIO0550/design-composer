@@ -1,15 +1,24 @@
 import assert from "node:assert/strict";
-import { After, AfterAll, Before, BeforeAll, setDefaultTimeout } from "@cucumber/cucumber";
-import { chromium } from "playwright";
-import { createServer } from "vite";
+import {
+  After,
+  AfterAll,
+  Before,
+  BeforeAll,
+  setDefaultTimeout,
+} from "@cucumber/cucumber";
+import { type Browser, chromium, type Page } from "playwright";
+import { createServer, type ViteDevServer } from "vite";
+
+/** 各シナリオのステップが共有するブラウザのページ。 */
+export type BrowserWorld = { page: Page };
 
 setDefaultTimeout(30_000);
 
-let server;
-let browser;
+let server: ViteDevServer;
+let browser: Browser;
 let scenarioStarted = false;
 
-BeforeAll(async function () {
+BeforeAll(async () => {
   server = await createServer({
     server: { host: "127.0.0.1", port: 0, hmr: false },
     plugins: [
@@ -19,7 +28,7 @@ BeforeAll(async function () {
           return [
             {
               tag: "script",
-              attrs: { type: "module", src: "/e2e/support/tauri.mjs" },
+              attrs: { type: "module", src: "/e2e/support/tauri.ts" },
               injectTo: "head-prepend",
             },
           ];
@@ -31,18 +40,20 @@ BeforeAll(async function () {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
 });
 
-Before(async function () {
+Before<Partial<BrowserWorld>>(async function () {
   scenarioStarted = true;
+  const serverUrl = server.resolvedUrls?.local[0];
+  assert.ok(serverUrl, "Vite の接続先がありません");
   this.page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   this.page.setDefaultTimeout(15_000);
-  await this.page.goto(server.resolvedUrls.local[0]);
+  await this.page.goto(serverUrl);
 });
 
-After(async function () {
+After<Partial<BrowserWorld>>(async function () {
   await this.page?.close();
 });
 
-AfterAll(async function () {
+AfterAll(async () => {
   await Promise.all([browser?.close(), server?.close()]);
   assert.ok(scenarioStarted, "実行対象のシナリオがありません");
 });

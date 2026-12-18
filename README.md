@@ -62,7 +62,7 @@ pnpm run tauri dev
 
 [`e2e/features/`](e2e/features/) の日本語シナリオを、Vite で起動したアプリに対して実行する。最初のシナリオは、開始画面の「開く」からレイヤー名の変更・取り消し・やり直しまでを確認する。Tauri の通信だけをテスト用に置き換えるため、OS のダイアログや Rust による実ファイルの読み書きは検証範囲に含まない。
 
-`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。
+Node.js 24 でステップ定義と起動処理の TypeScript を直接実行する。型検査は `pnpm typecheck` で行う。`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。
 
 ```bash
 pnpm exec playwright install --only-shell chromium  # 初回と Playwright 更新時
@@ -74,7 +74,7 @@ Dev Container などでダウンロードが制限される場合は、利用で
 #### シナリオとステップ定義の規約
 
 - シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。
-- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。
+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.ts`、個別のシナリオに必要な定義は `*.steps.ts` にまとめる。
 - 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。
 - 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。
 - 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。
