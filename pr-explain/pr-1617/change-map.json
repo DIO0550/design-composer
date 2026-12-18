@@ -4,7 +4,7 @@
   "headBranch": "codex/1616-cucumber-e2e",
   "baseBranch": "main",
   "mergeBase": "e64df7dad13ac975e062a81ce0d6fd7efe350ab8",
-  "head": "58798aceaf25ab1069ac51e792b8127b25765531",
+  "head": "2b1be8613da396c2959447eab2e2ff8d595cf04b",
   "groups": [
     {
       "label": "ハーネス",
@@ -331,8 +331,8 @@
           "path": "rules/testing.md",
           "status": "M",
           "oldPath": null,
-          "additions": 9,
-          "deletions": 9,
+          "additions": 3,
+          "deletions": 3,
           "changed": true,
           "target": null
         }
@@ -349,7 +349,7 @@
           "path": "README.md",
           "status": "M",
           "oldPath": null,
-          "additions": 17,
+          "additions": 24,
           "deletions": 1,
           "changed": true,
           "target": null
@@ -626,6 +626,36 @@
           "deletions": 9,
           "patch": "@@ -4,17 +4,17 @@\n \n ## 配置と命名\n \n-テストはモジュールフォルダ内の `__tests__/` に置く（`rules/architecture.md`「モジュールの公開API」）。\n+- Vitest のテストは `<モジュールフォルダ>/__tests__/{対象ドメイン名}.{カテゴリ}.test.ts` に置く（`rules/architecture.md`「モジュールの公開API」）。\n+- カテゴリは `normal` / `edge` / 特定の仕様領域など観点を表すラベルとし、`describe` のネストの代わりにファイルを分ける。\n \n-```\n-<モジュールフォルダ>/\n-  index.ts\n-  __tests__/\n-    <対象ドメイン名>.<カテゴリ>.test.ts\n-```\n+## ブラウザ E2E\n \n-- 命名規則: `{対象ドメイン名}.{カテゴリ}.test.ts`（カテゴリは `normal` / `edge` / 特定の仕様領域など観点を表すラベル）\n-- `describe` のネストの代わりにカテゴリファイルで分割する\n+- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n+- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n+- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n+- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n+- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。\n \n ## 古典学派のテスト\n ",
           "patchLines": 27,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "2b1be8613da396c2959447eab2e2ff8d595cf04b",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T20:44:51+09:00",
+      "subject": "docs: 評価に使う Vitest の配置例を維持し、E2E 規約を README から参照できるようにする",
+      "body": "規約の配置例を原文で評価するプリセットが参照できるように戻す。テスト規約から領域別の配置とステップ定義の詳細へ案内する。",
+      "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 1,
+          "patch": "@@ -71,7 +71,14 @@ pnpm test:e2e\n \n Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。\n \n-シナリオやステップ定義を追加するときは、[ブラウザ E2E の規約](rules/testing.md#ブラウザ-e2e) に従う。\n+#### シナリオとステップ定義の規約\n+\n+- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n+- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n+- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n+- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n+- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。\n \n ## 開発環境（Dev Container）\n ",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "rules/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 10,
+          "patch": "@@ -4,17 +4,17 @@\n \n ## 配置と命名\n \n-- Vitest のテストは `<モジュールフォルダ>/__tests__/{対象ドメイン名}.{カテゴリ}.test.ts` に置く（`rules/architecture.md`「モジュールの公開API」）。\n-- カテゴリは `normal` / `edge` / 特定の仕様領域など観点を表すラベルとし、`describe` のネストの代わりにファイルを分ける。\n+Vitest のテストはモジュールフォルダ内の `__tests__/` に置く（`rules/architecture.md`「モジュールの公開API」）。\n \n-## ブラウザ E2E\n+```\n+<モジュールフォルダ>/\n+  index.ts\n+  __tests__/\n+    <対象ドメイン名>.<カテゴリ>.test.ts\n+```\n \n-- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。\n-- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。\n-- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。\n-- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。\n-- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。\n-- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。\n+- 命名規則: `{対象ドメイン名}.{カテゴリ}.test.ts`（カテゴリは `normal` / `edge` / 特定の仕様領域など観点を表すラベル）\n+- ブラウザ E2E は領域別に配置し、[シナリオとステップ定義の規約](../README.md#シナリオとステップ定義の規約) に従う。\n \n ## 古典学派のテスト\n \n@@ -41,7 +41,7 @@\n \n ## テストの書き方: ネスト禁止\n \n-- `describe` のネストは禁止。ファイル直下に `test` / `it` をフラットに並べる\n+- `describe` のネストは禁止。カテゴリごとにファイルを分け、ファイル直下に `test` / `it` をフラットに並べる\n - 各テストは単体で前提がすべて分かる状態にする（前提はテスト内か `setup()`・ファクトリで用意する）\n - `afterEach` はリソース解放などクリーンアップのみ許可する\n ",
+          "patchLines": 36,
           "truncated": false
         }
       ]
