@@ -1,0 +1,789 @@
+{
+  "version": 1,
+  "issue": 1616,
+  "overview": {
+    "title": "取り消した直後のレイヤー名を確かめる",
+    "lead": "改名直後とやり直し後の表示は同じです。途中で一度、元の名前に戻ることを確認すれば、取り消しとやり直しの両方が効かなくても成功してしまう問題を防げます。",
+    "before": [
+      {
+        "text": "編集画面を用意してから改名を試すテストがありました。"
+      }
+    ],
+    "after": [
+      {
+        "text": "開始画面で「開く」を押し、ツリーの名前を変更・取り消し・やり直しのたびに読み取ります。",
+        "message": "check"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "操作の順番",
+        "text": "どの時点で元の名前が必要かを追えます。",
+        "go": {
+          "kind": "flow",
+          "id": "history"
+        }
+      },
+      {
+        "title": "本物の処理と代替する範囲",
+        "text": "ファイルを選んで読み取るときに、テストが何を返すかを確認できます。",
+        "go": {
+          "kind": "file",
+          "path": "e2e/support/tauri.mjs"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "history",
+      "label": "変更履歴の検証",
+      "role": "日本語のシナリオで操作と期待結果を対にする。",
+      "review": [
+        "取り消した時点の元の名前を確認しているか。"
+      ]
+    },
+    {
+      "id": "browser",
+      "label": "ブラウザでの実行",
+      "role": "開発用サーバーを起動し、ファイル操作をテスト内で完結させる。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "e2e/features/layer-history.feature",
+      "name": "日本語のシナリオ",
+      "role": "開始条件、操作、期待する名前を順に書く。",
+      "feature": "history",
+      "graph": true
+    },
+    {
+      "path": "e2e/steps/layer-history.mjs",
+      "name": "画面操作と照合",
+      "role": "日本語の各行を、ブラウザのクリック、キー入力、表示確認へ結び付ける。",
+      "feature": "history",
+      "graph": true
+    },
+    {
+      "path": "e2e/support/browser.mjs",
+      "name": "テストの起動と終了",
+      "role": "シナリオごとに新しいページを開き、実行後に閉じる。対象が空なら失敗にする。",
+      "feature": "browser",
+      "graph": true
+    },
+    {
+      "path": "e2e/support/tauri.mjs",
+      "name": "テスト用のファイル選択",
+      "role": "アプリからのファイル選択と読み出しに、固定のパスと内容を返す。",
+      "feature": "browser",
+      "graph": true
+    },
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "プルリクエストの検査",
+      "role": "Chromium の準備とテストを既存の検査に加える。",
+      "feature": "browser",
+      "graph": true
+    },
+    {
+      "path": "package.json",
+      "name": "実行コマンド",
+      "role": "Cucumber と Playwright を開発用に固定する。",
+      "feature": "browser",
+      "graph": true
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "name": "依存バージョンの記録",
+      "role": "手元と CI で同じ依存を復元する。",
+      "feature": "browser",
+      "graph": false
+    },
+    {
+      "path": "README.md",
+      "name": "実行ガイド",
+      "role": "ブラウザの準備方法と検証範囲を示す。",
+      "feature": "browser",
+      "graph": false
+    },
+    {
+      "path": ".github/scripts/check-pr-explain-template.py",
+      "name": "シナリオの表示形式",
+      "role": "日本語の文章を他の言語として色付けしないように、拡張子を登録する。",
+      "feature": "browser",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "app",
+      "label": "編集画面を含む実アプリ",
+      "role": "ファイルの内容を解釈し、改名と履歴を処理してツリーを表示する。",
+      "icon": "widget"
+    }
+  ],
+  "messages": [
+    {
+      "id": "launch",
+      "from": ".github/workflows/frontend.yml",
+      "to": "package.json",
+      "name": "テスト実行",
+      "code": "pnpm test:e2e",
+      "via": "exec",
+      "status": "added",
+      "kind": "cmd"
+    },
+    {
+      "id": "ipc",
+      "from": "e2e/support/browser.mjs",
+      "to": "e2e/support/tauri.mjs",
+      "name": "テスト用の通信を登録",
+      "code": "transformIndexHtml",
+      "via": "file",
+      "status": "added",
+      "kind": "cmd"
+    },
+    {
+      "id": "open",
+      "from": "e2e/steps/layer-history.mjs",
+      "to": "app",
+      "name": "開始画面から開く",
+      "code": "getByRole(...).click()",
+      "via": "call",
+      "status": "added",
+      "kind": "cmd"
+    },
+    {
+      "id": "rename",
+      "from": "e2e/steps/layer-history.mjs",
+      "to": "app",
+      "name": "改名を確定",
+      "code": "field.press(\"Enter\")",
+      "via": "call",
+      "status": "added",
+      "kind": "cmd"
+    },
+    {
+      "id": "check",
+      "from": "e2e/steps/layer-history.mjs",
+      "to": "app",
+      "name": "ツリーの名前と件数を照合",
+      "code": "layerRow(this.tree, name).waitFor()",
+      "via": "call",
+      "status": "added",
+      "kind": "qry"
+    },
+    {
+      "id": "undo",
+      "from": "e2e/steps/layer-history.mjs",
+      "to": "app",
+      "name": "変更を取り消す",
+      "code": "ControlOrMeta+z",
+      "via": "call",
+      "status": "added",
+      "kind": "cmd"
+    },
+    {
+      "id": "redo",
+      "from": "e2e/steps/layer-history.mjs",
+      "to": "app",
+      "name": "変更をやり直す",
+      "code": "ControlOrMeta+Shift+z",
+      "via": "call",
+      "status": "added",
+      "kind": "cmd"
+    }
+  ],
+  "flows": [
+    {
+      "id": "history",
+      "label": "開いてからやり直すまで",
+      "steps": [
+        "launch",
+        "ipc",
+        "open",
+        "rename",
+        "check",
+        "undo",
+        "check",
+        "redo",
+        "check"
+      ],
+      "beforeSteps": [],
+      "gist": "編集を途中から始めると見落とす、開始画面と編集画面のつながりも検証する。",
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "PR と手元で同じコマンドを使う。"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "ブラウザにテスト用のファイルを用意する。"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "タブに demo.dcmp が表示される。"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "home-title を home-caption に変え、Enter で確定する。"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "ツリーに変更後の名前が表示される。"
+        },
+        {
+          "status": "added",
+          "afterStep": 6,
+          "afterText": "取り消しのショートカットを送る。"
+        },
+        {
+          "status": "added",
+          "afterStep": 7,
+          "afterText": "元の home-title が再表示される。"
+        },
+        {
+          "status": "added",
+          "afterStep": 8,
+          "afterText": "やり直しのショートカットを送る。"
+        },
+        {
+          "status": "added",
+          "afterStep": 9,
+          "afterText": "再び home-caption が表示される。"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "browser",
+      "label": "ブラウザでの編集操作",
+      "file": "e2e/features/layer-history.feature"
+    }
+  ],
+  "tests": [
+    {
+      "id": "history",
+      "suite": "browser",
+      "name": "レイヤー名の変更を取り消してやり直す",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "why": "取り消しの行を省いた対照では、旧名を探す箇所で失敗しました。",
+      "given": "開始画面で `demo.dcmp` を開き、ツリーに `home-title` がある。",
+      "when": "名前を `home-caption` に変えたあと、取り消し、やり直しを順に行う。",
+      "then": "各操作の直後に、期待する名前の行だけが見える。",
+      "excerpt": {
+        "path": "e2e/features/layer-history.feature",
+        "start": 4,
+        "end": 11,
+        "emphasis": [
+          {
+            "start": 8,
+            "end": 9
+          }
+        ],
+        "text": "  シナリオ: レイヤー名の変更を取り消してやり直す\n    前提 「開く」から \"demo.dcmp\" を開いている\n    もし レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    ならば ツリーのレイヤー名は \"home-caption\" になる\n    もし 変更を取り消す\n    ならば ツリーのレイヤー名は \"home-title\" になる\n    もし 変更をやり直す\n    ならば ツリーのレイヤー名は \"home-caption\" になる"
+      },
+      "values": {
+        "columns": [
+          "操作後",
+          "ツリーの名前"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "改名",
+              "home-caption"
+            ]
+          },
+          {
+            "cells": [
+              "取り消し",
+              "home-title"
+            ]
+          },
+          {
+            "cells": [
+              "やり直し",
+              "home-caption"
+            ]
+          }
+        ]
+      },
+      "targets": [
+        "e2e/features/layer-history.feature",
+        "e2e/steps/layer-history.mjs",
+        "e2e/support/browser.mjs",
+        "e2e/support/tauri.mjs"
+      ],
+      "covers": [
+        "open",
+        "rename",
+        "check",
+        "undo",
+        "redo"
+      ],
+      "commit": "145633a0c2dc53887276b1689b12be2590b491ac"
+    }
+  ],
+  "calls": {
+    "gist": "テスト側が画面を開き、アプリからのファイル選択と読み込みに応答する。",
+    "boxes": [
+      {
+        "id": "start",
+        "name": "BeforeAll",
+        "module": "e2e/support/browser.mjs",
+        "role": "テスト専用の設定で開発用サーバーとブラウザを起動する。",
+        "status": "added",
+        "now": "テスト専用の設定で開発用サーバーとブラウザを起動する。"
+      },
+      {
+        "id": "hook",
+        "name": "transformIndexHtml",
+        "module": "e2e/support/browser.mjs",
+        "role": "テスト用の外部モジュールをアプリより先に読み込ませる。",
+        "status": "added",
+        "now": "テスト用の外部モジュールをアプリより先に読み込ませる。"
+      },
+      {
+        "id": "mock",
+        "name": "mockIPC",
+        "module": "e2e/support/tauri.mjs",
+        "role": "ブラウザで通信を受け取る。",
+        "status": "added",
+        "now": "ブラウザで通信を受け取る。"
+      },
+      {
+        "id": "file",
+        "name": "invoke",
+        "module": "e2e/support/tauri.mjs",
+        "role": "選択したパスに対応するドキュメントの文字列を返す。",
+        "status": "added",
+        "now": "選択したパスに対応するドキュメントの文字列を返す。"
+      },
+      {
+        "id": "then",
+        "name": "Then",
+        "module": "e2e/steps/layer-history.mjs",
+        "role": "結果をツリーの表示で判定する。",
+        "status": "added",
+        "now": "結果をツリーの表示で判定する。"
+      },
+      {
+        "id": "row",
+        "name": "layerRow",
+        "module": "e2e/steps/layer-history.mjs",
+        "role": "ツリーから名前の一致する行を探す。",
+        "status": "added",
+        "now": "ツリーから名前の一致する行を探す。"
+      }
+    ],
+    "edges": [
+      {
+        "id": "bridge",
+        "from": "mock",
+        "to": "file",
+        "code": "mockIPC(invoke, { shouldMockEvents: true })",
+        "status": "added",
+        "now": "ファイル操作の要求を処理する関数を登録。"
+      },
+      {
+        "id": "match",
+        "from": "then",
+        "to": "row",
+        "code": "layerRow(this.tree, name)",
+        "status": "added",
+        "now": "ツリーの中だけで表示名を照合。"
+      }
+    ]
+  },
+  "impact": {
+    "title": "レイヤー名の変更を最後まで見届ける",
+    "lead": "編集操作は従来どおりです。変更を提案するたびに、開始画面から一連の操作が動くことをブラウザで確かめます。",
+    "changed": {
+      "before": [
+        {
+          "text": "開始画面でファイルを開いてから、改名を取り消してやり直すまでを通して確認するには手動操作が必要でした。"
+        }
+      ],
+      "after": [
+        {
+          "text": "変更の提案時に自動で操作し、名前が元に戻らなければその場で失敗を知らせます。",
+          "message": "undo"
+        }
+      ],
+      "primers": [
+        "gherkin",
+        "isolate"
+      ]
+    },
+    "kept": [
+      {
+        "text": "改名を確定してから取り消すと元の名前に戻り、やり直すと確定した名前に戻ります。",
+        "tests": [
+          "history"
+        ]
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "docs/06-ui.md",
+        "locator": "名前の変更",
+        "text": "ツリーの行で名前を入力し、確定する手順を維持します。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "gherkin",
+      "label": "日本語で書く Cucumber のシナリオ",
+      "gist": "「前提」で開始時の状態、「もし」で操作、「ならば」で目に見える結果を表します。",
+      "kind": "codebase",
+      "category": "実行の仕組み",
+      "status": "added",
+      "tests": [
+        "history"
+      ],
+      "flows": [
+        "history"
+      ],
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/features/layer-history.feature",
+            "start": 1,
+            "end": 11,
+            "text": "# language: ja\n機能: レイヤー名の編集履歴\n\n  シナリオ: レイヤー名の変更を取り消してやり直す\n    前提 「開く」から \"demo.dcmp\" を開いている\n    もし レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    ならば ツリーのレイヤー名は \"home-caption\" になる\n    もし 変更を取り消す\n    ならば ツリーのレイヤー名は \"home-title\" になる\n    もし 変更をやり直す\n    ならば ツリーのレイヤー名は \"home-caption\" になる"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "Cucumber は文に対応するステップ定義を呼びます。引用符で囲った名前が引数として渡るので、3回の表示確認に同じ処理を使えます。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "e2e/features/layer-history.feature",
+          "lineRange": {
+            "start": 1,
+            "end": 11
+          },
+          "text": "日本語で書く Cucumber のシナリオ"
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "label": "Playwright が探す画面上の名前",
+      "gist": "ブラウザを動かす Playwright で、ツリーの行をダブルクリックし、名前を編集します。",
+      "kind": "codebase",
+      "category": "実行の仕組み",
+      "status": "added",
+      "tests": [
+        "history"
+      ],
+      "flows": [
+        "history"
+      ],
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/steps/layer-history.mjs",
+            "start": 18,
+            "end": 36,
+            "text": "When(\"レイヤー {string} の名前を {string} に変更する\", async function (before, after) {\n  await layerRow(this.tree, before).dblclick();\n  const field = this.tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n  await field.fill(after);\n  await field.press(\"Enter\");\n});\n\nWhen(\"変更を取り消す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+z\");\n});\n\nWhen(\"変更をやり直す\", async function () {\n  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n});\n\nThen(\"ツリーのレイヤー名は {string} になる\", async function (name) {\n  await layerRow(this.tree, name).waitFor();\n  assert.equal(await this.tree.getByRole(\"button\").count(), 1);\n});"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "入力後に Enter を押して確定します。取り消しとやり直しにはショートカットを使い、毎回、目的の名前の行が見えてボタンが1個だけであることを確かめます。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "e2e/steps/layer-history.mjs",
+          "lineRange": {
+            "start": 18,
+            "end": 36
+          },
+          "text": "Playwright が探す画面上の名前"
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "label": "Tauri の通信をどこで置き換えるか",
+      "gist": "ブラウザからは OS のファイル選択を使えないので、テスト時の通信に固定のパスとファイル内容を返します。",
+      "kind": "codebase",
+      "category": "実行の仕組み",
+      "status": "added",
+      "tests": [
+        "history"
+      ],
+      "flows": [
+        "history"
+      ],
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/support/tauri.mjs",
+            "start": 21,
+            "end": 42,
+            "text": "/** 開始画面で選べるファイルを一つだけ用意する。 */\nfunction invoke(command, args) {\n  switch (command) {\n    case \"choose_open_document_path\":\n      return DocumentPath;\n    case \"canonicalize_document_path\":\n    case \"load_document\":\n      if (args.path !== DocumentPath) {\n        return Promise.reject(\"選択されていないファイルです\");\n      }\n      return command === \"load_document\" ? DocumentText : DocumentPath;\n    case \"load_app_state\":\n    case \"save_app_state\":\n    case \"save_document\":\n    case \"watch_document\":\n    case \"unwatch_document\":\n      return null;\n  }\n  return Promise.reject(`未定義の Tauri コマンド: ${command}`);\n}\n\nmockIPC(invoke, { shouldMockEvents: true });"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "実際のアプリがファイル内容を読み解き、画面と履歴を更新します。保存の要求には完了を返すだけで、ディスクに残ったことは保証しません。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "e2e/support/tauri.mjs",
+          "lineRange": {
+            "start": 21,
+            "end": 42
+          },
+          "text": "Tauri の通信をどこで置き換えるか"
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "label": "シナリオが見つからない場合",
+      "gist": "Cucumber は対象が空でも終了できるため、実行を開始したかどうかを記録します。",
+      "kind": "codebase",
+      "category": "実行の仕組み",
+      "status": "added",
+      "tests": [
+        "history"
+      ],
+      "flows": [
+        "history"
+      ],
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "e2e/support/browser.mjs",
+            "start": 34,
+            "end": 48,
+            "text": "Before(async function () {\n  scenarioStarted = true;\n  this.page = await browser.newPage({ viewport: { width: 1440, height: 900 } });\n  this.page.setDefaultTimeout(15_000);\n  await this.page.goto(server.resolvedUrls.local[0]);\n});\n\nAfter(async function () {\n  await this.page?.close();\n});\n\nAfterAll(async function () {\n  await Promise.all([browser?.close(), server?.close()]);\n  assert.ok(scenarioStarted, \"実行対象のシナリオがありません\");\n});"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "テスト対象の指定を間違えた場合に成功と誤認しないよう、終了時に実行の有無を確かめます。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "e2e/support/browser.mjs",
+          "lineRange": {
+            "start": 34,
+            "end": 48
+          },
+          "text": "シナリオが見つからない場合"
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "kind": "codebase",
+      "category": "依存関係",
+      "label": "pnpm が7日間待つ理由",
+      "status": "added",
+      "gist": "公開直後の版が入らないよう、依存関係を新しく選ぶときに公開から7日以上経った版に絞ります。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "今回の解決時には Playwright 1.66.1 が公開から7日未満でした。pnpm は条件を満たす 1.66.0 を選びました。Cucumber.js は 13.3.0 です。間接依存も合わせて新しく加わった79件の公開日を照合しました。"
+        },
+        {
+          "kind": "caution",
+          "text": "CI の `--frozen-lockfile` は記録した構成の復元に使います。公開日を確認するのは、追加するバージョンを選ぶ時点です。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "package.json",
+          "lineRange": {
+            "start": 52,
+            "end": 52
+          },
+          "text": "選んだバージョンを固定しています。"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "middle",
+      "kind": "choice",
+      "title": "取り消し直後の確認",
+      "prompt": "改名とやり直しの後だけ名前を調べたときに、見落としうる不具合はどれですか？",
+      "options": [
+        "最初のファイルが開かない",
+        "改名そのものが失敗する",
+        "取り消しもやり直しも効かない",
+        "やり直しで別の名前に変わる"
+      ],
+      "answer": 3,
+      "why": "両方が効かなければ改名後の名前が残ります。取り消した直後に元の名前を確かめると検出できます。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "history"
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "kind": "yesno",
+      "title": "保存の検証範囲",
+      "prompt": "このテストが成功すれば、実際のディスクに保存できたと判断できますか？",
+      "holds": false,
+      "why": "テスト用の通信が保存に応答するため、実際の書き込みは通りません。",
+      "go": [
+        {
+          "kind": "file",
+          "path": "e2e/support/tauri.mjs"
+        }
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "プルリクエストでブラウザを準備し、解説ページでシナリオの差分を扱えるようにする。"
+    },
+    {
+      "layer": "その他",
+      "role": "シナリオ、ステップ定義、テスト実行の準備と開発依存をまとめる。"
+    }
+  ],
+  "pr": 1617,
+  "sha": "d3c375f6688a8e45048aec83cbe59733985b02ff",
+  "commitStories": [
+    {
+      "sha": "145633a0c2dc53887276b1689b12be2590b491ac",
+      "phase": "core",
+      "role": "開始画面から編集履歴を検証する",
+      "why": "編集済みの画面を直接開くテストではファイルを開く操作に失敗しても分からないため、開始画面から同じシナリオでたどる。",
+      "flows": [
+        "history"
+      ],
+      "before": [
+        {
+          "text": "編集画面を用意してから改名を試すテストがありました。"
+        }
+      ],
+      "after": [
+        {
+          "text": "開始画面で「開く」を押し、ツリーの名前を変更・取り消し・やり直しのたびに読み取ります。",
+          "message": "check"
+        }
+      ],
+      "review": [
+        "取り消し直後に元の名前が見えるか。",
+        "ファイル選択と実際の編集処理の境界は明確か。"
+      ],
+      "notes": [
+        {
+          "path": "e2e/features/layer-history.feature",
+          "start": 8,
+          "end": 9,
+          "text": "この取り消しを省くと、次の行で旧名を見つけられずに失敗する。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "e2e/features/layer-history.feature",
+          "start": 1,
+          "end": 11,
+          "text": "変更後、取り消し後、やり直し後に期待する名前を指定。",
+          "feature": "history"
+        },
+        {
+          "path": "e2e/steps/layer-history.mjs",
+          "start": 1,
+          "end": 36,
+          "text": "実際の操作と表示の検証。",
+          "feature": "history"
+        },
+        {
+          "path": "e2e/support/browser.mjs",
+          "start": 1,
+          "end": 48,
+          "text": "サーバー起動と終了、0件時の失敗判定。",
+          "feature": "browser"
+        },
+        {
+          "path": "e2e/support/tauri.mjs",
+          "start": 1,
+          "end": 42,
+          "text": "テスト用ドキュメントと通信の応答。",
+          "feature": "browser"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 75,
+          "end": 79,
+          "text": "PR で同じシナリオを実行。",
+          "feature": "browser"
+        },
+        {
+          "path": "package.json",
+          "start": 14,
+          "end": 14,
+          "text": "実行コマンドを追加。",
+          "feature": "browser"
+        },
+        {
+          "path": "README.md",
+          "start": 61,
+          "end": 72,
+          "text": "初回のブラウザ準備と検証範囲。",
+          "feature": "browser"
+        }
+      ]
+    },
+    {
+      "sha": "d3c375f6688a8e45048aec83cbe59733985b02ff",
+      "phase": "revise",
+      "role": "シナリオの差分の表示形式を登録",
+      "why": "日本語のシナリオはそのまま読み、未分類の拡張子が入ったときの検査を維持します。",
+      "review": [
+        ".feature だけを文字装飾の対象外に加えたか。"
+      ],
+      "notes": [
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "start": 84,
+          "end": 84,
+          "text": "登録を外すと追跡ファイルの検査が失敗し、戻すと関連する37件が成功しました。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "start": 84,
+          "end": 84,
+          "feature": "browser",
+          "text": "シナリオ用の拡張子を無着色の一覧に登録。"
+        }
+      ]
+    }
+  ]
+}
