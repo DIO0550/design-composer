@@ -1,0 +1,882 @@
+{
+  "version": 2,
+  "pr": 1617,
+  "headBranch": "codex/1616-cucumber-e2e",
+  "baseBranch": "main",
+  "mergeBase": "e64df7dad13ac975e062a81ce0d6fd7efe350ab8",
+  "head": "d3c375f6688a8e45048aec83cbe59733985b02ff",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-edit-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-typecheck.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/deploy-storybook-main.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/set-hooks-path.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "biome.json",
+          "changed": false
+        },
+        {
+          "path": "e2e/features/layer-history.feature",
+          "status": "A",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "e2e/steps/layer-history.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "e2e/support/browser.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 48,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "e2e/support/tauri.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 646,
+          "deletions": 30,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "145633a0c2dc53887276b1689b12be2590b491ac",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T19:39:48+09:00",
+      "subject": "test: Cucumber でレイヤー名の編集履歴を実ブラウザから検証する (#1616)",
+      "body": "開始画面からの経路を含めるため、Vite で実アプリを起動し Tauri の通信だけを差し替える。改名後とやり直し後は同じ表示になるため、取り消し直後の旧名も照合する。シナリオが見つからない場合は CI を失敗させる。",
+      "files": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 0,
+          "patch": "@@ -72,6 +72,12 @@ jobs:\n       - name: UI 案と Storybook の比較 CLI の実ブラウザ検査\n         run: node --test .github/scripts/visual-parity-browser-cases.mjs\n \n+      - name: E2E 用の Chromium を準備\n+        run: pnpm exec playwright install --with-deps --only-shell chromium\n+\n+      - name: Cucumber でブラウザ E2E を実行\n+        run: pnpm test:e2e\n+\n       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する\n       - name: Test with coverage\n         run: >-",
+          "patchLines": 13,
+          "truncated": false
+        },
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 1,
+          "patch": "@@ -38,7 +38,7 @@ source of truth は JSON で、その可読性は AI と Git diff のレビュ\n | デスクトップ | Tauri v2 |\n | フロントエンド | React 19 / Vite / TypeScript（strict） |\n | スタイル | Tailwind CSS v4 |\n-| テスト | Vitest（happy-dom） |\n+| テスト | Vitest（happy-dom） / Cucumber.js + Playwright（Chromium） |\n | UI カタログ | Storybook |\n | Lint / Format | oxlint / Biome |\n | パッケージマネージャ | pnpm |\n@@ -58,6 +58,19 @@ pnpm run tauri dev\n \n コマンドの一覧（開発サーバー・型チェック・テスト・Lint・Storybook）は [AGENTS.md](AGENTS.md) の「Common Commands」にある。依存インストールと Tauri 側の設定項目は [TAURI_SETUP.md](TAURI_SETUP.md) を参照。\n \n+### ブラウザ E2E\n+\n+[`e2e/features/`](e2e/features/) の日本語シナリオを、Vite で起動したアプリに対して実行する。最初のシナリオは、開始画面の「開く」からレイヤー名の変更・取り消し・やり直しまでを確認する。Tauri の通信だけをテスト用に置き換えるため、OS のダイアログや Rust による実ファイルの読み書きは検証範囲に含まない。\n+\n+`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。\n+\n+```bash\n+pnpm exec playwright install --only-shell chromium  # 初回と Playwright 更新時\n+pnpm test:e2e\n+```\n+\n+Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。\n+\n ## 開発環境（Dev Container）\n \n 必要なのは Docker と VS Code、[Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)。VS Code でプロジェクトを開き、コマンドパレット（`F1`）→ **Dev Containers: Reopen in Container** を選ぶ。Ubuntu 24.04 ベースのコンテナに、Tauri のビルドに必要なシステムライブラリ・Node.js 24・Rust ツールチェーンを組み込んである（[`.devcontainer/`](.devcontainer/)）。\n@@ -90,6 +103,7 @@ src/                # React フロントエンド\n ├── utils/          # 汎用純粋関数\n └── types/          # 純粋な型定義\n src-tauri/          # Tauri（Rust 側）。JSON の読み書きと file watch\n+e2e/                # ブラウザ E2E のシナリオ・ステップ定義・起動準備\n docs/               # 仕様書\n rules/              # 実装規約（常時ロード）\n harness/            # 判例・git hooks・振り返りの記録・評価",
+          "patchLines": 37,
+          "truncated": false
+        },
+        {
+          "path": "e2e/features/layer-history.feature",
+          "status": "A",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,11 @@\n+# language: ja\n+機能: レイヤー名の編集履歴\n+\n+  シナリオ: レイヤー名の変更を取り消してやり直す\n+    前提 「開く」から \"demo.dcmp\" を開いている\n+    もし レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n+    ならば ツリーのレイヤー名は \"home-caption\" になる\n+    もし 変更を取り消す\n+    ならば ツリーのレイヤー名は \"home-title\" になる\n+    もし 変更をやり直す\n+    ならば ツリーのレイヤー名は \"home-caption\" になる",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": "e2e/steps/layer-history.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,36 @@\n+import assert from \"node:assert/strict\";\n+import { Given, Then, When } from \"@cucumber/cucumber\";\n+\n+/** キャンバスに同名の要素がある場合もツリーの行だけを探す。 */\n+function layerRow(tree, name) {\n+  return tree.getByRole(\"button\", { name, exact: true });\n+}\n+\n+Given(\"「開く」から {string} を開いている\", async function (file) {\n+  await this.page.getByRole(\"button\", { name: \"開く\", exact: true }).click();\n+  const tabs = this.page.getByRole(\"navigation\", { name: \"開いているドキュメント\" });\n+  await tabs.getByRole(\"button\", { name: file, exact: true }).waitFor();\n+  this.tree = this.page.getByRole(\"region\", { name: \"ツリー\", exact: true });\n+  await this.tree.waitFor();\n+  assert.deepEqual(await this.page.getByRole(\"alert\").allTextContents(), []);\n+});\n+\n+When(\"レイヤー {string} の名前を {string} に変更する\", async function (before, after) {\n+  await layerRow(this.tree, before).dblclick();\n+  const field = this.tree.getByRole(\"textbox\", { name: \"名前を編集\" });\n+  await field.fill(after);\n+  await field.press(\"Enter\");\n+});\n+\n+When(\"変更を取り消す\", async function () {\n+  await this.page.keyboard.press(\"ControlOrMeta+z\");\n+});\n+\n+When(\"変更をやり直す\", async function () {\n+  await this.page.keyboard.press(\"ControlOrMeta+Shift+z\");\n+});\n+\n+Then(\"ツリーのレイヤー名は {string} になる\", async function (name) {\n+  await layerRow(this.tree, name).waitFor();\n+  assert.equal(await this.tree.getByRole(\"button\").count(), 1);\n+});",
+          "patchLines": 37,
+          "truncated": false
+        },
+        {
+          "path": "e2e/support/browser.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 48,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,48 @@\n+import assert from \"node:assert/strict\";\n+import { After, AfterAll, Before, BeforeAll, setDefaultTimeout } from \"@cucumber/cucumber\";\n+import { chromium } from \"playwright\";\n+import { createServer } from \"vite\";\n+\n+setDefaultTimeout(30_000);\n+\n+let server;\n+let browser;\n+let scenarioStarted = false;\n+\n+BeforeAll(async function () {\n+  server = await createServer({\n+    server: { host: \"127.0.0.1\", port: 0, hmr: false },\n+    plugins: [\n+      {\n+        name: \"e2e-tauri\",\n+        transformIndexHtml() {\n+          return [\n+            {\n+              tag: \"script\",\n+              attrs: { type: \"module\", src: \"/e2e/support/tauri.mjs\" },\n+              injectTo: \"head-prepend\",\n+            },\n+          ];\n+        },\n+      },\n+    ],\n+  });\n+  await server.listen();\n+  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });\n+});\n+\n+Before(async function () {\n+  scenarioStarted = true;\n+  this.page = await browser.newPage({ viewport: { width: 1440, height: 900 } });\n+  this.page.setDefaultTimeout(15_000);\n+  await this.page.goto(server.resolvedUrls.local[0]);\n+});\n+\n+After(async function () {\n+  await this.page?.close();\n+});\n+\n+AfterAll(async function () {\n+  await Promise.all([browser?.close(), server?.close()]);\n+  assert.ok(scenarioStarted, \"実行対象のシナリオがありません\");\n+});",
+          "patchLines": 49,
+          "truncated": false
+        },
+        {
+          "path": "e2e/support/tauri.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,42 @@\n+import { mockIPC } from \"@tauri-apps/api/mocks\";\n+\n+const DocumentPath = \"/tmp/demo.dcmp\";\n+const DocumentText = JSON.stringify({\n+  formatVersion: \"1.1\",\n+  tokens: {},\n+  components: {},\n+  artboards: [\n+    {\n+      name: \"home\",\n+      width: 360,\n+      height: 240,\n+      props: { layout: \"column\" },\n+      children: [\n+        { name: \"home-title\", type: \"Box\", props: { layout: \"column\" }, children: [] },\n+      ],\n+    },\n+  ],\n+});\n+\n+/** 開始画面で選べるファイルを一つだけ用意する。 */\n+function invoke(command, args) {\n+  switch (command) {\n+    case \"choose_open_document_path\":\n+      return DocumentPath;\n+    case \"canonicalize_document_path\":\n+    case \"load_document\":\n+      if (args.path !== DocumentPath) {\n+        return Promise.reject(\"選択されていないファイルです\");\n+      }\n+      return command === \"load_document\" ? DocumentText : DocumentPath;\n+    case \"load_app_state\":\n+    case \"save_app_state\":\n+    case \"save_document\":\n+    case \"watch_document\":\n+    case \"unwatch_document\":\n+      return null;\n+  }\n+  return Promise.reject(`未定義の Tauri コマンド: ${command}`);\n+}\n+\n+mockIPC(invoke, { shouldMockEvents: true });",
+          "patchLines": 43,
+          "truncated": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -11,6 +11,7 @@\n     \"typecheck\": \"tsc -b\",\n     \"test\": \"vitest\",\n     \"test:run\": \"vitest run --passWithNoTests\",\n+    \"test:e2e\": \"cucumber-js \\\"e2e/features/**/*.feature\\\" --import e2e/support/browser.mjs --import \\\"e2e/steps/**/*.mjs\\\"\",\n     \"test:coverage\": \"vitest run --coverage\",\n     \"preview\": \"vite preview\",\n     \"tauri\": \"tauri\",\n@@ -31,6 +32,7 @@\n   },\n   \"devDependencies\": {\n     \"@biomejs/biome\": \"^2.4.10\",\n+    \"@cucumber/cucumber\": \"13.3.0\",\n     \"@storybook/addon-a11y\": \"^10.3.5\",\n     \"@storybook/addon-themes\": \"^10.3.5\",\n     \"@storybook/react-vite\": \"^10.3.5\",\n@@ -47,6 +49,7 @@\n     \"odiff-bin\": \"4.5.0\",\n     \"oxlint\": \"^1.58.0\",\n     \"oxlint-tsgolint\": \"^0.20.0\",\n+    \"playwright\": \"1.66.0\",\n     \"sh-syntax\": \"0.8.7\",\n     \"storybook\": \"^10.3.5\",\n     \"typescript\": \"~5.8.3\",",
+          "patchLines": 24,
+          "truncated": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 646,
+          "deletions": 30,
+          "patch": "@@ -10,7 +10,7 @@ importers:\n     dependencies:\n       '@tailwindcss/vite':\n         specifier: ^4.2.2\n-        version: 4.2.2(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+        version: 4.2.2(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       '@tauri-apps/api':\n         specifier: ^2.11.1\n         version: 2.11.1\n@@ -30,6 +30,9 @@ importers:\n       '@biomejs/biome':\n         specifier: ^2.4.10\n         version: 2.4.10\n+      '@cucumber/cucumber':\n+        specifier: 13.3.0\n+        version: 13.3.0\n       '@storybook/addon-a11y':\n         specifier: ^10.3.5\n         version: 10.3.5(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))\n@@ -38,7 +41,7 @@ importers:\n         version: 10.3.5(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))\n       '@storybook/react-vite':\n         specifier: ^10.3.5\n-        version: 10.3.5(esbuild@0.27.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+        version: 10.3.5(esbuild@0.27.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       '@tauri-apps/cli':\n         specifier: ^2.11.4\n         version: 2.11.4\n@@ -62,7 +65,7 @@ importers:\n         version: 19.2.3(@types/react@19.2.14)\n       '@vitejs/plugin-react':\n         specifier: ^6.0.1\n-        version: 6.0.1(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+        version: 6.0.1(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       '@vitest/coverage-v8':\n         specifier: ^4.1.4\n         version: 4.1.4(vitest@4.1.4)\n@@ -78,6 +81,9 @@ importers:\n       oxlint-tsgolint:\n         specifier: ^0.20.0\n         version: 0.20.0\n+      playwright:\n+        specifier: 1.66.0\n+        version: 1.66.0\n       sh-syntax:\n         specifier: 0.8.7\n         version: 0.8.7\n@@ -89,10 +95,10 @@ importers:\n         version: 5.8.3\n       vite:\n         specifier: ^8.0.5\n-        version: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+        version: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n       vitest:\n         specifier: ^4.1.4\n-        version: 4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+        version: 4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n \n packages:\n \n@@ -243,6 +249,72 @@ packages:\n     cpu: [x64]\n     os: [win32]\n \n+  '@colors/colors@1.5.0':\n+    resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}\n+    engines: {node: '>=0.1.90'}\n+\n+  '@cucumber/ci-environment@15.0.0':\n+    resolution: {integrity: sha512-9zIy0YIn7Tkws4pNJElf/kOnPy/6yxWZPWH6eMNW8s/BsV3d10+Xs1yjp2HwEMPElnrFEVHQlUs4XGQ1M3q2Nw==}\n+\n+  '@cucumber/cucumber-expressions@20.1.0':\n+    resolution: {integrity: sha512-KXQJChHTyHdg6HI7fHy3zpjfoS205vV1B/aJQKB82VFgMGbdVdiaSy7sTtap/5Q787anLmZt25Tg0FqQ2n4fqw==}\n+\n+  '@cucumber/cucumber@13.3.0':\n+    resolution: {integrity: sha512-6OSoj/SQogJwEjoNrPZ5gtyTDwbmtCDuzJ/hc81nOVhwEBAO6ypgdWd+qCScOdyZxgtQvUWG534LBWb5h9/Y8Q==}\n+    engines: {node: 22 || 24 || >=26}\n+    hasBin: true\n+\n+  '@cucumber/gherkin-streams@7.0.1':\n+    resolution: {integrity: sha512-8W1lmof0hbQ1HgOEpPCkz1KCFaM6MfA7n7rr6vX/7ffgUQ0saOAwapKSVj7P68Aht0K9XqHaw8BDLtqaK/jRIg==}\n+    hasBin: true\n+    peerDependencies:\n+      '@cucumber/gherkin': '>=22.0.0'\n+      '@cucumber/message-streams': '>=4.0.0'\n+      '@cucumber/messages': '>=17.1.1'\n+\n+  '@cucumber/gherkin-utils@12.0.2':\n+    resolution: {integrity: sha512-e678WQqU3zJnZ3GW4D7O4/mrD3vku0iUYJPz7cuLNw3jcK81dvbt5iYa5l3tfT9z2rxE5ObFPUbTkDN7zFwqjw==}\n+    hasBin: true\n+\n+  '@cucumber/gherkin@42.0.1':\n+    resolution: {integrity: sha512-Kqg0ULhWqbXp/a1c04ND4sS4KTlIL831tQ0NhZLXWdEhT6LiNsZ5LFRzy/lBy7QQpcKhroKp/i3C2WdEnRBKNg==}\n+\n+  '@cucumber/html-formatter@24.2.0':\n+    resolution: {integrity: sha512-6Y5ijKyFeNiaMdcYna/fo1Bluzebm8L+vSAyuymIt7Dxu5Fq1sDYMGqR1rYeuNdJmXyu/YRtGLOsrZdCJCQGIg==}\n+    peerDependencies:\n+      '@cucumber/messages': '>=18'\n+\n+  '@cucumber/junit-xml-formatter@0.15.0':\n+    resolution: {integrity: sha512-371k/g1p+UVkxCtRmqPFiVNosV7noV93qH6BbUtN9lXrF22QEbb+YoV0gphhWol0fggVHzfObuk4qJ3YQvDsrg==}\n+    peerDependencies:\n+      '@cucumber/messages': '*'\n+\n+  '@cucumber/message-streams@5.0.1':\n+    resolution: {integrity: sha512-MXsD7ZAWWAiWMrn3Lzq2nwu9DJpPbbvdqXj2ot1BSM2gXnoSvg8d0pc6PzS9pI02swMSn/KN11mTdF5ScE7X0Q==}\n+    peerDependencies:\n+      '@cucumber/messages': '>=17.1.1'\n+\n+  '@cucumber/messages@34.2.1':\n+    resolution: {integrity: sha512-aj2iCAG9ZOpMVcMxcgShifv5fbR96b7SMgdWcPXXh2QbFp7OEcAnQ5MC5YfWUDSDasmw7FU5NJEsOrXdTQOU1A==}\n+\n+  '@cucumber/pretty-formatter@4.1.0':\n+    resolution: {integrity: sha512-cbdb494+X3nHxvP34sbyia7CeVIkqs0K3+LWpsF8szCSUVYOxhmbP66H/Yd7f6yr2BhKLmkDokyEX24VAyOstA==}\n+    peerDependencies:\n+      '@cucumber/messages': '*'\n+\n+  '@cucumber/query@16.1.1':\n+    resolution: {integrity: sha512-SBaP4Lc7xv55jY78Q8raoxvbBIPGhQKrui/Tq+l6jYBl1alV0TG1sW8TRtk9W7RQl27nVJo9DyyvASp374L9Tg==}\n+    peerDependencies:\n+      '@cucumber/messages': '*'\n+\n+  '@cucumber/query@16.4.0':\n+    resolution: {integrity: sha512-SdC3lnAYd4RNvoLVHG59mtqC3suotgRD15PvendGxLXV7BE9mDkhbPiHAPGqGyDlQmB7beixjbIZ7+cYEU/zXQ==}\n+    peerDependencies:\n+      '@cucumber/messages': '*'\n+\n+  '@cucumber/tag-expressions@11.0.1':\n+    resolution: {integrity: sha512-x0AssM2HKLoxw8gSeAsYo0QK9wImODYBNDO423/K1Pfk2vwA/MdecRS1ky5i3Rl84kohaG0uUXhIBR+HTu/Qjg==}\n+\n   '@emnapi/core@1.9.2':\n     resolution: {integrity: sha512-UC+ZhH3XtczQYfOlu3lNEkdW/p4dsJ1r/bP7H8+rhao3TTTMO1ATq/4DdIi23XuGoFY+Cz0JmCbdVl0hz9jZcA==}\n \n@@ -987,6 +1059,10 @@ packages:\n   '@tauri-apps/plugin-opener@2.5.3':\n     resolution: {integrity: sha512-CCcUltXMOfUEArbf3db3kCE7Ggy1ExBEBl51Ko2ODJ6GDYHRp1nSNlQm5uNCFY5k7/ufaK5Ib3Du/Zir19IYQQ==}\n \n+  '@teppeis/multimaps@3.0.0':\n+    resolution: {integrity: sha512-ID7fosbc50TbT0MK0EG12O+gAP3W3Aa/Pz4DaTtQtEvlc9Odaqi0de+xuZ7Li2GtK4HzEX7IuRWS/JmZLksR3Q==}\n+    engines: {node: '>=14'}\n+\n   '@testing-library/dom@10.4.1':\n     resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}\n     engines: {node: '>=18'}\n@@ -1055,6 +1131,9 @@ packages:\n   '@types/node@25.5.2':\n     resolution: {integrity: sha512-tO4ZIRKNC+MDWV4qKVZe3Ql/woTnmHDr5JD8UI5hn2pwBrHEwOEMZK7WlNb5RKB6EoJ02gwmQS9OrjuFnZYdpg==}\n \n+  '@types/normalize-package-data@2.4.4':\n+    resolution: {integrity: sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==}\n+\n   '@types/react-dom@19.2.3':\n     resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}\n     peerDependencies:\n@@ -1147,6 +1226,10 @@ packages:\n     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}\n     engines: {node: '>=8'}\n \n+  ansi-regex@6.6.0:\n+    resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}\n+    engines: {node: '>=12'}\n+\n   ansi-styles@5.2.0:\n     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}\n     engines: {node: '>=10'}\n@@ -1158,6 +1241,9 @@ packages:\n     resolution: {integrity: sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==}\n     engines: {node: '>= 0.4'}\n \n+  assertion-error-formatter@3.0.0:\n+    resolution: {integrity: sha512-6YyAVLrEze0kQ7CmJfUgrLHb+Y7XghmL2Ie7ijVa2Y9ynP3LV+VDiwFk62Dn0qtqbmY0BT0ss6p1xxpiF2PYbQ==}\n+\n   assertion-error@2.0.1:\n     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}\n     engines: {node: '>=12'}\n@@ -1191,6 +1277,9 @@ packages:\n     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}\n     hasBin: true\n \n+  buffer-from@1.1.2:\n+    resolution: {integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==}\n+\n   bundle-name@4.1.0:\n     resolution: {integrity: sha512-tjwM5exMg6BGRI+kNmTntNsvdZS1X8BFYS6tnJ2hdH0kVxM6/eVZ2xy+FqStSWvYmtfFMDLIxurorHwDKfDz5Q==}\n     engines: {node: '>=18'}\n@@ -1210,6 +1299,18 @@ packages:\n     resolution: {integrity: sha512-PAJdDJusoxnwm1VwW07VWwUN1sl7smmC3OKggvndJFadxxDRyFJBX/ggnu/KE4kQAB7a3Dp8f/YXC1FlUprWmA==}\n     engines: {node: '>= 16'}\n \n+  cli-table3@0.6.5:\n+    resolution: {integrity: sha512-+W/5efTR7y5HRD7gACw9yQjqMVvEMLBHmboM/kPWam+H+Hmyrgjh6YncVKK122YZkXrLudzTuAukUw9FnMf7IQ==}\n+    engines: {node: 10.* || >= 12.*}\n+\n+  commander@15.0.0:\n+    resolution: {integrity: sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg==}\n+    engines: {node: '>=22.12.0'}\n+\n+  commander@15.1.0:\n+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}\n+    engines: {node: '>=22.12.0'}\n+\n   convert-source-map@2.0.0:\n     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}\n \n@@ -1252,6 +1353,10 @@ packages:\n     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}\n     engines: {node: '>=8'}\n \n+  diff@4.0.4:\n+    resolution: {integrity: sha512-X07nttJQkwkfKfvTPG/KSnE2OMdcUCao6+eXF3wmnIQRn2aPAHH3VxDbDOdegkd6JbPsXqShpvEOHfAT+nCNwQ==}\n+    engines: {node: '>=0.3.1'}\n+\n   doctrine@3.0.0:\n     resolution: {integrity: sha512-yS+Q5i3hBf7GBkd4KG8a7eBNNWNGLTaEwwYWUijIYM7zrlYDM0BFXHjjPWlWZ1Rg7UaddZeIDmi9jF3HmqiQ2w==}\n     engines: {node: '>=6.0.0'}\n@@ -1265,6 +1370,9 @@ packages:\n   electron-to-chromium@1.5.340:\n     resolution: {integrity: sha512-908qahOGocRMinT2nM3ajCEM99H4iPdv84eagPP3FfZy/1ZGeOy2CZYzjhms81ckOPCXPlW7LkY4XpxD8r1DrA==}\n \n+  emoji-regex@8.0.0:\n+    resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}\n+\n   empathic@2.0.0:\n     resolution: {integrity: sha512-i6UzDscO/XfAcNYD75CfICkmfLedpyPDdozrLMmQc5ORaQcdMoc21OnlEylMIqI7U8eniKrPMxxtj8k0vhmJhA==}\n     engines: {node: '>=14'}\n@@ -1277,6 +1385,9 @@ packages:\n     resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}\n     engines: {node: '>=0.12'}\n \n+  error-stack-parser@2.1.4:\n+    resolution: {integrity: sha512-Sk5V6wVazPhq5MhpO+AUxJn5x7XSXGl1R93Vn7i+zS15KDVxQijejNCrz8340/2bgLBjR9GtEG8ZVKONDjcqGQ==}\n+\n   es-errors@1.3.0:\n     resolution: {integrity: sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==}\n     engines: {node: '>= 0.4'}\n@@ -1321,6 +1432,14 @@ packages:\n       picomatch:\n         optional: true\n \n+  figures@6.1.0:\n+    resolution: {integrity: sha512-d+l3qxjSesT4V7v2fh+QnmFnUWv9lSpjarhShNTgBOfA0ttejbQUAlHLitbjkoRiDulW0OPoQPYIGhIC8ohejg==}\n+    engines: {node: '>=18'}\n+\n+  find-up-simple@1.0.1:\n+    resolution: {integrity: sha512-afd4O7zpqHeRyg4PfDQsXmlDe2PfdHtJt6Akt8jOWaApLOZk5JXs6VMR29lz03pRe9mpykrRCYIYxaJYcfpncQ==}\n+    engines: {node: '>=18'}\n+\n   fsevents@2.3.3:\n     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}\n     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}\n@@ -1337,6 +1456,10 @@ packages:\n     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}\n     engines: {node: 18 || 20 || >=22}\n \n+  global-directory@4.0.1:\n+    resolution: {integrity: sha512-wHTUcDUoZ1H5/0iVqEudYW4/kAlN5cZ3j/bXn0Dpbizl9iaUVeWSHqiOjsgk6OW2bkLclbBjzewBz6weQ1zA2Q==}\n+    engines: {node: '>=18'}\n+\n   graceful-fs@4.2.11:\n     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}\n \n@@ -1344,6 +1467,10 @@ packages:\n     resolution: {integrity: sha512-Tz23LR9T9jOGVZm2x1EPdXqwA37G/owYMxRwU0E4miurAtFsPMQ1d2Jc2okUaSjZqAFz2oEn3FLXC5a0a+siyA==}\n     engines: {node: '>=20.0.0'}\n \n+  has-ansi@6.0.2:\n+    resolution: {integrity: sha512-vAyM+6+jAYwSwz0/M0jYKfU9AvAMCz0kH791RsUhvMKGUHXled/3FjcQB3YiQ4Astj5srHdb6B2FHGIfZkOQNg==}\n+    engines: {node: '>=18'}\n+\n   has-flag@4.0.0:\n     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}\n     engines: {node: '>=8'}\n@@ -1352,6 +1479,10 @@ packages:\n     resolution: {integrity: sha512-ej4AhfhfL2Q2zpMmLo7U1Uv9+PyhIZpgQLGT1F9miIGmiCJIoCgSmczFdrc97mWT4kVY72KA+WnnhJ5pghSvSg==}\n     engines: {node: '>= 0.4'}\n \n+  hosted-git-info@9.0.3:\n+    resolution: {integrity: sha512-Hc+ghLoSt6QaYZUv0WBiIvmMDZuZZ7oaDvdH8MbfOO4lOsxdXLEvuC6ePoGs9H1X9oCLyq6+NVN0MKqD+ydxyg==}\n+    engines: {node: ^20.17.0 || >=22.9.0}\n+\n   html-escaper@2.0.2:\n     resolution: {integrity: sha512-H2iMtd0I4Mt5eYiapRdIDjp+XzelXQ0tFE4JS7YFwFevXXMmOp9myNrUvCg0D6ws8iqkRPBfKHgbwig1SmlLfg==}\n \n@@ -1359,6 +1490,18 @@ packages:\n     resolution: {integrity: sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==}\n     engines: {node: '>=8'}\n \n+  indent-string@5.0.0:\n+    resolution: {integrity: sha512-m6FAo/spmsW2Ab2fU35JTYwtOKa2yAwXSwgjSv1TJzh4Mh7mC3lzAOVLBprb72XsTrgkEIsl7YrFNAiDiRhIGg==}\n+    engines: {node: '>=12'}\n+\n+  index-to-position@1.2.0:\n+    resolution: {integrity: sha512-Yg7+ztRkqslMAS2iFaU+Oa4KTSidr63OsFGlOrJoW981kIYO3CGCS3wA95P1mUi/IVSJkn0D479KTJpVpvFNuw==}\n+    engines: {node: '>=18'}\n+\n+  ini@4.1.1:\n+    resolution: {integrity: sha512-QQnnxNyfvmHFIsj7gkPcYymR8Jdw/o7mp5ZFihxn6h8Ci6fh3Dx4E1gPjpQEpIuPo9XVNY/ZUwh4BPMjGyL01g==}\n+    engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}\n+\n   is-core-module@2.16.1:\n     resolution: {integrity: sha512-UfoeMA6fIJ8wTYFEUjelnaGI67v6+N7qXJEvQuIGa99l4xsCruSYOVSQ0uPANn4dAzm8lkYPaKLrrijLq7x23w==}\n     engines: {node: '>= 0.4'}\n@@ -1368,11 +1511,27 @@ packages:\n     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}\n     hasBin: true\n \n+  is-fullwidth-code-point@3.0.0:\n+    resolution: {integrity: sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg==}\n+    engines: {node: '>=8'}\n+\n   is-inside-container@1.0.0:\n     resolution: {integrity: sha512-KIYLCCJghfHZxqjYBE7rEy0OBuTd5xCHS7tHVgvCLkx7StIoaxwNW3hCALgEUjFfeRk+MG/Qxmp/vtETEF3tRA==}\n     engines: {node: '>=14.16'}\n     hasBin: true\n \n+  is-installed-globally@1.0.1:\n+    resolution: {integrity: sha512-li88H4QGRoNMX27jEmY8nR515oJVspAgC/WFMlhHfFV8RJ4QyGpHhXnwAe9gH5RIgKmdYRUmrOhQobcgEjIdSw==}\n+    engines: {node: '>=18'}\n+\n+  is-path-inside@4.0.0:\n+    resolution: {integrity: sha512-lJJV/5dYS+RcL8uQdBDW9c9uWFLLBNRyFhnAKXw5tVqLlKZ4RMGZKv+YQ/IA3OhD+RpbJa1LLFM1FQPGyIXvOA==}\n+    engines: {node: '>=12'}\n+\n+  is-unicode-supported@2.1.0:\n+    resolution: {integrity: sha512-mE00Gnza5EEB3Ds0HfMyllZzbBrmLOX3vfWoj9A9PEnTfratQ/BcaJOuMhnkhjXvb2+FkY3VuHqtAGpTPmglFQ==}\n+    engines: {node: '>=18'}\n+\n   is-wsl@3.1.1:\n     resolution: {integrity: sha512-e6rvdUCiQCAuumZslxRJWR/Doq4VpPR82kqclvcS0efgt430SlGIk05vdCN58+VrzgtIcfNODjozVielycD4Sw==}\n     engines: {node: '>=16'}\n@@ -1409,6 +1568,9 @@ packages:\n     engines: {node: '>=6'}\n     hasBin: true\n \n+  knuth-shuffle-seeded@1.0.6:\n+    resolution: {integrity: sha512-9pFH0SplrfyKyojCLxZfMcvkhf5hH0d+UwR9nTVJ/DDQJGuzcXjTwB7TP7sDfehSudlGGaOLblmEWqv04ERVWg==}\n+\n   lightningcss-android-arm64@1.32.0:\n     resolution: {integrity: sha512-YK7/ClTt4kAK0vo6w3X+Pnm0D2cf2vPHbhOXdoNti1Ga0al1P4TBZhwjATvjNwLEBCnKvjJc2jQgHXH0NEwlAg==}\n     engines: {node: '>= 12.0.0'}\n@@ -1483,6 +1645,15 @@ packages:\n     resolution: {integrity: sha512-NXYBzinNrblfraPGyrbPoD19C1h9lfI/1mzgWYvXUTe414Gz/X1FD2XBZSZM7rRTrMA8JL3OtAaGifrIKhQ5yQ==}\n     engines: {node: '>= 12.0.0'}\n \n+  lodash.merge@4.6.2:\n+    resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}\n+\n+  lodash.mergewith@4.6.2:\n+    resolution: {integrity: sha512-GK3g5RPZWTRSeLSpgP8Xhra+pnjBC56q9FZYe1d5RN3TJ35dbkGy3YqBSMbyCrlbi+CM9Z3Jk5yTL7RCsqboyQ==}\n+\n+  lodash.sortby@4.7.0:\n+    resolution: {integrity: sha512-HDWXG8isMntAyRF5vZ7xKuEvOhT4AhlRt/3czTSjvGUxjYCBVRQY48ViDHyfYz9VIoBkW4TMGQNapx+l3RUwdA==}\n+\n   loupe@3.2.1:\n     resolution: {integrity: sha512-CdzqowRJCeLU72bHvWqwRBBlLcMEtIvGrlvef74kMnV2AolS9Y8xUv1I0U/MNAWMhBlKIoyuEgoJ0t/bbwHbLQ==}\n \n@@ -1493,6 +1664,10 @@ packages:\n   lru-cache@5.1.1:\n     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}\n \n+  luxon@3.7.2:\n+    resolution: {integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==}\n+    engines: {node: '>=12'}\n+\n   lz-string@1.5.0:\n     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}\n     hasBin: true\n@@ -1507,6 +1682,11 @@ packages:\n     resolution: {integrity: sha512-hXdUTZYIVOt1Ex//jAQi+wTZZpUpwBj/0QsOzqegb3rGMMeJiSEu5xLHnYfBrRV4RH2+OCSOO95Is/7x1WJ4bw==}\n     engines: {node: '>=10'}\n \n+  mime@4.1.2:\n+    resolution: {integrity: sha512-ikRzZ2RwbUVDyL9SsU0f2Phcmav4yq5r8faH5ZZKHtOZrMBLnrQOrj0uvqZ5R1uQnj+RO7Wcklw/lAf81mP9LQ==}\n+    engines: {node: '>=16'}\n+    hasBin: true\n+\n   min-indent@1.0.1:\n     resolution: {integrity: sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==}\n     engines: {node: '>=4'}\n@@ -1533,6 +1713,10 @@ packages:\n   node-releases@2.0.37:\n     resolution: {integrity: sha512-1h5gKZCF+pO/o3Iqt5Jp7wc9rH3eJJ0+nh/CIoiRwjRxde/hAHyLPXYN4V3CqKAbiZPSeJFSWHmJsbkicta0Eg==}\n \n+  normalize-package-data@8.0.0:\n+    resolution: {integrity: sha512-RWk+PI433eESQ7ounYxIp67CYuVsS1uYSonX3kA6ps/3LWfjVQa/ptEg6Y3T6uAMq1mWpX9PQ+qx+QaHpsc7gQ==}\n+    engines: {node: ^20.17.0 || >=22.9.0}\n+\n   obug@2.1.1:\n     resolution: {integrity: sha512-uTqF9MuPraAQ+IsnPf366RG4cP9RtUi7MLO1N3KEc+wb0a6yKpeL0lmk2IB1jY5KHPAlTc6T/JRdC/YqxHNwkQ==}\n \n@@ -1558,6 +1742,14 @@ packages:\n       oxlint-tsgolint:\n         optional: true\n \n+  pad-right@0.2.2:\n+    resolution: {integrity: sha512-4cy8M95ioIGolCoMmm2cMntGR1lPLEbOMzOKu8bzjuJP6JpzEMQcDHmh7hHLYGgob+nKe1YHFMaG4V59HQa89g==}\n+    engines: {node: '>=0.10.0'}\n+\n+  parse-json@8.3.0:\n+    resolution: {integrity: sha512-ybiGyvspI+fAoRQbIPRddCcSTV9/LsJbf0e/S85VLowVGzRmokfneg2kwVW/KU5rOXrPSbF1qAKPMgNTqqROQQ==}\n+    engines: {node: '>=18'}\n+\n   path-parse@1.0.7:\n     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}\n \n@@ -1579,6 +1771,16 @@ packages:\n     resolution: {integrity: sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==}\n     engines: {node: '>=12'}\n \n+  playwright-core@1.66.0:\n+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}\n+    engines: {node: '>=20'}\n+    hasBin: true\n+\n+  playwright@1.66.0:\n+    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}\n+    engines: {node: '>=20'}\n+    hasBin: true\n+\n   postcss@8.5.8:\n     resolution: {integrity: sha512-OW/rX8O/jXnm82Ey1k44pObPtdblfiuWnrd8X7GJ7emImCOstunGbXUpp7HdBrFQX6rJzn3sPT397Wp5aCwCHg==}\n     engines: {node: ^10 || ^12 || >=14}\n@@ -1587,6 +1789,9 @@ packages:\n     resolution: {integrity: sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==}\n     engines: {node: ^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0}\n \n+  property-expr@2.0.6:\n+    resolution: {integrity: sha512-SVtmxhRE/CGkn3eZY1T6pC8Nln6Fr/lu1mKSgRud0eC73whjGfoAogbn78LkD8aFL0zz3bAFerKSnOl7NlErBA==}\n+\n   react-docgen-typescript@2.4.0:\n     resolution: {integrity: sha512-ZtAp5XTO5HRzQctjPU0ybY0RRCQO19X/8fxn3w7y2VVTUbGHDKULPTL4ky3vB05euSgG5NpALhEhDPvQ56wvXg==}\n     peerDependencies:\n@@ -1608,6 +1813,14 @@ packages:\n     resolution: {integrity: sha512-9nfp2hYpCwOjAN+8TZFGhtWEwgvWHXqESH8qT89AT/lWklpLON22Lc8pEtnpsZz7VmawabSU0gCjnj8aC0euHQ==}\n     engines: {node: '>=0.10.0'}\n \n+  read-package-up@12.0.0:\n+    resolution: {integrity: sha512-Q5hMVBYur/eQNWDdbF4/Wqqr9Bjvtrw2kjGxxBbKLbx8bVCL8gcArjTy8zDUuLGQicftpMuU0riQNcAsbtOVsw==}\n+    engines: {node: '>=20'}\n+\n+  read-pkg@10.1.0:\n+    resolution: {integrity: sha512-I8g2lArQiP78ll51UeMZojewtYgIRCKCWqZEgOO8c/uefTI+XDXvCSXu3+YNUaTNvZzobrL5+SqHjBrByRRTdg==}\n+    engines: {node: '>=20'}\n+\n   recast@0.23.11:\n     resolution: {integrity: sha512-YTUo+Flmw4ZXiWfQKGcwwc11KnoRAYgzAE2E7mXKCjSviTKShtxBsN6YUUBB2gtaBzKzeKunxhUwNHQuRryhWA==}\n     engines: {node: '>= 4'}\n@@ -1616,6 +1829,17 @@ packages:\n     resolution: {integrity: sha512-6tDA8g98We0zd0GvVeMT9arEOnTw9qM03L9cJXaCjrip1OO764RDBLBfrB4cwzNGDj5OA5ioymC9GkizgWJDUg==}\n     engines: {node: '>=8'}\n \n+  regexp-match-indices@1.0.2:\n+    resolution: {integrity: sha512-DwZuAkt8NF5mKwGGER1EGh2PRqyvhRhhLviH+R8y8dIuaQROlUfXjt4s9ZTXstIsSkptf06BSvwcEmmfheJJWQ==}\n+\n+  regexp-tree@0.1.27:\n+    resolution: {integrity: sha512-iETxpjK6YoRWJG5o6hXLwvjYAoW+FEZn9os0PD/b6AP6xQwsa/Y7lCVgIixBbUPMfhu+i2LtdeAqVTgGlQarfA==}\n+    hasBin: true\n+\n+  repeat-string@1.6.1:\n+    resolution: {integrity: sha512-PV0dzCYDNfRi1jCDbJzpW7jNNDRuCOG/jI5ctQcGKt/clZD+YcPS3yIlWuTJMmESC8aevCFmWJy5wjAFgNqN6w==}\n+    engines: {node: '>=0.10'}\n+\n   resolve@1.22.12:\n     resolution: {integrity: sha512-TyeJ1zif53BPfHootBGwPRYT1RUt6oGWsaQr8UyZW/eAm9bKoijtvruSDEmZHm92CwS9nj7/fWttqPCgzep8CA==}\n     engines: {node: '>= 0.4'}\n@@ -1633,6 +1857,9 @@ packages:\n   scheduler@0.27.0:\n     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}\n \n+  seed-random@2.2.0:\n+    resolution: {integrity: sha512-34EQV6AAHQGhoc0tn/96a9Fsi6v2xdqe/dMUwljGRaFOzR3EgRmECvD0O8vi8X+/uQ50LGHfkNu/Eue5TPKZkQ==}\n+\n   semver@6.3.1:\n     resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}\n     hasBin: true\n@@ -1642,6 +1869,11 @@ packages:\n     engines: {node: '>=10'}\n     hasBin: true\n \n+  semver@7.8.5:\n+    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}\n+    engines: {node: '>=10'}\n+    hasBin: true\n+\n   sh-syntax@0.8.7:\n     resolution: {integrity: sha512-zaJUdXFCbDFgtREm3KiqvX3dBlngGY0tumPzHvC5RqX67UuaBLIIZqb16MCbYLGyk5rPYrM+5FlghF+w6WdVUw==}\n     engines: {node: '>=18.0.0'}\n@@ -1653,13 +1885,31 @@ packages:\n     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}\n     engines: {node: '>=0.10.0'}\n \n+  source-map-support@0.5.21:\n+    resolution: {integrity: sha512-uBHU3L3czsIyYXKX88fdrGovxdSCoTGDRZ6SYXtSRxLZUzHg5P/66Ht6uoUlHu9EZod+inXhKo3qQgwXUT/y1w==}\n+\n   source-map@0.6.1:\n     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}\n     engines: {node: '>=0.10.0'}\n \n+  spdx-correct@3.2.0:\n+    resolution: {integrity: sha512-kN9dJbvnySHULIluDHy32WHRUu3Og7B9sbY7tsFLctQkIqnMh3hErYgdMjTYuqmcXX+lK5T1lnUt3G7zNswmZA==}\n+\n+  spdx-exceptions@2.5.0:\n+    resolution: {integrity: sha512-PiU42r+xO4UbUS1buo3LPJkjlO7430Xn5SVAhdpzzsPHsjbYVflnnFdATgabnLude+Cqu25p6N+g2lw/PFsa4w==}\n+\n+  spdx-expression-parse@3.0.1:\n+    resolution: {integrity: sha512-cbqHunsQWnJNE6KhVSMsMeH5H/L9EpymbzqTQ3uLwNCLZ1Q481oWaofqH7nO6V07xlXwY6PhQdQ2IedWx/ZK4Q==}\n+\n+  spdx-license-ids@3.0.24:\n+    resolution: {integrity: sha512-cLS9TtWkIQFyLkJ3/5aFQAOHOSKTlOs/7WDut/XPSdjom1fJhUdkepeJAKXa9Y05+FabHd0sti+Et559vDtkpQ==}\n+\n   stackback@0.0.2:\n     resolution: {integrity: sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw==}\n \n+  stackframe@1.3.4:\n+    resolution: {integrity: sha512-oeVtt7eWQS+Na6F//S4kJ2K2VbRlS9D43mAlMyVpVWovy9o+jfgH8O9agzANzaiLjclA0oYzUXEM4PurhSUChw==}\n+\n   std-env@4.0.0:\n     resolution: {integrity: sha512-zUMPtQ/HBY3/50VbpkupYHbRroTRZJPRLvreamgErJVys0ceuzMkD44J/QjqhHjOzK42GQ3QZIeFG1OYfOtKqQ==}\n \n@@ -1672,6 +1922,18 @@ packages:\n       prettier:\n         optional: true\n \n+  string-argv@0.3.2:\n+    resolution: {integrity: sha512-aqD2Q0144Z+/RqG52NeHEkZauTAUWJO8c6yTftGJKO3Tja5tUgIfmIl6kExvhtxSDP7fXB6DvzkfMpCd/F3G+Q==}\n+    engines: {node: '>=0.6.19'}\n+\n+  string-width@4.2.3:\n+    resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}\n+    engines: {node: '>=8'}\n+\n+  strip-ansi@6.0.1:\n+    resolution: {integrity: sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==}\n+    engines: {node: '>=8'}\n+\n   strip-bom@3.0.0:\n     resolution: {integrity: sha512-vavAMRXOgBVNF6nyEEmL3DBK19iRpDcoIwW+swQ+CbGiu7lju6t+JklA1MHweoWtadgt4ISVUsXLyDq34ddcwA==}\n     engines: {node: '>=4'}\n@@ -1684,6 +1946,10 @@ packages:\n     resolution: {integrity: sha512-SlyRoSkdh1dYP0PzclLE7r0M9sgbFKKMFXpFRUMNuKhQSbC6VQIGzq3E0qsfvGJaUFJPGv6Ws1NZ/haTAjfbMA==}\n     engines: {node: '>=12'}\n \n+  supports-color@11.0.0:\n+    resolution: {integrity: sha512-/zyImLdxhdygBIaVX0xTlQhKaCDLCrm665aqHk8xqK/Pa6k61fL6gwQGQq1k31yNyz6x55PppQgF2DMyPQa5xw==}\n+    engines: {node: '>=22'}\n+\n   supports-color@7.2.0:\n     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}\n     engines: {node: '>=8'}\n@@ -1692,6 +1958,10 @@ packages:\n     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}\n     engines: {node: '>= 0.4'}\n \n+  tagged-tag@1.0.0:\n+    resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}\n+    engines: {node: '>=20'}\n+\n   tailwindcss@4.2.2:\n     resolution: {integrity: sha512-KWBIxs1Xb6NoLdMVqhbhgwZf2PGBpPEiwOqgI4pFIYbNTfBXiKYyWoTsXgBQ9WFg/OlhnvHaY+AEpW7wSmFo2Q==}\n \n@@ -1699,6 +1969,9 @@ packages:\n     resolution: {integrity: sha512-1MOpMXuhGzGL5TTCZFItxCc0AARf1EZFQkGqMm7ERKj8+Hgr5oLvJOVFcC+lRmR8hCe2S3jC4T5D7Vg/d7/fhA==}\n     engines: {node: '>=6'}\n \n+  tiny-case@1.0.3:\n+    resolution: {integrity: sha512-Eet/eeMhkO6TX8mnUteS9zgPbUMQa4I6Kkp5ORiBD5476/m+PIRiumP5tmh5ioJpH7k51Kehawy2UDfsnxxY8Q==}\n+\n   tiny-invariant@1.3.3:\n     resolution: {integrity: sha512-+FbBPE1o9QAYvviau/qC5SE3caw21q3xkvWKBtja5vgqOWIHHJ3ioaq1VPfn/Szqctz2bU/oYeKd9/z5BL+PVg==}\n \n@@ -1725,6 +1998,9 @@ packages:\n     resolution: {integrity: sha512-azl+t0z7pw/z958Gy9svOTuzqIk6xq+NSheJzn5MMWtWTFywIacg2wUlzKFGtt3cthx0r2SxMK0yzJOR0IES7Q==}\n     engines: {node: '>=14.0.0'}\n \n+  toposort@2.0.2:\n+    resolution: {integrity: sha512-0a5EOkAUp8D4moMi2W8ZF8jcga7BgZd91O/yabJCFY8az+XSzeGyTKs0Aoo897iV1Nj6guFq8orWDS96z91oGg==}\n+\n   ts-dedent@2.2.0:\n     resolution: {integrity: sha512-q5W7tVM71e2xjHZTlgfTDoPF/SmqKG5hddq9SzR49CH2hayqRKJtQ4mtRlSxKaJlR/+9rEM+mnBHf7I2/BQcpQ==}\n     engines: {node: '>=6.10'}\n@@ -1736,6 +2012,18 @@ packages:\n   tslib@2.8.1:\n     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}\n \n+  type-fest@2.19.0:\n+    resolution: {integrity: sha512-RAH822pAdBgcNMAfWnCBU3CFZcfZ/i1eZjwFU/dsLKumyuuP3niueg2UAukXYF0E2AAoc82ZSSf9J0WQBinzHA==}\n+    engines: {node: '>=12.20'}\n+\n+  type-fest@4.41.0:\n+    resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}\n+    engines: {node: '>=16'}\n+\n+  type-fest@5.10.0:\n+    resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}\n+    engines: {node: '>=20'}\n+\n   typescript@5.8.3:\n     resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}\n     engines: {node: '>=14.17'}\n@@ -1744,6 +2032,10 @@ packages:\n   undici-types@7.18.2:\n     resolution: {integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==}\n \n+  unicorn-magic@0.4.1:\n+    resolution: {integrity: sha512-lzlXPoVB0Uy/FvTaUgX39RbixYiSKoc3JSoSf01+0c2B6FR3qdYIPN7Qjo/AV7n6sqLCk0509cT3LRj1oSZ1+A==}\n+    engines: {node: '>=20'}\n+\n   unplugin@2.3.11:\n     resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}\n     engines: {node: '>=18.12.0'}\n@@ -1759,6 +2051,12 @@ packages:\n     peerDependencies:\n       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0\n \n+  util-arity@1.1.0:\n+    resolution: {integrity: sha512-kkyIsXKwemfSy8ZEoaIz06ApApnWsk5hQO0vLjZS6UkBiGiW++Jsyb8vSBoc0WKlffGoGs5yYy/j5pp8zckrFA==}\n+\n+  validate-npm-package-license@3.0.4:\n+    resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}\n+\n   vite@8.0.5:\n     resolution: {integrity: sha512-nmu43Qvq9UopTRfMx2jOYW5l16pb3iDC1JH6yMuPkpVbzK0k+L7dfsEDH4jRgYFmsg0sTAqkojoZgzLMlwHsCQ==}\n     engines: {node: ^20.19.0 || >=22.12.0}\n@@ -1871,9 +2169,21 @@ packages:\n     resolution: {integrity: sha512-h3Fbisa2nKGPxCpm89Hk33lBLsnaGBvctQopaBSOW/uIs6FTe1ATyAnKFJrzVs9vpGdsTe73WF3V4lIsk4Gacw==}\n     engines: {node: '>=18'}\n \n+  xmlbuilder@15.1.1:\n+    resolution: {integrity: sha512-yMqGBqtXyeN1e3TGYvgNgDVZ3j84W4cwkOXQswghol6APgZWaff9lnbvN7MHYJOiXsvGPXtjTYJEiC9J2wv9Eg==}\n+    engines: {node: '>=8.0'}\n+\n   yallist@3.1.1:\n     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}\n \n+  yaml@2.9.1:\n+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}\n+    engines: {node: '>= 14.6'}\n+    hasBin: true\n+\n+  yup@1.7.1:\n+    resolution: {integrity: sha512-GKHFX2nXul2/4Dtfxhozv701jLQHdf6J34YDh2cEkpqoo8le5Mg6/LrdseVLrFarmFygZTlfIhHx/QKfb/QWXw==}\n+\n snapshots:\n \n   '@adobe/css-tools@4.4.4': {}\n@@ -1905,7 +2215,7 @@ snapshots:\n       '@babel/types': 7.29.0\n       '@jridgewell/remapping': 2.3.5\n       convert-source-map: 2.0.0\n-      debug: 4.4.3\n+      debug: 4.4.3(supports-color@11.0.0)\n       gensync: 1.0.0-beta.2\n       json5: 2.2.3\n       semver: 6.3.1\n@@ -1981,7 +2291,7 @@ snapshots:\n       '@babel/parser': 7.29.2\n       '@babel/template': 7.28.6\n       '@babel/types': 7.29.0\n-      debug: 4.4.3\n+      debug: 4.4.3(supports-color@11.0.0)\n     transitivePeerDependencies:\n       - supports-color\n \n@@ -2027,6 +2337,109 @@ snapshots:\n   '@biomejs/cli-win32-x64@2.4.10':\n     optional: true\n \n+  '@colors/colors@1.5.0':\n+    optional: true\n+\n+  '@cucumber/ci-environment@15.0.0': {}\n+\n+  '@cucumber/cucumber-expressions@20.1.0':\n+    dependencies:\n+      regexp-match-indices: 1.0.2\n+\n+  '@cucumber/cucumber@13.3.0':\n+    dependencies:\n+      '@cucumber/ci-environment': 15.0.0\n+      '@cucumber/cucumber-expressions': 20.1.0\n+      '@cucumber/gherkin': 42.0.1\n+      '@cucumber/gherkin-streams': 7.0.1(@cucumber/gherkin@42.0.1)(@cucumber/message-streams@5.0.1(@cucumber/messages@34.2.1))(@cucumber/messages@34.2.1)\n+      '@cucumber/gherkin-utils': 12.0.2\n+      '@cucumber/html-formatter': 24.2.0(@cucumber/messages@34.2.1)\n+      '@cucumber/junit-xml-formatter': 0.15.0(@cucumber/messages@34.2.1)\n+      '@cucumber/message-streams': 5.0.1(@cucumber/messages@34.2.1)\n+      '@cucumber/messages': 34.2.1\n+      '@cucumber/pretty-formatter': 4.1.0(@cucumber/messages@34.2.1)\n+      '@cucumber/tag-expressions': 11.0.1\n+      assertion-error-formatter: 3.0.0\n+      cli-table3: 0.6.5\n+      commander: 15.1.0\n+      debug: 4.4.3(supports-color@11.0.0)\n+      error-stack-parser: 2.1.4\n+      figures: 6.1.0\n+      has-ansi: 6.0.2\n+      indent-string: 5.0.0\n+      is-installed-globally: 1.0.1\n+      knuth-shuffle-seeded: 1.0.6\n+      lodash.merge: 4.6.2\n+      lodash.mergewith: 4.6.2\n+      luxon: 3.7.2\n+      read-package-up: 12.0.0\n+      semver: 7.8.5\n+      string-argv: 0.3.2\n+      supports-color: 11.0.0\n+      type-fest: 5.10.0\n+      util-arity: 1.1.0\n+      yaml: 2.9.1\n+      yup: 1.7.1\n+\n+  '@cucumber/gherkin-streams@7.0.1(@cucumber/gherkin@42.0.1)(@cucumber/message-streams@5.0.1(@cucumber/messages@34.2.1))(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/gherkin': 42.0.1\n+      '@cucumber/message-streams': 5.0.1(@cucumber/messages@34.2.1)\n+      '@cucumber/messages': 34.2.1\n+      commander: 15.0.0\n+      source-map-support: 0.5.21\n+\n+  '@cucumber/gherkin-utils@12.0.2':\n+    dependencies:\n+      '@cucumber/gherkin': 42.0.1\n+      '@cucumber/messages': 34.2.1\n+      '@teppeis/multimaps': 3.0.0\n+      commander: 15.0.0\n+      source-map-support: 0.5.21\n+\n+  '@cucumber/gherkin@42.0.1':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+\n+  '@cucumber/html-formatter@24.2.0(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+\n+  '@cucumber/junit-xml-formatter@0.15.0(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+      '@cucumber/query': 16.4.0(@cucumber/messages@34.2.1)\n+      '@teppeis/multimaps': 3.0.0\n+      luxon: 3.7.2\n+      xmlbuilder: 15.1.1\n+\n+  '@cucumber/message-streams@5.0.1(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+      mime: 4.1.2\n+\n+  '@cucumber/messages@34.2.1': {}\n+\n+  '@cucumber/pretty-formatter@4.1.0(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+      '@cucumber/query': 16.1.1(@cucumber/messages@34.2.1)\n+      luxon: 3.7.2\n+\n+  '@cucumber/query@16.1.1(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+      '@teppeis/multimaps': 3.0.0\n+      lodash.sortby: 4.7.0\n+\n+  '@cucumber/query@16.4.0(@cucumber/messages@34.2.1)':\n+    dependencies:\n+      '@cucumber/messages': 34.2.1\n+      '@teppeis/multimaps': 3.0.0\n+      lodash.sortby: 4.7.0\n+\n+  '@cucumber/tag-expressions@11.0.1': {}\n+\n   '@emnapi/core@1.9.2':\n     dependencies:\n       '@emnapi/wasi-threads': 1.2.1\n@@ -2121,11 +2534,11 @@ snapshots:\n   '@esbuild/win32-x64@0.27.7':\n     optional: true\n \n-  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n       glob: 13.0.6\n       react-docgen-typescript: 2.4.0(typescript@5.8.3)\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n     optionalDependencies:\n       typescript: 5.8.3\n \n@@ -2326,24 +2739,24 @@ snapshots:\n       storybook: 10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)\n       ts-dedent: 2.2.0\n \n-  '@storybook/builder-vite@10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@storybook/builder-vite@10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n-      '@storybook/csf-plugin': 10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+      '@storybook/csf-plugin': 10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       storybook: 10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)\n       ts-dedent: 2.2.0\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n     transitivePeerDependencies:\n       - esbuild\n       - rollup\n       - webpack\n \n-  '@storybook/csf-plugin@10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@storybook/csf-plugin@10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n       storybook: 10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)\n       unplugin: 2.3.11\n     optionalDependencies:\n       esbuild: 0.27.7\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n \n   '@storybook/global@5.0.0': {}\n \n@@ -2358,11 +2771,11 @@ snapshots:\n       react-dom: 19.2.4(react@19.2.4)\n       storybook: 10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)\n \n-  '@storybook/react-vite@10.3.5(esbuild@0.27.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@storybook/react-vite@10.3.5(esbuild@0.27.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+      '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       '@rollup/pluginutils': 5.3.0\n-      '@storybook/builder-vite': 10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+      '@storybook/builder-vite': 10.3.5(esbuild@0.27.7)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       '@storybook/react': 10.3.5(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.8.3)\n       empathic: 2.0.0\n       magic-string: 0.30.21\n@@ -2372,7 +2785,7 @@ snapshots:\n       resolve: 1.22.12\n       storybook: 10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)\n       tsconfig-paths: 4.2.0\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n     transitivePeerDependencies:\n       - esbuild\n       - rollup\n@@ -2455,12 +2868,12 @@ snapshots:\n       '@tailwindcss/oxide-win32-arm64-msvc': 4.2.2\n       '@tailwindcss/oxide-win32-x64-msvc': 4.2.2\n \n-  '@tailwindcss/vite@4.2.2(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@tailwindcss/vite@4.2.2(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n       '@tailwindcss/node': 4.2.2\n       '@tailwindcss/oxide': 4.2.2\n       tailwindcss: 4.2.2\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n \n   '@tauri-apps/api@2.11.1': {}\n \n@@ -2515,6 +2928,8 @@ snapshots:\n     dependencies:\n       '@tauri-apps/api': 2.11.1\n \n+  '@teppeis/multimaps@3.0.0': {}\n+\n   '@testing-library/dom@10.4.1':\n     dependencies:\n       '@babel/code-frame': 7.29.7\n@@ -2602,6 +3017,8 @@ snapshots:\n     dependencies:\n       undici-types: 7.18.2\n \n+  '@types/normalize-package-data@2.4.4': {}\n+\n   '@types/react-dom@19.2.3(@types/react@19.2.14)':\n     dependencies:\n       '@types/react': 19.2.14\n@@ -2618,10 +3035,10 @@ snapshots:\n     dependencies:\n       '@types/node': 25.5.2\n \n-  '@vitejs/plugin-react@6.0.1(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@vitejs/plugin-react@6.0.1(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n       '@rolldown/pluginutils': 1.0.0-rc.7\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n \n   '@vitest/coverage-v8@4.1.4(vitest@4.1.4)':\n     dependencies:\n@@ -2635,7 +3052,7 @@ snapshots:\n       obug: 2.1.1\n       std-env: 4.0.0\n       tinyrainbow: 3.1.0\n-      vitest: 4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+      vitest: 4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n \n   '@vitest/expect@3.2.4':\n     dependencies:\n@@ -2654,13 +3071,13 @@ snapshots:\n       chai: 6.2.2\n       tinyrainbow: 3.1.0\n \n-  '@vitest/mocker@4.1.4(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))':\n+  '@vitest/mocker@4.1.4(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))':\n     dependencies:\n       '@vitest/spy': 4.1.4\n       estree-walker: 3.0.3\n       magic-string: 0.30.21\n     optionalDependencies:\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n \n   '@vitest/pretty-format@3.2.4':\n     dependencies:\n@@ -2706,6 +3123,8 @@ snapshots:\n \n   ansi-regex@5.0.1: {}\n \n+  ansi-regex@6.6.0: {}\n+\n   ansi-styles@5.2.0: {}\n \n   aria-query@5.3.0:\n@@ -2714,6 +3133,12 @@ snapshots:\n \n   aria-query@5.3.2: {}\n \n+  assertion-error-formatter@3.0.0:\n+    dependencies:\n+      diff: 4.0.4\n+      pad-right: 0.2.2\n+      repeat-string: 1.6.1\n+\n   assertion-error@2.0.1: {}\n \n   ast-types@0.16.1:\n@@ -2744,6 +3169,8 @@ snapshots:\n       node-releases: 2.0.37\n       update-browserslist-db: 1.2.3(browserslist@4.28.2)\n \n+  buffer-from@1.1.2: {}\n+\n   bundle-name@4.1.0:\n     dependencies:\n       run-applescript: 7.1.0\n@@ -2762,15 +3189,27 @@ snapshots:\n \n   check-error@2.1.3: {}\n \n+  cli-table3@0.6.5:\n+    dependencies:\n+      string-width: 4.2.3\n+    optionalDependencies:\n+      '@colors/colors': 1.5.0\n+\n+  commander@15.0.0: {}\n+\n+  commander@15.1.0: {}\n+\n   convert-source-map@2.0.0: {}\n \n   css.escape@1.5.1: {}\n \n   csstype@3.2.3: {}\n \n-  debug@4.4.3:\n+  debug@4.4.3(supports-color@11.0.0):\n     dependencies:\n       ms: 2.1.3\n+    optionalDependencies:\n+      supports-color: 11.0.0\n \n   deep-eql@5.0.2: {}\n \n@@ -2787,6 +3226,8 @@ snapshots:\n \n   detect-libc@2.1.2: {}\n \n+  diff@4.0.4: {}\n+\n   doctrine@3.0.0:\n     dependencies:\n       esutils: 2.0.3\n@@ -2797,6 +3238,8 @@ snapshots:\n \n   electron-to-chromium@1.5.340: {}\n \n+  emoji-regex@8.0.0: {}\n+\n   empathic@2.0.0: {}\n \n   enhanced-resolve@5.20.1:\n@@ -2806,6 +3249,10 @@ snapshots:\n \n   entities@7.0.1: {}\n \n+  error-stack-parser@2.1.4:\n+    dependencies:\n+      stackframe: 1.3.4\n+\n   es-errors@1.3.0: {}\n \n   es-module-lexer@2.0.0: {}\n@@ -2857,6 +3304,12 @@ snapshots:\n     optionalDependencies:\n       picomatch: 4.0.4\n \n+  figures@6.1.0:\n+    dependencies:\n+      is-unicode-supported: 2.1.0\n+\n+  find-up-simple@1.0.1: {}\n+\n   fsevents@2.3.3:\n     optional: true\n \n@@ -2870,6 +3323,10 @@ snapshots:\n       minipass: 7.1.3\n       path-scurry: 2.0.2\n \n+  global-directory@4.0.1:\n+    dependencies:\n+      ini: 4.1.1\n+\n   graceful-fs@4.2.11: {}\n \n   happy-dom@20.8.9:\n@@ -2884,26 +3341,51 @@ snapshots:\n       - bufferutil\n       - utf-8-validate\n \n+  has-ansi@6.0.2:\n+    dependencies:\n+      ansi-regex: 6.6.0\n+\n   has-flag@4.0.0: {}\n \n   hasown@2.0.3:\n     dependencies:\n       function-bind: 1.1.2\n \n+  hosted-git-info@9.0.3:\n+    dependencies:\n+      lru-cache: 11.3.5\n+\n   html-escaper@2.0.2: {}\n \n   indent-string@4.0.0: {}\n \n+  indent-string@5.0.0: {}\n+\n+  index-to-position@1.2.0: {}\n+\n+  ini@4.1.1: {}\n+\n   is-core-module@2.16.1:\n     dependencies:\n       hasown: 2.0.3\n \n   is-docker@3.0.0: {}\n \n+  is-fullwidth-code-point@3.0.0: {}\n+\n   is-inside-container@1.0.0:\n     dependencies:\n       is-docker: 3.0.0\n \n+  is-installed-globally@1.0.1:\n+    dependencies:\n+      global-directory: 4.0.1\n+      is-path-inside: 4.0.0\n+\n+  is-path-inside@4.0.0: {}\n+\n+  is-unicode-supported@2.1.0: {}\n+\n   is-wsl@3.1.1:\n     dependencies:\n       is-inside-container: 1.0.0\n@@ -2931,6 +3413,10 @@ snapshots:\n \n   json5@2.2.3: {}\n \n+  knuth-shuffle-seeded@1.0.6:\n+    dependencies:\n+      seed-random: 2.2.0\n+\n   lightningcss-android-arm64@1.32.0:\n     optional: true\n \n@@ -2980,6 +3466,12 @@ snapshots:\n       lightningcss-win32-arm64-msvc: 1.32.0\n       lightningcss-win32-x64-msvc: 1.32.0\n \n+  lodash.merge@4.6.2: {}\n+\n+  lodash.mergewith@4.6.2: {}\n+\n+  lodash.sortby@4.7.0: {}\n+\n   loupe@3.2.1: {}\n \n   lru-cache@11.3.5: {}\n@@ -2988,6 +3480,8 @@ snapshots:\n     dependencies:\n       yallist: 3.1.1\n \n+  luxon@3.7.2: {}\n+\n   lz-string@1.5.0: {}\n \n   magic-string@0.30.21:\n@@ -3004,6 +3498,8 @@ snapshots:\n     dependencies:\n       semver: 7.7.4\n \n+  mime@4.1.2: {}\n+\n   min-indent@1.0.1: {}\n \n   minimatch@10.2.5:\n@@ -3020,6 +3516,12 @@ snapshots:\n \n   node-releases@2.0.37: {}\n \n+  normalize-package-data@8.0.0:\n+    dependencies:\n+      hosted-git-info: 9.0.3\n+      semver: 7.8.5\n+      validate-npm-package-license: 3.0.4\n+\n   obug@2.1.1: {}\n \n   odiff-bin@4.5.0:\n@@ -3071,6 +3573,16 @@ snapshots:\n       '@oxlint/binding-win32-x64-msvc': 1.58.0\n       oxlint-tsgolint: 0.20.0\n \n+  pad-right@0.2.2:\n+    dependencies:\n+      repeat-string: 1.6.1\n+\n+  parse-json@8.3.0:\n+    dependencies:\n+      '@babel/code-frame': 7.29.7\n+      index-to-position: 1.2.0\n+      type-fest: 4.41.0\n+\n   path-parse@1.0.7: {}\n \n   path-scurry@2.0.2:\n@@ -3086,6 +3598,12 @@ snapshots:\n \n   picomatch@4.0.4: {}\n \n+  playwright-core@1.66.0: {}\n+\n+  playwright@1.66.0:\n+    dependencies:\n+      playwright-core: 1.66.0\n+\n   postcss@8.5.8:\n     dependencies:\n       nanoid: 3.3.11\n@@ -3098,6 +3616,8 @@ snapshots:\n       ansi-styles: 5.2.0\n       react-is: 17.0.2\n \n+  property-expr@2.0.6: {}\n+\n   react-docgen-typescript@2.4.0(typescript@5.8.3):\n     dependencies:\n       typescript: 5.8.3\n@@ -3126,6 +3646,20 @@ snapshots:\n \n   react@19.2.4: {}\n \n+  read-package-up@12.0.0:\n+    dependencies:\n+      find-up-simple: 1.0.1\n+      read-pkg: 10.1.0\n+      type-fest: 5.10.0\n+\n+  read-pkg@10.1.0:\n+    dependencies:\n+      '@types/normalize-package-data': 2.4.4\n+      normalize-package-data: 8.0.0\n+      parse-json: 8.3.0\n+      type-fest: 5.10.0\n+      unicorn-magic: 0.4.1\n+\n   recast@0.23.11:\n     dependencies:\n       ast-types: 0.16.1\n@@ -3139,6 +3673,14 @@ snapshots:\n       indent-string: 4.0.0\n       strip-indent: 3.0.0\n \n+  regexp-match-indices@1.0.2:\n+    dependencies:\n+      regexp-tree: 0.1.27\n+\n+  regexp-tree@0.1.27: {}\n+\n+  repeat-string@1.6.1: {}\n+\n   resolve@1.22.12:\n     dependencies:\n       es-errors: 1.3.0\n@@ -3174,20 +3716,45 @@ snapshots:\n \n   scheduler@0.27.0: {}\n \n+  seed-random@2.2.0: {}\n+\n   semver@6.3.1: {}\n \n   semver@7.7.4: {}\n \n+  semver@7.8.5: {}\n+\n   sh-syntax@0.8.7: {}\n \n   siginfo@2.0.0: {}\n \n   source-map-js@1.2.1: {}\n \n+  source-map-support@0.5.21:\n+    dependencies:\n+      buffer-from: 1.1.2\n+      source-map: 0.6.1\n+\n   source-map@0.6.1: {}\n \n+  spdx-correct@3.2.0:\n+    dependencies:\n+      spdx-expression-parse: 3.0.1\n+      spdx-license-ids: 3.0.24\n+\n+  spdx-exceptions@2.5.0: {}\n+\n+  spdx-expression-parse@3.0.1:\n+    dependencies:\n+      spdx-exceptions: 2.5.0\n+      spdx-license-ids: 3.0.24\n+\n+  spdx-license-ids@3.0.24: {}\n+\n   stackback@0.0.2: {}\n \n+  stackframe@1.3.4: {}\n+\n   std-env@4.0.0: {}\n \n   storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4):\n@@ -3212,6 +3779,18 @@ snapshots:\n       - react-dom\n       - utf-8-validate\n \n+  string-argv@0.3.2: {}\n+\n+  string-width@4.2.3:\n+    dependencies:\n+      emoji-regex: 8.0.0\n+      is-fullwidth-code-point: 3.0.0\n+      strip-ansi: 6.0.1\n+\n+  strip-ansi@6.0.1:\n+    dependencies:\n+      ansi-regex: 5.0.1\n+\n   strip-bom@3.0.0: {}\n \n   strip-indent@3.0.0:\n@@ -3220,16 +3799,22 @@ snapshots:\n \n   strip-indent@4.1.1: {}\n \n+  supports-color@11.0.0: {}\n+\n   supports-color@7.2.0:\n     dependencies:\n       has-flag: 4.0.0\n \n   supports-preserve-symlinks-flag@1.0.0: {}\n \n+  tagged-tag@1.0.0: {}\n+\n   tailwindcss@4.2.2: {}\n \n   tapable@2.3.2: {}\n \n+  tiny-case@1.0.3: {}\n+\n   tiny-invariant@1.3.3: {}\n \n   tinybench@2.9.0: {}\n@@ -3247,6 +3832,8 @@ snapshots:\n \n   tinyspy@4.0.4: {}\n \n+  toposort@2.0.2: {}\n+\n   ts-dedent@2.2.0: {}\n \n   tsconfig-paths@4.2.0:\n@@ -3257,10 +3844,20 @@ snapshots:\n \n   tslib@2.8.1: {}\n \n+  type-fest@2.19.0: {}\n+\n+  type-fest@4.41.0: {}\n+\n+  type-fest@5.10.0:\n+    dependencies:\n+      tagged-tag: 1.0.0\n+\n   typescript@5.8.3: {}\n \n   undici-types@7.18.2: {}\n \n+  unicorn-magic@0.4.1: {}\n+\n   unplugin@2.3.11:\n     dependencies:\n       '@jridgewell/remapping': 2.3.5\n@@ -3278,7 +3875,14 @@ snapshots:\n     dependencies:\n       react: 19.2.4\n \n-  vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1):\n+  util-arity@1.1.0: {}\n+\n+  validate-npm-package-license@3.0.4:\n+    dependencies:\n+      spdx-correct: 3.2.0\n+      spdx-expression-parse: 3.0.1\n+\n+  vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1):\n     dependencies:\n       lightningcss: 1.32.0\n       picomatch: 4.0.4\n@@ -3290,14 +3894,15 @@ snapshots:\n       esbuild: 0.27.7\n       fsevents: 2.3.3\n       jiti: 2.6.1\n+      yaml: 2.9.1\n     transitivePeerDependencies:\n       - '@emnapi/core'\n       - '@emnapi/runtime'\n \n-  vitest@4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)):\n+  vitest@4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)):\n     dependencies:\n       '@vitest/expect': 4.1.4\n-      '@vitest/mocker': 4.1.4(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1))\n+      '@vitest/mocker': 4.1.4(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n       '@vitest/pretty-format': 4.1.4\n       '@vitest/runner': 4.1.4\n       '@vitest/snapshot': 4.1.4\n@@ -3314,7 +3919,7 @@ snapshots:\n       tinyexec: 1.0.4\n       tinyglobby: 0.2.15\n       tinyrainbow: 3.1.0\n-      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)\n+      vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n       why-is-node-running: 2.3.0\n     optionalDependencies:\n       '@types/node': 25.5.2\n@@ -3338,4 +3943,15 @@ snapshots:\n     dependencies:\n       is-wsl: 3.1.1\n \n+  xmlbuilder@15.1.1: {}\n+\n   yallist@3.1.1: {}\n+\n+  yaml@2.9.1: {}\n+\n+  yup@1.7.1:\n+    dependencies:\n+      property-expr: 2.0.6\n+      tiny-case: 1.0.3\n+      toposort: 2.0.2\n+      type-fest: 2.19.0",
+          "patchLines": 1384,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d3c375f6688a8e45048aec83cbe59733985b02ff",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T19:40:01+09:00",
+      "subject": "test: 解説ページで .feature をプレーンテキストとして扱う",
+      "body": "日本語のシナリオを既存のプログラミング言語として色付けせずに表示する。未登録の拡張子に対する検査は維持する。",
+      "files": [
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -81,7 +81,7 @@ Policy = {\n \n # 色を付けない拡張子。ここにも `LanguageByExtension` にも無い拡張子が追跡ファイルに現れたら違反にする\n # (`.rs` が表に無いまま Rust の差分が無彩色で出ていた)。\n-NotHighlighted = frozenset({\"md\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n+NotHighlighted = frozenset({\"md\", \"feature\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n \n LanguageTable = re.compile(r\"const LanguageByExtension = \\{([^}]*)\\}\")\n TableKey = re.compile(r\"(\\w+)\\s*:\")",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": "README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-edit-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-typecheck.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-explain-template-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-tauri-version-match.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/deploy-storybook-main.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/check-harness-limits.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/run-lint.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "e2e/support/browser.mjs",
+      "status": "added"
+    },
+    {
+      "from": "package.json",
+      "to": "harness/githooks/set-hooks-path.sh",
+      "status": "kept"
+    }
+  ]
+}
