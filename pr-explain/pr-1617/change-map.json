@@ -4,7 +4,7 @@
   "headBranch": "codex/1616-cucumber-e2e",
   "baseBranch": "main",
   "mergeBase": "e64df7dad13ac975e062a81ce0d6fd7efe350ab8",
-  "head": "d3c375f6688a8e45048aec83cbe59733985b02ff",
+  "head": "2ed5feccea0355c403a2936cbd598355540d8dce",
   "groups": [
     {
       "label": "ハーネス",
@@ -317,7 +317,7 @@
           "path": "e2e/features/layer-history.feature",
           "status": "A",
           "oldPath": null,
-          "additions": 11,
+          "additions": 10,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -482,6 +482,26 @@
           "deletions": 1,
           "patch": "@@ -81,7 +81,7 @@ Policy = {\n \n # 色を付けない拡張子。ここにも `LanguageByExtension` にも無い拡張子が追跡ファイルに現れたら違反にする\n # (`.rs` が表に無いまま Rust の差分が無彩色で出ていた)。\n-NotHighlighted = frozenset({\"md\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n+NotHighlighted = frozenset({\"md\", \"feature\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n \n LanguageTable = re.compile(r\"const LanguageByExtension = \\{([^}]*)\\}\")\n TableKey = re.compile(r\"(\\w+)\\s*:\")",
           "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "2ed5feccea0355c403a2936cbd598355540d8dce",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-18T20:07:52+09:00",
+      "subject": "test: レイヤーの編集履歴で Gherkin のキーワードを英語に統一する",
+      "body": "シナリオの説明と手順は日本語のまま、構文を英語の標準表記で読めるようにする。",
+      "files": [
+        {
+          "path": "e2e/features/layer-history.feature",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 10,
+          "patch": "@@ -1,11 +1,10 @@\n-# language: ja\n-機能: レイヤー名の編集履歴\n+Feature: レイヤー名の編集履歴\n \n-  シナリオ: レイヤー名の変更を取り消してやり直す\n-    前提 「開く」から \"demo.dcmp\" を開いている\n-    もし レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n-    ならば ツリーのレイヤー名は \"home-caption\" になる\n-    もし 変更を取り消す\n-    ならば ツリーのレイヤー名は \"home-title\" になる\n-    もし 変更をやり直す\n-    ならば ツリーのレイヤー名は \"home-caption\" になる\n+  Scenario: レイヤー名の変更を取り消してやり直す\n+    Given 「開く」から \"demo.dcmp\" を開いている\n+    When レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n+    Then ツリーのレイヤー名は \"home-caption\" になる\n+    When 変更を取り消す\n+    Then ツリーのレイヤー名は \"home-title\" になる\n+    When 変更をやり直す\n+    Then ツリーのレイヤー名は \"home-caption\" になる",
+          "patchLines": 21,
           "truncated": false
         }
       ]
