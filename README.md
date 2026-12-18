@@ -71,7 +71,14 @@ pnpm test:e2e
 
 Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。
 
-シナリオやステップ定義を追加するときは、[ブラウザ E2E の規約](rules/testing.md#ブラウザ-e2e) に従う。
+#### シナリオとステップ定義の規約
+
+- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。
+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.mjs`、個別のシナリオに必要な定義は `*.steps.mjs` にまとめる。
+- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。
+- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。
+- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。
+- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。
 
 ## 開発環境（Dev Container）
 
