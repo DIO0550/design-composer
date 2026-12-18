@@ -53,7 +53,7 @@
     {
       "path": "e2e/features/layer-history.feature",
       "name": "日本語のシナリオ",
-      "role": "開始条件、操作、期待する名前を順に書く。",
+      "role": "英語のキーワードに続けて、前提・操作・期待する名前を日本語で書く。",
       "feature": "history",
       "graph": true
     },
@@ -282,15 +282,15 @@
       "then": "各操作の直後に、期待する名前の行だけが見える。",
       "excerpt": {
         "path": "e2e/features/layer-history.feature",
-        "start": 4,
-        "end": 11,
+        "start": 3,
+        "end": 10,
         "emphasis": [
           {
-            "start": 8,
-            "end": 9
+            "start": 7,
+            "end": 8
           }
         ],
-        "text": "  シナリオ: レイヤー名の変更を取り消してやり直す\n    前提 「開く」から \"demo.dcmp\" を開いている\n    もし レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    ならば ツリーのレイヤー名は \"home-caption\" になる\n    もし 変更を取り消す\n    ならば ツリーのレイヤー名は \"home-title\" になる\n    もし 変更をやり直す\n    ならば ツリーのレイヤー名は \"home-caption\" になる"
+        "text": "  Scenario: レイヤー名の変更を取り消してやり直す\n    Given 「開く」から \"demo.dcmp\" を開いている\n    When レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    Then ツリーのレイヤー名は \"home-caption\" になる\n    When 変更を取り消す\n    Then ツリーのレイヤー名は \"home-title\" になる\n    When 変更をやり直す\n    Then ツリーのレイヤー名は \"home-caption\" になる"
       },
       "values": {
         "columns": [
@@ -444,8 +444,8 @@
   "primers": [
     {
       "id": "gherkin",
-      "label": "日本語で書く Cucumber のシナリオ",
-      "gist": "「前提」で開始時の状態、「もし」で操作、「ならば」で目に見える結果を表します。",
+      "label": "英語のキーワードと日本語の操作文",
+      "gist": "`Feature` は機能名、`Scenario` は具体例の見出しです。`Given` に前提、`When` に操作、`Then` に画面で確認する結果を書きます。",
       "kind": "codebase",
       "category": "実行の仕組み",
       "status": "added",
@@ -461,13 +461,13 @@
           "excerpt": {
             "path": "e2e/features/layer-history.feature",
             "start": 1,
-            "end": 11,
-            "text": "# language: ja\n機能: レイヤー名の編集履歴\n\n  シナリオ: レイヤー名の変更を取り消してやり直す\n    前提 「開く」から \"demo.dcmp\" を開いている\n    もし レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    ならば ツリーのレイヤー名は \"home-caption\" になる\n    もし 変更を取り消す\n    ならば ツリーのレイヤー名は \"home-title\" になる\n    もし 変更をやり直す\n    ならば ツリーのレイヤー名は \"home-caption\" になる"
+            "end": 10,
+            "text": "Feature: レイヤー名の編集履歴\n\n  Scenario: レイヤー名の変更を取り消してやり直す\n    Given 「開く」から \"demo.dcmp\" を開いている\n    When レイヤー \"home-title\" の名前を \"home-caption\" に変更する\n    Then ツリーのレイヤー名は \"home-caption\" になる\n    When 変更を取り消す\n    Then ツリーのレイヤー名は \"home-title\" になる\n    When 変更をやり直す\n    Then ツリーのレイヤー名は \"home-caption\" になる"
           }
         },
         {
           "kind": "text",
-          "text": "Cucumber は文に対応するステップ定義を呼びます。引用符で囲った名前が引数として渡るので、3回の表示確認に同じ処理を使えます。"
+          "text": "先頭のキーワードは英語に揃え、操作や期待値は日本語で読みます。Cucumber はキーワードに続く文に対応するステップ定義を実行し、引用符で囲った名前を引数に渡します。3回の表示確認で同じ処理を使えます。"
         }
       ],
       "occurrences": [
@@ -475,9 +475,9 @@
           "path": "e2e/features/layer-history.feature",
           "lineRange": {
             "start": 1,
-            "end": 11
+            "end": 10
           },
-          "text": "日本語で書く Cucumber のシナリオ"
+          "text": "英語のキーワードと日本語の操作文"
         }
       ]
     },
@@ -674,7 +674,7 @@
     }
   ],
   "pr": 1617,
-  "sha": "d3c375f6688a8e45048aec83cbe59733985b02ff",
+  "sha": "2ed5feccea0355c403a2936cbd598355540d8dce",
   "commitStories": [
     {
       "sha": "145633a0c2dc53887276b1689b12be2590b491ac",
@@ -782,6 +782,35 @@
           "end": 84,
           "feature": "browser",
           "text": "シナリオ用の拡張子を無着色の一覧に登録。"
+        }
+      ]
+    },
+    {
+      "sha": "2ed5feccea0355c403a2936cbd598355540d8dce",
+      "phase": "revise",
+      "role": "シナリオのキーワードを英語に統一",
+      "why": "依頼者の希望に合わせ、英語の標準キーワードで構造を示し、シナリオ名とステップの文は日本語で残しました。",
+      "flows": [
+        "history"
+      ],
+      "review": [
+        "名前、入力値、期待値、操作順が変わっていないか。"
+      ],
+      "notes": [
+        {
+          "path": "e2e/features/layer-history.feature",
+          "start": 1,
+          "end": 4,
+          "text": "英語が標準なので日本語用の言語指定を外し、既存の日本語ステップ定義をそのまま使います。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "e2e/features/layer-history.feature",
+          "start": 1,
+          "end": 10,
+          "feature": "history",
+          "text": "キーワードを Feature・Scenario・Given・When・Then に変更。"
         }
       ]
     }
