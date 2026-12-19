@@ -94,14 +94,23 @@ function onlyNewTests(before, after) {
   return index === before.length && tests > 0;
 }
 
-function hasOnlyOption(ts, argument) {
-  if (!ts.isObjectLiteralExpression(argument)) {
-    return false;
+function maySetOnly(ts, argument) {
+  const options = ts.skipOuterExpressions(argument);
+  if (!ts.isObjectLiteralExpression(options)) {
+    return ts.isSpreadElement(options);
   }
-  return argument.properties.some((property) => {
-    const name = property.name;
-    const key = name && ts.isComputedPropertyName(name) ? name.expression : name;
-    return key?.text === "only" && property.initializer?.kind !== ts.SyntaxKind.FalseKeyword;
+  return options.properties.some((property) => {
+    if (ts.isSpreadAssignment(property)) {
+      return true;
+    }
+    const computed = ts.isComputedPropertyName(property.name);
+    const key = computed ? ts.skipOuterExpressions(property.name.expression) : property.name;
+    const dynamic = computed && !ts.isStringLiteralLike(key);
+    if (dynamic) {
+      return true;
+    }
+    const value = property.initializer && ts.skipOuterExpressions(property.initializer);
+    return key.text === "only" && value?.kind !== ts.SyntaxKind.FalseKeyword;
   });
 }
 
@@ -110,7 +119,7 @@ function isTestCall(ts, node) {
   if (!isCall) {
     return false;
   }
-  if (node.expression.arguments.some((argument) => hasOnlyOption(ts, argument))) {
+  if (node.expression.arguments.some((argument) => maySetOnly(ts, argument))) {
     return false;
   }
   const callee = node.expression.expression;
@@ -196,11 +205,33 @@ async function checkFiles(range, bugfix) {
   }
 }
 
-// feature.md で参照する refactor.md の配線の削除行を照合する。
+// 登録行そのものが残っていても、直前の条件属性でコンパイル対象から外れる。
+function rustRegistrations(source) {
+  const code = source.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ");
+  const declaration = /((?:#\s*\[[^\]]*\]\s*)*)\bmod\s+(\w+_test|test_support)\s*;/g;
+  return Array.from(code.matchAll(declaration), ([, attributes, name]) => {
+    const conditions = attributes.match(/#\s*\[\s*cfg(?:_attr)?\s*\([^\]]*\]/g) ?? [];
+    return JSON.stringify([name, conditions]);
+  });
+}
+
+function changesRustConditions(path, range) {
+  const registrations = (sha) => rustRegistrations(git("cat-file", "blob", `${sha}:${path}`));
+  const current = new Set(registrations(range.head));
+  return registrations(range.sha).some((registration) => !current.has(registration));
+}
+
+// feature.md で参照する refactor.md の配線の削除と Rust の登録条件を照合する。
 function checkWiring({ sha, head }) {
   const paths = ["src-tauri", ".github/workflows", "vite.config.ts", "harness/githooks/pre-push"];
-  const changes = git("diff", "--no-renames", "--name-only", "-z", sha, head, "--", ...paths);
-  for (const path of changes.split("\0").filter(Boolean)) {
+  const changes = git("diff", "--no-renames", "--name-status", "-z", sha, head, "--", ...paths).split("\0");
+  for (let index = 0; index < changes.length - 1; index += 2) {
+    const path = changes[index + 1];
+    const modifiedRust = changes[index] === "M" && path.endsWith(".rs");
+    const conditionsChanged = modifiedRust && changesRustConditions(path, { sha, head });
+    if (conditionsChanged) {
+      deny(JSON.stringify(path) + " で Rust テストの登録条件が変わりました。", "第 1 工程の mod と cfg / cfg_attr を復元してください。");
+    }
     const diff = git("--literal-pathspecs", "diff", "--no-renames", "-U0", sha, head, "--", path);
     if (/^-.*(mod [a-z0-9_]+_test;|mod test_support;|-cases\.(sh|mjs)|setupFiles)/m.test(diff.replace(/^--- .*$/gm, ""))) {
       deny(`${JSON.stringify(path)} でテストを実行する配線が削除されました。`, "第 1 工程のテスト登録・実行行を復元してください。");

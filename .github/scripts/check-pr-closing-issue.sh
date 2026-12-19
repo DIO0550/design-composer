@@ -29,26 +29,46 @@ set -euo pipefail
 . "$(dirname "$0")/lib/graphql-retry.sh" || exit 1
 . "$(dirname "$0")/lib/record-pull-request.sh" || exit 1
 
-# PR が閉じる Issue と、変更したファイルを 1 度の問い合わせで取る。
+# PR が閉じる Issue の 1 ページと変更したファイルを取る。
 # 5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。
 # `PR_CLOSING_ISSUE_RETRY_WAIT`(既定 5)は判定表が待ちを 0 にするための差し替え口。
-fetch_pull_request() {
+fetch_issue_page() {
   query_graphql_with_retry "${PR_CLOSING_ISSUE_RETRY_WAIT:-5}" \
+    "$@" \
     -F owner="${GITHUB_REPOSITORY%%/*}" \
     -F repo="${GITHUB_REPOSITORY##*/}" \
     -F number="${PR_NUMBER}" \
     -f query='
-      query($owner: String!, $repo: String!, $number: Int!) {
+      query($owner: String!, $repo: String!, $number: Int!, $after: String) {
         repository(owner: $owner, name: $repo) {
           pullRequest(number: $number) {
-            closingIssuesReferences(first: 10) {
+            closingIssuesReferences(first: 10, after: $after) {
               totalCount
+              pageInfo { hasNextPage endCursor }
               nodes { number labels(first: 100) { totalCount nodes { name } } }
             }
             '"$record_pull_request_files_selection"'
           }
         }
       }'
+}
+
+# 途中のページを落とすと、後ろの Issue だけに付いた flow ラベルを見逃す。
+fetch_pull_request() {
+  local result cursor page
+  result="$(fetch_issue_page)" || return 1
+  while jq -e '.data.repository.pullRequest.closingIssuesReferences.pageInfo.hasNextPage' <<<"$result" >/dev/null; do
+    cursor="$(jq -er '.data.repository.pullRequest.closingIssuesReferences.pageInfo.endCursor | strings | select(length > 0)' <<<"$result")" || return 1
+    page="$(fetch_issue_page -f after="$cursor")" || return 1
+    result="$(jq -es '
+      .[1].data.repository.pullRequest.closingIssuesReferences as $page
+      | .[0] | .data.repository.pullRequest.closingIssuesReferences |= (
+          .nodes += $page.nodes | .pageInfo = $page.pageInfo
+          | if .totalCount != $page.totalCount or ($page.nodes | length) == 0 or (.nodes | length) > .totalCount
+            then error("閉じる Issue のページが不整合です。再実行してください。") else . end
+        )' <<<"$result $page")" || return 1
+  done
+  printf '%s' "$result"
 }
 
 # 問い合わせ結果が閉じる Issue を「#1 #2」の形で返す。無ければ空
