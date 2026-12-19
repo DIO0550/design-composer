@@ -94,9 +94,23 @@ function onlyNewTests(before, after) {
   return index === before.length && tests > 0;
 }
 
+function hasOnlyOption(ts, argument) {
+  if (!ts.isObjectLiteralExpression(argument)) {
+    return false;
+  }
+  return argument.properties.some((property) => {
+    const name = property.name;
+    const key = name && ts.isComputedPropertyName(name) ? name.expression : name;
+    return key?.text === "only" && property.initializer?.kind !== ts.SyntaxKind.FalseKeyword;
+  });
+}
+
 function isTestCall(ts, node) {
   const isCall = ts.isExpressionStatement(node) && ts.isCallExpression(node.expression);
   if (!isCall) {
+    return false;
+  }
+  if (node.expression.arguments.some((argument) => hasOnlyOption(ts, argument))) {
     return false;
   }
   const callee = node.expression.expression;
@@ -139,7 +153,9 @@ async function shellCalls(text) {
   const bytes = Buffer.from(text);
   return stmts.map(({ start, end, cmd }) => {
     const source = bytes.subarray(start, end).toString();
-    const report = /^(?:report|check_\w+|run_\w+_case|review_change)\s/.test(source);
+    const command = cmd.args?.[0];
+    const name = command ? bytes.subarray(command.start, command.end).toString() : "";
+    const report = /^(?:report|check(?:_\w+)?|run(?:_\w+)?_case|review_change)$/.test(name);
     return { text: source, test: cmd.type === "CallExpr" && report };
   });
 }
@@ -200,7 +216,8 @@ async function checkRedTests() {
     deny("Issue のラベル名を取得できません。", "ラベルの取得結果を確認し、再実行してください。");
   }
   const bugfix = labels.includes("flow:bugfix");
-  const targeted = bugfix || labels.includes("flow:feature");
+  const feature = labels.includes("flow:feature");
+  const targeted = bugfix || feature;
   if (!targeted) {
     return;
   }
@@ -212,7 +229,7 @@ async function checkRedTests() {
   }
   const range = firstStage(pr, record.sha);
   await checkFiles(range, bugfix);
-  if (labels.includes("flow:feature")) {
+  if (feature) {
     checkWiring(range);
   }
   console.log(`第 1 工程 ${range.sha} から PR の ${range.head} までテストを確認しました。`);

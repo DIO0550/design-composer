@@ -142,6 +142,9 @@ review_change "$spec" $'/*\n'"$test_body"$'\n*/' '追加行だけでコメント
 review_change "$spec" "${test_body/  expect/  return;$'\n'  expect}" '本文の先頭に return'
 review_change "$spec" $'beforeEach(() => reset());\n'"$test_body" 'セットアップの追加'
 review_change "$spec" "$test_body"$'\n'"${extra/it(/it.only(}" '追補で既存テストを無効化'
+review_change "$spec" "$test_body"$'\nit("other", { only: true }, () => {});' 'Vitest の only オプションで実行対象を限定'
+review_change "$js" "$test_body"$'\ntest({ "only": true }, () => {});' 'Node の only オプションで実行対象を限定'
+expectation=pass review_change "$spec" "$test_body"$'\nit("other", { only: false }, () => {});' '実行対象を絞らないオプション'
 git read-tree "$head"
 git update-index --force-remove "$spec"
 target="$spec" tip="$(snapshot "$head" delete)" check_red deny 'ファイルの削除' "$record"
@@ -155,6 +158,10 @@ review_change "$rust" $'#[ignore]\n'"$rust_test" 'Rust の無効化'
 expectation=pass review_change "$rust" "$rust_test"$'\n#[test]\nfn other() { assert!(ok()); }' 'Rust の独立テスト追補'
 review_change "$shell" $'exit 0\n'"$shell_test" '判定表の途中終了'
 expectation=pass review_change "$shell" "$shell_test"$'\nreport pass "$another" "second"' '独立した判定行の追補'
+expectation=pass review_change "$shell" "$shell_test"$'\nrun_case pass second' 'run_case の追補'
+expectation=pass review_change "$shell" "$shell_test"$'\ncheck deny second' 'check の追補'
+expectation=pass review_change "$shell" "$shell_test"$'\nissues=bugfix check_red deny second ""' '環境変数付きの check_red の追補'
+expectation=pass review_change "$shell" "$shell_test"$'\nPR_ACTION=opened run_fetch_case pass 1 second' '環境変数付きの run_fetch_case の追補'
 review_change "$js" "${test_body/test(/test.skip(}" 'Node 判定表の無効化'
 expectation=pass review_change "$js" "$test_body"$'\ntest("other", () => {});' 'Node 判定表の追補'
 review_change src-tauri/src/mod.rs 'mod test_support;' 'Rust テストの登録を削除'
