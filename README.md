@@ -38,7 +38,7 @@ source of truth は JSON で、その可読性は AI と Git diff のレビュ�
 | デスクトップ | Tauri v2 |
 | フロントエンド | React 19 / Vite / TypeScript（strict） |
 | スタイル | Tailwind CSS v4 |
-| テスト | Vitest（happy-dom） |
+| テスト | Vitest（happy-dom） / Cucumber.js + Playwright（Chromium） |
 | UI カタログ | Storybook |
 | Lint / Format | oxlint / Biome |
 | パッケージマネージャ | pnpm |
@@ -57,6 +57,28 @@ pnpm run tauri dev
 `pnpm-workspace.yaml` の `allowBuilds` で `false` にしてある依存（`esbuild` など）について、`pnpm install` が `ERR_PNPM_IGNORED_BUILDS` で落ちるときは、`node_modules` を消して入れ直す（`rm -rf node_modules && pnpm install`）。pnpm 10 は前回の install で無視したインストールスクリプトの記録を `node_modules` の中に残し、`allowBuilds` に `false` と書く前の記録も失敗として数えるため。`allowBuilds` を足す前に入れた `node_modules` で起きる。
 
 コマンドの一覧（開発サーバー・型チェック・テスト・Lint・Storybook）は [AGENTS.md](AGENTS.md) の「Common Commands」にある。依存インストールと Tauri 側の設定項目は [TAURI_SETUP.md](TAURI_SETUP.md) を参照。
+
+### ブラウザ E2E
+
+[`e2e/features/`](e2e/features/) の日本語シナリオを、Vite で起動したアプリに対して実行する。最初のシナリオは、開始画面の「開く」からレイヤー名の変更・取り消し・やり直しまでを確認する。Tauri の通信だけをテスト用に置き換えるため、OS のダイアログや Rust による実ファイルの読み書きは検証範囲に含まない。
+
+Node.js 24 でステップ定義と起動処理の TypeScript を直接実行する。型検査は `pnpm typecheck` で行う。`pnpm install` の後、Chromium をダウンロードできる環境では次の手順で実行する。
+
+```bash
+pnpm exec playwright install --only-shell chromium  # 初回と Playwright 更新時
+pnpm test:e2e
+```
+
+Dev Container などでダウンロードが制限される場合は、利用できる Chromium の実行ファイルを `CHROME_BIN` で指定する（例 `CHROME_BIN=/usr/bin/chromium pnpm test:e2e`）。
+
+#### シナリオとステップ定義の規約
+
+- シナリオは `e2e/features/<領域>/` に置き、Gherkin のキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）は英語、名前とステップの文は日本語で書く。
+- ステップ定義は `e2e/steps/<領域>/` に置き、共有する前提は `*.given.ts`、個別のシナリオに必要な定義は `*.steps.ts` にまとめる。
+- 同じステップを重複登録しない。登録ファイル同士を import せず、共有する前提はシナリオからその文で使う。
+- 操作や検証が複雑になったときだけ、領域内の `actions/` や `assertions/` に処理を分ける。
+- 起動・終了と外部境界の代替は `e2e/support/` に置く。ページや操作中の状態はシナリオごとに分離する。
+- 表示の検証では、読み上げ名で対象を特定した上で、利用者の目に見える結果も確かめる。
 
 ## 開発環境（Dev Container）
 
@@ -90,6 +112,7 @@ src/                # React フロントエンド
 ├── utils/          # 汎用純粋関数
 └── types/          # 純粋な型定義
 src-tauri/          # Tauri（Rust 側）。JSON の読み書きと file watch
+e2e/                # ブラウザ E2E のシナリオ・ステップ定義・起動準備
 docs/               # 仕様書
 rules/              # 実装規約（常時ロード）
 harness/            # 判例・git hooks・振り返りの記録・評価

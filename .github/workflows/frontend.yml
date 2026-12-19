@@ -72,6 +72,12 @@ jobs:
       - name: UI 案と Storybook の比較 CLI の実ブラウザ検査
         run: node --test .github/scripts/visual-parity-browser-cases.mjs
 
+      - name: E2E 用の Chromium を準備
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Cucumber でブラウザ E2E を実行
+        run: pnpm test:e2e
+
       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する
       - name: Test with coverage
         run: >-
