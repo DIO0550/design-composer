@@ -12,7 +12,7 @@
 #
 # **表をここへ置くのは、CI の run が流れると判定の根拠が残らないため。** 覆うのは
 # 「問い合わせ結果 → 終了コード」「5xx のときの再試行」「未反映のときの問い合わせ直し」
-# 「イベント種別が無いときに問い合わせずに落ちること」の 4 つ。GraphQL のクエリ本体
+# 「イベント種別が無いときに問い合わせずに落ちること」「複数ページの結合」。GraphQL のクエリ本体
 # (フィールド名)とワークフローの配線は覆えないので、そこは CI で実際に叩いて確かめる。
 #
 # **件数(`totalCount`)と中身(`nodes`)は別々に渡す。** クエリは `files(first: 1)` なので
@@ -144,5 +144,46 @@ PR_ACTION=edited STUB_REPLIES='empty' run_fetch_case missing 1 \
 PR_ACTION=opened STUB_REPLIES='empty' STUB_FILES_TOTAL=1 \
   STUB_FILES="$record" run_fetch_case pass 1 \
   '記録 PR は PR を作った直後でも問い合わせ直さずに通す'
+
+# カーソルが正しく渡ったときだけ 11 件目を返す。次の検査に渡す応答でラベルの欠落を確かめる。
+run_page_case() {
+  local dir status=0
+  dir="$(mktemp -d)"
+  cat >"$dir/gh" <<'STUB'
+#!/usr/bin/env bash
+case " $* " in
+  *" after=page2 "*) start=11; end=12 ;;
+  *" after="*) exit 1 ;;
+  *) start=1; end=11 ;;
+esac
+jq -n --argjson start "$start" --argjson end "$end" '{
+  data: {repository: {pullRequest: {closingIssuesReferences: {
+    totalCount: 11,
+    pageInfo: {hasNextPage: ($start == 1), endCursor: "page2"},
+    nodes: [range($start; $end) | {number: ., labels: {totalCount: 1, nodes: [
+      {name: (if . == 11 then env.LAST_LABEL else "flow:refactor" end)}
+    ]}}]
+  }}}}
+}'
+STUB
+  chmod +x "$dir/gh"
+  PATH="$dir:$PATH" PR_CLOSING_ISSUE_RESULT="$dir/result" LAST_LABEL="$1" \
+    PR_CLOSING_ISSUE_RETRY_WAIT=0 GITHUB_REPOSITORY=owner/repo PR_NUMBER=1 PR_ACTION=synchronize \
+    bash "$script" >/dev/null || status=$?
+  if [ "$status" = 0 ] && jq -e --arg last "$1" '
+    .data.repository.pullRequest.closingIssuesReferences
+    | .totalCount == 11 and [.nodes[].number] == [range(1; 12)]
+      and [.nodes[].labels.nodes[].name] == ([range(10) | "flow:refactor"] + [$last])
+  ' "$dir/result" >/dev/null; then
+    printf 'ok   %s\n' "$2"
+  else
+    printf 'NG   %s\n' "$2"
+    failed=1
+  fi
+  rm -rf "$dir"
+}
+
+run_page_case flow:feature '2 ページ目の対象 Issue までラベルを渡す'
+run_page_case flow:perf '全件対象外でも全ページを渡す'
 
 exit "$failed"
