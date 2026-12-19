@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1618,
+  "headBranch": "codex/record-pr-1617",
+  "baseBranch": "main",
+  "mergeBase": "df41183dc22ead8e5be13805e913bc73221363b2",
+  "head": "8d8da5e9c6c98768466e9993a8de75353cf71d9f",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1617.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 100,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "8d8da5e9c6c98768466e9993a8de75353cf71d9f",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-19T15:38:07+09:00",
+      "subject": "docs: Cucumber E2E の導入と表示名の検証を振り返る（PR #1617）",
+      "body": "",
+      "files": [
+        {
+          "path": "harness/records/pr-1617.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 100,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,100 @@\n+# PR #1617 🧪 [Tests]: #1616 Cucumber でファイルを開いてからレイヤー名を変更・取り消し・やり直しするまでを検証する\n+\n+- マージ日: 2026-12-19\n+- 関連 Issue: #1616\n+- 差分規模: 13 ファイル / +862 -36\n+\n+## ゴールと結果\n+\n+[Issue #1616](https://github.com/DIO0550/design-composer/issues/1616) の目標どおり、開始画面から `demo.dcmp` を開き、レイヤーの改名、取り消し、やり直しを Chromium で検証した。取り消し直後に元の名前を確認し、最後の名前だけでは見落とす履歴の退行を検出できる。Tauri の通信だけを代替し、OS のダイアログや Rust による読み書きは対象外とした。\n+\n+[PR #1617](https://github.com/DIO0550/design-composer/pull/1617) の最終版 03ebcc99 は [frontend](https://github.com/DIO0550/design-composer/actions/runs/50308910101) でシナリオ1件（本文7ステップと前後の処理）、Vitest 6,158件、ハーネス評価139件が通過。[画面比較](https://github.com/DIO0550/design-composer/actions/runs/50308910155) は212件一致した。マージコミット df41183d と最終版のツリーは同一。\n+\n+PR の会話、レビュー本文、行コメントを照合した。Devin の要約と行コメントは同じ指摘として1件にまとめた。人からの変更依頼は作業中の会話に記録されたもの。\n+\n+## 指摘\n+\n+### 1. シナリオが0件でも成功し得る\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: e2e/support/browser.ts の AfterAll / 145633a0\n+- 内容: 対象パスを間違えても実行できたように見える。開始したシナリオの有無を終了時に確認し、該当しないタグを指定すると終了コード1になることを確かめた。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 2. 解説ページが新しい拡張子を扱えなかった\n+\n+- 分類: `harness`\n+- 出どころ: `フック`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-pr-explain-template.py の NotHighlighted / d3c375f6\n+- 内容: 初回の push 前検査で未登録の `.feature` が検出された。プレーンテキストとして登録し、登録を外すと29件が失敗、復元すると37件すべてが通ることを確認した。\n+- 既存ルール: なし\n+\n+### 3. Gherkin のキーワードを英語に統一する\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: e2e/features/layers/history.feature / 2ed5fecc\n+- 内容: 依頼者の希望に合わせ、名前とステップの文は日本語のまま、キーワードだけを変更した。変更前後の操作順と期待値は同じ。\n+- NG → OK: NG: 見出しや前提も日本語 → OK: `Feature`、`Scenario`、`Given`、`When`、`Then` を英語で記述\n+- すり抜け: `観点外`（導入時の規約に Gherkin の言語指定がなかった）\n+- 既存ルール: なし\n+\n+### 4. ファイルを開く前提を履歴操作から切り離す\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: e2e/steps/documents/document.given.ts、e2e/steps/layers/history.steps.ts / 58798ace\n+- 内容: [分割指針](https://github.com/DIO0550/dev-knowledge/blob/main/dev-knowledge/docs/cucumber/step-file-organization.md) に合わせて領域別に配置した。開く前提はタブと警告までを確かめ、履歴側でツリーを探す。操作と直後の検証は同じファイルに残した。\n+- NG → OK: NG: ファイルを開く前提がツリーに依存 → OK: 共通の Given は documents、履歴の When と Then は layers に配置\n+- すり抜け: `観点外`（当初の配置規約は Vitest を対象としていた）\n+- 既存ルール: なし\n+\n+### 5. 読み上げ名だけが更新されると表示の退行を見逃す\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: e2e/steps/layers/history.steps.ts の Then / [Devin の指摘と検証結果](https://github.com/DIO0550/design-composer/pull/1617#discussion_r4976323932) / 58798ace\n+- 内容: 表示用の span を旧名に固定しても従来の検証は成功した。修正後は改名直後に失敗し、通常の画面では成功した。初回検証の発火ログがなく、この確認を担当したレビュアーの起動状況は特定できない。\n+- NG → OK: NG: aria-label と件数だけを確認 → OK: 同じ行の表示文字が期待値に完全一致し、見えることも毎回確認\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 6. 配置例の削除でハーネス評価の入力が失われた\n+\n+- 分類: `harness`\n+- 出どころ: `CI`\n+- 採否: `採用`\n+- 対象: rules/testing.md「配置と命名」、harness/evals/presets/P-001-short.json / [失敗したジョブ](https://github.com/DIO0550/design-composer/actions/runs/50286656345/job/155106189906) / 2b1be861\n+- 内容: 規約の行数を保つために省いた6行をプリセットが置換していた。失敗7件を手元で再現し、例を戻すと関連9件が通過した。カテゴリ別分割の規約はネスト禁止の節に統合した。\n+- NG → OK: NG: Vitest の配置例を短縮 → OK: 例を復元し、規約から README の E2E 手順を参照して618行を維持\n+- すり抜け: `見落とし`（harness-reviewer が規約とリンクを再確認したが、例を参照する評価プリセットを見落とした）\n+- 既存ルール: AGENTS.md「規約の更新」\n+\n+### 7. E2E のコードを既存の型検査に含める\n+\n+- 分類: `type`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: e2e/steps/、e2e/support/、tsconfig.json、biome.json / 03ebcc99\n+- 内容: ステップ定義と起動・通信処理の4ファイルを TypeScript に統一した。入力欄に数値を渡す対照では TS2345 を確認した。導入時の発火ログがなく、型検査範囲を誰が確認したかは特定できない。\n+- NG → OK: NG: `.mjs` のまま型検査の対象外 → OK: `.ts` に移行してページと引数を型付けし、strict 型検査と Biome に追加\n+- 既存ルール: AGENTS.md「プロジェクト構成」\n+\n+## 手戻り\n+\n+- 依存解決時に既存の semver で信頼性エラーが発生した。空のキャッシュで再解決し、既存のバージョンと integrity は維持した。判定差の原因は未確定。pnpm の7日間の待機設定を維持し、追加79件はすべて期間外だった。\n+- ローカルのブラウザ配布元が HTTP 403 を返したため、既存の Chromium を指定した。CI では標準のインストール手順が成功した。\n+- タブを含むフォルダー名を扱う既存の重複検査が一度失敗した。単独10回と同一コミットでの再実行では再現しなかった。最終版は push 前検査51件すべて通過した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+この記録での追加変更は無し。元の PR で領域別の配置と表示の検証方法を README にまとめ、rules/testing.md から参照できるようにした。",
+          "patchLines": 101,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
