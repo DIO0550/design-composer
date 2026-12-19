@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1619,
+  "headBranch": "codex/record-pr-1612",
+  "baseBranch": "main",
+  "mergeBase": "180a46cbc6fb6c03d3875e5ebdf2c151c5fa75c8",
+  "head": "e419f4a477c559611fab60007159b1eaccedd1e8",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1612.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 143,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "e419f4a477c559611fab60007159b1eaccedd1e8",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-19T16:33:59+09:00",
+      "subject": "📝 [Doc]: PR #1612 の VRT 承認の引き継ぎと再実行の検証を記録",
+      "body": "- 計画と実装の検証で見つけた 10 件と Devin の指摘 2 件を記録\n- 実際の画面比較と、模擬イベントで確かめた承認の遷移を区別\n\n背景:\n過去の解除処理を再実行すると、付け直した後の承認が消えていた。\n送信者と付与者の ID が欠けた入力でも成功するテストもあった。\n\n採用理由:\n指摘ごとに修正前後の挙動と検証先を残すと、\n次の push まで承認を追う必要があった理由を確認できる。\n\n代替案:\nレビュー本文と行コメントを別々に残すと同じ指摘を二重に数えてしまう。\n\n影響とトレードオフ:\n記録だけを追加する。発火ログがないため起動回数は復元しない。\n\n参考:\nhttps://github.com/DIO0550/design-composer/pull/1612\nhttps://github.com/DIO0550/design-composer/issues/1606",
+      "files": [
+        {
+          "path": "harness/records/pr-1612.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 143,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,143 @@\n+# PR #1612 ✨ [New Feature]: #1606 Storybook VRT の承認を確認済みの画像差分に紐づける\n+\n+- マージ日: 2026-12-19\n+- 関連 Issue: #1606\n+- 差分規模: 12 ファイル / +554 -78\n+\n+## ゴールと結果\n+\n+[Issue #1606](https://github.com/DIO0550/design-composer/issues/1606) のゴールは、人が確認した画像差分だけを承認済みとして扱うこと。ラベルを付ける前に公開した版を特定し、変更のある story ごとに ID、変更理由、比較元・撮影結果・差分の画像を照合する。別のコミットでも同じ差分なら承認を引き継ぎ、画像や対象が変われば再確認を求める。比較のしきい値とラベル操作は維持した。\n+\n+[PR #1612](https://github.com/DIO0550/design-composer/pull/1612) の最終版 `f7e65f6c` で [CI](https://github.com/DIO0550/design-composer/pull/1612/checks) の 7 ワークフローが成功。[VRT](https://github.com/DIO0550/design-composer/pull/1612#issuecomment-7810151763) は 212 件すべて一致し、実際の PR では承認ラベルを使わなかった。差分 A の承認、別の SHA への継続、差分 B の拒否と再承認は実際の PNG と模擬イベントで確認した。マージ後の [180a46cb](https://github.com/DIO0550/design-composer/commit/180a46cbc6fb6c03d3875e5ebdf2c151c5fa75c8) でも承認判定 56 件と固定コメントの判定 36 件が通過した。\n+\n+計画・実装・テストの検証は Issue の採否表に従った。複数の観点が同じ事象を挙げた場合は先頭の観点に 1 件を記録した。PR の会話、レビュー本文、行コメントを照合し、Devin の要約と行コメントは重複して数えていない。\n+\n+## 指摘\n+\n+### 1. 更新先をマーカーだけで決めると他者の投稿を書き換える\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/upsert-sticky-comment.sh の --author / 00796c33\n+- 形の名前: `plan-file-omission`\n+- 内容: 同じマーカーを持つ投稿があっても、指定した投稿者のものだけを更新する。対象がなければ新規投稿し、複数なら書き込まずに失敗させる。\n+- 既存ルール: なし\n+\n+### 2. 公開の途中で止まると画像と固定コメントが別の版を指す\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/workflows/storybook-visual-regression.yml、.github/scripts/check-visual-approval.mjs の isSamePublication / 00796c33\n+- 形の名前: 不正な状態\n+- 内容: 画像の差し替え後にコメントの更新が止まると、直前のコメントだけでは人が見た版を特定できない。次の公開前に配信中の集計を取得し、候補の PR、SHA、実行番号、試行番号と照合する。\n+- 既存ルール: なし\n+\n+### 3. 個別ページに前回の画像が残る\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/storybook-visual-regression.mjs の runQuery / 04152d2b\n+- 内容: 一覧から先の URL が同じだとブラウザが古い画像を表示し得る。実行番号と試行番号を個別ページと画像にも渡した。harness の観点でも指摘があり、キャッシュを有効にした Chromium で 5 つの表示モードを確認した。\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 4. Bot の付与でも新規承認を作れる\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（security-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/workflows/storybook-visual-regression.yml、.github/scripts/check-visual-approval.mjs の approvalFor / 04152d2b\n+- 内容: 付与時の初回実行で送信者が数値 ID を持つ User の場合だけ、直前の公開版を取得する。履歴上の付与者と送信者の ID を照合し、リポジトリの権限設定は維持した。\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 5. マーカーだけの投稿を読み取り側が候補から外す\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval.mjs の isVisualComment、.github/scripts/upsert-sticky-comment.sh / 04152d2b\n+- 内容: 更新先には数える投稿を読み取り時にも数えるよう、両方で投稿者と先頭行の完全一致を使った。同じ Bot のマーカーだけの投稿が加わると、候補が複数になるため承認しない。\n+- 既存ルール: rules/coding.md「実装の基本ルール」\n+\n+### 6. 複合条件から照合の目的を読み取りにくい\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval.mjs の reportDigest、approvalFor / 04152d2b\n+- 内容: harness の観点でも同じ指摘があった。story ID の一意性、集計の整合性、付与前に提示した版かどうかを、それぞれ isUniqueStory、hasConsistentCounts、isReviewedRevision で表した。\n+- 既存ルール: rules/naming.md「条件を組んだ式に名前を付ける」\n+\n+### 7. 履歴が 1 件だけでは古い付与を選んでも通る\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval-cases.sh の付与履歴 / ac9783cf\n+- 内容: 付与、解除、再付与、別ラベルの付与を同じ履歴に入れ、対象ラベルの最新操作と付与者を照合するケースを加えた。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 8. 候補が正しいと承認記録や今回の実行番号の誤りを見逃す\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval-cases.sh の approval.digest と summary.runId / ac9783cf\n+- 内容: 候補を保ったまま承認済みの画像の記録だけを壊す場合と、今回の比較結果の実行番号だけを変える場合を別々に用意し、どちらも拒否されることを確かめた。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 9. 終了コードだけでは承認元や再承認の案内を検証できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval-cases.sh の source_link と未承認時の出力 / ac9783cf\n+- 内容: 別の SHA に引き継いでも、リンクが人に提示した SHA・実行・試行を示すことを検査した。拒否時はラベルを外して付け直す案内も確かめた。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 10. 同じ Bot が投稿した別のコメントを区別できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval-cases.sh、.github/scripts/upsert-sticky-comment-cases.sh / ac9783cf\n+- 内容: 同じ投稿者で先頭行が異なるコメントを混ぜた。承認を読み取れることと、該当するコメントだけを書き換えることを別々に確認した。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 11. 古い解除処理の再実行で付け直した後の承認が消える\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval.mjs の approvalFor / [指摘と再現結果](https://github.com/DIO0550/design-composer/pull/1612#discussion_r4964112282) / 32db299c\n+- 内容: 同じ SHA でラベルを付け直した後に過去の解除を再実行すると、次の push でも再承認を求められた。修正前は両方が失敗し、修正後は両方が通った。履歴の検証記録はあるが、発火ログがなく、再実行の確認を誰が担当したかは不明。\n+- NG → OK: NG: 過去の unlabeled イベントで承認を消す → OK: 現在のラベル、付与 ID、画像が一致すれば承認を維持し、新規承認は付与の初回に限る\n+- 既存ルール: rules/ui-verification.md「Storybook の視覚差分（VRT）」\n+\n+### 12. 送信者と付与者の ID が両方ない例でも正常系が通る\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-visual-approval-cases.sh の approve_as_reviewer / [指摘と検証結果](https://github.com/DIO0550/design-composer/pull/1612#discussion_r4964112299) / 32db299c\n+- 内容: 初期の成功例では未設定の ID 同士が一致した。送信者不明時に公開版を取得しないワークフローの挙動に合わせ、従来の入力を保ってケースを追加した。発火ログがなく、この入力条件を誰が検証したかまでは特定できない。\n+- NG → OK: NG: 初期の承認と再付与の成功例で両 ID が未設定 → OK: 同じ User ID で両方の成功を確認し、両 ID と公開版が欠けた場合は拒否を確認\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+## 手戻り\n+\n+- 仕様を固定した時点の失敗は、承認 30 件と固定コメント 3 件。実装前に意図して確認した失敗で、PR の CI 障害には含めていない。\n+- テスト検証では、実装を意図的に壊した 48 通りのうち、当初は 29 通りを検出した。上記 7〜10 の 4 点を補い、再検証した 11 通りすべてを検出した。既存の期待値は維持した。\n+- #1609 が先にマージされ、検査一覧を載せた `.claude/hooks/README.md` と `harness/githooks/README.md` が競合した。ネスト・引数の上限検査と VRT の判定表を両方残した。最終版の pre-push は 52 件、Vitest は 6,158 件、ハーネス評価は 128 件が通過した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+実装時の Issue に Claude Code のツールフックは動作せず、pre-push を明示実行したと記載がある。振り返り時にも当時の発火ログは残っていなかった。\n+\n+## 規約への反映\n+\n+無し。今回の振り返りでは、元の PR で行った承認手順の変更と検証結果を記録した。規約やフックへの追加変更は行っていない。",
+          "patchLines": 144,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
