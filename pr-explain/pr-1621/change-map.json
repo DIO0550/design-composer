@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1621,
+  "headBranch": "codex/record-pr-1620",
+  "baseBranch": "main",
+  "mergeBase": "af16cd6daec649bcbdea3c9ce1b0da28e9737dcb",
+  "head": "cea289db7dc9663c37d8daf4af4f64c593d4a9b1",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1620.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 205,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "cea289db7dc9663c37d8daf4af4f64c593d4a9b1",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-19T21:26:55+09:00",
+      "subject": "📝 [Doc]: PR #1620 のテスト保護とレビューで補った検証を記録",
+      "body": "第 1 工程の判定表と後続の検証を照合し、内部で見つけた不足と PR 上で見つかった 3 件を分けて残す。",
+      "files": [
+        {
+          "path": "harness/records/pr-1620.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 205,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,205 @@\n+# PR #1620 ✨ [New Feature]: #1607 第1工程で RED を確認したテストの変更・削除・無効化を PR で検出する\n+\n+- マージ日: 2026-12-19\n+- 関連 Issue: #1607\n+- 差分規模: 11 ファイル / +585 -23\n+\n+## ゴールと結果\n+\n+[Issue #1607](https://github.com/DIO0550/design-composer/issues/1607) のゴールは、第 1 工程で失敗を確認したテストを後続の実装で変更・削除・無効化したときに PR で検出すること。[計画 v2](https://github.com/DIO0550/design-composer/issues/1607#issuecomment-7866459990) に沿って、PR 本文の SHA を履歴上で最初にテストを変更したコミットと照合するようにした。bugfix は再現ファイルを固定し、feature は既存のテストと実行設定を保った独立した追補を許す。工程を省略した場合は理由・代替確認の方法・前後の結果を必須とし、その妥当性と追補の独立性はレビューでも確認する。\n+\n+[PR #1620](https://github.com/DIO0550/design-composer/pull/1620) の最終版 `b953ce06` で [CI](https://github.com/DIO0550/design-composer/pull/1620/checks) の 7 ワークフローが成功。[検証結果](https://github.com/DIO0550/design-composer/issues/1607#issuecomment-7866716550) はテスト保護 66 件、閉じる Issue 22 件、Vitest 6,158 件、E2E 1 シナリオ 9 ステップ、Rust 148 件が通過し、VRT は 212 件すべて一致。PR 本文の編集後も [再照会と照合](https://github.com/DIO0550/design-composer/actions/runs/50485003231) に成功した。\n+\n+## 指摘\n+\n+### 1. テスト本体を残したまま実行対象から外せる\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の checkWiring / 00b1e9f7、729820da\n+- 形の名前: ゴールと計画が対応しているか\n+- 内容: 計画 v2 で feature の比較範囲に Rust のテストモジュールと共有部の登録、ワークフローと pre-push の判定表呼び出し、`setupFiles` の削除を加えた。\n+- 既存ルール: なし\n+\n+### 2. 判定表を増やすと参照元の一覧と件数がずれる\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .claude/hooks/README.md、harness/githooks/README.md、.claude/hooks/lib/cases-fixtures.sh / 00b1e9f7\n+- 形の名前: `plan-file-omission`\n+- 内容: 判定表を実行する箇所と一緒に、両 README と共通フィクスチャの利用者一覧を更新する計画にした。\n+- 既存ルール: なし\n+\n+### 3. リンク反映を待った後の応答が検査に届くか未確認\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-pr-closing-issue-cases.sh / 00b1e9f7、729820da\n+- 形の名前: `test-coverage-gap`\n+- 内容: 初回が空、再照会後に対象ラベル付きの Issue が返る例を追加。第 1 工程の記録がなければ拒否されることを確かめた。\n+- 既存ルール: rules/testing.md「1. 振る舞い（仕様）をテストする」\n+\n+### 4. 追加した Vitest のオプションで既存テストを除外できる\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の isTestCall / 2734bbb9\n+- 形の名前: ゴールを満たしているか\n+- 内容: 呼び出し名だけでは `test(\"other\", { only: true }, fn)` を通していた。引数も調べ、`only: true` を拒否し、`only: false` は許可した。\n+- 既存ルール: なし\n+\n+### 5. シェル文の先頭とコマンド名が一致しない\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（solution-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の shellCalls / 2734bbb9\n+- 形の名前: 根本原因を直しているか\n+- 内容: `issues=bugfix check_red` のような代入付き呼び出しを判別できなかった。`sh-syntax` の構文木から `cmd.args[0]` の範囲を読んだ。\n+- 既存ルール: なし\n+\n+### 6. 環境変数を指定した独立ケースまで拒否する\n+\n+- 分類: `over-guard`\n+- 出どころ: `レビュー（over-guard-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の shellCalls / 2734bbb9\n+- 形の名前: 過剰なブロック\n+- 内容: `PR_ACTION=opened run_fetch_case` も正当な追補に含む。コマンド名で判定する変更で、既存の判定行を保った追補を許可した。\n+- 既存ルール: なし\n+\n+### 7. 既存の短いヘルパー名が許可対象に入らない\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の shellCalls / 2734bbb9\n+- 形の名前: ハーネス自身のコード\n+- 内容: `run_…_case` と `check_…` だけでは `run_case` と `check` を取りこぼす。両方の短い名前を認識させた。\n+- 既存ルール: なし\n+\n+### 8. 再照会の説明とワークフローの制限時間が食い違う\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（harness-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-pr-closing-issue.sh の再照会待ち時間 / 2734bbb9\n+- 形の名前: 規約の整合\n+- 内容: ワークフローのタイムアウトが 10 分になっても、スクリプトには 5 分と残っていた。設定と重複する分数を取り除いた。\n+- 既存ルール: なし\n+\n+### 9. 再照会のコメントに古い前提が残る\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-pr-closing-issue.sh の再照会待ち時間 / 2734bbb9\n+- 形の名前: `comment-premise-drift`\n+- 内容: 待ち時間の根拠を説明するコメントから固定の分数を削り、設定変更のたびに古くなる記述をなくした。\n+- 既存ルール: rules/coding.md「コメントは doc と Why / Why not に絞る」\n+\n+### 10. 対象フローと配線検査で同じラベルを二度判定する\n+\n+- 分類: `duplication`\n+- 出どころ: `レビュー（duplication-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の checkRedTests / 2734bbb9\n+- 形の名前: 同じ判定の重複\n+- 内容: `labels.includes(\"flow:feature\")` の結果を `feature` に束縛し、対象の選択と配線検査の両方で使った。\n+- 既存ルール: rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」\n+\n+### 11. Rust の共有物を検査対象から外しても検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests-cases.sh の test_support.rs / d0af0f16\n+- 内容: 第 1 工程の共有定数を 1 から 2 へ変える例を加え、共有物のパスを検査から外すと失敗することを確認した。\n+- 既存ルール: rules/testing.md「1. 振る舞い（仕様）をテストする」\n+\n+### 12. bugfix で別ファイルの追加まで拒否しても検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests-cases.sh の other.test.ts / d0af0f16\n+- 内容: 固定済みファイルの集合に含まれないテストの追加を許可する例を加え、対象を全ファイルへ広げると失敗することを確認した。\n+- 既存ルール: rules/testing.md「1. 振る舞い（仕様）をテストする」\n+\n+### 13. パラメータ化テストの追補を拒否しても検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests-cases.sh の test.each / d0af0f16\n+- 内容: 独立した `test.each` を許可する例を加え、パラメータ化テストの判定を常に偽にすると失敗することを確認した。\n+- 既存ルール: rules/testing.md「1. 振る舞い（仕様）をテストする」\n+\n+### 14. import だけの追補を許可しても検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests-cases.sh の onlyNewTests / d0af0f16\n+- 内容: テストを増やさずに import だけを追加する例を加え、`tests > 0` を外すと失敗することを確認した。\n+- 既存ルール: rules/testing.md「1. 振る舞い（仕様）をテストする」\n+\n+### 15. feature 専用の配線検査を bugfix に適用しても検知できない\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests-cases.sh の vite.config.ts / d0af0f16\n+- 内容: bugfix で再現ファイルを保って `setupFiles` を削る例を加え、配線検査を常時実行すると失敗することを確認した。\n+- 既存ルール: rules/testing.md「1. 振る舞い（仕様）をテストする」\n+\n+### 16. 登録行を残して Rust のテストをコンパイル対象から外せる\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の checkWiring / [指摘](https://github.com/DIO0550/design-composer/pull/1620#discussion_r4987679842) / b953ce06\n+- 内容: `#[cfg(not(test))]` の挿入で既存テストが外れた。テストモジュールと共有部の属性変更を拒否し、無関係な追加は許可する例で確認した。\n+- NG → OK: NG: 登録行の削除だけを見る → OK: 既存の登録に付く `cfg` と `cfg_attr` も比較する\n+- すり抜け: `見落とし` solution-reviewer\n+- 既存ルール: なし\n+\n+### 17. 括弧や型指定で Vitest の only の判定を通過する\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-red-tests.mjs の maySetOnly / [指摘](https://github.com/DIO0550/design-composer/pull/1620#discussion_r4987679848) / b953ce06\n+- 内容: `({ only: true })` と型指定付きの絞り込みを拒否し、`false as const` は許可した。スプレッドや動的キーで判断できない場合は別ファイルへの追補を促す。\n+- NG → OK: NG: 直接のオブジェクトだけを調べる → OK: `ts.skipOuterExpressions` で引数と値の括弧や型指定を外して調べる\n+- すり抜け: `見落とし` solution-reviewer\n+- 既存ルール: なし\n+\n+### 18. 閉じる Issue が 11 件以上あると全件取得の確認で失敗する\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: .github/scripts/check-pr-closing-issue.sh の closingIssuesReferences / [指摘](https://github.com/DIO0550/design-composer/pull/1620#discussion_r4987679854) / b953ce06\n+- 内容: 11 件を 2 ページに分けた応答で、11 件目だけが対象で記録がなければ拒否し、全件対象外なら通ることを確かめた。\n+- NG → OK: NG: 最初の 10 件を総数と比較する → OK: `pageInfo.endCursor` で最終ページまで取得し、連結後の件数を照合する\n+- すり抜け: `見落とし` harness-reviewer\n+- 既存ルール: なし\n+\n+## 手戻り\n+\n+- 第 1 工程 `00b1e9f7` では拒否を期待した 34 件だけが失敗し、許可 10 件が通った。第 2 工程は条件のまとまりごとに判定表全体を再実行し、失敗は 34 → 24 → 18 → 7 → 0 件と減った。個別に 1 件ずつ実装した履歴はない。\n+- 検査条件を 31 通り変えたところ、26 通りでテストが失敗した。残る 5 通りは指摘 11〜15 の例を追加して再検証した。Devin の指摘 3 件も修正し、各スレッドで結果を返信して解決した。第 1 工程の判定表は最終版までに 26 行追加、削除 0 行。\n+- ローカルでは一時ディレクトリでの Corepack の待ち時間を解消するため、固定版の pnpm 10.33.0 を直接参照した。作成途中で参照先がまだ無かった検査も含め、最終的に pre-push は 53 項目通過、スキップ 0 件。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。今回の指摘は #1620 の検査処理・判定表・説明に反映した。振り返りに伴う規約やフックの追加変更はない。",
+          "patchLines": 206,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
