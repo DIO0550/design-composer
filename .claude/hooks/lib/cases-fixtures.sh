@@ -8,7 +8,8 @@
 # 使う側: lib/pre-push-detector-cases.sh / lib/edit-detector-cases.sh / lib/import-rule-cases.sh /
 # lib/verification-agent-cases.sh / lib/parent-session-edit-cases.sh / lib/issue-flow-kind-cases.sh /
 # lib/git-add-all-cases.sh / lib/commit-md-heading-cases.sh / lib/issue-comment-format-cases.sh /
-# .github/scripts/check-pr-closing-issue-cases.sh / .github/scripts/select-pr-pages-treatment-cases.sh
+# .github/scripts/check-pr-closing-issue-cases.sh / .github/scripts/check-red-tests-cases.sh /
+# .github/scripts/select-pr-pages-treatment-cases.sh
 #
 # 終了コードと出力の組を実物の検出器や GitHub の API から決まった形で作れないので、判定表はそれらを
 # スタブで作る(ここに置くのは 2 本以上の判定表が同じ形で使うスタブ。報告の行を出すスタブは報告の綴りが

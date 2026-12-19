@@ -15,7 +15,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 . harness/githooks/lib/check-tally.sh || exit 1
 
 # 検査をグループごとに飛ばし、最後の行で集計する。pnpm と node_modules があるときは
-# lint に python3、仮引数の判定表に python3 と jq も必要で、不足すると検査が失敗する。
+# lint に python3、仮引数の判定表に python3 と jq、RED を確認したテストの判定表に jq も必要で、不足すると検査が失敗する。
 pnpm_usable() {
   command -v pnpm >/dev/null 2>&1 && [ -d node_modules ]
 }
@@ -25,6 +25,7 @@ run_check "typecheck" pnpm run typecheck
 run_check "lint" pnpm run lint
 run_check "biome" pnpm exec biome check
 run_check "仮引数の上限の判定表" node .github/scripts/check-max-params-cases.mjs
+run_check "RED を確認したテストの判定表" bash .github/scripts/check-red-tests-cases.sh
 run_check "if 文の判定表" node .github/scripts/check-if-statement-cases.mjs
 # .oxlintrc.json と biome-plugins/ の判定表。node_modules の oxlint / Biome を呼ぶので、ここに置く。
 run_check "oxlint の設定の判定表" bash .github/scripts/oxlint-config-cases.sh

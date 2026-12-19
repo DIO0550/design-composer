@@ -19,6 +19,8 @@
 #   bash .github/scripts/check-pr-closing-issue.sh              # GitHub へ問い合わせる(CI)
 #   bash .github/scripts/check-pr-closing-issue.sh <file.json>  # 問い合わせ結果を差し替える(動作確認)
 #
+# PR_CLOSING_ISSUE_RESULT を指定すると、再照会後の応答を次の検査用にそのパスへ保存する。
+#
 # **クエリ本体は CI でしか動かせない。** 判定表(`check-pr-closing-issue-cases.sh`)は
 # `gh` を差し替えて振る舞いを覆う(覆う範囲は判定表の冒頭)が、クエリのフィールド名・
 # `permissions` の過不足が分かるのは CI で実際に叩いたときだけ。
@@ -39,7 +41,10 @@ fetch_pull_request() {
       query($owner: String!, $repo: String!, $number: Int!) {
         repository(owner: $owner, name: $repo) {
           pullRequest(number: $number) {
-            closingIssuesReferences(first: 10) { nodes { number } }
+            closingIssuesReferences(first: 10) {
+              totalCount
+              nodes { number labels(first: 100) { totalCount nodes { name } } }
+            }
             '"$record_pull_request_files_selection"'
           }
         }
@@ -91,6 +96,9 @@ else
   result="$(refetch_while_awaiting_link "$result")"
 fi
 
+if [ -n "${PR_CLOSING_ISSUE_RESULT:-}" ]; then
+  printf '%s\n' "$result" >"$PR_CLOSING_ISSUE_RESULT"
+fi
 closing_issues="$(closing_issues_of "$result")"
 
 if [ -n "$closing_issues" ]; then

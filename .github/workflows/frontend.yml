@@ -54,6 +54,9 @@ jobs:
       - name: 仮引数の上限の判定表
         run: node .github/scripts/check-max-params-cases.mjs
 
+      - name: RED を確認したテストの判定表
+        run: bash .github/scripts/check-red-tests-cases.sh
+
       - name: if 文の判定表
         run: node .github/scripts/check-if-statement-cases.mjs
 
