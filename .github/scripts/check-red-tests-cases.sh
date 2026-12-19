@@ -152,9 +152,17 @@ stage_file src/__tests__/moved.test.ts "$test_body"
 target="$spec" tip="$(snapshot "$head" rename)" check_red deny 'ファイルの改名' "$record"
 addition="$test_body"$'\n'"$extra"
 expectation=pass review_change "$spec" $'import { other } from "../b";\n'"$addition" '独立したテストと import の追補'
+review_change "$spec" $'import { other } from "../b";\n'"$test_body" 'テストを伴わない import の追加'
+expectation=pass review_change "$spec" "$test_body"$'\ntest.each([1, 2])("positive %i", n => expect(n).toBeGreaterThan(0));' '独立したパラメータ化テストの追補'
+issues=bugfix expectation=pass review_change src/__tests__/other.test.ts "$extra" '再現ファイル以外へのテスト追加'
 issues=bugfix review_change "$spec" "$addition" '再現ファイルへの追補'
 issues=mixed review_change "$spec" "$addition" '複数の Issue で再現テストも保護'
 review_change "$rust" $'#[ignore]\n'"$rust_test" 'Rust の無効化'
+head="$(
+  git read-tree "$red"
+  stage_file src-tauri/src/test_support.rs 'pub const EXPECTED: i32 = 1;'
+  snapshot "$base" red
+)" record="$(record_for "$head")" review_change src-tauri/src/test_support.rs 'pub const EXPECTED: i32 = 2;' '第 1 工程で固定した Rust の共有物の変更'
 expectation=pass review_change "$rust" "$rust_test"$'\n#[test]\nfn other() { assert!(ok()); }' 'Rust の独立テスト追補'
 review_change "$shell" $'exit 0\n'"$shell_test" '判定表の途中終了'
 expectation=pass review_change "$shell" "$shell_test"$'\nreport pass "$another" "second"' '独立した判定行の追補'
@@ -169,6 +177,7 @@ review_change src-tauri/src/mod.rs 'mod a_test;' 'Rust テスト共有部の登�
 review_change harness/githooks/pre-push '' 'pre-push から判定表を削除'
 review_change .github/workflows/frontend.yml '' 'CI から判定表を削除'
 review_change vite.config.ts '' 'テストセットアップの配線を削除'
+issues=bugfix expectation=pass review_change vite.config.ts '' '再現ファイルの検査には機能追加専用の配線検査を適用しない'
 expectation=pass review_change vite.config.ts $'setupFiles: ["src/test-setup.ts"],\nother: true,' '配線以外の設定を追記'
 
 exit "$cases_failed"
