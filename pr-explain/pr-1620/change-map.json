@@ -4,7 +4,7 @@
   "headBranch": "codex/issue-1607-red-tests",
   "baseBranch": "main",
   "mergeBase": "a9faa9924f8a6ebf98711487d4be6e62b00edb4a",
-  "head": "d0af0f1622910a0f6e86057aed7f3f22cc7cfeaa",
+  "head": "b953ce066659a59bd17d38f83201c64fb2a50f1d",
   "groups": [
     {
       "label": "src(その他)",
@@ -224,14 +224,19 @@
         },
         {
           "path": ".github/scripts/check-pr-closing-issue-cases.sh",
-          "changed": false
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 1,
+          "changed": true,
+          "target": null
         },
         {
           "path": ".github/scripts/check-pr-closing-issue.sh",
           "status": "M",
           "oldPath": null,
-          "additions": 10,
-          "deletions": 2,
+          "additions": 33,
+          "deletions": 5,
           "changed": true,
           "target": null
         },
@@ -243,7 +248,7 @@
           "path": ".github/scripts/check-red-tests-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 183,
+          "additions": 193,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -252,7 +257,7 @@
           "path": ".github/scripts/check-red-tests.mjs",
           "status": "A",
           "oldPath": null,
-          "additions": 243,
+          "additions": 274,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -372,6 +377,10 @@
           "deletions": 1,
           "changed": true,
           "target": null
+        },
+        {
+          "path": "harness/records/README.md",
+          "changed": false
         },
         {
           "path": "harness/records/count-cases.sh",
@@ -644,6 +653,86 @@
           ]
         }
       ]
+    },
+    {
+      "sha": "b953ce066659a59bd17d38f83201c64fb2a50f1d",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-19T20:57:05+09:00",
+      "subject": "🐛 [Bug Fix]: #1607 テスト登録条件と only の見逃しを防ぎ、閉じる Issue を全ページ取得する",
+      "body": "Rust の mod を残した条件変更と、括弧や型指定で包んだ only でも既存テストが実行対象から外れる。登録時の条件を比較し、TypeScript の外側の式を除いて検査する。11件目以降のラベルも漏らさないよう、カーソルでページを連結する。",
+      "files": [
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 1,
+          "patch": "@@ -12,7 +12,7 @@\n #\n # **表をここへ置くのは、CI の run が流れると判定の根拠が残らないため。** 覆うのは\n # 「問い合わせ結果 → 終了コード」「5xx のときの再試行」「未反映のときの問い合わせ直し」\n-# 「イベント種別が無いときに問い合わせずに落ちること」の 4 つ。GraphQL のクエリ本体\n+# 「イベント種別が無いときに問い合わせずに落ちること」「複数ページの結合」。GraphQL のクエリ本体\n # (フィールド名)とワークフローの配線は覆えないので、そこは CI で実際に叩いて確かめる。\n #\n # **件数(`totalCount`)と中身(`nodes`)は別々に渡す。** クエリは `files(first: 1)` なので\n@@ -145,4 +145,45 @@ PR_ACTION=opened STUB_REPLIES='empty' STUB_FILES_TOTAL=1 \\\n   STUB_FILES=\"$record\" run_fetch_case pass 1 \\\n   '記録 PR は PR を作った直後でも問い合わせ直さずに通す'\n \n+# カーソルが正しく渡ったときだけ 11 件目を返す。次の検査に渡す応答でラベルの欠落を確かめる。\n+run_page_case() {\n+  local dir status=0\n+  dir=\"$(mktemp -d)\"\n+  cat >\"$dir/gh\" <<'STUB'\n+#!/usr/bin/env bash\n+case \" $* \" in\n+  *\" after=page2 \"*) start=11; end=12 ;;\n+  *\" after=\"*) exit 1 ;;\n+  *) start=1; end=11 ;;\n+esac\n+jq -n --argjson start \"$start\" --argjson end \"$end\" '{\n+  data: {repository: {pullRequest: {closingIssuesReferences: {\n+    totalCount: 11,\n+    pageInfo: {hasNextPage: ($start == 1), endCursor: \"page2\"},\n+    nodes: [range($start; $end) | {number: ., labels: {totalCount: 1, nodes: [\n+      {name: (if . == 11 then env.LAST_LABEL else \"flow:refactor\" end)}\n+    ]}}]\n+  }}}}\n+}'\n+STUB\n+  chmod +x \"$dir/gh\"\n+  PATH=\"$dir:$PATH\" PR_CLOSING_ISSUE_RESULT=\"$dir/result\" LAST_LABEL=\"$1\" \\\n+    PR_CLOSING_ISSUE_RETRY_WAIT=0 GITHUB_REPOSITORY=owner/repo PR_NUMBER=1 PR_ACTION=synchronize \\\n+    bash \"$script\" >/dev/null || status=$?\n+  if [ \"$status\" = 0 ] && jq -e --arg last \"$1\" '\n+    .data.repository.pullRequest.closingIssuesReferences\n+    | .totalCount == 11 and [.nodes[].number] == [range(1; 12)]\n+      and [.nodes[].labels.nodes[].name] == ([range(10) | \"flow:refactor\"] + [$last])\n+  ' \"$dir/result\" >/dev/null; then\n+    printf 'ok   %s\\n' \"$2\"\n+  else\n+    printf 'NG   %s\\n' \"$2\"\n+    failed=1\n+  fi\n+  rm -rf \"$dir\"\n+}\n+\n+run_page_case flow:feature '2 ページ目の対象 Issue までラベルを渡す'\n+run_page_case flow:perf '全件対象外でも全ページを渡す'\n+\n exit \"$failed\"",
+          "patchLines": 55,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 24,
+          "deletions": 4,
+          "patch": "@@ -29,20 +29,22 @@ set -euo pipefail\n . \"$(dirname \"$0\")/lib/graphql-retry.sh\" || exit 1\n . \"$(dirname \"$0\")/lib/record-pull-request.sh\" || exit 1\n \n-# PR が閉じる Issue と、変更したファイルを 1 度の問い合わせで取る。\n+# PR が閉じる Issue の 1 ページと変更したファイルを取る。\n # 5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。\n # `PR_CLOSING_ISSUE_RETRY_WAIT`(既定 5)は判定表が待ちを 0 にするための差し替え口。\n-fetch_pull_request() {\n+fetch_issue_page() {\n   query_graphql_with_retry \"${PR_CLOSING_ISSUE_RETRY_WAIT:-5}\" \\\n+    \"$@\" \\\n     -F owner=\"${GITHUB_REPOSITORY%%/*}\" \\\n     -F repo=\"${GITHUB_REPOSITORY##*/}\" \\\n     -F number=\"${PR_NUMBER}\" \\\n     -f query='\n-      query($owner: String!, $repo: String!, $number: Int!) {\n+      query($owner: String!, $repo: String!, $number: Int!, $after: String) {\n         repository(owner: $owner, name: $repo) {\n           pullRequest(number: $number) {\n-            closingIssuesReferences(first: 10) {\n+            closingIssuesReferences(first: 10, after: $after) {\n               totalCount\n+              pageInfo { hasNextPage endCursor }\n               nodes { number labels(first: 100) { totalCount nodes { name } } }\n             }\n             '\"$record_pull_request_files_selection\"'\n@@ -51,6 +53,24 @@ fetch_pull_request() {\n       }'\n }\n \n+# 途中のページを落とすと、後ろの Issue だけに付いた flow ラベルを見逃す。\n+fetch_pull_request() {\n+  local result cursor page\n+  result=\"$(fetch_issue_page)\" || return 1\n+  while jq -e '.data.repository.pullRequest.closingIssuesReferences.pageInfo.hasNextPage' <<<\"$result\" >/dev/null; do\n+    cursor=\"$(jq -er '.data.repository.pullRequest.closingIssuesReferences.pageInfo.endCursor | strings | select(length > 0)' <<<\"$result\")\" || return 1\n+    page=\"$(fetch_issue_page -f after=\"$cursor\")\" || return 1\n+    result=\"$(jq -es '\n+      .[1].data.repository.pullRequest.closingIssuesReferences as $page\n+      | .[0] | .data.repository.pullRequest.closingIssuesReferences |= (\n+          .nodes += $page.nodes | .pageInfo = $page.pageInfo\n+          | if .totalCount != $page.totalCount or ($page.nodes | length) == 0 or (.nodes | length) > .totalCount\n+            then error(\"閉じる Issue のページが不整合です。再実行してください。\") else . end\n+        )' <<<\"$result $page\")\" || return 1\n+  done\n+  printf '%s' \"$result\"\n+}\n+\n # 問い合わせ結果が閉じる Issue を「#1 #2」の形で返す。無ければ空\n closing_issues_of() {\n   jq -r '.data.repository.pullRequest.closingIssuesReferences.nodes",
+          "patchLines": 52,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 0,
+          "patch": "@@ -143,6 +143,12 @@ review_change \"$spec\" \"${test_body/  expect/  return;$'\\n'  expect}\" '本文の\n review_change \"$spec\" $'beforeEach(() => reset());\\n'\"$test_body\" 'セットアップの追加'\n review_change \"$spec\" \"$test_body\"$'\\n'\"${extra/it(/it.only(}\" '追補で既存テストを無効化'\n review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", { only: true }, () => {});' 'Vitest の only オプションで実行対象を限定'\n+review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", ({ only: true }), () => {});' '括弧で囲んだ only'\n+review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", { only: true } as const, () => {});' '型アサーション付きの only'\n+review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", ({ only: true } satisfies Options)!, () => {});' 'satisfies と非 null アサーション付きの only'\n+review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", { ...options }, () => {});' 'スプレッドによる実行対象の限定を否定できない'\n+review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", { [key]: true }, () => {});' '動的なキーによる実行対象の限定を否定できない'\n+expectation=pass review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", { only: (false as const) }, () => {});' '型アサーションを除くと実行対象を絞らない'\n review_change \"$js\" \"$test_body\"$'\\ntest({ \"only\": true }, () => {});' 'Node の only オプションで実行対象を限定'\n expectation=pass review_change \"$spec\" \"$test_body\"$'\\nit(\"other\", { only: false }, () => {});' '実行対象を絞らないオプション'\n git read-tree \"$head\"\n@@ -174,6 +180,10 @@ review_change \"$js\" \"${test_body/test(/test.skip(}\" 'Node 判定表の無効化'\n expectation=pass review_change \"$js\" \"$test_body\"$'\\ntest(\"other\", () => {});' 'Node 判定表の追補'\n review_change src-tauri/src/mod.rs 'mod test_support;' 'Rust テストの登録を削除'\n review_change src-tauri/src/mod.rs 'mod a_test;' 'Rust テスト共有部の登録を削除'\n+review_change src-tauri/src/mod.rs $'#[cfg(not(test))]\\nmod a_test;\\nmod test_support;' '既存テストの登録を cfg で無効化'\n+review_change src-tauri/src/mod.rs $'mod a_test;\\n#[cfg_attr(test, cfg(not(test)))]\\n// 条件付き\\nmod test_support;' '共有部の登録を cfg_attr で無効化'\n+expectation=pass review_change src-tauri/src/mod.rs $'#[cfg(test)]\\nmod other_test;\\nmod a_test;\\nmod test_support;' '新しいテストの登録にだけ cfg を追加'\n+expectation=pass review_change src-tauri/src/mod.rs $'#[cfg(unix)]\\nfn unix_only() {}\\nmod a_test;\\nmod test_support;' '登録と無関係な cfg を追加'\n review_change harness/githooks/pre-push '' 'pre-push から判定表を削除'\n review_change .github/workflows/frontend.yml '' 'CI から判定表を削除'\n review_change vite.config.ts '' 'テストセットアップの配線を削除'",
+          "patchLines": 24,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 11,
+          "patch": "@@ -94,14 +94,23 @@ function onlyNewTests(before, after) {\n   return index === before.length && tests > 0;\n }\n \n-function hasOnlyOption(ts, argument) {\n-  if (!ts.isObjectLiteralExpression(argument)) {\n-    return false;\n+function maySetOnly(ts, argument) {\n+  const options = ts.skipOuterExpressions(argument);\n+  if (!ts.isObjectLiteralExpression(options)) {\n+    return ts.isSpreadElement(options);\n   }\n-  return argument.properties.some((property) => {\n-    const name = property.name;\n-    const key = name && ts.isComputedPropertyName(name) ? name.expression : name;\n-    return key?.text === \"only\" && property.initializer?.kind !== ts.SyntaxKind.FalseKeyword;\n+  return options.properties.some((property) => {\n+    if (ts.isSpreadAssignment(property)) {\n+      return true;\n+    }\n+    const computed = ts.isComputedPropertyName(property.name);\n+    const key = computed ? ts.skipOuterExpressions(property.name.expression) : property.name;\n+    const dynamic = computed && !ts.isStringLiteralLike(key);\n+    if (dynamic) {\n+      return true;\n+    }\n+    const value = property.initializer && ts.skipOuterExpressions(property.initializer);\n+    return key.text === \"only\" && value?.kind !== ts.SyntaxKind.FalseKeyword;\n   });\n }\n \n@@ -110,7 +119,7 @@ function isTestCall(ts, node) {\n   if (!isCall) {\n     return false;\n   }\n-  if (node.expression.arguments.some((argument) => hasOnlyOption(ts, argument))) {\n+  if (node.expression.arguments.some((argument) => maySetOnly(ts, argument))) {\n     return false;\n   }\n   const callee = node.expression.expression;\n@@ -196,11 +205,33 @@ async function checkFiles(range, bugfix) {\n   }\n }\n \n-// feature.md で参照する refactor.md の配線の削除行を照合する。\n+// 登録行そのものが残っていても、直前の条件属性でコンパイル対象から外れる。\n+function rustRegistrations(source) {\n+  const code = source.replace(/\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\//g, \" \");\n+  const declaration = /((?:#\\s*\\[[^\\]]*\\]\\s*)*)\\bmod\\s+(\\w+_test|test_support)\\s*;/g;\n+  return Array.from(code.matchAll(declaration), ([, attributes, name]) => {\n+    const conditions = attributes.match(/#\\s*\\[\\s*cfg(?:_attr)?\\s*\\([^\\]]*\\]/g) ?? [];\n+    return JSON.stringify([name, conditions]);\n+  });\n+}\n+\n+function changesRustConditions(path, range) {\n+  const registrations = (sha) => rustRegistrations(git(\"cat-file\", \"blob\", `${sha}:${path}`));\n+  const current = new Set(registrations(range.head));\n+  return registrations(range.sha).some((registration) => !current.has(registration));\n+}\n+\n+// feature.md で参照する refactor.md の配線の削除と Rust の登録条件を照合する。\n function checkWiring({ sha, head }) {\n   const paths = [\"src-tauri\", \".github/workflows\", \"vite.config.ts\", \"harness/githooks/pre-push\"];\n-  const changes = git(\"diff\", \"--no-renames\", \"--name-only\", \"-z\", sha, head, \"--\", ...paths);\n-  for (const path of changes.split(\"\\0\").filter(Boolean)) {\n+  const changes = git(\"diff\", \"--no-renames\", \"--name-status\", \"-z\", sha, head, \"--\", ...paths).split(\"\\0\");\n+  for (let index = 0; index < changes.length - 1; index += 2) {\n+    const path = changes[index + 1];\n+    const modifiedRust = changes[index] === \"M\" && path.endsWith(\".rs\");\n+    const conditionsChanged = modifiedRust && changesRustConditions(path, { sha, head });\n+    if (conditionsChanged) {\n+      deny(JSON.stringify(path) + \" で Rust テストの登録条件が変わりました。\", \"第 1 工程の mod と cfg / cfg_attr を復元してください。\");\n+    }\n     const diff = git(\"--literal-pathspecs\", \"diff\", \"--no-renames\", \"-U0\", sha, head, \"--\", path);\n     if (/^-.*(mod [a-z0-9_]+_test;|mod test_support;|-cases\\.(sh|mjs)|setupFiles)/m.test(diff.replace(/^--- .*$/gm, \"\"))) {\n       deny(`${JSON.stringify(path)} でテストを実行する配線が削除されました。`, \"第 1 工程のテスト登録・実行行を復元してください。\");",
+          "patchLines": 77,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -730,6 +819,16 @@
     {
       "from": ".github/scripts/check-pr-closing-issue-cases.sh",
       "to": ".github/scripts/check-pr-closing-issue.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "harness/records/README.md",
       "status": "kept"
     },
     {
