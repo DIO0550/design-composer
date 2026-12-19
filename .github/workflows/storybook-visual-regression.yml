@@ -7,7 +7,7 @@ on:
     types: [opened, reopened, synchronize, closed, labeled, unlabeled]
 
 env:
-  # このラベルが付いている間、差分があってもチェックを通す(下の「意図した差分の承認」参照)。
+  # ラベル付与前に提示した画像差分と一致する間だけ承認を引き継ぐ。
   VISUAL_APPROVAL_LABEL: visual-approved
 
 permissions:
@@ -117,18 +117,19 @@ jobs:
       - name: Compare screenshots
         if: steps.pages.outputs.treatment == 'publish'
         id: compare
-        continue-on-error: true
         run: >-
           pnpm visual:compare --
           --expected visual-baseline
           --actual visual-actual
           --out visual-report
           --max-diff-ratio 0.002
+          --report-only true
+          --pr ${{ github.event.pull_request.number }}
           --report-version ${{ github.event.pull_request.head.sha }}
 
       - name: Verify visual report UI
         id: verify-report
-        if: always() && steps.pages.outputs.treatment == 'publish'
+        if: steps.pages.outputs.treatment == 'publish'
         env:
           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -144,6 +145,7 @@ jobs:
           node -e 'const summary = require("./visual-report/summary.json"); if (summary.reportVersion !== process.env.REPORT_VERSION) process.exit(1)'
           # Changed / New / Deleted / Passed の集計がコメント生成の前提になる。
           node -e 'const summary = require("./visual-report/summary.json"); for (const key of ["changed", "new", "deleted", "passed"]) if (typeof summary[key] !== "number") process.exit(1)'
+          echo "changed=$(jq -r '.changed' visual-report/summary.json)" >> "$GITHUB_OUTPUT"
           RESULTS=$(node -e 'console.log(require("./visual-report/summary.json").results.length)')
           if [ "$RESULTS" -gt 0 ]; then
             grep -Fq 'id="story-navigation"' visual-report/index.html
@@ -168,12 +170,27 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}
           VISUAL_REPORT_DIR: visual-report
+          PR_ACTION: ${{ github.event.action }}
           REPORT_VERSION: ${{ github.event.pull_request.head.sha }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           if [ "$REMOVE" = "true" ]; then ACTION=removed; else ACTION=updated; fi
+
+          PUBLIC_SUMMARY="https://${GITHUB_REPOSITORY%%/*}.github.io/${GITHUB_REPOSITORY#*/}/visual-regression/pr-${PR}/summary.json"
+          # 公開後にコメント更新が途切れた場合、ラベルを付けた人が見た版とコメントが食い違う。
+          # 上書き前に配信中の版を控える。取得できなければ今回のレポートで再承認を求める。
+          mkdir -p "$RUNNER_TEMP/visual-evidence"
+          is_human_approval() {
+            [ "$PR_ACTION" = labeled ] || return 1
+            [ "$GITHUB_RUN_ATTEMPT" = 1 ] || return 1
+            jq -e '.sender.type == "User" and (.sender.id | type == "number")' "$GITHUB_EVENT_PATH" >/dev/null
+          }
+          if is_human_approval; then
+            previous="$RUNNER_TEMP/visual-evidence/published.json"
+            curl --fail --silent --show-error --max-time 20 "$PUBLIC_SUMMARY?before=$GITHUB_RUN_ID" -o "$previous" || rm -f "$previous"
+          fi
 
           success=false
           for attempt in 1 2 3 4 5; do
@@ -226,10 +243,14 @@ jobs:
           #
           # 待ち時間を 10 分取るのは、キューに入ったデプロイが実測で 10 分 42 秒
           # かかったため。5 分では配信されているのに失敗と判定してしまう(#109)。
+          is_current_publication() {
+            local url="$PUBLIC_SUMMARY?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&poll=$1"
+            local published="$RUNNER_TEMP/published-visual-summary.json"
+            curl --fail --silent --show-error "$url" -o "$published" && cmp -s "$published" "$GITHUB_WORKSPACE/$VISUAL_REPORT_DIR/summary.json"
+          }
           wait_for_publication() {
             for attempt in $(seq 1 120); do
-              if curl --fail --silent --show-error "$PUBLIC_SUMMARY" -o /tmp/published-visual-summary.json \
-                && node -e 'const summary = require("/tmp/published-visual-summary.json"); if (summary.reportVersion !== process.env.REPORT_VERSION) process.exit(1)'; then
+              if is_current_publication "$attempt"; then
                 return 0
               fi
               echo "Waiting for Pages report revision $REPORT_VERSION (attempt $attempt)..."
@@ -239,10 +260,6 @@ jobs:
           }
 
           if [ "$REMOVE" != "true" ]; then
-            OWNER="${GITHUB_REPOSITORY%%/*}"
-            REPO_NAME="${GITHUB_REPOSITORY#*/}"
-            PUBLIC_SUMMARY="https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR}/summary.json?revision=${REPORT_VERSION}"
-
             # 通常は push が起こしたビルドで配信される。
             # ただし短い間隔で 2 回 push すると、後の push のツリーが
             # デプロイされないまま終わることがある(#110 で実際に発生。
@@ -262,7 +279,7 @@ jobs:
       # 承認ラベルはリポジトリに実在しないと PR へ付けられない。差分が出て初めて
       # 要るものなので、案内を出す直前にこの場で用意する(既にあれば何もしない)。
       - name: Ensure visual approval label exists
-        if: always() && steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'
+        if: steps.pages.outputs.treatment == 'publish' && steps.verify-report.outputs.changed != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -271,12 +288,14 @@ jobs:
             --color BFD4F2 \
             || echo "ラベルは既にあるので作らない"
 
-      - name: Comment visual report
-        if: always() && steps.pages.outputs.treatment == 'publish'
+      - name: Comment visual report and check approval
+        if: ${{ !cancelled() && steps.pages.outputs.treatment == 'publish' }}
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+          REPORT_VERSION: ${{ github.event.pull_request.head.sha }}
           COMPARE_OUTCOME: ${{ steps.compare.outcome }}
           VERIFY_OUTCOME: ${{ steps.verify-report.outcome }}
           PUBLISH_OUTCOME: ${{ steps.publish-report.outcome }}
@@ -284,37 +303,40 @@ jobs:
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           OWNER="${GITHUB_REPOSITORY%%/*}"
           PREVIEW_URL="https://${OWNER}.github.io/${REPO_NAME}/pr-preview/pr-${PR_NUMBER}/"
-          REPORT_URL="https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR_NUMBER}/?revision=${{ github.event.pull_request.head.sha }}"
+          REPORT_URL="https://${OWNER}.github.io/${REPO_NAME}/visual-regression/pr-${PR_NUMBER}/?revision=$REPORT_VERSION&run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           SUMMARY="visual-report/summary.json"
-          BODY_FILE=visual-comment.md
+          BODY_FILE="$RUNNER_TEMP/visual-comment.md"
+          evidence="$RUNNER_TEMP/visual-evidence"
+          verdict=1
+          export VISUAL_COMMENT_MARKER='<!-- sticky-comment: storybook-visual-regression -->'
+          export VISUAL_COMMENT_AUTHOR='github-actions[bot]'
 
-          if [ "$PUBLISH_OUTCOME" = "success" ] && [ -f "$SUMMARY" ]; then
+          is_report_published() {
+            [ "$PUBLISH_OUTCOME" = "success" ] && [ -f "$SUMMARY" ]
+          }
+          if is_report_published; then
             COUNTS=$(node -e 'const s = require("./visual-report/summary.json"); console.log(s.changed, s.new, s.deleted, s.passed)')
             set -- $COUNTS
-            # 差分がある間はチェックが赤になる。赤を見た人が次に何をすればよいか
-            # (レポートを見て、意図した変更ならラベルを付ける)をここに書いておく。
-            # 見出しだけだと「壊したのか意図した変更なのか」を読み取れないため。
             if [ "$1" -gt 0 ]; then
-              if gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name' \
-                | grep -Fxq "$VISUAL_APPROVAL_LABEL"; then
-                HEADLINE="差分がありますが、\`${VISUAL_APPROVAL_LABEL}\` ラベルで承認済みのためチェックは通しています。"
-              else
-                HEADLINE="差分が見つかりました。レポートで確認し、意図した変更なら \`${VISUAL_APPROVAL_LABEL}\` ラベルを付けてください（付けるとチェックが通ります）。意図しない変更ならコードを直してください。"
-              fi
-            else
-              HEADLINE="差分はありませんでした。"
+              for endpoint in comments events labels; do
+                path="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/$endpoint?per_page=100"
+                # 途中のページで失敗したら部分的な応答から承認を復元しない。
+                gh api --paginate "$path" | jq -sce 'add | arrays' >"$evidence/$endpoint.json" || rm -f "$evidence/$endpoint.json"
+              done
             fi
+            verdict=0
+            node .github/scripts/check-visual-approval.mjs visual-report "$evidence" >"$evidence/result.md" || verdict=$?
             {
               echo "## Storybook visual regression"
               echo ""
-              echo "$HEADLINE"
+              cat "$evidence/result.md"
               echo ""
               # 玉の色はレポート画面の分類アイコンと揃えてある。
               echo "| 🔴 Changed | ⚪ New | ⚫ Deleted | 🔵 Passed |"
               echo "| ---: | ---: | ---: | ---: |"
               echo "| $1 | $2 | $3 | $4 |"
               echo ""
-              echo "- [VRT](${REPORT_URL})"
+              echo "- [VRT](${REPORT_URL}) — ${REPORT_VERSION}"
             } > "$BODY_FILE"
           else
             {
@@ -337,25 +359,6 @@ jobs:
           } >> "$BODY_FILE"
 
           bash .github/scripts/upsert-sticky-comment.sh \
-            --marker '<!-- sticky-comment: storybook-visual-regression -->' \
+            --marker "$VISUAL_COMMENT_MARKER" --author "$VISUAL_COMMENT_AUTHOR" \
             --body-file "$BODY_FILE" --if-missing post
-
-      # 差分は「壊した」と「意図して変えた」の区別が付かないので、既定では落として
-      # レビューを止める。意図した変更だと確認できたら承認ラベルで通す。
-      #
-      # ラベルを見るのに event の payload(`github.event.pull_request.labels`)ではなく
-      # API を引くのは、実行中にラベルが付いたときも今の状態で判定するため。
-      # payload は実行開始時点のスナップショットなので、撮影中に承認しても古いままになる。
-      - name: Fail on visual differences
-        if: steps.pages.outputs.treatment == 'publish' && steps.compare.outcome != 'success'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name' \
-            | grep -Fxq "$VISUAL_APPROVAL_LABEL"; then
-            echo "差分は ${VISUAL_APPROVAL_LABEL} ラベルで承認済みのため、チェックは通す。"
-            exit 0
-          fi
-          echo "差分が見つかった。意図した変更なら ${VISUAL_APPROVAL_LABEL} ラベルを付けると通る。"
-          exit 1
+          exit "$verdict"

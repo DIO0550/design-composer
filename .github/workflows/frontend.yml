@@ -295,6 +295,9 @@ jobs:
       - name: VRT の比較元の取得の判定表
         run: bash .github/scripts/fetch-visual-baseline-cases.sh
 
+      - name: VRT の承認の判定表
+        run: bash .github/scripts/check-visual-approval-cases.sh
+
       - name: レビューエージェントの選定の判定表
         run: bash .github/scripts/select-reviewers-cases.sh
 
