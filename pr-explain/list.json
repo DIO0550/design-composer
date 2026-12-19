@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1619,
+      "title": "📝 [Doc]: PR #1612 の VRT 承認の引き継ぎと再実行の検証を記録"
+    },
+    {
       "pr": 1618,
       "title": "📝 [Doc]: PR #1617 の Cucumber E2E 導入と表示名の検証を振り返る"
     },
