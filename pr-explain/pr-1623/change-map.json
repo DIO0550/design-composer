@@ -1,0 +1,1279 @@
+{
+  "version": 2,
+  "pr": 1623,
+  "headBranch": "claude/affectionate-hypatia-2hpmrp",
+  "baseBranch": "main",
+  "mergeBase": "81ef6b7ab9a061dcff938ca6bb9c0fba51996175",
+  "head": "e59e02093f719ae40c0eb9e07164757ab3b99cc7",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 63,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 82,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-added-component-stories.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-doc-comments.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-gherkin-language.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/pre-push-import-rules.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-named-paths.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-story-titles.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/settings.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "4de7ab2019491b2ee4d3f045d491cd43da74d67c",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-20T00:04:34Z",
+      "subject": "♻️ [Refactoring]: #1622 検出器の共通 run に既定の走査ルートを渡せるようにする",
+      "body": "- ts_sources.run に default_root（既定は src）を足す\n- docstring の読む側に gherkin-language-violations.py を足す\n\n背景:\ne2e/features を既定のルートにする検出器を足すため。\n\n採用理由:\n引数の解き方を検出器側で写すと同じ処理が 2 箇所に並ぶので、既定値付きの\n引数で共有する。既存の呼び出しは引数を省くので挙動は変わらない。\n\n影響とトレードオフ:\nimport-rule / story-title の検出器は従来どおり src を走査する。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QTLDAi3W87FeLnM5X",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 2,
+          "patch": "@@ -9,6 +9,8 @@\n （`DEFAULT_ROOT`）だけを読む。`added-component-story-violations.py` は作業ツリーではなく git の\n 木を見るので、報告の形・綴り（`DEFAULT_ROOT` / `COMPONENTS_DIR`）・ストーリーかの判定（`is_story`）\n だけを、`missing-doc-comments.py` はストーリーかの判定（`is_story`）だけを読む。\n+`gherkin-language-violations.py` は `.feature` を見るので、報告の形とコマンドラインの受け方\n+（`report_violations` / `run`）だけを読む。\n \n **ファイル名だけアンダースコア。** `lib/` の綴りはケバブケースだが、ハイフンを含む名前は\n Python のモジュールとして import できない。直接実行されるスクリプトの隣に置いてあるので、\n@@ -155,15 +157,16 @@ def report_violations(found: dict[str, list[str]]) -> int:\n     return sum(len(lines) for lines in found.values())\n \n \n-def run(scan, doc: str | None) -> int:\n+def run(scan, doc: str | None, default_root: str = DEFAULT_ROOT) -> int:\n     \"\"\"コマンドラインの引数を解いて走査を始める。\n \n     @param scan 走査するフォルダを受け取り、終了コードを返す関数\n     @param doc ルートが見つからないときに出す使い方の説明\n+    @param default_root 引数でルートを省いたときに走査するフォルダ\n     @returns 終了コード。ルートが無ければ 2、それ以外は `scan` の戻り値\n     \"\"\"\n     args = sys.argv[1:]\n-    root = Path(args[0]) if args else Path(DEFAULT_ROOT)\n+    root = Path(args[0]) if args else Path(default_root)\n     if not root.is_dir():\n         print(doc)\n         return 2",
+          "patchLines": 28,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "eb1207eebb9747507eeb1c4078a9095dbacf6534",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-20T00:04:35Z",
+      "subject": "✨ [New Feature]: #1622 英語以外の Gherkin の言語指定を検出する検出器と判定表を足す",
+      "body": "- gherkin-language-violations.py: .feature 冒頭の # language: が en 以外なら報告\n- gherkin-language-cases.sh: deny 3 / pass 3 のケースと種別・exit 2 の照合\n\n背景:\npr-1617 で人の指摘「Gherkin のキーワードを英語に統一する」が出た。test の\n再発 6 件のうち、機械で白黒が付くのはこの 1 件だけだった。\n\n採用理由:\nCucumber はキーワードの言語を冒頭の # language: だけで切り替え、無ければ\n英語以外のキーワードは構文エラーになる（@cucumber/gherkin 42.0.1 で実測）。\nよってこの 1 行だけを見れば足りる。Feature 行より後ろの同じ綴りは\nCucumber がコメントとして読む（実測）ので、最初のキーワード行で走査を止める。\n\n影響とトレードオフ:\npr-1617 のマージ前の木（2ed5fec^）で 1 件発火し、main では 0 件。\n判定表はミューテーション 4 種（走査停止・許可言語・ヘッダ判定・終了コード）\nのどれでも NG になることを確かめた。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QTLDAi3W87FeLnM5X",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 63,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,63 @@\n+#!/usr/bin/env bash\n+#\n+# Gherkin の言語指定の検査の判定表。`gherkin-language-violations.py` へ小さな `.feature` を流し、\n+# deny / pass が期待どおりかを 1 コマンドで確かめる。\n+#\n+# 使い方: bash .claude/hooks/lib/gherkin-language-cases.sh\n+# 出力が `ok` だけなら期待どおり。`NG` が 1 行でも出たら判定が変わっている。\n+#\n+# **表をファイルに置くのは、「最初のキーワード行より前だけを見る」がこの検査の中心なのに、\n+# 検出器を呼ぶだけの層は `e2e/features` に違反が無い限り緑のままだから。**\n+#\n+# 判定の決め方（終了コードと報告の見出しの突き合わせ）は `cases-report.sh` の `decide` が持つ。\n+#\n+# 表は `期待|ケース名|.feature の中身` の 1 行 1 ケース。中身は `printf '%b'` で展開するので、\n+# 改行は `\\n` と書く。期待は `deny`（違反として報告してほしい、exit 1）と `pass`\n+# （報告してはいけない、誤検知したら信用を失う側）の 2 つ。\n+set -uo pipefail\n+\n+lib_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+detector=\"$lib_dir/gherkin-language-violations.py\"\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+\n+# 判定の読み取りと報告は判定表どうしで共有する（`cases_failed` / `decide` / `report`）。\n+source \"$lib_dir/cases-report.sh\"\n+\n+# 検出器を 1 度走らせ、`decide` で pass / deny / broken を決める。\n+verdict() {\n+  local output status\n+  output=\"$(python3 \"$detector\" \"$work/features\")\" && status=0 || status=$?\n+  decide \"$output\" \"$status\" '^\\[gherkin-language\\]'\n+}\n+\n+cases_before=$cases_reported\n+while IFS='|' read -r expected label body; do\n+  [ -n \"$label\" ] || continue\n+  rm -rf \"${work:?}/features\"\n+  mkdir -p \"$work/features/layers\"\n+  printf '%b' \"$body\" > \"$work/features/layers/history.feature\"\n+  report \"$expected\" \"$(verdict)\" \"$label\"\n+done <<'CASES'\n+pass|キーワードが英語で言語指定が無い|Feature: レイヤー名の編集履歴\\n\\n  Scenario: 取り消す\\n    Given 開いている\\n\n+deny|冒頭で日本語を指定している(pr-1617 の初版の形)|# language: ja\\n機能: レイヤー名の編集履歴\\n\\n  シナリオ: 取り消す\\n    前提 開いている\\n\n+deny|空白を詰めた言語指定も Cucumber は読む|#language:ja\\n機能: レイヤー名の編集履歴\\n\n+deny|空行とコメントの後ろの言語指定も Cucumber は読む|\\n# シナリオの説明\\n# language: ja\\n機能: レイヤー名の編集履歴\\n\n+pass|英語を明示した言語指定|# language: en\\nFeature: レイヤー名の編集履歴\\n\n+pass|Feature の後ろの言語指定はただのコメント|Feature: レイヤー名の編集履歴\\n# language: ja\\n  Scenario: 取り消す\\n\n+CASES\n+report_cases_ran CASES \"$cases_before\"\n+\n+# 種別の綴りが docstring の一覧と食い違っていないか。\n+report_documented_kinds \"$detector\"\n+\n+# 走査ルートが無いときは、何も見ずに通さず exit 2 で止まるか。\n+missing_status=0\n+python3 \"$detector\" \"$work/missing\" >/dev/null || missing_status=$?\n+missing_verdict=broken\n+if [ \"$missing_status\" -eq 2 ]; then\n+  missing_verdict=pass\n+fi\n+report pass \"$missing_verdict\" \"走査ルートが無ければ exit 2 で止まる\"\n+\n+exit \"$cases_failed\"",
+          "patchLines": 64,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 82,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,82 @@\n+#!/usr/bin/env python3\n+\"\"\"E2E のシナリオ（`.feature`）が Gherkin のキーワードを英語以外で書いていないかを探す。\n+\n+シナリオはキーワード（`Feature`・`Scenario`・`Given`・`When`・`Then` など）を英語、名前と\n+ステップの文を日本語で書く（`README.md`「シナリオとステップ定義の規約」）。Cucumber は\n+キーワードの言語をファイル冒頭の `# language: <言語>` だけで切り替えるので、この行が無ければ\n+英語以外のキーワードは構文エラーになる。見るのはこの 1 行だけで足りる。\n+\n+報告する違反は次のとおり（並びが報告の順）。\n+\n+- `gherkin-language` — 冒頭の `# language:` が `en` 以外の言語を指定している\n+\n+種別の綴りは、この一覧と `scan()` の `found` のキーにだけ書く（両者の一致は\n+`gherkin-language-cases.sh` が照合する）。\n+\n+**見るのは最初のキーワード行より前だけ。** Cucumber が言語の指定として読むのはそこまでで、\n+`Feature:` より後ろの `# language: ja` はただのコメントになる。\n+\n+使い方:\n+    gherkin-language-violations.py [ルート]   # 既定のルートは e2e/features\n+\n+違反があれば標準出力へ報告して終了コード 1、無ければ件数だけ出して 0。ルートが無ければ 2。\n+\"\"\"\n+\n+import re\n+import sys\n+from pathlib import Path\n+\n+from ts_sources import report_violations, run\n+\n+DEFAULT_ROOT = \"e2e/features\"\n+\n+# Cucumber（@cucumber/gherkin）の言語指定と同じ形。\n+LANGUAGE = re.compile(r\"^\\s*#\\s*language\\s*:\\s*([a-zA-Z\\-_]+)\\s*$\")\n+\n+ALLOWED_LANGUAGE = \"en\"\n+\n+\n+def is_header_line(line: str) -> bool:\n+    \"\"\"キーワード行より前に置ける行（空行かコメント）か。\n+\n+    @param line `.feature` の 1 行\n+    @returns 空行か `#` で始まる行なら True\n+    \"\"\"\n+    stripped = line.strip()\n+    return not stripped or stripped.startswith(\"#\")\n+\n+\n+def collect_language_errors(path: Path) -> list[str]:\n+    \"\"\"1 ファイルの冒頭から、英語以外を指定した `# language:` を集める。\n+\n+    @param path `.feature` のパス\n+    @returns 違反 1 件ごとの説明（無ければ空）\n+    \"\"\"\n+    errors: list[str] = []\n+    lines = path.read_text(encoding=\"utf-8\").splitlines()\n+    for number, line in enumerate(lines, start=1):\n+        if not is_header_line(line):\n+            break\n+        matched = LANGUAGE.match(line)\n+        if matched and matched.group(1) != ALLOWED_LANGUAGE:\n+            errors.append(f\"{path}:{number}: {line.strip()}（キーワードは英語で書き、この行を消す）\")\n+    return errors\n+\n+\n+def scan(root: Path) -> int:\n+    \"\"\"走査ルート配下の `.feature` を集めて、英語以外の言語指定を報告する。\n+\n+    @param root 走査を始めるフォルダ\n+    @returns 違反があれば 1、無ければ 0\n+    \"\"\"\n+    paths = sorted(root.rglob(\"*.feature\"))\n+    found: dict[str, list[str]] = {\n+        \"gherkin-language\": [error for path in paths for error in collect_language_errors(path)],\n+    }\n+    total = report_violations(found)\n+    print(f\"Gherkin の言語指定の違反 {total} 件 / {len(paths)} ファイル\")\n+    return 1 if total else 0\n+\n+\n+if __name__ == \"__main__\":\n+    sys.exit(run(scan, __doc__, DEFAULT_ROOT))",
+          "patchLines": 83,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "e59e02093f719ae40c0eb9e07164757ab3b99cc7",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-20T00:04:35Z",
+      "subject": "🔧 [Config]: #1622 Gherkin の言語指定の検査を push 前フック・pre-push・CI へ配線する",
+      "body": "- PreToolUse の pre-push-gherkin-language.sh を足し settings.json へ登録\n- harness/githooks/pre-push と frontend.yml に検出器と判定表を 1 本ずつ追加\n- 両 README の表と本数（判定表 20 本・共有 35 本・pre-push 55 本など）を更新\n\n背景:\n言語指定を足したシナリオは Cucumber がそのまま通すので、E2E の実行では\n落ちない。配線しなければ検出器は誰にも呼ばれない。\n\n採用理由:\n既存の検出器と同じ 3 層（Claude のフック・git フック・CI）に揃える。\nリモート環境では settings.json のフックが読まれないことがあるため。\n\n影響とトレードオフ:\n現在の e2e/features は違反 0 件なので既存の push・CI は止まらない。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QTLDAi3W87FeLnM5X",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 3,
+          "patch": "@@ -18,6 +18,7 @@\n | `pre-push-doc-comments.sh` | `PreToolUse`（Bash） | **push 前の doc コメント検査**（`src/` 全体） |\n | `pre-push-import-rules.sh` | `PreToolUse`（Bash） | **push 前の import 規約検査**（`rules/architecture.md`。種別は `lib/import-rule-violations.py` docstring） |\n | `pre-push-story-titles.sh` | `PreToolUse`（Bash） | **push 前の story の `title` 検査**（種別は `lib/story-title-violations.py` docstring） |\n+| `pre-push-gherkin-language.sh` | `PreToolUse`（Bash） | **push 前の Gherkin の言語指定の検査**（`README.md`「シナリオとステップ定義の規約」。種別は `lib/gherkin-language-violations.py` docstring） |\n | `pre-push-added-component-stories.sh` | `PreToolUse`（Bash） | **push 前の追加されたコンポーネントのストーリー検査**（`origin/main` から足したコンポーネント。種別は `lib/added-component-story-violations.py` docstring） |\n | `pre-push-named-paths.sh` | `PreToolUse`（Bash） | **push 前の名指ししたパスの検査**（種別は `lib/named-path-violations.py` docstring） |\n | `pre-push-test-helper-duplication.sh` | `PreToolUse`（Bash） | **push 前のテストヘルパー重複検査**（`src/` の `__tests__/` 全体） |\n@@ -50,20 +51,21 @@\n | `lib/ts_sources.py` | `src/` を見る Python の検出器ほか（読む側と読むものは docstring 参照） | `src/` 走査・報告形式・CLI 引数・`feature_of()`（Python import 名のためアンダースコア区切り） |\n | `lib/named-path-violations.py` | `pre-push-named-paths.sh` / `harness/githooks/pre-push` / `frontend.yml` | `.ts` / `.tsx` コメントと `.md` 全文の実在しないパス参照を報告（種別は docstring 参照） |\n | `lib/story-title-violations.py` | `pre-push-story-titles.sh` / `harness/githooks/pre-push` / `frontend.yml` | story の `title` 違反を報告（種別は docstring 参照） |\n+| `lib/gherkin-language-violations.py` | `pre-push-gherkin-language.sh` / `harness/githooks/pre-push` / `frontend.yml` | `e2e/features` の `.feature` 冒頭の英語以外の `# language:` を報告（種別は docstring 参照） |\n | `lib/added-component-story-violations.py` | `pre-push-added-component-stories.sh` / `harness/githooks/pre-push` / `frontend.yml` | base から足したコンポーネントのストーリーと印の違反を報告（種別は docstring 参照） |\n | `lib/issue-flow-kind-violations.py` | `block-issue-without-flow-kind.sh` | Issue 作成呼び出しの作業の種類と共通 4 節を検査（種別・書式は docstring と定数参照） |\n | `lib/issue-assign-violations.py` | `block-issue-assign.sh` | Issue への assignee 付与呼び出しを検出（字句分割は `issue-flow-kind-violations.py` を共有、形は docstring 参照） |\n | `lib/issue-comment-format-violations.py` | `block-issue-comment-format.sh` | 自リポジトリの Issue コメントの書式を検査。Bash の字句分割は `issue-flow-kind-violations.py` と共有し、書式不正の共有経路だけ Issue と PR を照会して区別 |\n | `lib/pre-tool-use-deny.sh` | `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` | `jq` を使わずに PreToolUse の拒否理由を JSON にする |\n-| `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 6 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |\n+| `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 7 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |\n | `lib/edit-detector.sh` | `block-lint-suppress.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | 編集時フックの共通処理。検出器異常終了時は編集を止めず `additionalContext` で通知 |\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 34 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 35 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n-| `lib/*-cases.sh`（19 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n+| `lib/*-cases.sh`（20 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n \n ## 強制力の序列 — フックが発火しない実行環境がある\n \n@@ -239,6 +241,7 @@ node .github/scripts/verify-storybook-cases.mjs; echo \"exit=$?\"\n node .github/scripts/visual-parity-cases.mjs; echo \"exit=$?\"\n python3 .claude/hooks/lib/import-rule-violations.py src; echo \"exit=$?\"\n python3 .claude/hooks/lib/story-title-violations.py src; echo \"exit=$?\"\n+python3 .claude/hooks/lib/gherkin-language-violations.py; echo \"exit=$?\"\n python3 .claude/hooks/lib/named-path-violations.py; echo \"exit=$?\"\n python3 .claude/hooks/lib/missing-doc-comments.py --all src; echo \"exit=$?\"\n python3 .claude/hooks/lib/duplicate-test-helpers.py --all src; echo \"exit=$?\"",
+          "patchLines": 41,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -5,7 +5,8 @@\n #\n # 使う側:\n #   - deny_on_violations: .claude/hooks/pre-push-import-rules.sh /\n-#     pre-push-story-titles.sh / pre-push-named-paths.sh / pre-push-added-component-stories.sh\n+#     pre-push-story-titles.sh / pre-push-gherkin-language.sh / pre-push-named-paths.sh /\n+#     pre-push-added-component-stories.sh\n #   - deny_on_all_src_failure: .claude/hooks/pre-push-doc-comments.sh /\n #     pre-push-test-helper-duplication.sh\n #",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/pre-push-gherkin-language.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,19 @@\n+#!/usr/bin/env bash\n+#\n+# push 前の Gherkin の言語指定の検査: git push の実行前に `e2e/features` の `.feature` を走査し、\n+# 英語以外の `# language:`（種別は lib/gherkin-language-violations.py の docstring）があれば\n+# push をブロックする PreToolUse フック。\n+#\n+# 対応する規範は README.md「シナリオとステップ定義の規約」。機械で判定できるのでフックが持つ\n+#   （AGENTS.md「規約の更新」）。言語指定を足したシナリオは Cucumber が通すので、E2E の実行では落ちない。\n+#\n+# 判定は lib/gherkin-language-violations.py。deny の組み立ては lib/pre-push-detector.sh。\n+set -euo pipefail\n+\n+hook_dir=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\n+source \"$hook_dir/lib/pre-push-detector.sh\"\n+\n+deny_on_violations \\\n+  \"$hook_dir/lib/gherkin-language-violations.py\" \\\n+  \"Gherkin の言語指定\" \\\n+  \"シナリオの Gherkin のキーワード（Feature / Scenario / Given / When / Then など）は英語で書き、\\`# language:\\` の行を消してください（名前とステップの文は日本語のまま）。\"",
+          "patchLines": 20,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/settings.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -148,6 +148,10 @@\n             \"type\": \"command\",\n             \"command\": \"bash \\\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-push-story-titles.sh\\\"\"\n           },\n+          {\n+            \"type\": \"command\",\n+            \"command\": \"bash \\\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-push-gherkin-language.sh\\\"\"\n+          },\n           {\n             \"type\": \"command\",\n             \"command\": \"bash \\\"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/pre-push-added-component-stories.sh\\\"\"",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 0,
+          "patch": "@@ -182,6 +182,11 @@ jobs:\n       - name: story の title\n         run: python3 .claude/hooks/lib/story-title-violations.py src\n \n+      # E2E のシナリオの英語以外の言語指定（pr-1617）。言語指定を足したシナリオは Cucumber が\n+      # そのまま通すので、E2E の実行では落ちない。\n+      - name: Gherkin の言語指定\n+        run: python3 .claude/hooks/lib/gherkin-language-violations.py\n+\n       # コメント・doc が名指ししているパスと実体の食い違い（#690 / #699）。フォルダを\n       # 動かしても書き換わるのは import だけで、説明の中の綴りは古い位置を指したまま残る。\n       - name: 名指ししたパス\n@@ -213,6 +218,9 @@ jobs:\n       - name: story の title の判定表\n         run: bash .claude/hooks/lib/story-title-cases.sh\n \n+      - name: Gherkin の言語指定の判定表\n+        run: bash .claude/hooks/lib/gherkin-language-cases.sh\n+\n       - name: 名指ししたパスの判定表\n         run: bash .claude/hooks/lib/named-path-cases.sh\n ",
+          "patchLines": 22,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -17,13 +17,13 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 53 本）\n+### `pre-push` が呼ぶ検査一覧（計 55 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n-| 型・lint・規約検査（9 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n+| 型・lint・規約検査（10 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/gherkin-language-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |\n-| 検出器・フックの判定表（21 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n+| 検出器・フックの判定表（22 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/gherkin-language-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |",
+          "patchLines": 17,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -42,6 +42,7 @@ python3_usable || skip_following_checks \"python3 が使えない\"\n run_check \"doc コメント\" python3 .claude/hooks/lib/missing-doc-comments.py --all src\n run_check \"import 規約\" python3 .claude/hooks/lib/import-rule-violations.py src\n run_check \"story の title\" python3 .claude/hooks/lib/story-title-violations.py src\n+run_check \"Gherkin の言語指定\" python3 .claude/hooks/lib/gherkin-language-violations.py\n run_check \"名指ししたパス\" python3 .claude/hooks/lib/named-path-violations.py\n run_check \"テストヘルパーの重複\" python3 .claude/hooks/lib/duplicate-test-helpers.py --all src\n \n@@ -49,6 +50,7 @@ run_check \"テストヘルパーの重複\" python3 .claude/hooks/lib/duplicate-t\n # .claude/hooks/README.md「カバー範囲と残る穴」。\n run_check \"import 規約の判定表\" bash .claude/hooks/lib/import-rule-cases.sh\n run_check \"story の title の判定表\" bash .claude/hooks/lib/story-title-cases.sh\n+run_check \"Gherkin の言語指定の判定表\" bash .claude/hooks/lib/gherkin-language-cases.sh\n run_check \"名指ししたパスの判定表\" bash .claude/hooks/lib/named-path-cases.sh\n run_check \"doc コメントの判定表\" bash .claude/hooks/lib/missing-doc-comments-cases.sh\n run_check \"テストヘルパーの重複の判定表\" bash .claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "patchLines": 16,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/added-component-story-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/gherkin-language-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/lib/import-rule-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/missing-doc-comments.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/story-title-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-added-component-stories.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-doc-comments.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-gherkin-language.sh",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/pre-push-gherkin-language.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "added"
+    },
+    {
+      "from": ".claude/hooks/pre-push-import-rules.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-named-paths.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-story-titles.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-change-map.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".github/workflows/frontend.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/commit_trial.py",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": ".claude/settings.json",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
