@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-2hpmrp",
   "baseBranch": "main",
   "mergeBase": "81ef6b7ab9a061dcff938ca6bb9c0fba51996175",
-  "head": "e59e02093f719ae40c0eb9e07164757ab3b99cc7",
+  "head": "e9e705bf449207219afe17c06229f67c43965e01",
   "groups": [
     {
       "label": "ハーネス",
@@ -386,6 +386,15 @@
         {
           "path": "harness/records/count.sh",
           "changed": false
+        },
+        {
+          "path": "harness/records/pr-1620.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
         }
       ]
     },
@@ -549,6 +558,26 @@
           "deletions": 0,
           "patch": "@@ -42,6 +42,7 @@ python3_usable || skip_following_checks \"python3 が使えない\"\n run_check \"doc コメント\" python3 .claude/hooks/lib/missing-doc-comments.py --all src\n run_check \"import 規約\" python3 .claude/hooks/lib/import-rule-violations.py src\n run_check \"story の title\" python3 .claude/hooks/lib/story-title-violations.py src\n+run_check \"Gherkin の言語指定\" python3 .claude/hooks/lib/gherkin-language-violations.py\n run_check \"名指ししたパス\" python3 .claude/hooks/lib/named-path-violations.py\n run_check \"テストヘルパーの重複\" python3 .claude/hooks/lib/duplicate-test-helpers.py --all src\n \n@@ -49,6 +50,7 @@ run_check \"テストヘルパーの重複\" python3 .claude/hooks/lib/duplicate-t\n # .claude/hooks/README.md「カバー範囲と残る穴」。\n run_check \"import 規約の判定表\" bash .claude/hooks/lib/import-rule-cases.sh\n run_check \"story の title の判定表\" bash .claude/hooks/lib/story-title-cases.sh\n+run_check \"Gherkin の言語指定の判定表\" bash .claude/hooks/lib/gherkin-language-cases.sh\n run_check \"名指ししたパスの判定表\" bash .claude/hooks/lib/named-path-cases.sh\n run_check \"doc コメントの判定表\" bash .claude/hooks/lib/missing-doc-comments-cases.sh\n run_check \"テストヘルパーの重複の判定表\" bash .claude/hooks/lib/duplicate-test-helpers-cases.sh",
           "patchLines": 16,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "e9e705bf449207219afe17c06229f67c43965e01",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-20T00:08:14Z",
+      "subject": "📝 [Doc]: #1622 test の窓を pr-1623 のフック介入で閉じる",
+      "body": "- pr-1620.md（test が最後に出た記録）の規約への反映に対策済の行を足す\n\n背景:\nharness-growth「6. PR にする」で、介入した分類の起点を記録へ残す。\n\n採用理由:\n起点の行を書けるのは harness-growth だけで、この PR がその介入である。\n\n影響とトレードオフ:\ncount.sh の test の再発は 0 から数え直しになる。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QTLDAi3W87FeLnM5X",
+      "files": [
+        {
+          "path": "harness/records/pr-1620.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -203,3 +203,5 @@\n ## 規約への反映\n \n 無し。今回の指摘は #1620 の検査処理・判定表・説明に反映した。振り返りに伴う規約やフックの追加変更はない。\n+\n+- 対策済: `test` 層=hook at pr-1623",
+          "patchLines": 6,
           "truncated": false
         }
       ]
