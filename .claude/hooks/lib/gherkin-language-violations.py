@@ -53,7 +53,8 @@ def collect_language_errors(path: Path) -> list[str]:
     @returns 違反 1 件ごとの説明（無ければ空）
     """
     errors: list[str] = []
-    lines = path.read_text(encoding="utf-8").splitlines()
+    # BOM 付きで保存したファイルも Cucumber は言語指定を読むので、先頭の BOM を落としてから見る。
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
     for number, line in enumerate(lines, start=1):
         if not is_header_line(line):
             break

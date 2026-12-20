@@ -12,7 +12,7 @@
 # 判定の決め方（終了コードと報告の見出しの突き合わせ）は `cases-report.sh` の `decide` が持つ。
 #
 # 表は `期待|ケース名|.feature の中身` の 1 行 1 ケース。中身は `printf '%b'` で展開するので、
-# 改行は `\n` と書く。期待は `deny`（違反として報告してほしい、exit 1）と `pass`
+# 改行は `\n` と書く。BOM は `\xef\xbb\xbf` と書く。期待は `deny`（違反として報告してほしい、exit 1）と `pass`
 # （報告してはいけない、誤検知したら信用を失う側）の 2 つ。
 set -uo pipefail
 
@@ -42,6 +42,7 @@ done <<'CASES'
 pass|キーワードが英語で言語指定が無い|Feature: レイヤー名の編集履歴\n\n  Scenario: 取り消す\n    Given 開いている\n
 deny|冒頭で日本語を指定している(pr-1617 の初版の形)|# language: ja\n機能: レイヤー名の編集履歴\n\n  シナリオ: 取り消す\n    前提 開いている\n
 deny|空白を詰めた言語指定も Cucumber は読む|#language:ja\n機能: レイヤー名の編集履歴\n
+deny|BOM 付きで保存した言語指定も Cucumber は読む|\xef\xbb\xbf# language: ja\n機能: レイヤー名の編集履歴\n
 deny|空行とコメントの後ろの言語指定も Cucumber は読む|\n# シナリオの説明\n# language: ja\n機能: レイヤー名の編集履歴\n
 pass|英語を明示した言語指定|# language: en\nFeature: レイヤー名の編集履歴\n
 pass|Feature の後ろの言語指定はただのコメント|Feature: レイヤー名の編集履歴\n# language: ja\n  Scenario: 取り消す\n
