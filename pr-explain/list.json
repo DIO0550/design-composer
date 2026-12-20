@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1623,
+      "title": "🔧 [Config]: #1622 test の再発（Gherkin の言語指定）を push 前の検出器で止める"
+    },
+    {
       "pr": 1621,
       "title": "📝 [Doc]: PR #1620 のテスト保護とレビューで補った検証を記録"
     },
