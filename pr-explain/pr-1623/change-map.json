@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-2hpmrp",
   "baseBranch": "main",
   "mergeBase": "81ef6b7ab9a061dcff938ca6bb9c0fba51996175",
-  "head": "e9e705bf449207219afe17c06229f67c43965e01",
+  "head": "fc622ac0a4a927ce5010f790418b55657c630534",
   "groups": [
     {
       "label": "ハーネス",
@@ -58,7 +58,7 @@
           "path": ".claude/hooks/lib/gherkin-language-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 63,
+          "additions": 64,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -67,7 +67,7 @@
           "path": ".claude/hooks/lib/gherkin-language-violations.py",
           "status": "A",
           "oldPath": null,
-          "additions": 82,
+          "additions": 83,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -578,6 +578,46 @@
           "deletions": 0,
           "patch": "@@ -203,3 +203,5 @@\n ## 規約への反映\n \n 無し。今回の指摘は #1620 の検査処理・判定表・説明に反映した。振り返りに伴う規約やフックの追加変更はない。\n+\n+- 対策済: `test` 層=hook at pr-1623",
           "patchLines": 6,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "fc622ac0a4a927ce5010f790418b55657c630534",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-20T00:11:52Z",
+      "subject": "🐛 [Bug Fix]: #1622 BOM 付きの .feature でも言語指定を検出する",
+      "body": "- 検出器を utf-8-sig で読み、先頭の BOM を落としてから冒頭を見る\n- 判定表に BOM 付きの日本語指定を deny するケースを足す\n\n背景:\nレビュー（Devin / Codex）の指摘。utf-8 で読むと先頭に U+FEFF が残り、\nstrip() では消えないので 1 行目がキーワード行と判定されて走査が止まり、\nBOM 付きの # language: ja が 0 件・exit 0 で通っていた。\n\n採用理由:\n@cucumber/gherkin 42.0.1 は BOM 付きの同じファイルを ja として読む\n（実測）ので、検出器も同じ読み方に揃える。utf-8-sig は BOM が無い\nファイルの読み方を変えない。\n\n影響とトレードオフ:\nutf-8 に戻すと追加したケースだけが NG になることを確かめた。\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2QTLDAi3W87FeLnM5X",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -12,7 +12,7 @@\n # 判定の決め方（終了コードと報告の見出しの突き合わせ）は `cases-report.sh` の `decide` が持つ。\n #\n # 表は `期待|ケース名|.feature の中身` の 1 行 1 ケース。中身は `printf '%b'` で展開するので、\n-# 改行は `\\n` と書く。期待は `deny`（違反として報告してほしい、exit 1）と `pass`\n+# 改行は `\\n` と書く。BOM は `\\xef\\xbb\\xbf` と書く。期待は `deny`（違反として報告してほしい、exit 1）と `pass`\n # （報告してはいけない、誤検知したら信用を失う側）の 2 つ。\n set -uo pipefail\n \n@@ -42,6 +42,7 @@ done <<'CASES'\n pass|キーワードが英語で言語指定が無い|Feature: レイヤー名の編集履歴\\n\\n  Scenario: 取り消す\\n    Given 開いている\\n\n deny|冒頭で日本語を指定している(pr-1617 の初版の形)|# language: ja\\n機能: レイヤー名の編集履歴\\n\\n  シナリオ: 取り消す\\n    前提 開いている\\n\n deny|空白を詰めた言語指定も Cucumber は読む|#language:ja\\n機能: レイヤー名の編集履歴\\n\n+deny|BOM 付きで保存した言語指定も Cucumber は読む|\\xef\\xbb\\xbf# language: ja\\n機能: レイヤー名の編集履歴\\n\n deny|空行とコメントの後ろの言語指定も Cucumber は読む|\\n# シナリオの説明\\n# language: ja\\n機能: レイヤー名の編集履歴\\n\n pass|英語を明示した言語指定|# language: en\\nFeature: レイヤー名の編集履歴\\n\n pass|Feature の後ろの言語指定はただのコメント|Feature: レイヤー名の編集履歴\\n# language: ja\\n  Scenario: 取り消す\\n",
+          "patchLines": 17,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -53,7 +53,8 @@ def collect_language_errors(path: Path) -> list[str]:\n     @returns 違反 1 件ごとの説明（無ければ空）\n     \"\"\"\n     errors: list[str] = []\n-    lines = path.read_text(encoding=\"utf-8\").splitlines()\n+    # BOM 付きで保存したファイルも Cucumber は言語指定を読むので、先頭の BOM を落としてから見る。\n+    lines = path.read_text(encoding=\"utf-8-sig\").splitlines()\n     for number, line in enumerate(lines, start=1):\n         if not is_header_line(line):\n             break",
+          "patchLines": 10,
           "truncated": false
         }
       ]
