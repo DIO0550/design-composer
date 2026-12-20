@@ -5,7 +5,8 @@
 #
 # 使う側:
 #   - deny_on_violations: .claude/hooks/pre-push-import-rules.sh /
-#     pre-push-story-titles.sh / pre-push-named-paths.sh / pre-push-added-component-stories.sh
+#     pre-push-story-titles.sh / pre-push-gherkin-language.sh / pre-push-named-paths.sh /
+#     pre-push-added-component-stories.sh
 #   - deny_on_all_src_failure: .claude/hooks/pre-push-doc-comments.sh /
 #     pre-push-test-helper-duplication.sh
 #
