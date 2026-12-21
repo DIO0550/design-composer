@@ -18,6 +18,7 @@
 | `pre-push-doc-comments.sh` | `PreToolUse`（Bash） | **push 前の doc コメント検査**（`src/` 全体） |
 | `pre-push-import-rules.sh` | `PreToolUse`（Bash） | **push 前の import 規約検査**（`rules/architecture.md`。種別は `lib/import-rule-violations.py` docstring） |
 | `pre-push-story-titles.sh` | `PreToolUse`（Bash） | **push 前の story の `title` 検査**（種別は `lib/story-title-violations.py` docstring） |
+| `pre-push-gherkin-language.sh` | `PreToolUse`（Bash） | **push 前の Gherkin の言語指定の検査**（`README.md`「シナリオとステップ定義の規約」。種別は `lib/gherkin-language-violations.py` docstring） |
 | `pre-push-added-component-stories.sh` | `PreToolUse`（Bash） | **push 前の追加されたコンポーネントのストーリー検査**（`origin/main` から足したコンポーネント。種別は `lib/added-component-story-violations.py` docstring） |
 | `pre-push-named-paths.sh` | `PreToolUse`（Bash） | **push 前の名指ししたパスの検査**（種別は `lib/named-path-violations.py` docstring） |
 | `pre-push-test-helper-duplication.sh` | `PreToolUse`（Bash） | **push 前のテストヘルパー重複検査**（`src/` の `__tests__/` 全体） |
@@ -50,20 +51,21 @@
 | `lib/ts_sources.py` | `src/` を見る Python の検出器ほか（読む側と読むものは docstring 参照） | `src/` 走査・報告形式・CLI 引数・`feature_of()`（Python import 名のためアンダースコア区切り） |
 | `lib/named-path-violations.py` | `pre-push-named-paths.sh` / `harness/githooks/pre-push` / `frontend.yml` | `.ts` / `.tsx` コメントと `.md` 全文の実在しないパス参照を報告（種別は docstring 参照） |
 | `lib/story-title-violations.py` | `pre-push-story-titles.sh` / `harness/githooks/pre-push` / `frontend.yml` | story の `title` 違反を報告（種別は docstring 参照） |
+| `lib/gherkin-language-violations.py` | `pre-push-gherkin-language.sh` / `harness/githooks/pre-push` / `frontend.yml` | `e2e/features` の `.feature` 冒頭の英語以外の `# language:` を報告（種別は docstring 参照） |
 | `lib/added-component-story-violations.py` | `pre-push-added-component-stories.sh` / `harness/githooks/pre-push` / `frontend.yml` | base から足したコンポーネントのストーリーと印の違反を報告（種別は docstring 参照） |
 | `lib/issue-flow-kind-violations.py` | `block-issue-without-flow-kind.sh` | Issue 作成呼び出しの作業の種類と共通 4 節を検査（種別・書式は docstring と定数参照） |
 | `lib/issue-assign-violations.py` | `block-issue-assign.sh` | Issue への assignee 付与呼び出しを検出（字句分割は `issue-flow-kind-violations.py` を共有、形は docstring 参照） |
 | `lib/issue-comment-format-violations.py` | `block-issue-comment-format.sh` | 自リポジトリの Issue コメントの書式を検査。Bash の字句分割は `issue-flow-kind-violations.py` と共有し、書式不正の共有経路だけ Issue と PR を照会して区別 |
 | `lib/pre-tool-use-deny.sh` | `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` | `jq` を使わずに PreToolUse の拒否理由を JSON にする |
-| `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 6 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |
+| `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 7 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |
 | `lib/edit-detector.sh` | `block-lint-suppress.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | 編集時フックの共通処理。検出器異常終了時は編集を止めず `additionalContext` で通知 |
 | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |
 | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
 | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |
-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 34 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 35 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
 | `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
 | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |
-| `lib/*-cases.sh`（19 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
+| `lib/*-cases.sh`（20 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
 
 ## 強制力の序列 — フックが発火しない実行環境がある
 
@@ -239,6 +241,7 @@ node .github/scripts/verify-storybook-cases.mjs; echo "exit=$?"
 node .github/scripts/visual-parity-cases.mjs; echo "exit=$?"
 python3 .claude/hooks/lib/import-rule-violations.py src; echo "exit=$?"
 python3 .claude/hooks/lib/story-title-violations.py src; echo "exit=$?"
+python3 .claude/hooks/lib/gherkin-language-violations.py; echo "exit=$?"
 python3 .claude/hooks/lib/named-path-violations.py; echo "exit=$?"
 python3 .claude/hooks/lib/missing-doc-comments.py --all src; echo "exit=$?"
 python3 .claude/hooks/lib/duplicate-test-helpers.py --all src; echo "exit=$?"

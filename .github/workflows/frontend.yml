@@ -182,6 +182,11 @@ jobs:
       - name: story の title
         run: python3 .claude/hooks/lib/story-title-violations.py src
 
+      # E2E のシナリオの英語以外の言語指定（pr-1617）。言語指定を足したシナリオは Cucumber が
+      # そのまま通すので、E2E の実行では落ちない。
+      - name: Gherkin の言語指定
+        run: python3 .claude/hooks/lib/gherkin-language-violations.py
+
       # コメント・doc が名指ししているパスと実体の食い違い（#690 / #699）。フォルダを
       # 動かしても書き換わるのは import だけで、説明の中の綴りは古い位置を指したまま残る。
       - name: 名指ししたパス
@@ -212,6 +217,9 @@ jobs:
 
       - name: story の title の判定表
         run: bash .claude/hooks/lib/story-title-cases.sh
+
+      - name: Gherkin の言語指定の判定表
+        run: bash .claude/hooks/lib/gherkin-language-cases.sh
 
       - name: 名指ししたパスの判定表
         run: bash .claude/hooks/lib/named-path-cases.sh

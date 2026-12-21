@@ -9,6 +9,8 @@
 （`DEFAULT_ROOT`）だけを読む。`added-component-story-violations.py` は作業ツリーではなく git の
 木を見るので、報告の形・綴り（`DEFAULT_ROOT` / `COMPONENTS_DIR`）・ストーリーかの判定（`is_story`）
 だけを、`missing-doc-comments.py` はストーリーかの判定（`is_story`）だけを読む。
+`gherkin-language-violations.py` は `.feature` を見るので、報告の形とコマンドラインの受け方
+（`report_violations` / `run`）だけを読む。
 
 **ファイル名だけアンダースコア。** `lib/` の綴りはケバブケースだが、ハイフンを含む名前は
 Python のモジュールとして import できない。直接実行されるスクリプトの隣に置いてあるので、
@@ -155,15 +157,16 @@ def report_violations(found: dict[str, list[str]]) -> int:
     return sum(len(lines) for lines in found.values())
 
 
-def run(scan, doc: str | None) -> int:
+def run(scan, doc: str | None, default_root: str = DEFAULT_ROOT) -> int:
     """コマンドラインの引数を解いて走査を始める。
 
     @param scan 走査するフォルダを受け取り、終了コードを返す関数
     @param doc ルートが見つからないときに出す使い方の説明
+    @param default_root 引数でルートを省いたときに走査するフォルダ
     @returns 終了コード。ルートが無ければ 2、それ以外は `scan` の戻り値
     """
     args = sys.argv[1:]
-    root = Path(args[0]) if args else Path(DEFAULT_ROOT)
+    root = Path(args[0]) if args else Path(default_root)
     if not root.is_dir():
         print(doc)
         return 2
