@@ -1,0 +1,663 @@
+{
+  "version": 2,
+  "pr": 1625,
+  "headBranch": "claude/affectionate-hypatia-gtudiu",
+  "baseBranch": "main",
+  "mergeBase": "de0ae7272becd92854c1edac09bf9e57e70fdbef",
+  "head": "f3e79a4d5d381c73df02c5e60cc2895d59d97deb",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/pr-1620.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "0d2b4ffdbf16661357d59abdc80bc858964566dd",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-22T00:12:39Z",
+      "subject": "🔧 [Config]: #1624 評価プリセットの回帰テストを pre-push で走らせる",
+      "body": "- harness/evals/test_presets.py を harness/githooks/pre-push から呼ぶ\n- 浅い clone と python3 が使えない環境では、理由を出して飛ばす\n- 両 README の検査一覧・本数・飛ばす条件を実物に合わせる\n\n背景:\npr-1617 で rules/testing.md の配置例を短くしたところ、評価プリセットの\n元文が規約から消え、CI で 7 件落ちた。このテストは CI にしか無かった。\n\n採用理由:\n既存のテストがそのまま検出器になる。当時の木（58798ac）で同じ 7 件が\n落ち、直した木と main では通る。harness/evals の全件は約 24〜37 秒かかり、\nほかのテストは今の規約を読まないので、6 秒の 1 本に絞った。\n\n影響とトレードオフ:\n浅い clone では飛ぶ（PRE_PUSH_REQUIRE_ALL=1 なら失敗に数える）。\nリンクされた worktree からの push で渡る GIT_DIR は外す。外さないと、\nテストの git config と commit が元のリポジトリへ書き込むことを\n使い捨ての clone で確かめた。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NnkhZLMD1f3sMM9qZ",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -221,7 +221,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 53 本（判定表 40 ステップを含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 56 本（判定表 40 ステップを含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -75,7 +75,7 @@ python3 \"$cli\" report \"$runs/replay\"\n python3 -m unittest discover -s harness/evals -v\n ```\n \n-最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。\n+最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。今の `rules/` を読む `test_presets.py` は [`pre-push`](../githooks/README.md#何が走るか) でも走る。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。\n 手元でも浅い clone では、A/B の固定コミット（下記の `d199ad24…`）とコミット依頼の評価ケースの `commit_trial.SOURCE_COMMIT` を取得してから実行する。一時ディレクトリが別のファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同じファイルシステム上のディレクトリを指定する。\n \n ## 新規候補の追加と再現条件",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 55 本）\n+### `pre-push` が呼ぶ検査一覧（計 56 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -27,6 +27,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n+| ハーネス評価の回帰テスト（1 本） | 評価プリセットの回帰テスト（規約から消した文言が[プリセット](../evals/README.md#新規候補の追加と再現条件)の元文だと落ちる。`harness/evals` の残りのテストは所要時間のため CI だけで走らせる） | `python3 -m unittest discover -s harness/evals -p test_presets.py` |\n | PR 運用・記録・集計（8 本） | RED を確認したテストの判定表 / 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / `pre-push` の結果行の判定表 | `.github/scripts/check-red-tests-cases.sh`・`harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n@@ -58,7 +59,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ### 道具がない環境でのスキップ条件\n \n-下の表の 7 単位で検査を飛ばす。**pnpm と node_modules がある場合、lint には python3、仮引数の判定表には python3 と jq、RED を確認したテストの判定表には jq も必要**。これらが足りないと該当ステップが失敗し、push が止まる。\n+下の表の 9 単位で検査を飛ばす。**pnpm と node_modules がある場合、lint には python3、仮引数の判定表には python3 と jq、RED を確認したテストの判定表には jq も必要**。これらが足りないと該当ステップが失敗し、push が止まる。\n \n | ないもの | 飛ぶ検査 |\n | --- | --- |\n@@ -68,6 +69,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |\n | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |\n+| `python3`（同上）または完全な履歴（浅い clone。`git fetch --unshallow` で補える） | 評価プリセットの回帰テスト |\n | `node`（同上・Node 24 未満）または `jq` | VRT の承認の判定表 |\n | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |\n ",
+          "patchLines": 34,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "patch": "@@ -114,6 +114,19 @@ run_check \"行数のラチェット\" bash harness/records/count.sh --ratchet\n # 上の 2 つが読んでいる数え方そのものの判定表。\n run_check \"集計の判定表\" bash harness/records/count-cases.sh\n \n+# 評価プリセットの元文が今の規約に残っているか(pr-1617)。規約の文言を消すと落ちる。\n+# テストは固定コミットの履歴も読むので、浅い clone では規約が正しくても落ちる。\n+presets_runnable() {\n+  python3_usable && [ \"$(git rev-parse --is-shallow-repository)\" = \"false\" ]\n+}\n+\n+# リンクされた worktree から push すると GIT_DIR が渡る。外さないと、テストの git config と commit が\n+# 一時 clone ではなく元のリポジトリへ書き込む。\n+presets_runnable || skip_following_checks \"python3 が使えない / 履歴が足りない(git fetch --unshallow で補える)\"\n+run_check \"評価プリセットの回帰テスト\" env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \\\n+  python3 -m unittest discover -s harness/evals -p test_presets.py\n+resume_checks\n+\n # 層 3 のフックの判定表。ここへ置く理由は .claude/hooks/README.md「カバー範囲と残る穴」。\n #\n # python3 と jq のどちらかが欠けると、判定が変わっていなくてもこの区間の表は NG を出す",
+          "patchLines": 20,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "f3e79a4d5d381c73df02c5e60cc2895d59d97deb",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-22T00:12:39Z",
+      "subject": "📝 [Doc]: #1624 harness の窓を pr-1625 のフック介入で閉じる",
+      "body": "- pr-1620.md（harness が最後に出た記録）の規約への反映に対策済の行を足す\n\n背景:\nharness-growth「6. PR にする」で、介入した分類の起点を記録へ残す。\n\n採用理由:\n起点の行を書けるのは harness-growth だけで、この PR がその介入である。\n\n影響とトレードオフ:\ncount.sh の harness の再発は 0 から数え直しになる。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NnkhZLMD1f3sMM9qZ",
+      "files": [
+        {
+          "path": "harness/records/pr-1620.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -205,3 +205,4 @@\n 無し。今回の指摘は #1620 の検査処理・判定表・説明に反映した。振り返りに伴う規約やフックの追加変更はない。\n \n - 対策済: `test` 層=hook at pr-1623\n+- 対策済: `harness` 層=hook at pr-1625",
+          "patchLines": 5,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
