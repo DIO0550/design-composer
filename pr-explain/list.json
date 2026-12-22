@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1625,
+      "title": "🔧 [Config]: #1624 評価プリセットの元文を規約から消した形を push 前に止める"
+    },
+    {
       "pr": 1623,
       "title": "🔧 [Config]: #1622 test の再発（Gherkin の言語指定）を push 前の検出器で止める"
     },
