@@ -17,14 +17,17 @@ class PresetTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.work = Path(tmp.name)
         self.repo = self.work / "repo"
-        subprocess.run(["git", "clone", "--quiet", "--local", "--no-checkout", str(CLI.parents[2]),
-                        str(self.repo)], check=True)
+        # 一時ディレクトリが別のファイルシステムにあると、ハードリンクでは複製できない。
+        subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout",
+                        str(CLI.parents[2]), str(self.repo)], check=True)
         self.cli_path = self.repo / "harness/evals/harness_eval.py"
         shutil.copytree(CLI.parent, self.cli_path.parent, ignore=shutil.ignore_patterns("__pycache__"))
         self.base = self.git("rev-parse", "HEAD")
         self.git("read-tree", self.base)
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
+        # 利用者が署名を既定にしていても、署名鍵の有無でテストの commit を落とさない。
+        self.git("config", "commit.gpgsign", "false")
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True).strip()
