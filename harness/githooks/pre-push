@@ -114,6 +114,19 @@ run_check "行数のラチェット" bash harness/records/count.sh --ratchet
 # 上の 2 つが読んでいる数え方そのものの判定表。
 run_check "集計の判定表" bash harness/records/count-cases.sh
 
+# 評価プリセットの元文が今の規約に残っているか(pr-1617)。規約の文言を消すと落ちる。
+# テストは固定コミットの履歴も読むので、浅い clone では規約が正しくても落ちる。
+presets_runnable() {
+  python3_usable && [ "$(git rev-parse --is-shallow-repository)" = "false" ]
+}
+
+# リンクされた worktree から push すると GIT_DIR が渡る。外さないと、テストの git config と commit が
+# 一時 clone ではなく元のリポジトリへ書き込む。
+presets_runnable || skip_following_checks "python3 が使えない / 履歴が足りない(git fetch --unshallow で補える)"
+run_check "評価プリセットの回帰テスト" env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
+  python3 -m unittest discover -s harness/evals -p test_presets.py
+resume_checks
+
 # 層 3 のフックの判定表。ここへ置く理由は .claude/hooks/README.md「カバー範囲と残る穴」。
 #
 # python3 と jq のどちらかが欠けると、判定が変わっていなくてもこの区間の表は NG を出す
