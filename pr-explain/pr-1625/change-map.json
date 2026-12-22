@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-gtudiu",
   "baseBranch": "main",
   "mergeBase": "de0ae7272becd92854c1edac09bf9e57e70fdbef",
-  "head": "f3e79a4d5d381c73df02c5e60cc2895d59d97deb",
+  "head": "1f52e9da909f506c957718b77a99570fa0db836b",
   "groups": [
     {
       "label": "ハーネス",
@@ -227,13 +227,34 @@
           "changed": false
         },
         {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
           "path": "harness/evals/README.md",
           "status": "M",
           "oldPath": null,
-          "additions": 1,
-          "deletions": 1,
+          "additions": 2,
+          "deletions": 2,
           "changed": true,
           "target": null
+        },
+        {
+          "path": "harness/evals/harness_eval.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/test_smoke.py",
+          "changed": false
         },
         {
           "path": "harness/githooks/README.md",
@@ -277,6 +298,14 @@
           "deletions": 0,
           "changed": true,
           "target": null
+        },
+        {
+          "path": "rules/naming.md",
+          "changed": false
+        },
+        {
+          "path": "rules/testing.md",
+          "changed": false
         }
       ]
     }
@@ -356,6 +385,36 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "1f52e9da909f506c957718b77a99570fa0db836b",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-22T00:21:03Z",
+      "subject": "🐛 [Bug Fix]: #1624 評価プリセットのテストを手元の環境に左右されないようにする",
+      "body": "- 一時 clone をハードリンクではなくコピーで作る\n- 一時リポジトリの commit では署名しない\n- README から、別のファイルシステムで TMPDIR を指定する案内を外す\n\n背景:\nレビュー（Codex）の指摘。pre-push へ載せたことで、チェックアウトと\n一時ディレクトリが別のファイルシステムにある環境や、署名を既定にした\n環境では、規約と関係なく push が止まる。どちらも再現した\n（TMPDIR=/dev/shm と、失敗する gpg.program で 9 件とも落ちる）。\n\n採用理由:\nフック側で GIT_CONFIG_GLOBAL を空にする案は、safe.directory の設定も\n外れて clone できなくなる環境があるため、テストの中で揃えた。\n\n影響とトレードオフ:\nclone のたびにオブジェクトをコピーする。所要時間は約 6 秒のまま。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2NnkhZLMD1f3sMM9qZ",
+      "files": [
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -76,7 +76,7 @@ python3 -m unittest discover -s harness/evals -v\n ```\n \n 最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。今の `rules/` を読む `test_presets.py` は [`pre-push`](../githooks/README.md#何が走るか) でも走る。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。\n-手元でも浅い clone では、A/B の固定コミット（下記の `d199ad24…`）とコミット依頼の評価ケースの `commit_trial.SOURCE_COMMIT` を取得してから実行する。一時ディレクトリが別のファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同じファイルシステム上のディレクトリを指定する。\n+手元でも浅い clone では、A/B の固定コミット（下記の `d199ad24…`）とコミット依頼の評価ケースの `commit_trial.SOURCE_COMMIT` を取得してから実行する。\n \n ## 新規候補の追加と再現条件\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 2,
+          "patch": "@@ -17,14 +17,17 @@ class PresetTest(unittest.TestCase):\n         self.addCleanup(tmp.cleanup)\n         self.work = Path(tmp.name)\n         self.repo = self.work / \"repo\"\n-        subprocess.run([\"git\", \"clone\", \"--quiet\", \"--local\", \"--no-checkout\", str(CLI.parents[2]),\n-                        str(self.repo)], check=True)\n+        # 一時ディレクトリが別のファイルシステムにあると、ハードリンクでは複製できない。\n+        subprocess.run([\"git\", \"clone\", \"--quiet\", \"--local\", \"--no-hardlinks\", \"--no-checkout\",\n+                        str(CLI.parents[2]), str(self.repo)], check=True)\n         self.cli_path = self.repo / \"harness/evals/harness_eval.py\"\n         shutil.copytree(CLI.parent, self.cli_path.parent, ignore=shutil.ignore_patterns(\"__pycache__\"))\n         self.base = self.git(\"rev-parse\", \"HEAD\")\n         self.git(\"read-tree\", self.base)\n         self.git(\"config\", \"user.email\", \"test@example.com\")\n         self.git(\"config\", \"user.name\", \"Test\")\n+        # 利用者が署名を既定にしていても、署名鍵の有無でテストの commit を落とさない。\n+        self.git(\"config\", \"commit.gpgsign\", \"false\")\n \n     def git(self, *args):\n         return subprocess.check_output([\"git\", \"-C\", str(self.repo), *args], text=True).strip()",
+          "patchLines": 20,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -387,6 +446,31 @@
     {
       "from": ".github/scripts/check-red-tests.mjs",
       "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "harness/evals/harness_eval.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "harness/evals/test_smoke.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "rules/naming.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "rules/testing.md",
       "status": "kept"
     },
     {
