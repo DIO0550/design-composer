@@ -4,9 +4,9 @@
 
 ## 編集画面で Text を追加・編集する、ノードをドラッグする
 
-[verify-storybook](../../verify-storybook/SKILL.md) の「一度で実行する」で編集画面全体を開き、[操作例](../../verify-storybook/examples/add-edit-drag.json) を実行する。
+[verify-storybook の起動コマンド](../../verify-storybook/SKILL.md#一度で実行する) を実行する。CLI が指定した story の描画完了を待って [操作例](../../verify-storybook/examples/add-edit-drag.json) を実ブラウザで実行する。終了後は標準出力の `reportPath` からレポートを開き、対象の story と撮影結果を照合する。
 
-- home を選んで Text を追加し、ツリーに text が現れること、文言を編集して Enter で確定するとキャンバスに「Storybook 検証」と出ることを `report.json` と画像で見る。
+- 「artboard 一覧」の home を選んで「Text を追加」を押す。ツリーに text が現れること、キャンバスの text をダブルクリックして文言を編集し Enter で確定すると「Storybook 検証」と出ることを `report.json` と画像で見る。
 - home-badge をつかんで移動した途中は `drag-in-progress` の画像で見る。離した後の位置も条件なら、操作例を一時ファイルへコピーし、`pointer-up` の後にも `capture` を足して離した後の位置を確認する。
 
 ## 「開く」からレイヤー名の変更を取り消し、やり直す
