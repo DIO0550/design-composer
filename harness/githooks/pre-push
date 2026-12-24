@@ -63,8 +63,9 @@ run_check "追加された lint 抑制" bash .github/scripts/check-added-lint-su
 run_check "追加されたテストヘルパーの重複" bash .github/scripts/check-added-test-helper-duplication.sh
 run_check "追加されたコンポーネントのストーリー" python3 .claude/hooks/lib/added-component-story-violations.py
 
-# 上の検査が読んでいる判定そのものの判定表。
+# PR 通知と追加行の検査に使う判定表。通知の候補自体は検査の成否に含めない。
 run_check "検査の緩和候補の通知の判定表" bash .github/scripts/check-weakening-cases.sh
+run_check "検査の適用範囲の変更の判定表" bash .github/scripts/check-weakening-edge-cases.sh
 run_check "追加された分の検査の判定表" bash .github/scripts/check-added-cases.sh
 run_check "追加されたコンポーネントのストーリーの判定表" bash .claude/hooks/lib/added-component-story-cases.sh
 

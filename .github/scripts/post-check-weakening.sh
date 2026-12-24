@@ -5,7 +5,11 @@ scripts="$(cd "$(dirname "$0")" && pwd)"
 body="$(mktemp)"
 trap 'rm -f "$body"' EXIT
 
-if ! python3 "$scripts/check-weakening.py" "$1" "$2" >"$body" || [ ! -s "$body" ]; then
+generate_report() {
+  python3 "$scripts/check-weakening.py" "$1" "$2" >"$body" && [ -s "$body" ]
+}
+
+if ! generate_report "$1" "$2"; then
   printf '## 検査の変更\n\n未検査 — レポートの生成に失敗しました。\n' >"$body"
 fi
 

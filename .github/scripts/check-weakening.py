@@ -58,16 +58,24 @@ def lint_rules(source):
 
 
 def lint_changes(before, after):
+    previous = lint_rules(before)
     current = lint_rules(after)
-    for key, old in lint_rules(before).items():
+    for key, old in previous.items():
         new = current.get(key)
-        if old not in ("error", "warn") or old == new:
+        retained_or_disabled = old == new or old not in ("error", "warn")
+        if retained_or_disabled:
             continue
         rule, scope = key
         if new in ("off", "warn", "info"):
             yield "事実", f"{rule} {old} → {new} ({scope})"
         elif new != "error":
             yield "要確認", f"{rule} {old} の設定を削除または変更 ({scope})"
+    for rule, scope in sorted(current.keys() - previous.keys()):
+        old = previous.get((rule, "全体"))
+        new = current[rule, scope]
+        weaker_override = old == "error" and new in ("warn", "off", "info")
+        if weaker_override:
+            yield "要確認", f"{rule} 全体の {old} に対して {new} の指定を追加 ({scope})"
 
 
 def blocks(lines):
@@ -83,7 +91,8 @@ def blocks(lines):
             continue
         name, colon, value = line.strip().partition(":")
         key = name.strip("'\"")
-        if not colon or depth != level or key in result:
+        invalid_sibling = not colon or depth != level or key in result
+        if invalid_sibling:
             raise ValueError
         body = []
         result[key] = (value.strip(), body)
@@ -100,11 +109,14 @@ def workflow(source):
     return root, jobs
 
 
-def job_condition(job):
-    value, body = blocks(job[1]).get("if", ("", []))
+def condition_text(value, body):
     if value.startswith((">", "|")):
-        return " ".join(line.strip() for line in body)
-    return value
+        value = ""
+    return " ".join([value, *(line.strip() for line in body)]).strip()
+
+
+def job_condition(job):
+    return condition_text(*blocks(job[1]).get("if", ("", [])))
 
 
 def pr_filters(root):
@@ -116,8 +128,7 @@ def pr_filters(root):
     events = blocks(body)
     if "pull_request" not in events:
         return None
-    inline_filters, filters = events["pull_request"]
-    return " ".join([inline_filters, *(line.strip() for line in filters)]).strip()
+    return condition_text(*events["pull_request"])
 
 
 def ci_changes(before, after):
@@ -125,9 +136,11 @@ def ci_changes(before, after):
     new_root, new = workflow(after)
     if new_root:
         previous, current = pr_filters(old_root), pr_filters(new_root)
-        if previous is not None and current is None:
+        trigger_removed = previous is not None and current is None
+        filters_changed = previous is not None and current and previous != current
+        if trigger_removed:
             yield "要確認", "pull_request トリガーを削除"
-        elif previous is not None and current and previous != current:
+        elif filters_changed:
             yield "要確認", f"pull_request の実行条件を変更 {previous or '指定なし'} → {current}"
     for job in old:
         if job not in new:
@@ -166,13 +179,20 @@ def push_changes(before, after):
 
 
 def test_names(source):
-    calls = re.compile(r"(?m)^[ \t]*(?:test|it)\s*(?=[.(])")
+    # コメントと文字列を先に読み飛ばす。文字列の中の /* はコメントを開始しない。
+    tokens = re.compile(
+        r"""//[^\n]*|/\*[\s\S]*?\*/|(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1"""
+        r"|(?P<call>^[ \t]*(?:test|it)\s*(?=[.(]))", re.MULTILINE
+    )
     literal = re.compile(r"""(\.skip\s*)?\(\s*(["'`])((?:\\.|(?!\2)[^\\\r\n])*)\2\s*,""")
     active, skipped = Counter(), Counter()
     incomplete = False
-    for call in calls.finditer(source or ""):
+    for call in tokens.finditer(source or ""):
+        if not call["call"]:
+            continue
         match = literal.match(source, call.end())
-        if not match or (match[2] == "`" and "${" in match[3]):
+        non_static_name = not match or (match[2] == "`" and "${" in match[3])
+        if non_static_name:
             incomplete = True
             continue
         names = skipped if match[1] else active
@@ -183,7 +203,8 @@ def test_names(source):
 def vitest_changes(before, after):
     active, skipped, unknown = test_names(before)
     current, ignored, unsupported = test_names(after)
-    if unknown or unsupported:
+    incomplete = unknown or unsupported
+    if incomplete:
         yield "未検査", "静的な名前の test / it 以外の宣言があります"
     missing = active - current
     disabled = ignored - skipped

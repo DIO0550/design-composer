@@ -306,6 +306,9 @@ jobs:
       - name: 検査の緩和候補の通知の判定表
         run: bash .github/scripts/check-weakening-cases.sh
 
+      - name: 検査の適用範囲の変更の判定表
+        run: bash .github/scripts/check-weakening-edge-cases.sh
+
       - name: VRT の比較元の取得の判定表
         run: bash .github/scripts/fetch-visual-baseline-cases.sh
 
