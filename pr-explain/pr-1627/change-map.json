@@ -4,7 +4,7 @@
   "headBranch": "codex/1626-verify-design-composer",
   "baseBranch": "main",
   "mergeBase": "de0ae7272becd92854c1edac09bf9e57e70fdbef",
-  "head": "88d221a93ad58bcf862ebfb2b22f7d47582ce563",
+  "head": "0e9694e05ab5069ba6f0830e6ce570e21c84ecb4",
   "groups": [
     {
       "label": "ハーネス",
@@ -21,8 +21,8 @@
           "path": ".claude/skills/implementation-flow/SKILL.md",
           "status": "M",
           "oldPath": null,
-          "additions": 6,
-          "deletions": 1,
+          "additions": 18,
+          "deletions": 8,
           "changed": true,
           "target": null
         },
@@ -30,8 +30,8 @@
           "path": ".claude/skills/implementation-flow/pr-babysit.md",
           "status": "M",
           "oldPath": null,
-          "additions": 6,
-          "deletions": 3,
+          "additions": 7,
+          "deletions": 4,
           "changed": true,
           "target": null
         },
@@ -48,7 +48,7 @@
           "path": ".claude/skills/verify-design-composer/references/features.md",
           "status": "A",
           "oldPath": null,
-          "additions": 27,
+          "additions": 32,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -182,6 +182,56 @@
           "deletions": 2,
           "patch": "@@ -4,9 +4,9 @@\n \n ## 編集画面で Text を追加・編集する、ノードをドラッグする\n \n-[verify-storybook](../../verify-storybook/SKILL.md) の「一度で実行する」で編集画面全体を開き、[操作例](../../verify-storybook/examples/add-edit-drag.json) を実行する。\n+[verify-storybook の起動コマンド](../../verify-storybook/SKILL.md#一度で実行する) を実行する。CLI が指定した story の描画完了を待って [操作例](../../verify-storybook/examples/add-edit-drag.json) を実ブラウザで実行する。終了後は標準出力の `reportPath` からレポートを開き、対象の story と撮影結果を照合する。\n \n-- home を選んで Text を追加し、ツリーに text が現れること、文言を編集して Enter で確定するとキャンバスに「Storybook 検証」と出ることを `report.json` と画像で見る。\n+- 「artboard 一覧」の home を選んで「Text を追加」を押す。ツリーに text が現れること、キャンバスの text をダブルクリックして文言を編集し Enter で確定すると「Storybook 検証」と出ることを `report.json` と画像で見る。\n - home-badge をつかんで移動した途中は `drag-in-progress` の画像で見る。離した後の位置も条件なら、操作例を一時ファイルへコピーし、`pointer-up` の後にも `capture` を足して離した後の位置を確認する。\n \n ## 「開く」からレイヤー名の変更を取り消し、やり直す",
           "patchLines": 12,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "0e9694e05ab5069ba6f0830e6ce570e21c84ecb4",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T17:59:28+09:00",
+      "subject": "📝 [Doc]: #1626 E2E と実操作の検証を分けて PR 前に全条件を照合する",
+      "body": "- テスト後に実装担当とは別のエージェントが実操作し、観点別レビューとミューテーション検証の後に最終照合する\n- 未確認のままの公開を止め、修正・競合解消後の再実行と引き渡しの条件を揃える\n- レイヤー名の取り消しとやり直しを別入力で確かめる例に変える\n- 同じ原因の不一致が続くときは次の修正前に前提を再確認する\n\nE2E の成功や古い証拠だけでは、いまの変更で利用者が目的を達成できるか判断できないため。",
+      "files": [
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 11,
+          "patch": "@@ -1,11 +1,11 @@\n ---\n name: implementation-flow\n-description: \"design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 観点別のサブエージェント（*-reviewer）による実装検証 → PR → マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・性能改善・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。\"\n+description: \"design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 自動テスト → 独立した実操作検証 → 観点別レビュー → 対象ならミューテーション検証 → 最終照合 → PR → CI・外部レビュー → 手動マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・性能改善・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。\"\n ---\n \n # 実装フロー\n \n-実装は次の 8 フェーズを順に通る。**フェーズを飛ばさない。** 飛ばすと決めた場合は、その理由を Issue に書く。種類別手順ファイル（「作業の種類」）によってフェーズを置き換えたり省略したりするのは、飛ばすことに当たらない（理由はそのファイルに記載されている）。\n+実装は次の 8 フェーズを順に通る。**フェーズを飛ばさない。** 種類別手順ファイル（「作業の種類」）によってフェーズを置き換えたり省略したりするのは、飛ばすことに当たらない（理由はそのファイルに記載されている）。\n \n | # | フェーズ | 出力 |\n | --- | --- | --- |\n@@ -14,8 +14,8 @@ description: \"design-composer の実装を ゴールの確定 → タスクの\n | 3 | 計画 | Issue に書かれた計画と却下案 |\n | 4 | 計画の検証 | `plan-reviewer` の指摘と、それへの対応 |\n | 5 | 実装 | コードとテスト |\n-| 6 | 実装の検証 | 観点別のレビューエージェントの指摘と、それへの対応 |\n-| 7 | PR | 差分と判断を説明する PR |\n+| 6 | 実装の検証 | テスト後の実操作の証拠、2 段のレビューの結果と対応 |\n+| 7 | PR | 最終照合を通った PR、CI・外部レビューを確認して人に引き渡す |\n | 8 | マージ後の追記 | 閉じた Issue へのコメントと、続きの Issue |\n \n Issue に経過を書き込むときは、[経過コメントの書式](issue-comment-format.md)に従う。Issue 作成本体・PR 本文・PR コメントには適用しない。\n@@ -46,7 +46,7 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co\n | 3 計画 | `planner`（返ってきた計画を親が Issue へ書く） |\n | 4 計画の検証 | 親が `plan-reviewer` へ渡し、採否を決める。修正は `planner` へ戻す |\n | 5 実装 | `implementer` |\n-| 6 実装の検証 | 親が観点別の `*-reviewer` を振り分け、採否を決める。修正は `implementer` へ戻す |\n+| 6 実装の検証 | 親が実操作の結果を確かめてから観点別の `*-reviewer` を振り分け、採否を決める。修正は `implementer` へ戻す |\n | 7 PR / 8 マージ後 | 親（push 前検査・commit・push・PR・Issue への追記） |\n \n - **親はリポジトリ内のファイルを編集しない**（`src/` に限らず `.claude/` `harness/` `docs/` `rules/` も対象）。修正の小ささは理由にせず、1 行でも `implementer` に渡す（毎回線引きを判断すると分担が崩れる → `.claude/hooks/block-parent-session-edit.sh`）\n@@ -210,7 +210,6 @@ Issue: #<番号>\n 種類: <`flow:*` のラベル>\n 工程: <`flow:feature` は 仕様の固定 / 仕様の実現、`flow:bugfix` は 再現テスト / 修正、`flow:perf` は 計測の固定 / 修正、`flow:refactor` は 現状の固定 / リファクタ。この 4 つのときだけ>\n 計画: <plan-reviewer を通した計画と却下案>\n-第 2 工程と修正時の追加指示: .claude/skills/verify-design-composer/SKILL.md を読み、計画の操作を実行して結果と証拠を表で返す。修正時は影響分を再確認する。\n ```\n \n - 実装の手順は `.claude/agents/implementer.md` を参照\n@@ -247,9 +246,15 @@ Issue: #<番号>\n \n ## フェーズ 6: 実装の検証（観点別のレビューエージェント）\n \n-親は実装後と修正のたびに、[照合と再確認](../verify-design-composer/SKILL.md#照合と再確認) に従って Issue の各完了条件と返された証拠を突き合わせる。初回の不一致はフェーズ 5 の担当へ返す。レビュー中はその周の指摘への対応に含め、別の周回を作らない。\n+### レビュー前の実操作検証\n \n-実装が一通り終わったら、差分に応じて観点別のエージェントを選び、**2 段で**起動する。渡す情報（ゴール・計画と却下案・差分）と指摘の書式は共通の指示 [`reviewer-instructions.md`](reviewer-instructions.md) に従う。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。\n+1. 実装後と修正のたびに、種類別の検査と変更に該当する単体テスト・[ブラウザ E2E](../../../README.md#ブラウザ-e2e) を実行し、成功を確かめる。\n+2. 親は実装担当と別のエージェントに、対象版と計画の操作・期待結果を渡して [verify-design-composer](../verify-design-composer/SKILL.md#実行) を単独実行させる。親が [照合と再確認](../verify-design-composer/SKILL.md#照合と再確認) を行い、全条件が確認済みになってからレビューへ進む。\n+3. 不一致は `implementer` に戻し、修正後は手順 1 からやり直す。同じ対象・原因で不一致が続く場合は、次の局所修正を渡す前に [前提の再確認](premise-recheck.md#前提を確かめ直す手順) へ移る。レビュー中はその周の対応に含め、[検証の周回](verification-loop.md) の上限や再レビューの範囲を変えない。\n+\n+### 観点別レビューとミューテーション検証\n+\n+差分に応じて観点別のエージェントを選び、**2 段で**起動する。渡す情報（ゴール・計画と却下案・差分）と指摘の書式は共通の指示 [`reviewer-instructions.md`](reviewer-instructions.md) に従う。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。\n \n 1. **第 1 段（観点別レビュー）**\n    - 初回は下表で「呼ぶ条件」に当たるエージェントのうち `test-reviewer` 以外を、1 つのメッセージで並列起動する\n@@ -260,7 +265,7 @@ Issue: #<番号>\n    - 対象なら起動前のコミットと作業ツリー状態を控え、同じ累積差分を渡して**単独・フォアグラウンド**で起動する（有効な結果を受け取ったら再起動しない。検証中は実装が一時的に壊れるため他の処理に読ませない →「サブエージェントの使い方」）\n    - **再実行（最大 1 回）**: 未返却や一時的な実行失敗で有効な結果がなく、原因を解消できる場合に限る。先のエージェント終了と起動前状態との一致を親が確認し、同じ累積差分で単独・フォアグラウンド起動する（復元が必要ならこの検証による変更だけを戻し、由来不明の差分は触らない）\n    - **中断**: 終了・復元を確認できない、原因を解消できない、または再実行後も有効結果が得られない場合は、理由・起動前の基準・残った作業ツリー差分・再開手順を Issue の `## 中断` に残す（「指摘なし」とせずフェーズ 7 へ進まない）\n-   - **指摘対応と完了条件**: 有効結果から採用したテストの穴は `implementer` へ渡し、同じミューテーションで補ったテストが落ち、復元後に通ることを実測させる（この追補は第 1 段の周回へ入れない）。対象外の場合、または作業ツリー復元と採用指摘の対応・実測が済んだらフェーズ 7 へ進む\n+   - **指摘対応と完了条件**: 有効結果から採用したテストの穴は `implementer` へ渡し、同じミューテーションで補ったテストが落ち、復元後に通ることを実測させ、[実操作検証](#レビュー前の実操作検証) で追補の影響を再確認する（この追補は第 1 段の周回へ入れない）。対象外の場合、または作業ツリー復元と採用指摘の対応・実測が済んだらフェーズ 7 へ進む\n \n 表の第 1 段の条件は初回だけに適用する。\n \n@@ -292,7 +297,7 @@ Issue: #<番号>\n \n ## フェーズ 7: PR\n \n-- PR 本文の「テスト」に [verify-design-composer](../verify-design-composer/SKILL.md) の結果表を載せる。親は公開前に現行差分との一致を再確認し、未確認の範囲を明記する。\n+- **最終照合。** 親は push・PR 作成（Draft 含む）の直前に、フェーズ 6 のレビューと対象のミューテーション検証の完了、[push 前の確認](#push-前の確認)、[実操作の全条件](../verify-design-composer/SKILL.md#照合と再確認) を現行差分で照合する。すべて通るまで進まない。検査後の修正（自動修正を含む）は [実操作検証](#レビュー前の実操作検証) から再確認する。PR 本文の「テスト」に自動テストと分けて結果表を載せる。\n - **PR を出す前に、フェーズ 1「種類の確定」の手順 1 でラベルを読み直す。** 変わっていたらフェーズ 1 へ戻る（手順 6）\n - **PR 本文は `pull-request` スキルで書く。** 意思決定の書き方は `.claude/.pr-template.yml` の `decision_record` に従い、材料にはコミット本文に加えて Issue の計画・却下案を使う（Issue からは省かない → `AGENTS.md`「実装の進め方」）\n - 仮決めの記録は [止めない分岐の決定ログ](#止めない分岐の決定ログ) に従う\n@@ -401,7 +406,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ\n | [`.claude/skills/grill/SKILL.md`](../grill/SKILL.md) | 新規 Issue・Epic の起票前に仕様と判断を詰める手順 | フェーズ 1 / 2 / 8 で対話起票するとき |\n | [`.claude/skills/claim-verification/SKILL.md`](../claim-verification/SKILL.md) | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |\n | [`.claude/skills/arena/SKILL.md`](../arena/SKILL.md) | 実装方式の独立した試作と比較 | フェーズ 3 / 6、前提の再確認 |\n-| [`.claude/skills/verify-design-composer/SKILL.md`](../verify-design-composer/SKILL.md) | 完了条件ごとの操作・実測・証拠の照合 | フェーズ 3・5・6・7 |\n+| [`.claude/skills/verify-design-composer/SKILL.md`](../verify-design-composer/SKILL.md) | 完了条件ごとの操作・実測・証拠の照合 | フェーズ 3・6・7 |\n | [`.claude/skills/verify-storybook/SKILL.md`](../verify-storybook/SKILL.md) | Storybook の実ブラウザ操作・途中撮影による表示確認 | 止める前の試作比較 / フェーズ 5・6 の UI 確認 |\n | [`.claude/skills/visual-parity/SKILL.md`](../visual-parity/SKILL.md) | UI 案と Storybook を同寸で撮影・比較する手順 | UI 案に見た目を揃えるとき |\n | [`.claude/skills/commit/SKILL.md`](../commit/SKILL.md) | コミットの件名・本文の書式と禁止コマンド | フェーズ 5 / 6 / 7 の commit 時 |",
+          "patchLines": 87,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 5,
+          "patch": "@@ -9,7 +9,7 @@\n 3. **根拠の鮮度と信頼境界を守る。**\n    - head や base が進んだら、差分・チェック・マージ状態を取り直す\n    - 開始・再開時と head の変更時は、親が PR 本文の「テスト」の結果表を現行 head と突き合わせ、[照合と再確認](../verify-design-composer/SKILL.md#照合と再確認) に従う。表に変更があるときだけ反映する\n-     - 再検証だけなら、現行 head の SHA と対象行の操作・期待結果を渡して [verify-design-composer](../verify-design-composer/SKILL.md) を単独実行し、実装の変更や投稿をせず結果と証拠だけを返させる。対象 SHA と一致するクリーンな作業ツリーを用意できなければ未確認とする\n+     - 再検証だけなら、実装担当と別のエージェントに現行 head の SHA と対象行の操作・期待結果を渡して [verify-design-composer](../verify-design-composer/SKILL.md) を単独実行し、実装の変更や投稿をせず結果と証拠だけを返させる。対象 SHA と一致するクリーンな作業ツリーを用意できなければ未確認とする\n      - 修正が必要なら [修正を検査して反映](#修正を検査して反映) に進む\n    - 前回の成功や、close 時後処理など対象チェックを実行していない run は通過の根拠にしない\n    - 取得不能・反映待ち・実行中は「指摘なし」「成功」とみなさず、別経路で補うか待つ\n@@ -71,16 +71,16 @@\n \n ## 修正を検査して反映\n \n-1. 親は `implementer` へ、種類（と工程）・対象の指摘／失敗／競合の根拠・期待結果を渡し、修正・競合解消後に [照合と再確認](../verify-design-composer/SKILL.md#照合と再確認) の対象となる操作を再実行させる\n-2. [サブエージェントの使い方](SKILL.md#サブエージェントの使い方) と [push 前の確認](SKILL.md#push-前の確認) に従って差分と検査を確かめ、親が結果表と証拠を照合する\n-3. push 直前に head/base と競合を再確認し、前提が変わっていれば反映前に見直す\n+1. 親は `implementer` へ、種類（と工程）・対象の指摘／失敗／競合の根拠・期待結果を渡し、修正・競合解消を行わせる\n+2. [サブエージェントの使い方](SKILL.md#サブエージェントの使い方) に従い差分を確認し、[検査と独立した実操作検証](SKILL.md#レビュー前の実操作検証) を行う\n+3. push 直前に head/base と競合を再確認し、前提が変わっていれば反映前に見直す。[フェーズ 7 の最終照合](SKILL.md#フェーズ-7-pr) を通ってから push する\n 4. push 後は [最新の PR を見る](#最新の-pr-を見る) に戻り、振る舞いが変わった push では [フェーズ 7](SKILL.md#フェーズ-7-pr) の `pr-explain` も更新する\n \n ## 引き渡しと中断\n \n 1. **マージ可能状態を照合する。** 最新の head/base で PR が open かつ draft でなく、コンフリクト・未対応指摘・変更要求・判断待ちがなく、必要な CI と VRT を確認済みであることを確かめる。競合なし表示だけで決めず、GitHub のマージ欄や状態 API でブランチ保護・ルールセット・必須レビュー・チェックによる阻害がないことも照合する\n 2. **必要な運用記録を PR 本文へ残す。** 観測した head/base と、レビュー・CI・競合・VRT の結果および対応をリンク付きで書く（未発生と未確認を区別する）。本文を編集したら、再実行された [`pr-closing-issue`](../../../.github/workflows/pr-closing-issue.yml) の成功を確認する（その結果を追記するためだけに本文を再編集しない）\n-3. **直前再確認のうえ引き渡す。** 報告直前に PR 状態と本文を再取得する。結果表が現行 head に対応していなければ [最新の PR を見る](#最新の-pr-を見る) から再開する。変化や阻害がなければ PR URL・確認した版・結果を添えてマージを人へ引き渡し、監視を終える\n+3. **直前再確認のうえ引き渡す。** 報告直前に PR 状態と本文を再取得する。現行 head の全条件が確認済みでなければ [最新の PR を見る](#最新の-pr-を見る) から再開する。変化や阻害がなければ PR URL・確認した版・結果を添えてマージを人へ引き渡し、監視を終える\n    - 引き渡し後に新しい変更が入ったら、新しい版で再開する\n    - マージ済みと確認できたときだけ [フェーズ 8](SKILL.md#フェーズ-8-マージ後の追記) へ進み、マージせず閉じられた場合は監視を終える\n ",
+          "patchLines": 30,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/verify-design-composer/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -18,7 +18,7 @@ description: \"Design Composer を起動し、ユーザーと同じ操作で変\n \n ## 実行\n \n-アプリの振る舞いは動かして確かめる。手順やコードの読解、型検査やテスト全体の成功だけでは未確認。同じ版・条件で実際に対象を操作した証拠があれば、その範囲は再利用できる。\n+自動テストとは別に、完了条件ごとに対象を実際に動かす。操作ツールは共用してよい。単体テスト・E2E の再実行やそのログ、CI の成功、実装担当の報告、コードの読解だけでは未確認。\n \n 1. **起動する。** 対象のコミットと作業差分を確認し、使い捨ての入力で機能別のコマンドを実行する。証拠の保存先は片付ける領域の外に用意する。\n 2. **操作前に確認する。** 自分が起動した対象版で、必要な画面と操作対象が表示され、入力できることを確かめる。別の作業ツリーのサーバーや利用中のセッションを操作しない。対象を識別・分離できなければ未確認とする。\n@@ -27,12 +27,12 @@ description: \"Design Composer を起動し、ユーザーと同じ操作で変\n \n ## 照合と再確認\n \n-完了条件と表を突き合わせ、証拠が期待結果を直接示すか判定する。\n+Issue の完了条件と計画の操作を一つずつ表と突き合わせる。行の漏れは未確認とし、証拠が期待結果を直接示すか判定する。\n \n - **確認済み** — 期待と実測が一致し、対象の操作と版を証拠から追える。\n - **不一致** — 実測が期待と異なる。差と再現手順を返す。実装フローでは親が該当フェーズの修正手順に戻し、修正後に同じ条件で再実行させる。\n - **未確認** — 未実行、実行不能、証拠不足、対象版が不明。理由と再開に必要な操作を残す。代替手段では確認できた範囲を分ける。\n \n-修正・競合解消後は、前回の版との差分を見て影響する行と影響を判断できない行を未確認に戻し、再実行する。残す結果には検証した版と影響がない根拠を添える。作業差分で検証した結果は、コミットした内容との一致を確かめてからその版に結び付ける。\n+修正・競合解消・引き継ぎ・対象版の変更時は、前回の版との差分を見て影響する行と影響を判断できない行を未確認に戻し、再実行する。残す結果には検証した版と影響がない根拠を添える。作業差分で検証した結果は、コミットした内容との一致を確かめてからその版に結び付ける。\n \n-不一致や未確認が残る間は完了扱いにしない。既存の必須検査・レビュー・周回上限・停止条件を守り、実行不能でも PR への記載で進められる検査はその手順に従う。\n+実装フローでは全条件が確認済みになるまで、push・PR 作成・引き渡しを止める。不一致は修正へ戻す。未確認が残れば親が Issue の `## 中断` に対象版・該当行・理由・再開手順を残し、実行可能になったら該当行の実操作から再開する。他の検査の省略規定や PR への記載で代替しない。",
+          "patchLines": 25,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/verify-design-composer/references/features.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 4,
+          "patch": "@@ -9,9 +9,13 @@\n - 「artboard 一覧」の home を選んで「Text を追加」を押す。ツリーに text が現れること、キャンバスの text をダブルクリックして文言を編集し Enter で確定すると「Storybook 検証」と出ることを `report.json` と画像で見る。\n - home-badge をつかんで移動した途中は `drag-in-progress` の画像で見る。離した後の位置も条件なら、操作例を一時ファイルへコピーし、`pointer-up` の後にも `capture` を足して離した後の位置を確認する。\n \n-## 「開く」からレイヤー名の変更を取り消し、やり直す\n+## レイヤー名の変更を取り消し、やり直す\n \n-[ブラウザ E2E](../../../../README.md#ブラウザ-e2e) の準備後に `pnpm test:e2e` を実行する。[履歴のシナリオ](../../../../e2e/features/layers/history.feature) が実際に走り、demo.dcmp のツリーで変更・取り消し・やり直し後の名前が順に home-caption → home-title → home-caption となる各ステップの結果を確認する。Tauri の通信はテスト用に置き換わる。\n+[履歴の E2E](../../../../e2e/features/layers/history.feature) とは別に、[verify-storybook の手動手順](../../verify-storybook/SKILL.md#何を確かめたか残す) で `pnpm storybook` を起動し、`features-editor-openeddocumenteditor--absolute-node` を実ブラウザで開く。\n+\n+1. home を選び、ツリーで home-badge をダブルクリックする。固有の名前を入力して Enter で確定する。\n+2. 編集欄を閉じた状態で取り消し（⌘ / Ctrl + Z）、やり直し（⌘ / Ctrl + Shift + Z）を行う。変更・取り消し・やり直しのたびにツリーを撮影し、新しい名前 → home-badge → 新しい名前の順に表示されるか確かめる。\n+3. 「開く」からの導線も条件なら、次節のデスクトップ環境で一時コピーを開いてから、そのファイルのレイヤー名で同じ操作を行う。\n \n ## 実ファイルに自動保存し、開き直す\n \n@@ -19,8 +23,9 @@\n \n ## UI を通らない処理・ハーネス\n \n-- データ変換は対象の公開 API に入力し、返った値やエラーを確認する。対応する Vitest を使う場合は対象ケース名と実行結果を残す。\n-- フックは対象の判定表で通す例と拒む例を確かめる。手順書なら同じ依頼を変更前後の入口からたどり、選んだ操作・出力・停止先の差を記録する。手順の確認と、その手順が扱うアプリの実行結果は区別する。\n+- データ変換は対象の公開 API に検証用の入力を渡し、返った値やエラーを確認する。\n+- フックは許可・拒否の入力を直接渡し、判定と終了コードを記録する。\n+- 手順書は変更前後で同じ依頼を実際に処理し、選んだ操作・出力・停止先の差を記録する。投稿などの外部操作は直前で止める。これで確認できるのは手順の動作であり、アプリの動作は別に確かめる。\n \n ## 未掲載の機能と手順の更新\n ",
+          "patchLines": 28,
           "truncated": false
         }
       ]
