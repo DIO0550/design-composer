@@ -1,0 +1,1396 @@
+{
+  "version": 2,
+  "pr": 1628,
+  "headBranch": "codex/issue-1608-check-changes",
+  "baseBranch": "main",
+  "mergeBase": "8a2e56e2f118bbd1b62a900bf94ac403b1833268",
+  "head": "f70f1af7aa0b90daaa58c5a80abb1890a6969625",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/settings.json",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 234,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 158,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 292,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 17,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".oxlintrc.json",
+          "changed": false
+        },
+        {
+          "path": "biome.json",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "286723757fee6703e67e9d964df2fdc74822f628",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:23:18+09:00",
+      "subject": "🧪 [Tests]: #1608 検査を弱める変更と通知の更新条件をテストで固定",
+      "body": "- 一時 Git 履歴で設定とテストの変更を再現する\n- gh の境界で書き込み先と投稿内容を検証する\n- 判定表を rules-check と pre-push から呼ぶ\n\n背景\n検査の整理で生じる削除と検査の緩和は差分だけでは区別しにくい。\n\n採用理由\n候補と事実の区別、解析失敗と解消の区別を先にテストで固定する。\n\n代替案\n実際の PR に試験用コメントを繰り返し投稿すると履歴が汚れるため、外部通信のみ置き換える。\n\n影響とトレードオフ\nこの段階では新しい判定表の20件が失敗する。\n\n参考\nDIO0550/design-composer#1608",
+      "files": [
+        {
+          "path": ".github/scripts/check-weakening-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 234,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,234 @@\n+#!/usr/bin/env bash\n+# bash .github/scripts/check-weakening-cases.sh [ケース ID]\n+# 一時リポジトリの履歴を比較し、投稿先と本文は gh の境界で観測する。\n+set -euo pipefail\n+scripts=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+source \"$scripts/../../.claude/hooks/lib/cases-report.sh\"\n+only=\"${1:-}\"\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES\n+cd \"$work\"\n+git init -q\n+git config user.name Test\n+git config user.email test@example.com\n+\n+put_blob() {\n+  local oid\n+  oid=\"$(printf '%s\\n' \"$2\" | git hash-object -w --stdin)\"\n+  git update-index --add --cacheinfo \"100644,$oid,$1\"\n+}\n+\n+branch_tip() {\n+  git commit-tree \"$(git write-tree)\" -p \"$base\" -m \"$1\"\n+}\n+\n+workflow=.github/workflows/ci.yml\n+push=harness/githooks/pre-push\n+settings=.claude/settings.json\n+spec='src/__tests__/price list.test.ts'\n+unsafe=$'src/__tests__/odd\\n## fake`.test.ts'\n+ox='{\n+  // severity\n+  \"rules\": {\"curly\":[\"error\",\"all\"],\"prefer-const\":\"warn\"}\n+}'\n+biome='{\"linter\":{\"rules\":{\"style\":{\"useConst\":{\"level\":\"error\"}}}}}'\n+ci=\"on:\n+  pull_request:\n+jobs:\n+  review:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - run: true\n+  publish:\n+    if: >-\n+      github.actor != 'bot'\n+    runs-on: ubuntu-latest\n+    steps:\n+      - run: true\"\n+build='  build:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - run: true'\n+hook='[{\"matcher\":\"Edit\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash guard.sh\"}]}]'\n+lint='run_check \"lint\" pnpm run lint'\n+types='run_check \"typecheck\" pnpm run typecheck'\n+tax='test(\"tax\", () => {});'\n+sale='it(\"sale\", () => {});'\n+put_blob .oxlintrc.json \"$ox\"\n+put_blob biome.json \"$biome\"\n+put_blob \"$workflow\" \"$ci\n+$build\"\n+put_blob \"$settings\" \"{\\\"hooks\\\":{\\\"PreToolUse\\\":$hook,\\\"PostToolUse\\\":$hook}}\"\n+put_blob \"$push\" \"$lint\n+$types\"\n+put_blob \"$spec\" \"$tax\n+$sale\"\n+put_blob \"$unsafe\" 'test(\"oddName\", () => {});'\n+base=\"$(git commit-tree \"$(git write-tree)\" -m base)\"\n+\n+put_blob .oxlintrc.json \"${ox/error/warn}\"\n+put_blob biome.json \"${biome/error/off}\"\n+narrow=\"$(sed -e '/^  pull_request:$/a\\\n+    paths: [src/**]\n+' -e \"/^  review:$/a\\\\\n+    if: github.base_ref == 'main'\n+\" -e \"/github.actor/s/$/ \\\\&\\\\& github.base_ref == 'main'/\" <<<\"$ci\")\"\n+put_blob \"$workflow\" \"$narrow\"\n+put_blob \"$settings\" \"{\\\"hooks\\\":{\\\"PostToolUse\\\":$hook}}\"\n+put_blob \"$push\" \"$types\"\n+put_blob \"$spec\" \"${sale/it(/it.skip(}\"\n+git update-index --force-remove -- \"$unsafe\"\n+changed=\"$(branch_tip changes)\"\n+put_blob biome.json '{'\n+partial=\"$(branch_tip partial)\"\n+\n+git read-tree \"$base\"\n+put_blob \"$push\" \"$lint\n+$types\n+run_check \\\"build\\\" pnpm run build\"\n+upstream=\"$(branch_tip upstream)\"\n+put_blob \"$push\" \"$types\n+run_check \\\"new label\\\" pnpm run lint\n+run_check \\\"build\\\" pnpm run build\"\n+put_blob .oxlintrc.json \"${ox/warn/error}\"\n+put_blob \"$workflow\" \"name: CI\n+$ci\n+$build\n+  extras:\n+    runs-on: ubuntu-latest\n+    steps:\n+      - run: true\"\n+put_blob \"$spec\" \"$sale\n+$tax\n+test(\\\"new\\\", () => {});\"\n+stronger=\"$(branch_tip controls)\"\n+missing=0000000000000000000000000000000000000000\n+\n+# 第 2 引数は同じ行に必要な根拠、第 3 引数は本文全体にあってはならない表現。\n+expect_report() {\n+  local verdict=fail\n+  if [ \"$status\" != 0 ]; then\n+    verdict=broken\n+  elif grep -Eq -- \"$2\" <<<\"$body\" && ! grep -Eq -- \"${3:-a^}\" <<<\"$body\"; then\n+    verdict=pass\n+  fi\n+  report pass \"$verdict\" \"$1\"\n+  if [ \"$verdict\" != pass ]; then\n+    printf '%s (exit %s)\\n%s\\n' \"$1\" \"$status\" \"$body\" >&2\n+  fi\n+}\n+\n+compare() {\n+  status=0\n+  body=\"$(python3 \"$scripts/check-weakening.py\" \"$1\" \"$2\")\" || status=$?\n+}\n+\n+clean_report() {\n+  expect_report \"$1\" '該当なし' '未検査|事実.*(error|skip)|要確認.*(ci.yml|pre-push|test.ts)'\n+}\n+\n+check_results() {\n+  case \"$1\" in\n+    unchanged) compare \"$base\" \"$base\"; clean_report \"$1\" ;;\n+    controls) compare \"$base\" \"$stronger\"; clean_report \"$1\" ;;\n+    merge-base) compare \"$upstream\" \"$base\"; clean_report \"$1\" ;;\n+    partial)\n+      compare \"$base\" \"$partial\"\n+      [[ \"$body\" == *curly* ]] || body=''\n+      expect_report \"$1\" '未検査.*biome.json' '該当なし|問題なし' ;;\n+    invalid-base)\n+      compare \"$missing\" \"$changed\"\n+      expect_report \"$1\" '未検査' '該当なし|問題なし' ;;\n+    *)\n+      compare \"$base\" \"$changed\"\n+      expect_report \"$@\" ;;\n+  esac\n+}\n+\n+mkdir bin\n+cat >bin/gh <<'STUB'\n+#!/usr/bin/env bash\n+set -eu\n+case \"$*\" in\n+  *repos/owner/repo/pulls/7*) echo \"$LIVE_HEAD\" ;;\n+  *--paginate*)\n+    [[ \"$*\" == *'<!-- sticky-comment: check-weakening -->'* ]] || exit 1\n+    if [ \"$EXISTING\" = yes ]; then\n+      # 同じ目印を引用した人の投稿が先にある。\n+      [[ \"$*\" == *'github-actions[bot]'* ]] && echo 91 || echo 12\n+    fi ;;\n+  *)\n+    echo \"$3 $4\" >>writes\n+    for arg in \"$@\"; do\n+      case \"$arg\" in body=@*) cat \"${arg#body=@}\" >posted ;; esac\n+    done ;;\n+esac\n+STUB\n+chmod +x bin/gh\n+export PATH=\"$work/bin:$PATH\" GITHUB_REPOSITORY=owner/repo PR_NUMBER=7 STICKY_COMMENT_RETRY_WAIT=0\n+\n+observe_post() {\n+  local from=\"$base\" to=\"$changed\" expected='PATCH repos/owner/repo/issues/comments/91'\n+  export EXISTING=yes\n+  case \"$1\" in\n+    post) EXISTING=no; expected='POST repos/owner/repo/issues/7/comments' ;;\n+    update) to=\"$partial\" ;;\n+    resolved) to=\"$stronger\" ;;\n+    unchecked) from=\"$missing\" ;;\n+    clean) EXISTING=no; to=\"$stronger\"; expected='' ;;\n+    stale) expected='' ;;\n+  esac\n+  export LIVE_HEAD=\"$to\"\n+  if [ \"$1\" = stale ]; then LIVE_HEAD=\"$stronger\"; fi\n+  : >writes\n+  : >posted\n+  status=0\n+  bash \"$scripts/post-check-weakening.sh\" \"$from\" \"$to\" || status=$?\n+  body=\"$(cat posted)\"\n+  if [ \"$(cat writes)\" != \"$expected\" ]; then\n+    body=\"unexpected writes: $(cat writes)\"\n+  elif [ -n \"$expected\" ] && [ \"$(head -1 posted)\" != '<!-- sticky-comment: check-weakening -->' ]; then\n+    body=\"missing marker\"\n+  fi\n+  case \"$1\" in\n+    post) [[ \"$body\" == *useConst* ]] || body=''; expect_report \"$1\" 'curly' ;;\n+    update) expect_report \"$1\" '未検査.*biome.json' 'useConst' ;;\n+    resolved) expect_report \"$1\" '該当なし' 'curly|useConst' ;;\n+    unchecked) expect_report \"$1\" '未検査' '該当なし|問題なし|curly' ;;\n+    clean|stale) expect_report \"$1\" '^$' ;;\n+  esac\n+}\n+\n+run_case() {\n+  if [ -n \"$only\" ] && [ \"$only\" != \"$1\" ]; then return; fi\n+  case \"$1\" in\n+    post|update|resolved|unchecked|clean|stale) observe_post \"$1\" ;;\n+    *) check_results \"$@\" ;;\n+  esac\n+}\n+\n+run_case unchanged\n+run_case lint-warn '事実.*\\.oxlintrc.json.*curly.*error.*warn'\n+run_case lint-off '事実.*biome.json.*useConst.*error.*off'\n+run_case job-removed '要確認.*ci.yml.*build.*削除'\n+run_case job-if '要確認.*ci.yml.*review.*if.*base_ref'\n+run_case job-if-multiline '要確認.*ci.yml.*publish.*if.*base_ref'\n+run_case pr-filter '要確認.*ci.yml.*pull_request.*paths.*src'\n+run_case hook-removed '要確認.*settings.json.*PreToolUse.*Edit.*guard.sh'\n+run_case push-removed '要確認.*pre-push.*pnpm run lint'\n+run_case test-removed '要確認.*price list.test.ts.*tax.*削除'\n+run_case test-skip '事実.*price list.test.ts.*sale.*skip' '要確認.*sale'\n+run_case controls\n+run_case merge-base\n+run_case partial\n+run_case invalid-base\n+run_case escape '要確認.*odd.*fake.*oddName' '^## fake|fake`\\.test'\n+run_case post\n+run_case update\n+run_case resolved\n+run_case unchecked\n+run_case clean\n+run_case stale\n+report_cases_ran check-weakening 0\n+exit \"$cases_failed\"",
+          "patchLines": 235,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,3 @@\n+\"\"\"BASE と HEAD の共通祖先から HEAD までに検査を弱めうる変更を Markdown で出力する。\"\"\"\n+\n+print(\"検査結果なし\")",
+          "patchLines": 4,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,3 @@\n+#!/usr/bin/env bash\n+# BASE HEAD の検査結果を PR の固定コメントへ反映する。\n+exit 0",
+          "patchLines": 4,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -303,6 +303,9 @@ jobs:\n       - name: sticky コメントの投稿・差し替えの判定表\n         run: bash .github/scripts/upsert-sticky-comment-cases.sh\n \n+      - name: 検査の緩和候補の通知の判定表\n+        run: bash .github/scripts/check-weakening-cases.sh\n+\n       - name: VRT の比較元の取得の判定表\n         run: bash .github/scripts/fetch-visual-baseline-cases.sh\n ",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -64,6 +64,7 @@ run_check \"追加されたテストヘルパーの重複\" bash .github/scripts/c\n run_check \"追加されたコンポーネントのストーリー\" python3 .claude/hooks/lib/added-component-story-violations.py\n \n # 上の検査が読んでいる判定そのものの判定表。\n+run_check \"検査の緩和候補の通知の判定表\" bash .github/scripts/check-weakening-cases.sh\n run_check \"追加された分の検査の判定表\" bash .github/scripts/check-added-cases.sh\n run_check \"追加されたコンポーネントのストーリーの判定表\" bash .claude/hooks/lib/added-component-story-cases.sh\n ",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "0644721ec7f1a5ae7e3da03ceaffdb828f5a55d4",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:23:28+09:00",
+      "subject": "✨ [New Feature]: #1608 検査を弱める可能性のある変更を PR の固定コメントで知らせる",
+      "body": "- 共通祖先と PR の先端で Lint、CI、フック、Vitest の宣言を比較する\n- 検出した変更と影響の確認が必要な候補、未検査を区別する\n- 最新の PR に限って bot の専用コメントを更新し、解消後は警告を消す\n\n背景\n検査の整理や移動でも削除が生じる。レビューで変更の根拠を追えるようにする。\n\n採用理由\n既存の report-comment から通知すれば投稿権限を増やさず、検出を理由にマージを止めずに済む。\n\n代替案\n追加行だけの検査では従来の検査の削除が分からない。カバレッジと同じ本文に結合すると更新が生成結果に依存する。\n\n影響とトレードオフ\n履歴の取得が必要になる。対象をリポジトリの記法に絞り、条件の意味や移動後の同等性は人が確認する。\n\n参考\nDIO0550/design-composer#1608",
+      "files": [
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 248,
+          "deletions": 2,
+          "patch": "@@ -1,3 +1,249 @@\n-\"\"\"BASE と HEAD の共通祖先から HEAD までに検査を弱めうる変更を Markdown で出力する。\"\"\"\n+\"\"\"BASE と HEAD の共通祖先から HEAD までに検査を弱めうる変更を Markdown で出力する。\n \n-print(\"検査結果なし\")\n+既存のファイルを単位に比較する。移動や改名、条件変更の影響は人が判断する。\n+通知の必要がない場合だけ先頭行に clear を出す。未検査や検出があっても正常終了する。\n+\"\"\"\n+\n+import json\n+import re\n+import shlex\n+import subprocess\n+import sys\n+from collections import Counter\n+\n+\n+def git(*args):\n+    return subprocess.check_output([\"git\", *args], stderr=subprocess.DEVNULL)\n+\n+\n+def differences(base, head):\n+    ancestor = git(\"merge-base\", base, head).decode().strip()\n+    raw = git(\"diff\", \"--raw\", \"--no-renames\", \"--no-abbrev\", \"-z\", ancestor, head, \"--\")\n+    fields = iter(raw.split(b\"\\0\")[:-1])\n+    for header, path in zip(fields, fields):\n+        _, _, old, new, status = header.decode().split()\n+        if status != \"A\":\n+            yield path.decode(errors=\"backslashreplace\"), old, new\n+\n+\n+def blob(oid):\n+    if not oid.strip(\"0\"):\n+        return None\n+    return git(\"cat-file\", \"blob\", oid).decode()\n+\n+\n+def severity(value):\n+    if isinstance(value, list):\n+        value = value[0]\n+    if isinstance(value, dict):\n+        value = value[\"level\"]\n+    return {2: \"error\", 1: \"warn\", 0: \"off\"}.get(value, value)\n+\n+\n+def lint_rules(source):\n+    if source is None:\n+        return {}\n+    config = json.loads(re.sub(r\"(?m)^[ \\t]*//.*$\", \"\", source))\n+    levels = {}\n+    for block in [config, *config.get(\"overrides\", [])]:\n+        files = sorted(block.get(\"files\", block.get(\"includes\", [])))\n+        scope = \", \".join(files) or \"全体\"\n+        for rule, value in block.get(\"rules\", {}).items():\n+            levels[rule, scope] = severity(value)\n+        groups = block.get(\"linter\", {}).get(\"rules\", {})\n+        for group, entries in groups.items():\n+            if isinstance(entries, dict):\n+                levels.update({(f\"{group}.{k}\", scope): severity(v) for k, v in entries.items()})\n+    return levels\n+\n+\n+def lint_changes(before, after):\n+    current = lint_rules(after)\n+    for key, old in lint_rules(before).items():\n+        new = current.get(key)\n+        if old not in (\"error\", \"warn\") or old == new:\n+            continue\n+        rule, scope = key\n+        if new in (\"off\", \"warn\", \"info\"):\n+            yield \"事実\", f\"{rule} {old} → {new} ({scope})\"\n+        elif new != \"error\":\n+            yield \"要確認\", f\"{rule} {old} の設定を削除または変更 ({scope})\"\n+\n+\n+def blocks(lines):\n+    \"\"\"同じ字下げのキーから次のキーまでを取り出す。フロー形式のマップは対象外。\"\"\"\n+    if not lines:\n+        raise ValueError\n+    level = len(lines[0]) - len(lines[0].lstrip())\n+    result = {}\n+    for line in lines:\n+        depth = len(line) - len(line.lstrip())\n+        if depth > level:\n+            body.append(line)\n+            continue\n+        name, colon, value = line.strip().partition(\":\")\n+        key = name.strip(\"'\\\"\")\n+        if not colon or depth != level or key in result:\n+            raise ValueError\n+        body = []\n+        result[key] = (value.strip(), body)\n+    return result\n+\n+\n+def workflow(source):\n+    if source is None:\n+        return {}, {}\n+    lines = [re.split(r\"(?:^|\\s)#\", line, maxsplit=1)[0].rstrip() for line in source.splitlines()]\n+    root = blocks([line for line in lines if line and line != \"---\"])\n+    value, body = root[\"jobs\"]\n+    jobs = {} if value == \"{}\" else blocks(body)\n+    return root, jobs\n+\n+\n+def job_condition(job):\n+    value, body = blocks(job[1]).get(\"if\", (\"\", []))\n+    if value.startswith((\">\", \"|\")):\n+        return \" \".join(line.strip() for line in body)\n+    return value\n+\n+\n+def pr_filters(root):\n+    value, body = root.get(\"on\", (\"\", []))\n+    if value:\n+        if value.startswith(\"{\"):\n+            raise ValueError\n+        return \"\" if \"pull_request\" in re.findall(r\"\\w+\", value) else None\n+    events = blocks(body)\n+    if \"pull_request\" not in events:\n+        return None\n+    inline_filters, filters = events[\"pull_request\"]\n+    return \" \".join([inline_filters, *(line.strip() for line in filters)]).strip()\n+\n+\n+def ci_changes(before, after):\n+    old_root, old = workflow(before)\n+    new_root, new = workflow(after)\n+    if new_root:\n+        previous, current = pr_filters(old_root), pr_filters(new_root)\n+        if previous is not None and current is None:\n+            yield \"要確認\", \"pull_request トリガーを削除\"\n+        elif previous is not None and current and previous != current:\n+            yield \"要確認\", f\"pull_request の実行条件を変更 {previous or '指定なし'} → {current}\"\n+    for job in old:\n+        if job not in new:\n+            yield \"要確認\", f\"{job} ジョブを削除\"\n+            continue\n+        previous, current = job_condition(old[job]), job_condition(new[job])\n+        condition_changed = current and current != previous\n+        if condition_changed:\n+            yield \"要確認\", f\"{job} if を変更 {previous or '条件なし'} → {current}\"\n+\n+\n+def hook_commands(source):\n+    if source is None:\n+        return\n+    for event, groups in json.loads(source).get(\"hooks\", {}).items():\n+        for group in groups:\n+            for hook in group[\"hooks\"]:\n+                yield event, group.get(\"matcher\", \"*\"), hook[\"command\"]\n+\n+\n+def hook_changes(before, after):\n+    for event, matcher, command in sorted(set(hook_commands(before)) - set(hook_commands(after))):\n+        yield \"要確認\", f\"{event} ({matcher}) の登録を解除 · {command}\"\n+\n+\n+def push_commands(source):\n+    for line in (source or \"\").splitlines():\n+        if re.match(r\"\\s*run_check\\s\", line):\n+            _, _, *command = shlex.split(line, comments=True)\n+            yield shlex.join(command)\n+\n+\n+def push_changes(before, after):\n+    for command in sorted(set(push_commands(before)) - set(push_commands(after))):\n+        yield \"要確認\", f\"run_check から削除 · {command}\"\n+\n+\n+def test_names(source):\n+    calls = re.compile(r\"(?m)^[ \\t]*(?:test|it)\\s*(?=[.(])\")\n+    literal = re.compile(r\"\"\"(\\.skip\\s*)?\\(\\s*([\"'`])((?:\\\\.|(?!\\2)[^\\\\\\r\\n])*)\\2\\s*,\"\"\")\n+    active, skipped = Counter(), Counter()\n+    incomplete = False\n+    for call in calls.finditer(source or \"\"):\n+        match = literal.match(source, call.end())\n+        if not match or (match[2] == \"`\" and \"${\" in match[3]):\n+            incomplete = True\n+            continue\n+        names = skipped if match[1] else active\n+        names[match[3]] += 1\n+    return active, skipped, incomplete\n+\n+\n+def vitest_changes(before, after):\n+    active, skipped, unknown = test_names(before)\n+    current, ignored, unsupported = test_names(after)\n+    if unknown or unsupported:\n+        yield \"未検査\", \"静的な名前の test / it 以外の宣言があります\"\n+    missing = active - current\n+    disabled = ignored - skipped\n+    for name in missing & disabled:\n+        yield \"事実\", f\"{name} を skip に変更\"\n+    for name in missing - disabled:\n+        yield \"要確認\", f\"{name} テストを削除\"\n+\n+\n+def detector(path):\n+    if re.search(r\"(?:^|/)__tests__/.*\\.test\\.tsx?\\Z\", path, re.DOTALL):\n+        return vitest_changes\n+    if path == \"harness/githooks/pre-push\":\n+        return push_changes\n+    if path == \".claude/settings.json\":\n+        return hook_changes\n+    if re.fullmatch(r\"\\.github/workflows/[^/]+\\.ya?ml\", path):\n+        return ci_changes\n+    if path in (\".oxlintrc.json\", \"biome.json\"):\n+        return lint_changes\n+    return None\n+\n+\n+def findings(base, head):\n+    for path, old, new in differences(base, head):\n+        analyze = detector(path)\n+        if not analyze:\n+            continue\n+        try:\n+            for kind, evidence in analyze(blob(old), blob(new)):\n+                yield kind, path, evidence\n+        except (ValueError, TypeError, KeyError, AttributeError, IndexError, subprocess.CalledProcessError):\n+            yield \"未検査\", path, \"ファイルを取得または解析できませんでした\"\n+\n+\n+def inline(value):\n+    # 改行やバッククォートを含むファイル名も一つのコードスパンに収める。\n+    escaped = \"\".join(c if c.isprintable() else ascii(c)[1:-1] for c in value).replace(\"`\", r\"\\u0060\")\n+    if len(escaped) > 360:\n+        escaped = escaped[:360] + \"…（省略）\"\n+    return \"`\" + escaped + \"`\"\n+\n+\n+def main(base, head):\n+    try:\n+        results = list(findings(base, head))\n+    except subprocess.CalledProcessError:\n+        results = [(\"未検査\", \"Git\", \"比較元または対象の履歴を取得できませんでした\")]\n+    if not results:\n+        print(\"<!-- check-weakening: clear -->\")\n+    print(\"## 検査の変更\" if results else \"## 検査の変更 — 対象範囲で該当なし\")\n+    print(f\"対象 {inline(head)}。事実は設定や宣言の変更、要確認は移動や代替も考えられる候補です。\\n\")\n+    for kind, path, evidence in results[:50]:\n+        print(f\"- **{kind}** {inline(path)} · {inline(evidence)}\")\n+    if len(results) > 50:\n+        print(f\"\\nほか {len(results) - 50} 件を省略しました。\")\n+    print(\"\\n検出範囲は oxlint・Biome の明示ルール、CI のジョブと if・pull_request 条件、\"\n+          \"Claude のコマンド登録、pre-push の単一行 run_check、__tests__ の静的な test / it 宣言です。\"\n+          \"任意の YAML、条件式の意味、コマンド内部、動的なテスト、アサーションの減少、Rust・E2E は判定しません。\")\n+\n+\n+if __name__ == \"__main__\":\n+    main(*sys.argv[1:])",
+          "patchLines": 252,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 1,
+          "patch": "@@ -1,3 +1,33 @@\n #!/usr/bin/env bash\n # BASE HEAD の検査結果を PR の固定コメントへ反映する。\n-exit 0\n+set -euo pipefail\n+scripts=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+body=\"$(mktemp)\"\n+trap 'rm -f \"$body\"' EXIT\n+\n+if ! python3 \"$scripts/check-weakening.py\" \"$1\" \"$2\" >\"$body\" || [ ! -s \"$body\" ]; then\n+  printf '## 検査の変更\\n\\n未検査 — レポートの生成に失敗しました。\\n' >\"$body\"\n+fi\n+\n+# 古い run の再実行で、追加 push 後の結果を戻さない。\n+if ! head=\"$(gh api \"repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}\" --jq .head.sha)\"; then\n+  echo '::warning::PR の最新コミットを確認できず、検査の変更を投稿できませんでした'\n+  exit 0\n+fi\n+if [ \"$head\" != \"$2\" ]; then\n+  echo 'PR の最新コミットと異なるため、検査の変更は投稿しません'\n+  exit 0\n+fi\n+\n+# 解消時は既存の通知だけを差し替える。\n+missing=post\n+if [ \"$(head -1 \"$body\")\" = '<!-- check-weakening: clear -->' ]; then\n+  missing=skip\n+fi\n+bash \"$scripts/upsert-sticky-comment.sh\" \\\n+  --author 'github-actions[bot]' --marker '<!-- sticky-comment: check-weakening -->' \\\n+  --body-file \"$body\" --if-missing \"$missing\" || {\n+  status=$?\n+  [ \"$status\" = 1 ] || exit \"$status\"\n+  echo '::warning::検査の変更を PR に反映できませんでした'\n+}",
+          "patchLines": 35,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 1,
+          "patch": "@@ -348,7 +348,8 @@ jobs:\n       - name: Checkout\n         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n         with:\n-          fetch-depth: 1\n+          fetch-depth: 0\n+          persist-credentials: false\n \n       - name: Download coverage artifact\n         continue-on-error: true\n@@ -380,3 +381,12 @@ jobs:\n             [ \"$status\" = 1 ] || exit \"$status\"\n             echo '::warning::カバレッジのレポートを PR に貼れなかった(3 回とも失敗)'\n           }\n+\n+      - name: 検査の変更を PR に通知\n+        if: ${{ !cancelled() }}\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          PR_NUMBER: ${{ github.event.pull_request.number }}\n+          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n+        run: bash .github/scripts/post-check-weakening.sh \"$BASE_SHA\" \"$HEAD_SHA\"",
+          "patchLines": 23,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "13fcade6b56d9ae78f259dccf330d8f0982a3352",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:23:35+09:00",
+      "subject": "🐛 [Bug Fix]: #1608 Lint の部分的な緩和と条件の継続行、コメント化したテストを検出",
+      "body": "- 適用範囲を絞ったルール追加と通常の複数行 if を比較する\n- テスト宣言の読み取りでコメントと文字列を区別する\n- 8 件の判定表を追加し、検査一覧と説明を合わせる\n\n背景\n元のルール、条件の先頭行、テスト宣言の文字列が残ったままでも検査が効かなくなる場合があった。\n\n採用理由\n新たな適用範囲の影響は人の確認に委ねる。実際に差が出た入力は独立の判定表で固定する。\n\n代替案\n第1工程のテストに追補用の下準備を混ぜると、最初に失敗した条件の保持を追えなくなる。\n\n影響とトレードオフ\n判定表が1つ増える。条件式の評価と完全な構文解析は行わない。\n\n参考\nDIO0550/design-composer#1608",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -62,7 +62,7 @@\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 35 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 37 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（20 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n@@ -132,7 +132,7 @@ TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 40 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 43 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -221,7 +221,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 56 本（判定表 40 ステップを含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 58 本（判定表 43 ステップを含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 77,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,77 @@\n+#!/usr/bin/env bash\n+# 同じルール・条件・宣言が残っていても、適用範囲が変わる場合を比較する。\n+set -euo pipefail\n+scripts=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+source \"$scripts/../../.claude/hooks/lib/cases-report.sh\"\n+work=\"$(mktemp -d)\"\n+trap 'rm -rf \"$work\"' EXIT\n+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES\n+cd \"$work\"\n+git init -q\n+git config user.name Test\n+git config user.email test@example.com\n+mkdir -p .github/workflows src/__tests__\n+workflow=.github/workflows/build.yml\n+spec=src/__tests__/edge.test.ts\n+\n+snapshot() {\n+  git update-index --add .oxlintrc.json \"$workflow\" \"$spec\"\n+  git commit-tree \"$(git write-tree)\" -m fixture \"$@\"\n+}\n+\n+echo '{\"rules\":{\"curly\":\"error\",\"prefer-const\":\"warn\"}}' >.oxlintrc.json\n+cat >\"$workflow\" <<'YAML'\n+on: pull_request\n+jobs:\n+  publish:\n+    if: github.actor != 'bot' &&\n+      github.event_name == 'pull_request'\n+    runs-on: ubuntu-latest\n+  review:\n+    runs-on: ubuntu-latest\n+YAML\n+cat >\"$spec\" <<'TS'\n+const pattern = \"src/**/*\";\n+test(\"active\", () => {});\n+/*\n+test(\"example\", () => {});\n+*/\n+test(\"literal /*\", () => {});\n+TS\n+base=\"$(snapshot)\"\n+cat >.oxlintrc.json <<'JSON'\n+{\n+  \"rules\":{\"curly\":\"error\",\"prefer-const\":\"warn\"},\n+  \"overrides\":[{\"files\":[\"src/**/*.ts\"],\"rules\":{\"curly\":\"off\",\"prefer-const\":\"error\"}}]\n+}\n+JSON\n+sed -e \"/github.event_name/s/$/ \\&\\& github.base_ref == 'main'/\" -e '/^  review:$/a\\\n+    if:\\\n+      github.event.pull_request.draft == false\n+' \"$workflow\" >narrow\n+mv narrow \"$workflow\"\n+cat >\"$spec\" <<'TS'\n+const pattern = \"src/**/*\";\n+/*\n+test(\"active\", () => {});\n+*/\n+test.skip(\"literal /*\", () => {});\n+TS\n+head=\"$(snapshot -p \"$base\")\"\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$base\" \"$head\")\"\n+\n+check_evidence() {\n+  local verdict=absent\n+  grep -Eq \"$2\" <<<\"$body\" && verdict=present\n+  report \"${3:-present}\" \"$verdict\" \"$1\"\n+}\n+\n+check_evidence override '要確認.*curly.*error.*off.*src/'\n+check_evidence continued-if '要確認.*publish.*if.*base_ref'\n+check_evidence next-line-if '要確認.*review.*if.*draft'\n+check_evidence commented-test '要確認.*active.*削除'\n+check_evidence literal '事実.*literal /\\*.*skip'\n+check_evidence stronger 'prefer-const' absent\n+check_evidence comment-only 'example' absent\n+check_evidence parsed '未検査' absent\n+exit \"$cases_failed\"",
+          "patchLines": 78,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 15,
+          "patch": "@@ -58,16 +58,24 @@ def lint_rules(source):\n \n \n def lint_changes(before, after):\n+    previous = lint_rules(before)\n     current = lint_rules(after)\n-    for key, old in lint_rules(before).items():\n+    for key, old in previous.items():\n         new = current.get(key)\n-        if old not in (\"error\", \"warn\") or old == new:\n+        retained_or_disabled = old == new or old not in (\"error\", \"warn\")\n+        if retained_or_disabled:\n             continue\n         rule, scope = key\n         if new in (\"off\", \"warn\", \"info\"):\n             yield \"事実\", f\"{rule} {old} → {new} ({scope})\"\n         elif new != \"error\":\n             yield \"要確認\", f\"{rule} {old} の設定を削除または変更 ({scope})\"\n+    for rule, scope in sorted(current.keys() - previous.keys()):\n+        old = previous.get((rule, \"全体\"))\n+        new = current[rule, scope]\n+        weaker_override = old == \"error\" and new in (\"warn\", \"off\", \"info\")\n+        if weaker_override:\n+            yield \"要確認\", f\"{rule} 全体の {old} に対して {new} の指定を追加 ({scope})\"\n \n \n def blocks(lines):\n@@ -83,7 +91,8 @@ def blocks(lines):\n             continue\n         name, colon, value = line.strip().partition(\":\")\n         key = name.strip(\"'\\\"\")\n-        if not colon or depth != level or key in result:\n+        invalid_sibling = not colon or depth != level or key in result\n+        if invalid_sibling:\n             raise ValueError\n         body = []\n         result[key] = (value.strip(), body)\n@@ -100,11 +109,14 @@ def workflow(source):\n     return root, jobs\n \n \n-def job_condition(job):\n-    value, body = blocks(job[1]).get(\"if\", (\"\", []))\n+def condition_text(value, body):\n     if value.startswith((\">\", \"|\")):\n-        return \" \".join(line.strip() for line in body)\n-    return value\n+        value = \"\"\n+    return \" \".join([value, *(line.strip() for line in body)]).strip()\n+\n+\n+def job_condition(job):\n+    return condition_text(*blocks(job[1]).get(\"if\", (\"\", [])))\n \n \n def pr_filters(root):\n@@ -116,8 +128,7 @@ def pr_filters(root):\n     events = blocks(body)\n     if \"pull_request\" not in events:\n         return None\n-    inline_filters, filters = events[\"pull_request\"]\n-    return \" \".join([inline_filters, *(line.strip() for line in filters)]).strip()\n+    return condition_text(*events[\"pull_request\"])\n \n \n def ci_changes(before, after):\n@@ -125,9 +136,11 @@ def ci_changes(before, after):\n     new_root, new = workflow(after)\n     if new_root:\n         previous, current = pr_filters(old_root), pr_filters(new_root)\n-        if previous is not None and current is None:\n+        trigger_removed = previous is not None and current is None\n+        filters_changed = previous is not None and current and previous != current\n+        if trigger_removed:\n             yield \"要確認\", \"pull_request トリガーを削除\"\n-        elif previous is not None and current and previous != current:\n+        elif filters_changed:\n             yield \"要確認\", f\"pull_request の実行条件を変更 {previous or '指定なし'} → {current}\"\n     for job in old:\n         if job not in new:\n@@ -166,13 +179,20 @@ def push_changes(before, after):\n \n \n def test_names(source):\n-    calls = re.compile(r\"(?m)^[ \\t]*(?:test|it)\\s*(?=[.(])\")\n+    # コメントと文字列を先に読み飛ばす。文字列の中の /* はコメントを開始しない。\n+    tokens = re.compile(\n+        r\"\"\"//[^\\n]*|/\\*[\\s\\S]*?\\*/|([\"'`])(?:\\\\[\\s\\S]|(?!\\1)[^\\\\])*\\1\"\"\"\n+        r\"|(?P<call>^[ \\t]*(?:test|it)\\s*(?=[.(]))\", re.MULTILINE\n+    )\n     literal = re.compile(r\"\"\"(\\.skip\\s*)?\\(\\s*([\"'`])((?:\\\\.|(?!\\2)[^\\\\\\r\\n])*)\\2\\s*,\"\"\")\n     active, skipped = Counter(), Counter()\n     incomplete = False\n-    for call in calls.finditer(source or \"\"):\n+    for call in tokens.finditer(source or \"\"):\n+        if not call[\"call\"]:\n+            continue\n         match = literal.match(source, call.end())\n-        if not match or (match[2] == \"`\" and \"${\" in match[3]):\n+        non_static_name = not match or (match[2] == \"`\" and \"${\" in match[3])\n+        if non_static_name:\n             incomplete = True\n             continue\n         names = skipped if match[1] else active\n@@ -183,7 +203,8 @@ def test_names(source):\n def vitest_changes(before, after):\n     active, skipped, unknown = test_names(before)\n     current, ignored, unsupported = test_names(after)\n-    if unknown or unsupported:\n+    incomplete = unknown or unsupported\n+    if incomplete:\n         yield \"未検査\", \"静的な名前の test / it 以外の宣言があります\"\n     missing = active - current\n     disabled = ignored - skipped",
+          "patchLines": 114,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 1,
+          "patch": "@@ -5,7 +5,11 @@ scripts=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n body=\"$(mktemp)\"\n trap 'rm -f \"$body\"' EXIT\n \n-if ! python3 \"$scripts/check-weakening.py\" \"$1\" \"$2\" >\"$body\" || [ ! -s \"$body\" ]; then\n+generate_report() {\n+  python3 \"$scripts/check-weakening.py\" \"$1\" \"$2\" >\"$body\" && [ -s \"$body\" ]\n+}\n+\n+if ! generate_report \"$1\" \"$2\"; then\n   printf '## 検査の変更\\n\\n未検査 — レポートの生成に失敗しました。\\n' >\"$body\"\n fi\n ",
+          "patchLines": 13,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -306,6 +306,9 @@ jobs:\n       - name: 検査の緩和候補の通知の判定表\n         run: bash .github/scripts/check-weakening-cases.sh\n \n+      - name: 検査の適用範囲の変更の判定表\n+        run: bash .github/scripts/check-weakening-edge-cases.sh\n+\n       - name: VRT の比較元の取得の判定表\n         run: bash .github/scripts/fetch-visual-baseline-cases.sh\n ",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 56 本）\n+### `pre-push` が呼ぶ検査一覧（計 58 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n@@ -28,7 +28,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n | ハーネス評価の回帰テスト（1 本） | 評価プリセットの回帰テスト（規約から消した文言が[プリセット](../evals/README.md#新規候補の追加と再現条件)の元文だと落ちる。`harness/evals` の残りのテストは所要時間のため CI だけで走らせる） | `python3 -m unittest discover -s harness/evals -p test_presets.py` |\n-| PR 運用・記録・集計（8 本） | RED を確認したテストの判定表 / 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / `pre-push` の結果行の判定表 | `.github/scripts/check-red-tests-cases.sh`・`harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n+| PR 運用・記録・集計（10 本） | 検査の緩和候補の通知の判定表 / 検査の適用範囲の変更の判定表 / RED を確認したテストの判定表 / 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / `pre-push` の結果行の判定表 | `.github/scripts/check-weakening-cases.sh`・`.github/scripts/check-weakening-edge-cases.sh`・`.github/scripts/check-red-tests-cases.sh`・`harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |\n \n ### このディレクトリの補助スクリプト\n \n@@ -45,7 +45,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 4 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 40 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 43 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### ネストと仮引数の上限\n \n@@ -64,7 +64,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n | ないもの | 飛ぶ検査 |\n | --- | --- |\n | `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・RED を確認したテスト・if 文・oxlint の設定・Biome のプラグインの判定表 |\n-| `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー（と判定表） / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n+| `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー（と判定表） / 追加分の検査の判定表 / 検査の緩和候補の通知の判定表 / 検査の適用範囲の変更の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |\n | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |",
+          "patchLines": 36,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -63,8 +63,9 @@ run_check \"追加された lint 抑制\" bash .github/scripts/check-added-lint-su\n run_check \"追加されたテストヘルパーの重複\" bash .github/scripts/check-added-test-helper-duplication.sh\n run_check \"追加されたコンポーネントのストーリー\" python3 .claude/hooks/lib/added-component-story-violations.py\n \n-# 上の検査が読んでいる判定そのものの判定表。\n+# PR 通知と追加行の検査に使う判定表。通知の候補自体は検査の成否に含めない。\n run_check \"検査の緩和候補の通知の判定表\" bash .github/scripts/check-weakening-cases.sh\n+run_check \"検査の適用範囲の変更の判定表\" bash .github/scripts/check-weakening-edge-cases.sh\n run_check \"追加された分の検査の判定表\" bash .github/scripts/check-added-cases.sh\n run_check \"追加されたコンポーネントのストーリーの判定表\" bash .claude/hooks/lib/added-component-story-cases.sh\n ",
+          "patchLines": 11,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "0e901bf0fad30b62ac421628cefb1dcc26ae499a",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:23:43+09:00",
+      "subject": "🐛 [Bug Fix]: #1608 範囲別の Lint 設定に追加された例外も通知する",
+      "body": "- 既存の error と新しい指定の適用範囲をルールごとにまとめる\n- 範囲の異なる off と warn が重複なく報告されることを確かめる\n\n背景\n全体設定を持たない max-lines に、特定のフォルダだけを除外する変更を加えても通知されなかった。\n\n採用理由\n両方の適用範囲を提示すれば、レビュアーが重なりを判断できる。\n\n代替案\nファイルパターンの包含関係を独自に判定すると各ツールの解釈との差異が生じる。\n\n影響とトレードオフ\n重ならない範囲も候補に含むため、同じルールの追加はまとめて示す。\n\n参考\nDIO0550/design-composer#1608",
+      "files": [
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 0,
+          "patch": "@@ -74,4 +74,18 @@ check_evidence literal '事実.*literal /\\*.*skip'\n check_evidence stronger 'prefer-const' absent\n check_evidence comment-only 'example' absent\n check_evidence parsed '未検査' absent\n+\n+scopes='{\"files\":[\"src/**/*.tsx\"],\"rules\":{\"max-lines\":[\"error\",{\"max\":600}]}},\n+  {\"files\":[\"src/features/**/*.tsx\"],\"rules\":{\"max-lines\":\"error\"}}'\n+printf '{\"overrides\":[%s]}\\n' \"$scopes\" >.oxlintrc.json\n+scoped=\"$(snapshot)\"\n+cat >.oxlintrc.json <<JSON\n+{\"overrides\":[$scopes,\n+  {\"files\":[\"src/features/modal/**/*.tsx\"],\"rules\":{\"max-lines\":\"off\"}},\n+  {\"files\":[\"src/features/menu/**/*.tsx\"],\"rules\":{\"max-lines\":\"warn\"}}]}\n+JSON\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$scoped\" \"$(snapshot -p \"$scoped\")\")\"\n+check_evidence scoped-override '要確認.*max-lines.*error.*src/\\*\\*/\\*.tsx.*off.*src/features/modal/'\n+check_evidence scoped-warning '要確認.*max-lines.*warn.*src/features/menu/'\n+report 1 \"$(grep -c '要確認.*max-lines' <<<\"$body\" || true)\" scoped-once\n exit \"$cases_failed\"",
+          "patchLines": 19,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 3,
+          "patch": "@@ -70,12 +70,19 @@ def lint_changes(before, after):\n             yield \"事実\", f\"{rule} {old} → {new} ({scope})\"\n         elif new != \"error\":\n             yield \"要確認\", f\"{rule} {old} の設定を削除または変更 ({scope})\"\n+    error_scopes = {}\n+    for (rule, scope), old in previous.items():\n+        if old == \"error\":\n+            error_scopes.setdefault(rule, []).append(scope)\n+    added_overrides = {}\n     for rule, scope in sorted(current.keys() - previous.keys()):\n-        old = previous.get((rule, \"全体\"))\n         new = current[rule, scope]\n-        weaker_override = old == \"error\" and new in (\"warn\", \"off\", \"info\")\n+        weaker_override = rule in error_scopes and new in (\"warn\", \"off\", \"info\")\n         if weaker_override:\n-            yield \"要確認\", f\"{rule} 全体の {old} に対して {new} の指定を追加 ({scope})\"\n+            added_overrides.setdefault(rule, []).append(f\"{new} ({scope})\")\n+    for rule, additions in added_overrides.items():\n+        scopes = \", \".join(error_scopes[rule])\n+        yield \"要確認\", f\"{rule} 既存の error ({scopes}) と追加した {', '.join(additions)} の範囲が重なるか確認\"\n \n \n def blocks(lines):",
+          "patchLines": 23,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "1c467650b32329846cf306109aaf76db64e9f4e3",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:23:56+09:00",
+      "subject": "🧪 [Tests]: #1608 未検査や通知失敗時の扱いと表示上限を検証",
+      "body": "- PR トリガーの削除と動的テスト名への応答を検証する\n- 51件の候補、生成失敗と投稿失敗を再現する\n\n背景\n未検査を解消済みに見せる変更など、5通りの誤実装が既存のケースを通過した。\n\n採用理由\n投稿先と生成プロセスの失敗を切り分け、更新される本文と終了コードを確かめる。\n\n代替案\n成功時だけの確認では未検査や警告時の挙動を保護できない。\n\n影響とトレードオフ\n一時環境で通信と生成失敗を再現し、実際の PR への書き込みは行わない。\n\n参考\nDIO0550/design-composer#1608",
+      "files": [
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "patch": "@@ -88,4 +88,46 @@ body=\"$(python3 \"$scripts/check-weakening.py\" \"$scoped\" \"$(snapshot -p \"$scoped\"\n check_evidence scoped-override '要確認.*max-lines.*error.*src/\\*\\*/\\*.tsx.*off.*src/features/modal/'\n check_evidence scoped-warning '要確認.*max-lines.*warn.*src/features/menu/'\n report 1 \"$(grep -c '要確認.*max-lines' <<<\"$body\" || true)\" scoped-once\n+\n+before=\"$(snapshot)\"\n+sed 's/^on: pull_request$/on: push/' \"$workflow\" >push-only\n+mv push-only \"$workflow\"\n+echo 'test(name, () => {});' >>\"$spec\"\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$before\" \"$(snapshot -p \"$before\")\")\"\n+check_evidence trigger-removed '要確認.*build.yml.*pull_request.*削除'\n+check_evidence dynamic-test '未検査.*edge.test.ts'\n+\n+printf 'test(\"case%s\", () => {});\\n' {1..51} >\"$spec\"\n+many=\"$(snapshot)\"\n+: >\"$spec\"\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$many\" \"$(snapshot -p \"$many\")\")\"\n+report 50 \"$(grep -c '要確認.*case' <<<\"$body\" || true)\" limit\n+check_evidence omitted 'ほか 1 件を省略'\n+\n+mkdir bin\n+cat >bin/gh <<'STUB'\n+#!/usr/bin/env bash\n+set -eu\n+case \"$*\" in\n+  *repos/owner/repo/pulls/7*) echo \"$LIVE_HEAD\" ;;\n+  *--paginate*) echo 91 ;;\n+  *'PATCH repos/owner/repo/issues/comments/91'*)\n+    if [ \"$PATCH\" = fail ]; then exit 1; fi\n+    for arg in \"$@\"; do\n+      case \"$arg\" in body=@*) cat \"${arg#body=@}\" >posted ;; esac\n+    done ;;\n+  *) exit 1 ;;\n+esac\n+STUB\n+printf '#!/usr/bin/env bash\\nexit 1\\n' >bin/python3\n+chmod +x bin/gh bin/python3\n+export PATH=\"$work/bin:$PATH\" GITHUB_REPOSITORY=owner/repo PR_NUMBER=7 LIVE_HEAD=\"$head\" STICKY_COMMENT_RETRY_WAIT=0\n+PATCH=ok bash \"$scripts/post-check-weakening.sh\" \"$base\" \"$head\"\n+body=\"$(cat posted)\"\n+check_evidence generator-failure '未検査'\n+check_evidence false-clear '該当なし' absent\n+status=0\n+body=\"$(PATCH=fail bash \"$scripts/post-check-weakening.sh\" \"$base\" \"$head\" 2>&1)\" || status=$?\n+report 0 \"$status\" post-failure\n+check_evidence post-warning '^::warning::'\n exit \"$cases_failed\"",
+          "patchLines": 47,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "f70f1af7aa0b90daaa58c5a80abb1890a6969625",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:24:05+09:00",
+      "subject": "🐛 [Bug Fix]: #1608 pre-push の行をまたぐ検査を削除の比較対象に含める",
+      "body": "- 継続行のある run_check をまとめて比較する\n- 整形だけの変更と、コメント直後の検査を消した場合も判定表で確認する\n\n背景\nmain に追加された評価プリセットの検査を解析できず、pre-push 全体が未検査になっていた。\n\n採用理由\n行の途中で継続が必要になった場合だけ次の行とつなぐ。\n\n代替案\n全行を一律につなぐと、コメントの直後にある別の検査が隠れる。\n\n影響とトレードオフ\n現在の登録形式を扱える。任意のシェル制御構文の解釈までは行わない。\n\n参考\nDIO0550/design-composer#1608",
+      "files": [
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 0,
+          "patch": "@@ -104,6 +104,31 @@ body=\"$(python3 \"$scripts/check-weakening.py\" \"$many\" \"$(snapshot -p \"$many\")\")\"\n report 50 \"$(grep -c '要確認.*case' <<<\"$body\" || true)\" limit\n check_evidence omitted 'ほか 1 件を省略'\n \n+mkdir -p harness/githooks\n+push=harness/githooks/pre-push\n+cat >\"$push\" <<'SH'\n+# コメント末尾の \\\n+run_check \"preset\" env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \\\n+  python3 -m unittest discover -s harness/evals -p test_presets.py\n+run_check \"lint\" pnpm run lint # \\\n+run_check \"types\" pnpm run typecheck\n+SH\n+git update-index --add \"$push\"\n+continued=\"$(snapshot)\"\n+cat >\"$push\" <<'SH'\n+run_check \"preset\" env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE python3 -m unittest discover -s harness/evals -p test_presets.py\n+run_check \"lint\" pnpm run lint\n+run_check \"types\" pnpm run typecheck\n+SH\n+git update-index \"$push\"\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$continued\" \"$(snapshot -p \"$continued\")\")\"\n+check_evidence push-reflow '該当なし'\n+echo 'run_check \"lint\" pnpm run lint' >\"$push\"\n+git update-index \"$push\"\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$continued\" \"$(snapshot -p \"$continued\")\")\"\n+check_evidence push-continued '要確認.*pre-push.*env -u GIT_DIR.*python3.*test_presets.py'\n+check_evidence push-after-comment '要確認.*pre-push.*pnpm run typecheck'\n+\n mkdir bin\n cat >bin/gh <<'STUB'\n #!/usr/bin/env bash",
+          "patchLines": 32,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 4,
+          "patch": "@@ -173,11 +173,26 @@ def hook_changes(before, after):\n         yield \"要確認\", f\"{event} ({matcher}) の登録を解除 · {command}\"\n \n \n+def run_check_command(line, lines):\n+    # コメント末尾のバックスラッシュは次の検査を継続行にしない。まずコメントを除いて分割する。\n+    while True:\n+        try:\n+            _, _, *command = shlex.split(line, comments=True)\n+            return shlex.join(command)\n+        except ValueError:\n+            if not line.endswith(\"\\\\\"):\n+                raise\n+            continuation = next(lines, None)\n+            if continuation is None:\n+                raise\n+            line = line[:-1] + continuation\n+\n+\n def push_commands(source):\n-    for line in (source or \"\").splitlines():\n+    lines = iter((source or \"\").splitlines())\n+    for line in lines:\n         if re.match(r\"\\s*run_check\\s\", line):\n-            _, _, *command = shlex.split(line, comments=True)\n-            yield shlex.join(command)\n+            yield run_check_command(line, lines)\n \n \n def push_changes(before, after):\n@@ -269,7 +284,7 @@ def main(base, head):\n     if len(results) > 50:\n         print(f\"\\nほか {len(results) - 50} 件を省略しました。\")\n     print(\"\\n検出範囲は oxlint・Biome の明示ルール、CI のジョブと if・pull_request 条件、\"\n-          \"Claude のコマンド登録、pre-push の単一行 run_check、__tests__ の静的な test / it 宣言です。\"\n+          \"Claude のコマンド登録、pre-push の run_check（バックスラッシュによる行継続を含む）、__tests__ の静的な test / it 宣言です。\"\n           \"任意の YAML、条件式の意味、コマンド内部、動的なテスト、アサーションの減少、Rust・E2E は判定しません。\")\n \n ",
+          "patchLines": 39,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".github/workflows/frontend.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".claude/settings.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".github/scripts/check-weakening.py",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".github/scripts/post-check-weakening.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".oxlintrc.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": "biome.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": ".github/scripts/check-weakening.py",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": ".github/scripts/post-check-weakening.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": ".oxlintrc.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": ".claude/settings.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": ".oxlintrc.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": "biome.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": "harness/githooks/pre-push",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/post-check-weakening.sh",
+      "to": ".github/scripts/check-weakening.py",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/post-check-weakening.sh",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/post-check-weakening.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
