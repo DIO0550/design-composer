@@ -75,6 +75,48 @@ check_evidence stronger 'prefer-const' absent
 check_evidence comment-only 'example' absent
 check_evidence parsed '未検査' absent
 
+cat >"$spec" <<'TS'
+const quote = /"/;
+test("afterRegex", () => {});
+const path = /[/'"]/g;
+it('afterClass', () => {});
+const ratio = a / b; /* " */
+test("afterDivision", () => {});
+TS
+regex="$(snapshot)"
+sed -e '/afterRegex/d' -e 's/^it(/it.skip(/' -e '/afterDivision/d' "$spec" >remaining
+mv remaining "$spec"
+body="$(python3 "$scripts/check-weakening.py" "$regex" "$(snapshot -p "$regex")")"
+check_evidence regex-delete '要確認.*afterRegex.*削除'
+check_evidence regex-skip '事実.*afterClass.*skip'
+check_evidence division '要確認.*afterDivision.*削除'
+check_evidence regex-parsed '未検査' absent
+
+cat >.oxlintrc.json <<'JSON'
+{"rules":{"max-depth":["error",{"max":3}],"max-lines":["error",{"max":600,"skipComments":true}],
+ "no-restricted-imports":["error",{"paths":["old","keep"]}],"curly":["warn","all"]}}
+JSON
+echo '{"linter":{"rules":{"style":{"noRestrictedImports":{"level":"error","options":{"paths":{"lib":"禁止"}}}}}}}' >biome.json
+git update-index --add biome.json
+options="$(snapshot)"
+cat >.oxlintrc.json <<'JSON'
+{"rules":{"max-depth":["error",{"max":99}],"max-lines":["error",{"skipComments":true,"max":500}],
+ "no-restricted-imports":["error",{"paths":["keep"]}],"curly":"warn"}}
+JSON
+echo '{"linter":{"rules":{"style":{"noRestrictedImports":{"level":"error","options":{"paths":{}}}}}}}' >biome.json
+git update-index biome.json
+body="$(python3 "$scripts/check-weakening.py" "$options" "$(snapshot -p "$options")")"
+check_evidence relaxed-limit '要確認.*max-depth.*3.*99'
+check_evidence restricted-import '要確認.*no-restricted-imports.*old'
+check_evidence removed-option '要確認.*curly.*all'
+check_evidence biome-options '要確認.*biome.json.*noRestrictedImports.*lib'
+check_evidence tighter-limit 'max-lines' absent
+echo '{"rules":{"max-lines":["error",{"max":500,"skipComments":true}]}}' >.oxlintrc.json
+ordered="$(snapshot)"
+echo '{"rules":{"max-lines":[2,{"skipComments":true,"max":500}]}}' >.oxlintrc.json
+body="$(python3 "$scripts/check-weakening.py" "$ordered" "$(snapshot -p "$ordered")")"
+check_evidence option-order '該当なし'
+
 scopes='{"files":["src/**/*.tsx"],"rules":{"max-lines":["error",{"max":600}]}},
   {"files":["src/features/**/*.tsx"],"rules":{"max-lines":"error"}}'
 printf '{"overrides":[%s]}\n' "$scopes" >.oxlintrc.json

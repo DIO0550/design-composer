@@ -32,51 +32,84 @@ def blob(oid):
     return git("cat-file", "blob", oid).decode()
 
 
-def severity(value):
+def lint_setting(value):
+    options = []
     if isinstance(value, list):
+        options = value[1:]
         value = value[0]
-    if isinstance(value, dict):
+    elif isinstance(value, dict):
+        options = [value["options"]] if "options" in value else []
         value = value["level"]
-    return {2: "error", 1: "warn", 0: "off"}.get(value, value)
+    return {2: "error", 1: "warn", 0: "off"}.get(value, value), options
 
 
 def lint_rules(source):
     if source is None:
         return {}
     config = json.loads(re.sub(r"(?m)^[ \t]*//.*$", "", source))
-    levels = {}
+    settings = {}
     for block in [config, *config.get("overrides", [])]:
         files = sorted(block.get("files", block.get("includes", [])))
         scope = ", ".join(files) or "全体"
         for rule, value in block.get("rules", {}).items():
-            levels[rule, scope] = severity(value)
+            settings[rule, scope] = lint_setting(value)
         groups = block.get("linter", {}).get("rules", {})
         for group, entries in groups.items():
             if isinstance(entries, dict):
-                levels.update({(f"{group}.{k}", scope): severity(v) for k, v in entries.items()})
-    return levels
+                settings.update({(f"{group}.{k}", scope): lint_setting(v) for k, v in entries.items()})
+    return settings
+
+
+def stricter_limit(rule, before, after):
+    if rule not in ("max-depth", "max-lines", "max-lines-per-function", "max-params"):
+        return False
+    single_argument = len(before) == 1 and len(after) == 1
+    if not single_argument:
+        return False
+    old, new = before[0], after[0]
+    object_limits = isinstance(old, dict) and isinstance(new, dict)
+    if object_limits:
+        if {**old, "max": None} != {**new, "max": None}:
+            return False
+        old, new = old.get("max"), new.get("max")
+    numeric = type(old) is int and type(new) is int
+    return numeric and new < old
+
+
+def option_evidence(before, after):
+    # 長い制限リストでも、共通の先頭部分で変更箇所が表示上限から押し出されないようにする。
+    old, new = [json.dumps(values, ensure_ascii=False, sort_keys=True) for values in (before, after)]
+    first = next((i for i, pair in enumerate(zip(old, new)) if pair[0] != pair[1]), 0)
+    start = max(0, first - 30)
+    prefix = "…" if start else ""
+    excerpts = [prefix + value[start:start + 100] + ("…" if len(value) > start + 100 else "") for value in (old, new)]
+    return " → ".join(excerpts)
 
 
 def lint_changes(before, after):
     previous = lint_rules(before)
     current = lint_rules(after)
-    for key, old in previous.items():
-        new = current.get(key)
-        retained_or_disabled = old == new or old not in ("error", "warn")
-        if retained_or_disabled:
+    for key, (old, before_options) in previous.items():
+        new, after_options = current.get(key, (None, []))
+        if old not in ("error", "warn"):
             continue
         rule, scope = key
+        if old == new:
+            changed = before_options != after_options and not stricter_limit(rule, before_options, after_options)
+            if changed:
+                yield "要確認", f"{rule} オプション変更 {option_evidence(before_options, after_options)} ({scope})"
+            continue
         if new in ("off", "warn", "info"):
             yield "事実", f"{rule} {old} → {new} ({scope})"
         elif new != "error":
             yield "要確認", f"{rule} {old} の設定を削除または変更 ({scope})"
     error_scopes = {}
-    for (rule, scope), old in previous.items():
+    for (rule, scope), (old, _) in previous.items():
         if old == "error":
             error_scopes.setdefault(rule, []).append(scope)
     added_overrides = {}
     for rule, scope in sorted(current.keys() - previous.keys()):
-        new = current[rule, scope]
+        new, _ = current[rule, scope]
         weaker_override = rule in error_scopes and new in ("warn", "off", "info")
         if weaker_override:
             added_overrides.setdefault(rule, []).append(f"{new} ({scope})")
@@ -201,15 +234,22 @@ def push_changes(before, after):
 
 
 def test_names(source):
-    # コメントと文字列を先に読み飛ばす。文字列の中の /* はコメントを開始しない。
+    # 式の先頭の / と除算を区別する。正規表現中の引用符や文字クラス中の / で読み取りをずらさない。
     tokens = re.compile(
-        r"""//[^\n]*|/\*[\s\S]*?\*/|(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1"""
+        r"//[^\n]*|/\*[\s\S]*?\*/"
+        r"|(?:^|(?<=[=(:,!&|?;>{\[])|\breturn)[ \t]*/(?![/*])"
+        r"(?:\\[^\r\n]|\[(?:\\[^\r\n]|[^\]\\\r\n])*\]|[^/\\\[\r\n])+/[a-z]*"
+        r"""|(["'])(?:\\[\s\S]|(?!\1)[^\\\r\n])*\1|`(?:\\[\s\S]|[^\\`])*`"""
+        r"""|(?P<ambiguous>["'`])"""
         r"|(?P<call>^[ \t]*(?:test|it)\s*(?=[.(]))", re.MULTILINE
     )
     literal = re.compile(r"""(\.skip\s*)?\(\s*(["'`])((?:\\.|(?!\2)[^\\\r\n])*)\2\s*,""")
     active, skipped = Counter(), Counter()
     incomplete = False
     for call in tokens.finditer(source or ""):
+        if call["ambiguous"]:
+            incomplete = True
+            continue
         if not call["call"]:
             continue
         match = literal.match(source, call.end())
@@ -227,7 +267,7 @@ def vitest_changes(before, after):
     current, ignored, unsupported = test_names(after)
     incomplete = unknown or unsupported
     if incomplete:
-        yield "未検査", "静的な名前の test / it 以外の宣言があります"
+        yield "未検査", "test / it の静的な名前または引用符の範囲を判定できませんでした"
     missing = active - current
     disabled = ignored - skipped
     for name in missing & disabled:
