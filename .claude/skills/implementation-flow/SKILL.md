@@ -161,7 +161,7 @@ Issue: #<番号>
 計画に書くのは次の 4 つとする。
 
 1. **変更するファイルと、そこに何を置くか。** 帰属先は `rules/architecture.md` で決める。行単位で直す記述があるなら「何行目のどの記述をどう直すか」まで書く。**公開 API を変える場合は、呼び出している `*.stories.tsx` と `__tests__/` も変更ファイルに含める**（数え漏らすと typecheck が落ちる状態で計画が固まる）。**アクション・状態の直和に枝を足す場合も同様に数える**（枝を足しても既存テストや typecheck は落ちず誰も教えてくれない）
-2. **テストケースの一覧。** 仕様の文（「◯◯のとき□□になる」）で書く（`rules/testing.md`）
+2. **テストケースの一覧。** 仕様の文（「◯◯のとき□□になる」）で書く（`rules/testing.md`）。[verify-design-composer の計画](../verify-design-composer/SKILL.md#計画) に従い、完了条件ごとの操作と期待結果を併記する
 3. **却下した案と、やめた理由**
 4. **未決の判断。** ないなら「無し」と、各セクションを洗った結果を 1 行で書く
 
@@ -210,6 +210,7 @@ Issue: #<番号>
 種類: <`flow:*` のラベル>
 工程: <`flow:feature` は 仕様の固定 / 仕様の実現、`flow:bugfix` は 再現テスト / 修正、`flow:perf` は 計測の固定 / 修正、`flow:refactor` は 現状の固定 / リファクタ。この 4 つのときだけ>
 計画: <plan-reviewer を通した計画と却下案>
+第 2 工程と修正時の追加指示: .claude/skills/verify-design-composer/SKILL.md を読み、計画の操作を実行して結果と証拠を表で返す。修正時は影響分を再確認する。
 ```
 
 - 実装の手順は `.claude/agents/implementer.md` を参照
@@ -245,6 +246,8 @@ Issue: #<番号>
 `flow:bugfix` / `flow:feature` で第 1 工程を省くなら、計画に理由と代わりの確かめ方を書く。第 2 工程の前後で同じ条件・観測点で確かめ、親が両方の結果を Issue に書く。
 
 ## フェーズ 6: 実装の検証（観点別のレビューエージェント）
+
+親は実装後と修正のたびに、[照合と再確認](../verify-design-composer/SKILL.md#照合と再確認) に従って Issue の各完了条件と返された証拠を突き合わせる。初回の不一致はフェーズ 5 の担当へ返す。レビュー中はその周の指摘への対応に含め、別の周回を作らない。
 
 実装が一通り終わったら、差分に応じて観点別のエージェントを選び、**2 段で**起動する。渡す情報（ゴール・計画と却下案・差分）と指摘の書式は共通の指示 [`reviewer-instructions.md`](reviewer-instructions.md) に従う。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。
 
@@ -289,6 +292,7 @@ Issue: #<番号>
 
 ## フェーズ 7: PR
 
+- PR 本文の「テスト」に [verify-design-composer](../verify-design-composer/SKILL.md) の結果表を載せる。親は公開前に現行差分との一致を再確認し、未確認の範囲を明記する。
 - **PR を出す前に、フェーズ 1「種類の確定」の手順 1 でラベルを読み直す。** 変わっていたらフェーズ 1 へ戻る（手順 6）
 - **PR 本文は `pull-request` スキルで書く。** 意思決定の書き方は `.claude/.pr-template.yml` の `decision_record` に従い、材料にはコミット本文に加えて Issue の計画・却下案を使う（Issue からは省かない → `AGENTS.md`「実装の進め方」）
 - 仮決めの記録は [止めない分岐の決定ログ](#止めない分岐の決定ログ) に従う
@@ -397,6 +401,7 @@ PR を出したら [PR の仕上げ](pr-babysit.md) に従い、親がレビュ�
 | [`.claude/skills/grill/SKILL.md`](../grill/SKILL.md) | 新規 Issue・Epic の起票前に仕様と判断を詰める手順 | フェーズ 1 / 2 / 8 で対話起票するとき |
 | [`.claude/skills/claim-verification/SKILL.md`](../claim-verification/SKILL.md) | コメント・doc・PR/Issue 本文の事実主張を書く前に確かめる手順 | フェーズ 3 / 5 |
 | [`.claude/skills/arena/SKILL.md`](../arena/SKILL.md) | 実装方式の独立した試作と比較 | フェーズ 3 / 6、前提の再確認 |
+| [`.claude/skills/verify-design-composer/SKILL.md`](../verify-design-composer/SKILL.md) | 完了条件ごとの操作・実測・証拠の照合 | フェーズ 3・5・6・7 |
 | [`.claude/skills/verify-storybook/SKILL.md`](../verify-storybook/SKILL.md) | Storybook の実ブラウザ操作・途中撮影による表示確認 | 止める前の試作比較 / フェーズ 5・6 の UI 確認 |
 | [`.claude/skills/visual-parity/SKILL.md`](../visual-parity/SKILL.md) | UI 案と Storybook を同寸で撮影・比較する手順 | UI 案に見た目を揃えるとき |
 | [`.claude/skills/commit/SKILL.md`](../commit/SKILL.md) | コミットの件名・本文の書式と禁止コマンド | フェーズ 5 / 6 / 7 の commit 時 |
