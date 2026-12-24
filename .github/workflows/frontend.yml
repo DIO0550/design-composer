@@ -348,7 +348,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Download coverage artifact
         continue-on-error: true
@@ -380,3 +381,12 @@ jobs:
             [ "$status" = 1 ] || exit "$status"
             echo '::warning::カバレッジのレポートを PR に貼れなかった(3 回とも失敗)'
           }
+
+      - name: 検査の変更を PR に通知
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/post-check-weakening.sh "$BASE_SHA" "$HEAD_SHA"
