@@ -104,6 +104,31 @@ body="$(python3 "$scripts/check-weakening.py" "$many" "$(snapshot -p "$many")")"
 report 50 "$(grep -c '要確認.*case' <<<"$body" || true)" limit
 check_evidence omitted 'ほか 1 件を省略'
 
+mkdir -p harness/githooks
+push=harness/githooks/pre-push
+cat >"$push" <<'SH'
+# コメント末尾の \
+run_check "preset" env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
+  python3 -m unittest discover -s harness/evals -p test_presets.py
+run_check "lint" pnpm run lint # \
+run_check "types" pnpm run typecheck
+SH
+git update-index --add "$push"
+continued="$(snapshot)"
+cat >"$push" <<'SH'
+run_check "preset" env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE python3 -m unittest discover -s harness/evals -p test_presets.py
+run_check "lint" pnpm run lint
+run_check "types" pnpm run typecheck
+SH
+git update-index "$push"
+body="$(python3 "$scripts/check-weakening.py" "$continued" "$(snapshot -p "$continued")")"
+check_evidence push-reflow '該当なし'
+echo 'run_check "lint" pnpm run lint' >"$push"
+git update-index "$push"
+body="$(python3 "$scripts/check-weakening.py" "$continued" "$(snapshot -p "$continued")")"
+check_evidence push-continued '要確認.*pre-push.*env -u GIT_DIR.*python3.*test_presets.py'
+check_evidence push-after-comment '要確認.*pre-push.*pnpm run typecheck'
+
 mkdir bin
 cat >bin/gh <<'STUB'
 #!/usr/bin/env bash

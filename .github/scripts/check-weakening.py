@@ -173,11 +173,26 @@ def hook_changes(before, after):
         yield "要確認", f"{event} ({matcher}) の登録を解除 · {command}"
 
 
-def push_commands(source):
-    for line in (source or "").splitlines():
-        if re.match(r"\s*run_check\s", line):
+def run_check_command(line, lines):
+    # コメント末尾のバックスラッシュは次の検査を継続行にしない。まずコメントを除いて分割する。
+    while True:
+        try:
             _, _, *command = shlex.split(line, comments=True)
-            yield shlex.join(command)
+            return shlex.join(command)
+        except ValueError:
+            if not line.endswith("\\"):
+                raise
+            continuation = next(lines, None)
+            if continuation is None:
+                raise
+            line = line[:-1] + continuation
+
+
+def push_commands(source):
+    lines = iter((source or "").splitlines())
+    for line in lines:
+        if re.match(r"\s*run_check\s", line):
+            yield run_check_command(line, lines)
 
 
 def push_changes(before, after):
@@ -269,7 +284,7 @@ def main(base, head):
     if len(results) > 50:
         print(f"\nほか {len(results) - 50} 件を省略しました。")
     print("\n検出範囲は oxlint・Biome の明示ルール、CI のジョブと if・pull_request 条件、"
-          "Claude のコマンド登録、pre-push の単一行 run_check、__tests__ の静的な test / it 宣言です。"
+          "Claude のコマンド登録、pre-push の run_check（バックスラッシュによる行継続を含む）、__tests__ の静的な test / it 宣言です。"
           "任意の YAML、条件式の意味、コマンド内部、動的なテスト、アサーションの減少、Rust・E2E は判定しません。")
 
 
