@@ -88,4 +88,46 @@ body="$(python3 "$scripts/check-weakening.py" "$scoped" "$(snapshot -p "$scoped"
 check_evidence scoped-override '要確認.*max-lines.*error.*src/\*\*/\*.tsx.*off.*src/features/modal/'
 check_evidence scoped-warning '要確認.*max-lines.*warn.*src/features/menu/'
 report 1 "$(grep -c '要確認.*max-lines' <<<"$body" || true)" scoped-once
+
+before="$(snapshot)"
+sed 's/^on: pull_request$/on: push/' "$workflow" >push-only
+mv push-only "$workflow"
+echo 'test(name, () => {});' >>"$spec"
+body="$(python3 "$scripts/check-weakening.py" "$before" "$(snapshot -p "$before")")"
+check_evidence trigger-removed '要確認.*build.yml.*pull_request.*削除'
+check_evidence dynamic-test '未検査.*edge.test.ts'
+
+printf 'test("case%s", () => {});\n' {1..51} >"$spec"
+many="$(snapshot)"
+: >"$spec"
+body="$(python3 "$scripts/check-weakening.py" "$many" "$(snapshot -p "$many")")"
+report 50 "$(grep -c '要確認.*case' <<<"$body" || true)" limit
+check_evidence omitted 'ほか 1 件を省略'
+
+mkdir bin
+cat >bin/gh <<'STUB'
+#!/usr/bin/env bash
+set -eu
+case "$*" in
+  *repos/owner/repo/pulls/7*) echo "$LIVE_HEAD" ;;
+  *--paginate*) echo 91 ;;
+  *'PATCH repos/owner/repo/issues/comments/91'*)
+    if [ "$PATCH" = fail ]; then exit 1; fi
+    for arg in "$@"; do
+      case "$arg" in body=@*) cat "${arg#body=@}" >posted ;; esac
+    done ;;
+  *) exit 1 ;;
+esac
+STUB
+printf '#!/usr/bin/env bash\nexit 1\n' >bin/python3
+chmod +x bin/gh bin/python3
+export PATH="$work/bin:$PATH" GITHUB_REPOSITORY=owner/repo PR_NUMBER=7 LIVE_HEAD="$head" STICKY_COMMENT_RETRY_WAIT=0
+PATCH=ok bash "$scripts/post-check-weakening.sh" "$base" "$head"
+body="$(cat posted)"
+check_evidence generator-failure '未検査'
+check_evidence false-clear '該当なし' absent
+status=0
+body="$(PATCH=fail bash "$scripts/post-check-weakening.sh" "$base" "$head" 2>&1)" || status=$?
+report 0 "$status" post-failure
+check_evidence post-warning '^::warning::'
 exit "$cases_failed"
