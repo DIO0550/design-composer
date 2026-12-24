@@ -75,8 +75,8 @@ python3 "$cli" report "$runs/replay"
 python3 -m unittest discover -s harness/evals -v
 ```
 
-最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。
-手元でも浅い clone では、A/B の固定コミット（下記の `d199ad24…`）とコミット依頼の評価ケースの `commit_trial.SOURCE_COMMIT` を取得してから実行する。一時ディレクトリが別のファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同じファイルシステム上のディレクトリを指定する。
+最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。今の `rules/` を読む `test_presets.py` は [`pre-push`](../githooks/README.md#何が走るか) でも走る。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。
+手元でも浅い clone では、A/B の固定コミット（下記の `d199ad24…`）とコミット依頼の評価ケースの `commit_trial.SOURCE_COMMIT` を取得してから実行する。
 
 ## 新規候補の追加と再現条件
 

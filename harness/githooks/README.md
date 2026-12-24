@@ -17,7 +17,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 
 ## 何が走るか
 
-### `pre-push` が呼ぶ検査一覧（計 55 本）
+### `pre-push` が呼ぶ検査一覧（計 56 本）
 
 | カテゴリ | 検査 | 呼んでいるもの |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |
 | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |
 | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |
+| ハーネス評価の回帰テスト（1 本） | 評価プリセットの回帰テスト（規約から消した文言が[プリセット](../evals/README.md#新規候補の追加と再現条件)の元文だと落ちる。`harness/evals` の残りのテストは所要時間のため CI だけで走らせる） | `python3 -m unittest discover -s harness/evals -p test_presets.py` |
 | PR 運用・記録・集計（8 本） | RED を確認したテストの判定表 / 行数のラチェット / 集計の判定表 / sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / `pre-push` の結果行の判定表 | `.github/scripts/check-red-tests-cases.sh`・`harness/records/count.sh --ratchet`・`harness/records/count-cases.sh`・`.github/scripts/upsert-sticky-comment-cases.sh`・`.github/scripts/check-pr-closing-issue-cases.sh`・`.github/scripts/sync-record-auto-merge-cases.sh`・`.github/scripts/select-pr-pages-treatment-cases.sh`・`harness/githooks/lib/check-tally-cases.sh` |
 
 ### このディレクトリの補助スクリプト
@@ -58,7 +59,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 
 ### 道具がない環境でのスキップ条件
 
-下の表の 7 単位で検査を飛ばす。**pnpm と node_modules がある場合、lint には python3、仮引数の判定表には python3 と jq、RED を確認したテストの判定表には jq も必要**。これらが足りないと該当ステップが失敗し、push が止まる。
+下の表の 9 単位で検査を飛ばす。**pnpm と node_modules がある場合、lint には python3、仮引数の判定表には python3 と jq、RED を確認したテストの判定表には jq も必要**。これらが足りないと該当ステップが失敗し、push が止まる。
 
 | ないもの | 飛ぶ検査 |
 | --- | --- |
@@ -68,6 +69,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |
 | `python3`（同上）または `node`（起動できないもの・Node 20 未満が PATH にある場合を含む） | 解説ページの核の判定表 |
 | `node`（起動できないもの・Node 24 未満が PATH にある場合を含む） | Storybook の動作検証の判定表 |
+| `python3`（同上）または完全な履歴（浅い clone。`git fetch --unshallow` で補える） | 評価プリセットの回帰テスト |
 | `node`（同上・Node 24 未満）または `jq` | VRT の承認の判定表 |
 | `node`（同上・Node 24 未満）または `pnpm` / `node_modules` | UI 案と Storybook の画像比較の判定表 |
 
