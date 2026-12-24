@@ -74,4 +74,18 @@ check_evidence literal '事実.*literal /\*.*skip'
 check_evidence stronger 'prefer-const' absent
 check_evidence comment-only 'example' absent
 check_evidence parsed '未検査' absent
+
+scopes='{"files":["src/**/*.tsx"],"rules":{"max-lines":["error",{"max":600}]}},
+  {"files":["src/features/**/*.tsx"],"rules":{"max-lines":"error"}}'
+printf '{"overrides":[%s]}\n' "$scopes" >.oxlintrc.json
+scoped="$(snapshot)"
+cat >.oxlintrc.json <<JSON
+{"overrides":[$scopes,
+  {"files":["src/features/modal/**/*.tsx"],"rules":{"max-lines":"off"}},
+  {"files":["src/features/menu/**/*.tsx"],"rules":{"max-lines":"warn"}}]}
+JSON
+body="$(python3 "$scripts/check-weakening.py" "$scoped" "$(snapshot -p "$scoped")")"
+check_evidence scoped-override '要確認.*max-lines.*error.*src/\*\*/\*.tsx.*off.*src/features/modal/'
+check_evidence scoped-warning '要確認.*max-lines.*warn.*src/features/menu/'
+report 1 "$(grep -c '要確認.*max-lines' <<<"$body" || true)" scoped-once
 exit "$cases_failed"

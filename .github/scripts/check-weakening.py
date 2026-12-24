@@ -70,12 +70,19 @@ def lint_changes(before, after):
             yield "事実", f"{rule} {old} → {new} ({scope})"
         elif new != "error":
             yield "要確認", f"{rule} {old} の設定を削除または変更 ({scope})"
+    error_scopes = {}
+    for (rule, scope), old in previous.items():
+        if old == "error":
+            error_scopes.setdefault(rule, []).append(scope)
+    added_overrides = {}
     for rule, scope in sorted(current.keys() - previous.keys()):
-        old = previous.get((rule, "全体"))
         new = current[rule, scope]
-        weaker_override = old == "error" and new in ("warn", "off", "info")
+        weaker_override = rule in error_scopes and new in ("warn", "off", "info")
         if weaker_override:
-            yield "要確認", f"{rule} 全体の {old} に対して {new} の指定を追加 ({scope})"
+            added_overrides.setdefault(rule, []).append(f"{new} ({scope})")
+    for rule, additions in added_overrides.items():
+        scopes = ", ".join(error_scopes[rule])
+        yield "要確認", f"{rule} 既存の error ({scopes}) と追加した {', '.join(additions)} の範囲が重なるか確認"
 
 
 def blocks(lines):
