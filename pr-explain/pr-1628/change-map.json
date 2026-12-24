@@ -4,7 +4,7 @@
   "headBranch": "codex/issue-1608-check-changes",
   "baseBranch": "main",
   "mergeBase": "8a2e56e2f118bbd1b62a900bf94ac403b1833268",
-  "head": "f70f1af7aa0b90daaa58c5a80abb1890a6969625",
+  "head": "81fdabf96a0d4073d1f19975a74e2b8bae27bd71",
   "groups": [
     {
       "label": "ハーネス",
@@ -223,7 +223,7 @@
           "path": ".github/scripts/check-weakening-edge-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 158,
+          "additions": 200,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -232,7 +232,7 @@
           "path": ".github/scripts/check-weakening.py",
           "status": "A",
           "oldPath": null,
-          "additions": 292,
+          "additions": 332,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -674,6 +674,42 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "81fdabf96a0d4073d1f19975a74e2b8bae27bd71",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-24T23:33:30+09:00",
+      "subject": "🐛 [Bug Fix]: #1608 正規表現に続くテストの削除と Lint オプションの変更を検出する",
+      "body": "- 正規表現中の引用符を読み飛ばし、静的なテスト名の読取不能を未検査にする\n- 同じレベルの Lint オプションの差を要確認として示し、既知の上限の強化を除外する\n- 削除・skip・除算・Lint オプションと対照条件の10件を追加する\n\n背景\n正規表現に含まれる引用符の後でテストを消した場合と、max-depth の上限だけを緩めた場合に該当なしと表示していた。\n\n採用理由\n文字列と正規表現を区別し、Lint では変更前後の値からレビューの根拠を示す。\n\n代替案\nオプションを一律に緩和扱いすると、上限の強化や同じ設定の並べ替えも通知する。\n\n影響とトレードオフ\n影響を自動判別できないオプションの変更はレビュアーが確認する。任意の TypeScript 構文の完全な解析は行わない。\n\n参考\nhttps://github.com/DIO0550/design-composer/pull/1628#discussion_r5047239445\nhttps://github.com/DIO0550/design-composer/pull/1628#discussion_r5047239449",
+      "files": [
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 42,
+          "deletions": 0,
+          "patch": "@@ -75,6 +75,48 @@ check_evidence stronger 'prefer-const' absent\n check_evidence comment-only 'example' absent\n check_evidence parsed '未検査' absent\n \n+cat >\"$spec\" <<'TS'\n+const quote = /\"/;\n+test(\"afterRegex\", () => {});\n+const path = /[/'\"]/g;\n+it('afterClass', () => {});\n+const ratio = a / b; /* \" */\n+test(\"afterDivision\", () => {});\n+TS\n+regex=\"$(snapshot)\"\n+sed -e '/afterRegex/d' -e 's/^it(/it.skip(/' -e '/afterDivision/d' \"$spec\" >remaining\n+mv remaining \"$spec\"\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$regex\" \"$(snapshot -p \"$regex\")\")\"\n+check_evidence regex-delete '要確認.*afterRegex.*削除'\n+check_evidence regex-skip '事実.*afterClass.*skip'\n+check_evidence division '要確認.*afterDivision.*削除'\n+check_evidence regex-parsed '未検査' absent\n+\n+cat >.oxlintrc.json <<'JSON'\n+{\"rules\":{\"max-depth\":[\"error\",{\"max\":3}],\"max-lines\":[\"error\",{\"max\":600,\"skipComments\":true}],\n+ \"no-restricted-imports\":[\"error\",{\"paths\":[\"old\",\"keep\"]}],\"curly\":[\"warn\",\"all\"]}}\n+JSON\n+echo '{\"linter\":{\"rules\":{\"style\":{\"noRestrictedImports\":{\"level\":\"error\",\"options\":{\"paths\":{\"lib\":\"禁止\"}}}}}}}' >biome.json\n+git update-index --add biome.json\n+options=\"$(snapshot)\"\n+cat >.oxlintrc.json <<'JSON'\n+{\"rules\":{\"max-depth\":[\"error\",{\"max\":99}],\"max-lines\":[\"error\",{\"skipComments\":true,\"max\":500}],\n+ \"no-restricted-imports\":[\"error\",{\"paths\":[\"keep\"]}],\"curly\":\"warn\"}}\n+JSON\n+echo '{\"linter\":{\"rules\":{\"style\":{\"noRestrictedImports\":{\"level\":\"error\",\"options\":{\"paths\":{}}}}}}}' >biome.json\n+git update-index biome.json\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$options\" \"$(snapshot -p \"$options\")\")\"\n+check_evidence relaxed-limit '要確認.*max-depth.*3.*99'\n+check_evidence restricted-import '要確認.*no-restricted-imports.*old'\n+check_evidence removed-option '要確認.*curly.*all'\n+check_evidence biome-options '要確認.*biome.json.*noRestrictedImports.*lib'\n+check_evidence tighter-limit 'max-lines' absent\n+echo '{\"rules\":{\"max-lines\":[\"error\",{\"max\":500,\"skipComments\":true}]}}' >.oxlintrc.json\n+ordered=\"$(snapshot)\"\n+echo '{\"rules\":{\"max-lines\":[2,{\"skipComments\":true,\"max\":500}]}}' >.oxlintrc.json\n+body=\"$(python3 \"$scripts/check-weakening.py\" \"$ordered\" \"$(snapshot -p \"$ordered\")\")\"\n+check_evidence option-order '該当なし'\n+\n scopes='{\"files\":[\"src/**/*.tsx\"],\"rules\":{\"max-lines\":[\"error\",{\"max\":600}]}},\n   {\"files\":[\"src/features/**/*.tsx\"],\"rules\":{\"max-lines\":\"error\"}}'\n printf '{\"overrides\":[%s]}\\n' \"$scopes\" >.oxlintrc.json",
+          "patchLines": 49,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 56,
+          "deletions": 16,
+          "patch": "@@ -32,51 +32,84 @@ def blob(oid):\n     return git(\"cat-file\", \"blob\", oid).decode()\n \n \n-def severity(value):\n+def lint_setting(value):\n+    options = []\n     if isinstance(value, list):\n+        options = value[1:]\n         value = value[0]\n-    if isinstance(value, dict):\n+    elif isinstance(value, dict):\n+        options = [value[\"options\"]] if \"options\" in value else []\n         value = value[\"level\"]\n-    return {2: \"error\", 1: \"warn\", 0: \"off\"}.get(value, value)\n+    return {2: \"error\", 1: \"warn\", 0: \"off\"}.get(value, value), options\n \n \n def lint_rules(source):\n     if source is None:\n         return {}\n     config = json.loads(re.sub(r\"(?m)^[ \\t]*//.*$\", \"\", source))\n-    levels = {}\n+    settings = {}\n     for block in [config, *config.get(\"overrides\", [])]:\n         files = sorted(block.get(\"files\", block.get(\"includes\", [])))\n         scope = \", \".join(files) or \"全体\"\n         for rule, value in block.get(\"rules\", {}).items():\n-            levels[rule, scope] = severity(value)\n+            settings[rule, scope] = lint_setting(value)\n         groups = block.get(\"linter\", {}).get(\"rules\", {})\n         for group, entries in groups.items():\n             if isinstance(entries, dict):\n-                levels.update({(f\"{group}.{k}\", scope): severity(v) for k, v in entries.items()})\n-    return levels\n+                settings.update({(f\"{group}.{k}\", scope): lint_setting(v) for k, v in entries.items()})\n+    return settings\n+\n+\n+def stricter_limit(rule, before, after):\n+    if rule not in (\"max-depth\", \"max-lines\", \"max-lines-per-function\", \"max-params\"):\n+        return False\n+    single_argument = len(before) == 1 and len(after) == 1\n+    if not single_argument:\n+        return False\n+    old, new = before[0], after[0]\n+    object_limits = isinstance(old, dict) and isinstance(new, dict)\n+    if object_limits:\n+        if {**old, \"max\": None} != {**new, \"max\": None}:\n+            return False\n+        old, new = old.get(\"max\"), new.get(\"max\")\n+    numeric = type(old) is int and type(new) is int\n+    return numeric and new < old\n+\n+\n+def option_evidence(before, after):\n+    # 長い制限リストでも、共通の先頭部分で変更箇所が表示上限から押し出されないようにする。\n+    old, new = [json.dumps(values, ensure_ascii=False, sort_keys=True) for values in (before, after)]\n+    first = next((i for i, pair in enumerate(zip(old, new)) if pair[0] != pair[1]), 0)\n+    start = max(0, first - 30)\n+    prefix = \"…\" if start else \"\"\n+    excerpts = [prefix + value[start:start + 100] + (\"…\" if len(value) > start + 100 else \"\") for value in (old, new)]\n+    return \" → \".join(excerpts)\n \n \n def lint_changes(before, after):\n     previous = lint_rules(before)\n     current = lint_rules(after)\n-    for key, old in previous.items():\n-        new = current.get(key)\n-        retained_or_disabled = old == new or old not in (\"error\", \"warn\")\n-        if retained_or_disabled:\n+    for key, (old, before_options) in previous.items():\n+        new, after_options = current.get(key, (None, []))\n+        if old not in (\"error\", \"warn\"):\n             continue\n         rule, scope = key\n+        if old == new:\n+            changed = before_options != after_options and not stricter_limit(rule, before_options, after_options)\n+            if changed:\n+                yield \"要確認\", f\"{rule} オプション変更 {option_evidence(before_options, after_options)} ({scope})\"\n+            continue\n         if new in (\"off\", \"warn\", \"info\"):\n             yield \"事実\", f\"{rule} {old} → {new} ({scope})\"\n         elif new != \"error\":\n             yield \"要確認\", f\"{rule} {old} の設定を削除または変更 ({scope})\"\n     error_scopes = {}\n-    for (rule, scope), old in previous.items():\n+    for (rule, scope), (old, _) in previous.items():\n         if old == \"error\":\n             error_scopes.setdefault(rule, []).append(scope)\n     added_overrides = {}\n     for rule, scope in sorted(current.keys() - previous.keys()):\n-        new = current[rule, scope]\n+        new, _ = current[rule, scope]\n         weaker_override = rule in error_scopes and new in (\"warn\", \"off\", \"info\")\n         if weaker_override:\n             added_overrides.setdefault(rule, []).append(f\"{new} ({scope})\")\n@@ -201,15 +234,22 @@ def push_changes(before, after):\n \n \n def test_names(source):\n-    # コメントと文字列を先に読み飛ばす。文字列の中の /* はコメントを開始しない。\n+    # 式の先頭の / と除算を区別する。正規表現中の引用符や文字クラス中の / で読み取りをずらさない。\n     tokens = re.compile(\n-        r\"\"\"//[^\\n]*|/\\*[\\s\\S]*?\\*/|([\"'`])(?:\\\\[\\s\\S]|(?!\\1)[^\\\\])*\\1\"\"\"\n+        r\"//[^\\n]*|/\\*[\\s\\S]*?\\*/\"\n+        r\"|(?:^|(?<=[=(:,!&|?;>{\\[])|\\breturn)[ \\t]*/(?![/*])\"\n+        r\"(?:\\\\[^\\r\\n]|\\[(?:\\\\[^\\r\\n]|[^\\]\\\\\\r\\n])*\\]|[^/\\\\\\[\\r\\n])+/[a-z]*\"\n+        r\"\"\"|([\"'])(?:\\\\[\\s\\S]|(?!\\1)[^\\\\\\r\\n])*\\1|`(?:\\\\[\\s\\S]|[^\\\\`])*`\"\"\"\n+        r\"\"\"|(?P<ambiguous>[\"'`])\"\"\"\n         r\"|(?P<call>^[ \\t]*(?:test|it)\\s*(?=[.(]))\", re.MULTILINE\n     )\n     literal = re.compile(r\"\"\"(\\.skip\\s*)?\\(\\s*([\"'`])((?:\\\\.|(?!\\2)[^\\\\\\r\\n])*)\\2\\s*,\"\"\")\n     active, skipped = Counter(), Counter()\n     incomplete = False\n     for call in tokens.finditer(source or \"\"):\n+        if call[\"ambiguous\"]:\n+            incomplete = True\n+            continue\n         if not call[\"call\"]:\n             continue\n         match = literal.match(source, call.end())\n@@ -227,7 +267,7 @@ def vitest_changes(before, after):\n     current, ignored, unsupported = test_names(after)\n     incomplete = unknown or unsupported\n     if incomplete:\n-        yield \"未検査\", \"静的な名前の test / it 以外の宣言があります\"\n+        yield \"未検査\", \"test / it の静的な名前または引用符の範囲を判定できませんでした\"\n     missing = active - current\n     disabled = ignored - skipped\n     for name in missing & disabled:",
+          "patchLines": 132,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -765,6 +801,11 @@
     {
       "from": ".github/scripts/check-weakening-edge-cases.sh",
       "to": ".oxlintrc.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": "biome.json",
       "status": "added"
     },
     {
