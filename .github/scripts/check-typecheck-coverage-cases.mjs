@@ -26,7 +26,7 @@ function createRepository(context, sources) {
   context.after(() => rmSync(root, { recursive: true, force: true }));
   writeSources(root, { "src/main.ts": "export {};", ...sources });
   execFileSync("git", ["init", "--quiet"], { cwd: root, env: IsolatedEnv });
-  execFileSync("git", ["add", "--", "."], { cwd: root, env: IsolatedEnv });
+  execFileSync("git", ["add", "--force", "--", "."], { cwd: root, env: IsolatedEnv });
   return root;
 }
 
