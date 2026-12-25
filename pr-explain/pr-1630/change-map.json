@@ -1,0 +1,1095 @@
+{
+  "version": 2,
+  "pr": 1630,
+  "headBranch": "claude/affectionate-hypatia-hymm4l",
+  "baseBranch": "main",
+  "mergeBase": "8a2e56e2f118bbd1b62a900bf94ac403b1833268",
+  "head": "b02076ae5582633974cafaa345c79316e2bf7851",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-typecheck-coverage-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 103,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-typecheck-coverage.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 98,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".storybook/main.ts",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        },
+        {
+          "path": "tsconfig.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "tsconfig.node.json",
+          "changed": false
+        },
+        {
+          "path": "vite.config.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "b727c09db02c7ff8a3e52ab119c5eb1712d5e08a",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-25T00:10:01Z",
+      "subject": "🔧 [Config]: #1629 .storybook の TypeScript を型検査の対象に入れる",
+      "body": "- tsconfig.json の include に .storybook/**/* を足す\n\n背景:\n.storybook/main.ts と preview.ts は型エラーがあっても typecheck が通っていた。\n\n採用理由:\nドットで始まるフォルダは、名前だけの include では tsc が黙って読み飛ばす\nため glob で書いた。型エラーを置いて TS2322 で落ちることを確かめた。\n\n影響とトレードオフ:\n既存の 2 ファイルに型エラーは無く、挙動は変わらない。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
+      "files": [
+        {
+          "path": "tsconfig.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -24,6 +24,6 @@\n     \"noUnusedParameters\": true,\n     \"noFallthroughCasesInSwitch\": true\n   },\n-  \"include\": [\"src\", \"e2e\"],\n+  \"include\": [\"src\", \"e2e\", \".storybook/**/*\"],\n   \"references\": [{ \"path\": \"./tsconfig.node.json\" }]\n }",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "b02076ae5582633974cafaa345c79316e2bf7851",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-25T00:10:01Z",
+      "subject": "👷 [CI]: #1629 型検査の対象から漏れたコードを push 前と CI で止める",
+      "body": "- 追跡している TS / JS を tsconfig の対象と突き合わせる検出器と判定表を足す\n- pre-push と frontend.yml の check ジョブから呼ぶ\n- README の検査一覧と本数を実物に合わせる（判定表は元から 1 件ずれていた）\n\n背景:\ntype の再発のうち pr-1617 は、E2E のコードが .mjs のままで型検査の対象外\nだった形。対象から漏れたファイルについて tsc は何も言わない。\n\n採用理由:\ntsconfig とファイル一覧の突き合わせで白黒が付くため、前回の介入先の観点\nではなくフックにした。解釈は TypeScript の API に任せ、自前で写さない。\n\n影響とトレードオフ:\n.github/scripts/ の外に JavaScript を置けなくなる。include の外でも import\n経由で検査されるファイルは報告するので、include へ足す必要がある。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -132,7 +132,7 @@ TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 40 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 42 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`check-typecheck-coverage-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -221,7 +221,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 56 本（判定表 40 ステップを含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 58 本（判定表 42 ステップを含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-typecheck-coverage-cases.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 103,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,103 @@\n+// check-typecheck-coverage.mjs の判定表。一時リポジトリを作り、報告されるパスと終了コードを見る。\n+import assert from \"node:assert/strict\";\n+import { execFileSync, spawnSync } from \"node:child_process\";\n+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from \"node:fs\";\n+import { tmpdir } from \"node:os\";\n+import { dirname, join } from \"node:path\";\n+import { test } from \"node:test\";\n+import { fileURLToPath } from \"node:url\";\n+\n+const Checker = fileURLToPath(new URL(\"./check-typecheck-coverage.mjs\", import.meta.url));\n+const SourceOnlyConfig = JSON.stringify({ include: [\"src\"] });\n+\n+// リンクされた worktree から push すると GIT_DIR が渡り、外さないと一時リポジトリではなく元のリポジトリを読み書きする。\n+const { GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, ...IsolatedEnv } = process.env;\n+\n+function writeSources(root, sources) {\n+  for (const [path, source] of Object.entries(sources)) {\n+    const destination = join(root, path);\n+    mkdirSync(dirname(destination), { recursive: true });\n+    writeFileSync(destination, source);\n+  }\n+}\n+\n+function createRepository(context, sources) {\n+  const root = mkdtempSync(join(tmpdir(), \"typecheck-coverage-cases-\"));\n+  context.after(() => rmSync(root, { recursive: true, force: true }));\n+  writeSources(root, { \"src/main.ts\": \"export {};\", ...sources });\n+  execFileSync(\"git\", [\"init\", \"--quiet\"], { cwd: root, env: IsolatedEnv });\n+  execFileSync(\"git\", [\"add\", \"--\", \".\"], { cwd: root, env: IsolatedEnv });\n+  return root;\n+}\n+\n+function check(root) {\n+  const result = spawnSync(process.execPath, [Checker], { cwd: root, env: IsolatedEnv, encoding: \"utf8\" });\n+  assert.ifError(result.error);\n+  return result;\n+}\n+\n+function assertReports(result, paths) {\n+  assert.equal(result.status, 1, result.stderr);\n+  assert.deepEqual(result.stderr.trim().split(\"\\n\").map((line) => line.split(\": \")[0]), paths);\n+}\n+\n+function assertPasses(result) {\n+  assert.equal(result.status, 0, result.stderr);\n+  assert.equal(result.stderr, \"\");\n+}\n+\n+test(\"include に無いフォルダの TypeScript は、4 種類の拡張子とも止まる\", (context) => {\n+  const paths = [\"e2e/a.cts\", \"e2e/b.mts\", \"e2e/c.ts\", \"e2e/d.tsx\"];\n+  const sources = Object.fromEntries(paths.map((path) => [path, \"export {};\"]));\n+  assertReports(check(createRepository(context, { \"tsconfig.json\": SourceOnlyConfig, ...sources })), paths);\n+});\n+\n+test(\"ドットで始まるフォルダは、名前だけの include では tsc が読み飛ばすので止まり、glob で書けば通る\", (context) => {\n+  const checkInclude = (include) => {\n+    const config = JSON.stringify({ include: [\"src\", include] });\n+    return check(createRepository(context, { \"tsconfig.json\": config, \".storybook/main.ts\": \"export {};\" }));\n+  };\n+  assertReports(checkInclude(\".storybook\"), [\".storybook/main.ts\"]);\n+  assertPasses(checkInclude(\".storybook/**/*\"));\n+});\n+\n+test(\"include に入れたフォルダの TypeScript は通る\", (context) => {\n+  const config = JSON.stringify({ include: [\"src\", \"e2e\"] });\n+  assertPasses(check(createRepository(context, { \"tsconfig.json\": config, \"e2e/a.ts\": \"export {};\" })));\n+});\n+\n+test(\"exclude で外した TypeScript は止まる\", (context) => {\n+  const config = JSON.stringify({ include: [\"src\"], exclude: [\"src/legacy\"] });\n+  assertReports(check(createRepository(context, { \"tsconfig.json\": config, \"src/legacy/old.ts\": \"export {};\" })), [\"src/legacy/old.ts\"]);\n+});\n+\n+test(\"references の先の tsconfig が対象にする TypeScript は通る\", (context) => {\n+  const config = JSON.stringify({ include: [\"src\"], references: [{ path: \"./tsconfig.node.json\" }] });\n+  const nodeConfig = JSON.stringify({ compilerOptions: { composite: true }, include: [\"vite.config.ts\"] });\n+  assertPasses(check(createRepository(context, { \"tsconfig.json\": config, \"tsconfig.node.json\": nodeConfig, \"vite.config.ts\": \"export {};\" })));\n+});\n+\n+test(\"検査スクリプトの置き場の外にある JavaScript は、include の中でも 4 種類の拡張子とも止まる\", (context) => {\n+  const paths = [\"e2e/a.mjs\", \"src/b.cjs\", \"src/c.js\", \"src/d.jsx\"];\n+  const sources = Object.fromEntries(paths.map((path) => [path, \"\"]));\n+  assertReports(check(createRepository(context, { \"tsconfig.json\": SourceOnlyConfig, ...sources })), paths);\n+});\n+\n+test(\"検査スクリプトの置き場の JavaScript は通り、同じ場所の TypeScript は止まる\", (context) => {\n+  const sources = { \".github/scripts/check.mjs\": \"\", \".github/scripts/lib/part.mjs\": \"\", \".github/scripts/typed.ts\": \"export {};\" };\n+  assertReports(check(createRepository(context, { \"tsconfig.json\": SourceOnlyConfig, ...sources })), [\".github/scripts/typed.ts\"]);\n+});\n+\n+test(\"git が追跡していないファイルと、作業ツリーから消したファイルは見ない\", (context) => {\n+  const root = createRepository(context, { \"tsconfig.json\": SourceOnlyConfig, \"e2e/removed.ts\": \"export {};\" });\n+  rmSync(join(root, \"e2e/removed.ts\"));\n+  writeSources(root, { \"dist/bundle.js\": \"\" });\n+  assertPasses(check(root));\n+});\n+\n+test(\"tsconfig が無い・壊れているときは、違反とは別の終了コードになる\", (context) => {\n+  const missing = check(createRepository(context, {}));\n+  assert.equal(missing.status, 2, missing.stderr);\n+  const broken = check(createRepository(context, { \"tsconfig.json\": '{ \"include\": [' }));\n+  assert.equal(broken.status, 2, broken.stderr);\n+});",
+          "patchLines": 104,
+          "truncated": false
+        },
+        {
+          "path": ".github/scripts/check-typecheck-coverage.mjs",
+          "status": "A",
+          "oldPath": null,
+          "additions": 98,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,98 @@\n+// 追跡しているコードが `pnpm run typecheck` の対象に入っているかを検査する(分類 `type`、pr-1617)。\n+// 対象から漏れたファイルは型エラーがあっても tsc が何も言わず、typecheck は通ったままになる。\n+//\n+// 終了コード: 0 = 漏れなし / 1 = 漏れあり / 2 = 検査できない\n+import { execFileSync } from \"node:child_process\";\n+import { existsSync } from \"node:fs\";\n+import { extname, resolve } from \"node:path\";\n+import ts from \"typescript\";\n+import { hasTypeScriptExtension } from \"./lib/typescript-syntax-check.mjs\";\n+\n+const RootConfigPath = \"tsconfig.json\";\n+// ここの JavaScript は node がそのまま実行する検査スクリプトで、挙動は判定表(`*-cases.*`)が守る。\n+const PlainScriptDirectory = \".github/scripts/\";\n+const JavaScriptExtensions = new Set([\".js\", \".jsx\", \".mjs\", \".cjs\"]);\n+\n+const OutsideTypecheckMessage = \"tsconfig の対象に入っていません。include に入れてください\";\n+const JavaScriptMessage = `JavaScript は型検査されません。TypeScript で書いてください(${PlainScriptDirectory} は対象外)`;\n+\n+/**\n+ * tsconfig の読み取りに失敗した理由を 1 つの Error にする。\n+ * @param diagnostics TypeScript が返した診断\n+ * @returns 診断の文を並べた Error\n+ */\n+function configError(diagnostics) {\n+  const messages = diagnostics.map(({ messageText }) => ts.flattenDiagnosticMessageText(messageText, \"\\n\"));\n+  return new Error(messages.join(\"\\n\"));\n+}\n+\n+/**\n+ * tsconfig と、そこから references で辿れる tsconfig が対象にするファイルを集める。\n+ * @param rootConfigPath 起点の tsconfig の絶対パス\n+ * @returns 型検査の対象になるファイルの絶対パス\n+ * @throws tsconfig を読めない・解釈できないとき\n+ */\n+function typecheckedPaths(rootConfigPath) {\n+  const paths = new Set();\n+  const visited = new Set();\n+  const pending = [rootConfigPath];\n+  while (pending.length > 0) {\n+    const configPath = pending.pop();\n+    if (visited.has(configPath)) {\n+      continue;\n+    }\n+    visited.add(configPath);\n+    const host = {\n+      ...ts.sys,\n+      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {\n+        throw configError([diagnostic]);\n+      },\n+    };\n+    const config = ts.getParsedCommandLineOfConfigFile(configPath, {}, host);\n+    if (config.errors.length > 0) {\n+      throw configError(config.errors);\n+    }\n+    for (const fileName of config.fileNames) {\n+      paths.add(resolve(fileName));\n+    }\n+    pending.push(...(config.projectReferences ?? []).map((reference) => resolve(ts.resolveProjectReferencePath(reference))));\n+  }\n+  return paths;\n+}\n+\n+/**\n+ * git が追跡していて、作業ツリーに残っているファイルを並べる。\n+ * @returns リポジトリのルートからの相対パス\n+ * @throws git を実行できないとき\n+ */\n+function trackedPaths() {\n+  const output = execFileSync(\"git\", [\"ls-files\", \"-z\"], { encoding: \"utf8\", maxBuffer: 64 * 1024 * 1024 });\n+  return output.split(\"\\0\").filter((path) => path !== \"\" && existsSync(path));\n+}\n+\n+/**\n+ * 型検査から漏れているファイルを報告する文を作る。\n+ * @param path リポジトリのルートからの相対パス\n+ * @param typechecked 型検査の対象になるファイルの絶対パス\n+ * @returns 違反の文。違反がなければ空の配列\n+ */\n+function violationsOf(path, typechecked) {\n+  const isUncheckedTypeScript = hasTypeScriptExtension(path) && !typechecked.has(resolve(path));\n+  if (isUncheckedTypeScript) {\n+    return [`${path}: ${OutsideTypecheckMessage}`];\n+  }\n+  const isUncheckedJavaScript = JavaScriptExtensions.has(extname(path)) && !path.startsWith(PlainScriptDirectory);\n+  return isUncheckedJavaScript ? [`${path}: ${JavaScriptMessage}`] : [];\n+}\n+\n+try {\n+  const typechecked = typecheckedPaths(resolve(RootConfigPath));\n+  const violations = trackedPaths().flatMap((path) => violationsOf(path, typechecked));\n+  for (const violation of violations) {\n+    console.error(violation);\n+  }\n+  process.exitCode = violations.length > 0 ? 1 : 0;\n+} catch (error) {\n+  console.error(`型検査の対象を調べられませんでした: ${error.message}`);\n+  process.exitCode = 2;\n+}",
+          "patchLines": 99,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 0,
+          "patch": "@@ -45,6 +45,10 @@ jobs:\n       - name: Typecheck\n         run: pnpm typecheck\n \n+      # tsconfig の include から漏れたコードは型エラーがあっても Typecheck が通るので、漏れを別に見る（pr-1617）。\n+      - name: 型検査の対象の漏れ\n+        run: node .github/scripts/check-typecheck-coverage.mjs\n+\n       - name: Biome check\n         run: pnpm exec biome check\n \n@@ -60,6 +64,9 @@ jobs:\n       - name: if 文の判定表\n         run: node .github/scripts/check-if-statement-cases.mjs\n \n+      - name: 型検査の対象の漏れの判定表\n+        run: node .github/scripts/check-typecheck-coverage-cases.mjs\n+\n       # 実物の oxlint を node_modules から呼ぶので、依存を入れない rules-check ではなくここに置く\n       # (.claude/hooks/README.md「判定表をどの層へ置くか」)。\n       - name: oxlint の設定の判定表",
+          "patchLines": 21,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 5,
+          "patch": "@@ -17,13 +17,13 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 56 本）\n+### `pre-push` が呼ぶ検査一覧（計 58 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n-| 型・lint・規約検査（10 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/gherkin-language-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n+| 型・lint・規約検査（11 本） | 型 / 型検査の対象の漏れ / lint / format / doc コメント / テスト規約 / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`.github/scripts/check-typecheck-coverage.mjs`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/gherkin-language-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |\n-| 検出器・フックの判定表（22 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/gherkin-language-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n+| 検出器・フックの判定表（23 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / 型検査の対象の漏れ / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/check-typecheck-coverage-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/gherkin-language-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n@@ -44,8 +44,9 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ。層 3 と共有する差分ベースの検出器（`added-component-story-violations.py`）は、上の検査本体と同じく `.claude/hooks/lib/` に置き、判定表もその隣に置く\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 4 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n+- **型検査の対象の漏れ（`check-typecheck-coverage.mjs`）と判定表も `.github/scripts/` に置く。** tsconfig の解釈に TypeScript Compiler API を使うため。追跡している TypeScript が tsconfig（`references` の先を含む）の対象に無いとき、`.github/scripts/` の外に JavaScript があるときに終了 1、tsconfig を読めないときに終了 2\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 40 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 42 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### ネストと仮引数の上限\n \n@@ -63,7 +64,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n | ないもの | 飛ぶ検査 |\n | --- | --- |\n-| `pnpm` または `node_modules` | 型 / lint / format / 仮引数の上限・RED を確認したテスト・if 文・oxlint の設定・Biome のプラグインの判定表 |\n+| `pnpm` または `node_modules` | 型 / 型検査の対象の漏れ / lint / format / 仮引数の上限・RED を確認したテスト・if 文・型検査の対象の漏れ・oxlint の設定・Biome のプラグインの判定表 |\n | `python3`（起動できないものが PATH にある場合を含む） | doc コメント（と判定表） / import 規約（と判定表） / story の title（と判定表） / 名指ししたパス（と判定表） / テストヘルパーの重複（と判定表） / Issue の作業の種類の判定表 / 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー（と判定表） / 追加分の検査の判定表 / 変更の地図・解説ページの置き場・解説の検査・解説ページの枠の検査の判定表 |\n | `python3`（同上）または `jq` | カナリアの判定表 / push 前検査フックの判定表 / 編集時検査フックの判定表 / Issue の assign の拒否の判定表 / Issue コメントの書式の判定表 |\n | `jq` | sticky コメントの投稿・差し替えの判定表 / PR が閉じる Issue の検査の判定表 / 記録 PR の auto-merge の付け外しの判定表 / Storybook プレビューと VRT レポートの置き方の判定表 / git add -A の拒否の判定表 / コミット本文の行頭 `#` の拒否の判定表 |",
+          "patchLines": 37,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -22,11 +22,13 @@ pnpm_usable() {\n \n pnpm_usable || skip_following_checks \"pnpm / node_modules が無い\"\n run_check \"typecheck\" pnpm run typecheck\n+run_check \"型検査の対象の漏れ\" node .github/scripts/check-typecheck-coverage.mjs\n run_check \"lint\" pnpm run lint\n run_check \"biome\" pnpm exec biome check\n run_check \"仮引数の上限の判定表\" node .github/scripts/check-max-params-cases.mjs\n run_check \"RED を確認したテストの判定表\" bash .github/scripts/check-red-tests-cases.sh\n run_check \"if 文の判定表\" node .github/scripts/check-if-statement-cases.mjs\n+run_check \"型検査の対象の漏れの判定表\" node .github/scripts/check-typecheck-coverage-cases.mjs\n # .oxlintrc.json と biome-plugins/ の判定表。node_modules の oxlint / Biome を呼ぶので、ここに置く。\n run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-cases.sh\n run_check \"Biome のプラグインの判定表\" bash .github/scripts/biome-plugin-cases.sh",
+          "patchLines": 14,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".github/workflows/frontend.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-typecheck-coverage-cases.mjs",
+      "to": ".storybook/main.ts",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-typecheck-coverage-cases.mjs",
+      "to": "tsconfig.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-typecheck-coverage-cases.mjs",
+      "to": "tsconfig.node.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-typecheck-coverage-cases.mjs",
+      "to": "vite.config.ts",
+      "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-typecheck-coverage.mjs",
+      "to": "tsconfig.json",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-typecheck-coverage-cases.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-typecheck-coverage.mjs",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-typecheck-coverage-cases.mjs",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-typecheck-coverage.mjs",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
