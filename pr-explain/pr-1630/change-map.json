@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-hymm4l",
   "baseBranch": "main",
   "mergeBase": "8a2e56e2f118bbd1b62a900bf94ac403b1833268",
-  "head": "b02076ae5582633974cafaa345c79316e2bf7851",
+  "head": "61dc7452468fce3c3a836a69b6b0f4d19803be61",
   "groups": [
     {
       "label": "ハーネス",
@@ -314,6 +314,15 @@
         {
           "path": "harness/records/count.sh",
           "changed": false
+        },
+        {
+          "path": "harness/records/pr-1617.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
         }
       ]
     },
@@ -440,6 +449,26 @@
           "deletions": 0,
           "patch": "@@ -22,11 +22,13 @@ pnpm_usable() {\n \n pnpm_usable || skip_following_checks \"pnpm / node_modules が無い\"\n run_check \"typecheck\" pnpm run typecheck\n+run_check \"型検査の対象の漏れ\" node .github/scripts/check-typecheck-coverage.mjs\n run_check \"lint\" pnpm run lint\n run_check \"biome\" pnpm exec biome check\n run_check \"仮引数の上限の判定表\" node .github/scripts/check-max-params-cases.mjs\n run_check \"RED を確認したテストの判定表\" bash .github/scripts/check-red-tests-cases.sh\n run_check \"if 文の判定表\" node .github/scripts/check-if-statement-cases.mjs\n+run_check \"型検査の対象の漏れの判定表\" node .github/scripts/check-typecheck-coverage-cases.mjs\n # .oxlintrc.json と biome-plugins/ の判定表。node_modules の oxlint / Biome を呼ぶので、ここに置く。\n run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-cases.sh\n run_check \"Biome のプラグインの判定表\" bash .github/scripts/biome-plugin-cases.sh",
           "patchLines": 14,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "61dc7452468fce3c3a836a69b6b0f4d19803be61",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-25T00:14:38Z",
+      "subject": "📝 [Doc]: #1629 type の窓を pr-1630 のフック介入で閉じる",
+      "body": "- harness/records/pr-1617.md の「規約への反映」に対策済の行を足す\n  （type が最後に出た記録）\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
+      "files": [
+        {
+          "path": "harness/records/pr-1617.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -98,3 +98,4 @@ PR の会話、レビュー本文、行コメントを照合した。Devin の\n ## 規約への反映\n \n この記録での追加変更は無し。元の PR で領域別の配置と表示の検証方法を README にまとめ、rules/testing.md から参照できるようにした。\n+- 対策済: `type` 層=hook at pr-1630",
+          "patchLines": 5,
           "truncated": false
         }
       ]
