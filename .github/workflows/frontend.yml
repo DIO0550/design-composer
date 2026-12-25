@@ -45,6 +45,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # tsconfig の include から漏れたコードは型エラーがあっても Typecheck が通るので、漏れを別に見る（pr-1617）。
+      - name: 型検査の対象の漏れ
+        run: node .github/scripts/check-typecheck-coverage.mjs
+
       - name: Biome check
         run: pnpm exec biome check
 
@@ -59,6 +63,9 @@ jobs:
 
       - name: if 文の判定表
         run: node .github/scripts/check-if-statement-cases.mjs
+
+      - name: 型検査の対象の漏れの判定表
+        run: node .github/scripts/check-typecheck-coverage-cases.mjs
 
       # 実物の oxlint を node_modules から呼ぶので、依存を入れない rules-check ではなくここに置く
       # (.claude/hooks/README.md「判定表をどの層へ置くか」)。
