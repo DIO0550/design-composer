@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-hymm4l",
   "baseBranch": "main",
   "mergeBase": "8a2e56e2f118bbd1b62a900bf94ac403b1833268",
-  "head": "61dc7452468fce3c3a836a69b6b0f4d19803be61",
+  "head": "2bdccf85457d100e6e15d027e802f873adb75d58",
   "groups": [
     {
       "label": "ハーネス",
@@ -469,6 +469,26 @@
           "deletions": 0,
           "patch": "@@ -98,3 +98,4 @@ PR の会話、レビュー本文、行コメントを照合した。Devin の\n ## 規約への反映\n \n この記録での追加変更は無し。元の PR で領域別の配置と表示の検証方法を README にまとめ、rules/testing.md から参照できるようにした。\n+- 対策済: `type` 層=hook at pr-1630",
           "patchLines": 5,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "2bdccf85457d100e6e15d027e802f873adb75d58",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-25T00:19:34Z",
+      "subject": "🐛 [Bug Fix]: #1629 型検査の対象の判定表を個人の Git 除外設定に左右されないようにする",
+      "body": "- 一時リポジトリへの登録を git add --force にする\n\n背景:\ncore.excludesFile に *.js があると src/c.js が追跡されず、9 件中 1 件が\n落ちる。レビュー（Devin）の指摘どおり再現した。\n\n採用理由:\n未追跡を見るケースは登録の後にファイルを作るので、--force でも守れる。\n\n影響とトレードオフ:\n検査本体の挙動は変わらない。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
+      "files": [
+        {
+          "path": ".github/scripts/check-typecheck-coverage-cases.mjs",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -26,7 +26,7 @@ function createRepository(context, sources) {\n   context.after(() => rmSync(root, { recursive: true, force: true }));\n   writeSources(root, { \"src/main.ts\": \"export {};\", ...sources });\n   execFileSync(\"git\", [\"init\", \"--quiet\"], { cwd: root, env: IsolatedEnv });\n-  execFileSync(\"git\", [\"add\", \"--\", \".\"], { cwd: root, env: IsolatedEnv });\n+  execFileSync(\"git\", [\"add\", \"--force\", \"--\", \".\"], { cwd: root, env: IsolatedEnv });\n   return root;\n }\n ",
+          "patchLines": 9,
           "truncated": false
         }
       ]
