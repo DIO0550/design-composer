@@ -1,0 +1,308 @@
+{
+  "version": 2,
+  "pr": 1631,
+  "headBranch": "codex/issue-1558-firing-lines",
+  "baseBranch": "main",
+  "mergeBase": "c9550196c3fbb23c0347d3a5426ff20a602f8f2a",
+  "head": "d78794f2bac61181c7a53f39c77e74173cb8a847",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/block-parent-session-edit.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/firings-log.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/record-firings.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": "AGENTS.md",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 51,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/firing-lines.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 36,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "87b05b56afcad03750db8de5281ae7c2c5107ac0",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-26T17:49:35+09:00",
+      "subject": "🧪 [Tests]: #1558 発火ログの4状態と集計への受け渡しを固定する",
+      "body": "既存の集計判定表で空の CLI に対する9件の失敗を確認した。計測対象外の記録を混ぜ、発火を計測できた10本の境界で名前別回数も検査する。",
+      "files": [
+        {
+          "path": "harness/records/count-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 46,
+          "deletions": 0,
+          "patch": "@@ -556,6 +556,52 @@ report \"harness-growth\" \\\n   \"$(under_heading '発火 0 のスキル' | paste -sd' ' -)\" \\\n   \"発火 0 のスキルにはスキルだけが出て、定義のあるエージェント(alpha-reviewer)は出ない\"\n \n+# 隔離したログから記録に貼る行を取り出す。CLI の異常終了は空の出力と区別する。\n+firing_lines() {\n+  local lines\n+  lines=\"$(TMPDIR=\"$work\" bash \"$records_dir/firing-lines.sh\" \"$1\")\" || { echo broken; return; }\n+  printf '%s' \"$lines\"\n+}\n+\n+# 複数行の出力も report の 1 行で比較する。\n+report_firing_lines() {\n+  local lines\n+  lines=\"$(firing_lines \"$1\")\"\n+  lines=\"${lines//$'\\n'/|}\"\n+  report \"$2\" \"${lines:-空}\" \"$3\"\n+}\n+\n+build_reviewer_tree 11\n+unmeasured='- 発火: 計測対象外(フック不発)'\n+no_firings='- 発火: 無し'\n+log_prefix=\"$work/design-composer-firings-\"\n+printf 't\\tsession\\tunknown\\nt\\tskill\\tother\\n' > \"${log_prefix}unknown.log\"\n+report_firing_lines '' \"$unmeasured\" \"ID が空なら unknown の発火を拾わない\"\n+report_firing_lines missing \"$unmeasured\" \"ファイルがなければ計測対象外になる\"\n+: > \"${log_prefix}empty.log\"\n+report_firing_lines empty \"$unmeasured\" \"空のログは計測対象外になる\"\n+printf 't\\tagent\\tplan-reviewer\\n' > \"${log_prefix}orphan.log\"\n+report_firing_lines orphan \"$unmeasured\" \"発火行だけでは計測対象外になる\"\n+printf 't\\tagent\\tplan-reviewer\\nt\\tsession\\tlate\\n' > \"${log_prefix}late.log\"\n+report_firing_lines late \"$unmeasured\" \"途中に見出しがあっても先頭になければ計測対象外になる\"\n+printf 't\\tsession\\tidle\\n' > \"${log_prefix}idle.log\"\n+report_firing_lines idle \"$no_firings\" \"見出しだけなら発火は無しになる\"\n+printf 't\\tsession\\tmixed\\nt\\tskill\\timplementation-flow\\nt\\tagent\\tplan-reviewer\\nt\\tskill\\timplementation-flow\\n' \\\n+  > \"${log_prefix}mixed.log\"\n+report_firing_lines mixed '- 発火: `implementation-flow` 2回|- 発火: `plan-reviewer` 1回' \\\n+  \"指定したログのスキルとエージェントの発火が名前ごとに初出順で並ぶ\"\n+\n+# 計測 10 本の境界に CLI の出力を置き、計測対象外の記録も混ぜる。\n+append_line 1 \"$(firing_lines mixed)\"\n+append_line 2 \"$(firing_lines idle)\"\n+append_line 3 \"$(firing_lines orphan)\"\n+for number in $(seq 4 11); do append_line \"$number\" \"$no_firings\"; done\n+report 10 \"$(run_count --shrink | awk '/発火を計測できた記録:/ {print $2}')\" \\\n+  \"--shrink は発火ありと無しだけを計測した記録に数える\"\n+report 'implementation-flow 2 plan-reviewer 1' \\\n+  \"$(under_heading '計測した記録での発火回数:' | awk '{print $1, $2}' | paste -sd' ' -)\" \\\n+  \"--shrink が CLI の行から名前ごとの発火回数を読み取る\"\n+\n # 対照の naming が再発 1 件として表に残ることを確認したうえで、comment の扱いを返す。\n # comment の行が無いことを「除外」と読むため、対照が無いと「何も数えない」実装でも通る。\n comment_counted_with_control() {",
+          "patchLines": 53,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/records/firing-lines.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,4 @@\n+#!/usr/bin/env bash\n+# 指定セッションの発火ログを記録用の行に変換する CLI の骨組み。\n+# 使い方: bash harness/records/firing-lines.sh <session_id>\n+exit 0",
+          "patchLines": 5,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "10a9f960828d558ff9027ce9f5d81d007bed2bb2",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-26T17:49:48+09:00",
+      "subject": "✨ [New Feature]: #1558 セッションの発火ログを記録用の行に変換する",
+      "body": "ID で対象ログを限定し、先頭の見出しで未計測と発火なしを区別する。既存のパス関数を共有し、別の作業を混ぜないよう ID が空のときは unknown を参照しない。Step 1 は手集計を CLI に置き換え、記録書式の表を残す。",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -60,7 +60,7 @@\n | `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 7 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |\n | `lib/edit-detector.sh` | `block-lint-suppress.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | 編集時フックの共通処理。検出器異常終了時は編集を止めず `additionalContext` で通知 |\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n-| `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n+| `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` / `harness/records/firing-lines.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n | `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 37 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/firings-log.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 3,
+          "patch": "@@ -1,8 +1,6 @@\n #!/usr/bin/env bash\n #\n-# スキル・サブエージェントの発火ログのパス。コードで組み立てるのは、書く `record-firings.sh` と読む\n-# `block-parent-session-edit.sh` の 2 本で、この 2 本の間で組み立てを割らないために 1 箇所に置く。\n-# `harness-record` の SKILL.md と `.claude/hooks/README.md` で手で打つコマンドは、パスをリテラルで書いている。\n+# 発火ログの書き手と読み手が同じセッションのファイルを参照するため、パスの組み立てを共有する。\n \n # セッションの発火ログのパスを出す。\n #",
+          "patchLines": 10,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -46,19 +46,19 @@ GitHub に残らない口頭の指示（「その UI はやめて欲しい」な\n \n ### スキル・サブエージェントの発火はログから取る\n \n-`.claude/hooks/record-firings.sh` が発火の瞬間に `${TMPDIR:-/tmp}/design-composer-firings-<session_id>.log` へ 1 行ずつ書き出している（1 列目 = 時刻、2 列目 = `session` / `skill` / `agent`、3 列目 = 名前）。**記憶（自己申告）ではなく、このログを読んで記録の「発火」欄に書く。** なお、このスキルを Skill ツールで起動すると、その起動が `implementation-flow` の区切りになる（→ `.claude/hooks/block-parent-session-edit.sh`）。\n+次の出力をそのまま記録の「発火」欄に貼る。別セッションの記録や環境変数が未設定の場合は、対象の ID が分かれば引数に直接指定し、不明なら空文字 `\"\"` を渡す。記憶で補わない。\n \n ```bash\n-ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n+bash harness/records/firing-lines.sh \"${CLAUDE_CODE_SESSION_ID:-}\"\n ```\n \n-読み方は先頭の `session` 行（セッション見出し）の有無で決まる。フックはフェイルオープンかつサイレントなため、見出しがないログでは「起動しなかった」と「フック不発」を区別できない。また、Skill ツールを通らない起動（スラッシュコマンドの直接入力など）はログに書かれないため、発火行がある回でもスキルの行が抜けうる（→ `.claude/hooks/README.md`「カバー範囲と残る穴」）。\n+先頭に `session` 見出しがないと未起動とフック不発を区別できない。Skill ツールを通らない起動はログに残らない（→ `.claude/hooks/README.md`「カバー範囲と残る穴」）。このスキルを Skill ツールで起動すると `implementation-flow` の区切りになる（→ `.claude/hooks/block-parent-session-edit.sh`）。\n \n | ログの状態 | 記録に書くこと（書式は崩さない — `count.sh --shrink` が集計する） |\n | --- | --- |\n | 見出しがあり、発火行もある | ``- 発火: `<名前>` <回数>回``（1 行 1 装置） |\n | 見出しがあり、発火行がない | `- 発火: 無し`（**本当に起動していない** — それ自体が指摘の材料） |\n-| 見出しがない / ファイルがない | `- 発火: 計測対象外(フック不発)`（「未使用」と結論しない） |\n+| 見出しがない / ファイルがない / ID が空 | `- 発火: 計測対象外(フック不発)`（「未使用」と結論しない） |\n \n **手戻りとフックの発火（止めた操作）は記憶からしか取れない。** 別セッションで実行する場合は Issue と PR の記録から復元し、復元できない分は「不明」と書く（発火ログも tmp の寿命により残っていないことがある）。**推測で埋めない**（回数の根拠として使えなくなるため）。\n ",
+          "patchLines": 24,
+          "truncated": false
+        },
+        {
+          "path": "harness/records/firing-lines.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 34,
+          "deletions": 2,
+          "patch": "@@ -1,4 +1,36 @@\n #!/usr/bin/env bash\n-# 指定セッションの発火ログを記録用の行に変換する CLI の骨組み。\n+# 指定セッションの発火ログを記録用の行に変換する。\n # 使い方: bash harness/records/firing-lines.sh <session_id>\n-exit 0\n+set -euo pipefail\n+\n+records_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+source \"$records_dir/../../.claude/hooks/lib/firings-log.sh\"\n+\n+# 空の ID で共通の unknown ログを読むと別セッションの発火が混ざる。\n+log_file=\"\"\n+if [ -n \"${1:-}\" ]; then\n+  log_file=\"$(firings_log_path \"$1\")\"\n+fi\n+\n+unmeasured='- 発火: 計測対象外(フック不発)'\n+if [ ! -f \"$log_file\" ]; then\n+  echo \"$unmeasured\"\n+  exit 0\n+fi\n+\n+awk -F '\\t' -v unmeasured=\"$unmeasured\" '\n+  NR == 1 { measured = ($2 == \"session\") }\n+  $2 ~ /^(skill|agent)$/ {\n+    if (++counts[$3] == 1) names[++total] = $3\n+  }\n+  END {\n+    if (!measured) {\n+      print unmeasured\n+      exit\n+    }\n+    if (!total) print \"- 発火: 無し\"\n+    for (i = 1; i <= total; i++) {\n+      printf \"- 発火: `%s` %d回\\n\", names[i], counts[names[i]]\n+    }\n+  }\n+' < \"$log_file\"",
+          "patchLines": 39,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "d78794f2bac61181c7a53f39c77e74173cb8a847",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-26T17:49:57+09:00",
+      "subject": "🧪 [Tests]: #1558 空の時刻と再開後の発火を初出順で照合する",
+      "body": "辞書順や回数順でも通るケースを補い、別名と繰り返しを含むエージェントを先頭に置く。時刻が空でもタブの列位置で見出しを判定することを確認する。",
+      "files": [
+        {
+          "path": "harness/records/count-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 0,
+          "patch": "@@ -590,6 +590,11 @@ printf 't\\tsession\\tmixed\\nt\\tskill\\timplementation-flow\\nt\\tagent\\tplan-reviewe\n   > \"${log_prefix}mixed.log\"\n report_firing_lines mixed '- 発火: `implementation-flow` 2回|- 発火: `plan-reviewer` 1回' \\\n   \"指定したログのスキルとエージェントの発火が名前ごとに初出順で並ぶ\"\n+report '- 発火: `plan-reviewer` 1回|- 発火: `implementer` 2回|- 発火: `why` 1回' \\\n+  \"$(printf '%b\\n' '\\tsession\\tresumed' '\\tagent\\tplan-reviewer' '\\tagent\\timplementer' \\\n+      '\\tsession\\tresumed' '\\tskill\\twhy' '\\tagent\\timplementer' > \"${log_prefix}resumed.log\"\n+    firing_lines resumed | paste -sd'|' -)\" \\\n+  \"時刻が空でも再開の見出しを除き、前後の発火を初出順にまとめる\"\n \n # 計測 10 本の境界に CLI の出力を置き、計測対象外の記録も混ぜる。\n append_line 1 \"$(firing_lines mixed)\"",
+          "patchLines": 12,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/block-parent-session-edit.sh",
+      "to": ".claude/hooks/lib/firings-log.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/harness-record/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/record-firings.sh",
+      "to": ".claude/hooks/lib/firings-log.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": ".claude/skills/harness-growth/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "harness/records/firing-lines.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/records/firing-lines.sh",
+      "to": ".claude/hooks/lib/firings-log.sh",
+      "status": "added"
+    }
+  ]
+}
