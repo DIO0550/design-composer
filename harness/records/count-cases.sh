@@ -556,6 +556,52 @@ report "harness-growth" \
   "$(under_heading '発火 0 のスキル' | paste -sd' ' -)" \
   "発火 0 のスキルにはスキルだけが出て、定義のあるエージェント(alpha-reviewer)は出ない"
 
+# 隔離したログから記録に貼る行を取り出す。CLI の異常終了は空の出力と区別する。
+firing_lines() {
+  local lines
+  lines="$(TMPDIR="$work" bash "$records_dir/firing-lines.sh" "$1")" || { echo broken; return; }
+  printf '%s' "$lines"
+}
+
+# 複数行の出力も report の 1 行で比較する。
+report_firing_lines() {
+  local lines
+  lines="$(firing_lines "$1")"
+  lines="${lines//$'\n'/|}"
+  report "$2" "${lines:-空}" "$3"
+}
+
+build_reviewer_tree 11
+unmeasured='- 発火: 計測対象外(フック不発)'
+no_firings='- 発火: 無し'
+log_prefix="$work/design-composer-firings-"
+printf 't\tsession\tunknown\nt\tskill\tother\n' > "${log_prefix}unknown.log"
+report_firing_lines '' "$unmeasured" "ID が空なら unknown の発火を拾わない"
+report_firing_lines missing "$unmeasured" "ファイルがなければ計測対象外になる"
+: > "${log_prefix}empty.log"
+report_firing_lines empty "$unmeasured" "空のログは計測対象外になる"
+printf 't\tagent\tplan-reviewer\n' > "${log_prefix}orphan.log"
+report_firing_lines orphan "$unmeasured" "発火行だけでは計測対象外になる"
+printf 't\tagent\tplan-reviewer\nt\tsession\tlate\n' > "${log_prefix}late.log"
+report_firing_lines late "$unmeasured" "途中に見出しがあっても先頭になければ計測対象外になる"
+printf 't\tsession\tidle\n' > "${log_prefix}idle.log"
+report_firing_lines idle "$no_firings" "見出しだけなら発火は無しになる"
+printf 't\tsession\tmixed\nt\tskill\timplementation-flow\nt\tagent\tplan-reviewer\nt\tskill\timplementation-flow\n' \
+  > "${log_prefix}mixed.log"
+report_firing_lines mixed '- 発火: `implementation-flow` 2回|- 発火: `plan-reviewer` 1回' \
+  "指定したログのスキルとエージェントの発火が名前ごとに初出順で並ぶ"
+
+# 計測 10 本の境界に CLI の出力を置き、計測対象外の記録も混ぜる。
+append_line 1 "$(firing_lines mixed)"
+append_line 2 "$(firing_lines idle)"
+append_line 3 "$(firing_lines orphan)"
+for number in $(seq 4 11); do append_line "$number" "$no_firings"; done
+report 10 "$(run_count --shrink | awk '/発火を計測できた記録:/ {print $2}')" \
+  "--shrink は発火ありと無しだけを計測した記録に数える"
+report 'implementation-flow 2 plan-reviewer 1' \
+  "$(under_heading '計測した記録での発火回数:' | awk '{print $1, $2}' | paste -sd' ' -)" \
+  "--shrink が CLI の行から名前ごとの発火回数を読み取る"
+
 # 対照の naming が再発 1 件として表に残ることを確認したうえで、comment の扱いを返す。
 # comment の行が無いことを「除外」と読むため、対照が無いと「何も数えない」実装でも通る。
 comment_counted_with_control() {
