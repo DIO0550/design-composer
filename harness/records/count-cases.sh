@@ -590,6 +590,11 @@ printf 't\tsession\tmixed\nt\tskill\timplementation-flow\nt\tagent\tplan-reviewe
   > "${log_prefix}mixed.log"
 report_firing_lines mixed '- 発火: `implementation-flow` 2回|- 発火: `plan-reviewer` 1回' \
   "指定したログのスキルとエージェントの発火が名前ごとに初出順で並ぶ"
+report '- 発火: `plan-reviewer` 1回|- 発火: `implementer` 2回|- 発火: `why` 1回' \
+  "$(printf '%b\n' '\tsession\tresumed' '\tagent\tplan-reviewer' '\tagent\timplementer' \
+      '\tsession\tresumed' '\tskill\twhy' '\tagent\timplementer' > "${log_prefix}resumed.log"
+    firing_lines resumed | paste -sd'|' -)" \
+  "時刻が空でも再開の見出しを除き、前後の発火を初出順にまとめる"
 
 # 計測 10 本の境界に CLI の出力を置き、計測対象外の記録も混ぜる。
 append_line 1 "$(firing_lines mixed)"
