@@ -60,7 +60,7 @@
 | `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 7 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |
 | `lib/edit-detector.sh` | `block-lint-suppress.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | 編集時フックの共通処理。検出器異常終了時は編集を止めず `additionalContext` で通知 |
 | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |
-| `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
+| `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` / `harness/records/firing-lines.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
 | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |
 | `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 37 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
 | `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
