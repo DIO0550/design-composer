@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1634,
+      "title": "✨ [New Feature]: #1633 CanvasView.fitTo の Lean 証明と実装照合をハーネスに追加する"
+    },
+    {
       "pr": 1632,
       "title": "📝 [Doc]: PR #1631 の発火ログ集計とテストの振り返りを記録"
     },
