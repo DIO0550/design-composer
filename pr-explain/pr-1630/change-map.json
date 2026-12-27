@@ -3,8 +3,8 @@
   "pr": 1630,
   "headBranch": "claude/affectionate-hypatia-hymm4l",
   "baseBranch": "main",
-  "mergeBase": "8a2e56e2f118bbd1b62a900bf94ac403b1833268",
-  "head": "2bdccf85457d100e6e15d027e802f873adb75d58",
+  "mergeBase": "caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca",
+  "head": "d58144b97cb1ab36ce9fe3875342efcdfbc55f32",
   "groups": [
     {
       "label": "ハーネス",
@@ -221,6 +221,18 @@
           "changed": false
         },
         {
+          "path": ".github/scripts/check-weakening-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "changed": false
+        },
+        {
           "path": ".github/scripts/fetch-visual-baseline-cases.sh",
           "changed": false
         },
@@ -230,6 +242,10 @@
         },
         {
           "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
           "changed": false
         },
         {
@@ -492,6 +508,15 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "d58144b97cb1ab36ce9fe3875342efcdfbc55f32",
+      "merge": true,
+      "author": "Claude",
+      "date": "2026-12-27T13:54:35Z",
+      "subject": "🔀 [Merge]: #1629 main を取り込み、検査一覧の本数を実数に合わせる",
+      "body": "- .claude/hooks/README.md と harness/githooks/README.md の競合を、両側の\n  検査を残す形で解消\n- 本数は両側の追加を合わせた実数（全 60 本・判定表 44 ステップ）にする\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
+      "files": []
     }
   ],
   "dependencies": [
@@ -554,6 +579,21 @@
       "from": ".github/scripts/check-typecheck-coverage.mjs",
       "to": "tsconfig.json",
       "status": "added"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
     },
     {
       "from": ".github/workflows/frontend.yml",
@@ -782,12 +822,27 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/fetch-visual-baseline-cases.sh",
       "status": "kept"
     },
     {
       "from": ".github/workflows/frontend.yml",
       "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/post-check-weakening.sh",
       "status": "kept"
     },
     {
@@ -1063,6 +1118,16 @@
     {
       "from": "harness/githooks/pre-push",
       "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
       "status": "kept"
     },
     {
