@@ -17,4 +17,7 @@ report pass "$(verdict "$valid")" valid
 report deny "$(verdict "${valid%$'\n'*}")" missing
 report deny "$(verdict "${valid/propext/propext, sorryAx}")" sorry
 report deny "$(verdict "${valid/propext/propext, CanvasFit.assumption}")" custom
+report deny "$(verdict "$valid"$'\n'"${valid##*$'\n'}")" duplicate
+report deny "$(verdict "${valid/maximal/center}")" replaced
+report deny "$(verdict "${valid}extra")" trailing
 exit "$cases_failed"
