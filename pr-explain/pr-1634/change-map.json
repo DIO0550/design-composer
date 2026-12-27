@@ -4,7 +4,7 @@
   "headBranch": "codex/1633-canvas-fit-lean",
   "baseBranch": "main",
   "mergeBase": "caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca",
-  "head": "695e810ff68554673d7bef45ecf6d2444af2c888",
+  "head": "803a5bed76f44da39c948df976c65c2f413fdfc9",
   "groups": [
     {
       "label": "ハーネス",
@@ -300,7 +300,16 @@
           "path": ".github/workflows/frontend.yml",
           "status": "M",
           "oldPath": null,
-          "additions": 16,
+          "additions": 12,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/lean-devcontainer.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 41,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -362,7 +371,7 @@
           "path": "harness/lean/README.md",
           "status": "A",
           "oldPath": null,
-          "additions": 23,
+          "additions": 29,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -381,6 +390,15 @@
           "status": "A",
           "oldPath": null,
           "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/install-linux.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 44,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -416,6 +434,37 @@
     {
       "label": "その他",
       "files": [
+        {
+          "path": ".devcontainer/devcontainer.json",
+          "changed": false
+        },
+        {
+          "path": ".devcontainer/docker-compose.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".devcontainer/node/Dockerfile",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 9,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
         {
           "path": "pnpm-lock.yaml",
           "changed": false
@@ -738,6 +787,92 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "803a5bed76f44da39c948df976c65c2f413fdfc9",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T23:11:23+09:00",
+      "subject": "🔧 [Config]: #1633 Dev Container のビルド時に elan と Lean を導入する",
+      "body": "- Linux 向けの導入処理を開発環境と frontend CI で共有する\n- x86_64 と ARM64 で通信を遮断し、開発ユーザーから証明と実装照合を実行する\n- 既存コンテナの再構築とバージョン更新の手順を案内する\n\n背景:\n開発環境に Lean がなく、対象を変更したときの PR 前検証をそのまま実行できなかった。\n\n採用理由:\n起動後は外部通信が制限される。ビルド時に lean-toolchain の指定と配布物の SHA-256 を照合し、ユーザーの既定ツールチェーンにも同じものを登録する。\n\n代替案:\n初回実行時の取得はネットワークに依存する。ビルド範囲をリポジトリ全体に広げず、必要なディレクトリを Compose の追加コンテキストとして渡す。\n\n影響とトレードオフ:\nイメージの容量と初回ビルド時間が増える。両 CPU でのコンテナ検査は導入設定の変更がある PR に限る。\n\n参考:\n#1633",
+      "files": [
+        {
+          "path": ".devcontainer/docker-compose.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -3,6 +3,8 @@ services:\n     build:\n       context: ./node\n       dockerfile: Dockerfile\n+      additional_contexts:\n+        lean-harness: ../harness/lean\n     volumes:\n       - ..:/workspace:cached\n     ports:",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".devcontainer/node/Dockerfile",
+          "status": "M",
+          "oldPath": null,
+          "additions": 19,
+          "deletions": 9,
+          "patch": "@@ -1,4 +1,4 @@\n-FROM ubuntu:24.04\n+FROM ubuntu:24.04 AS lean\n \n # Node.js バージョン\n ARG NODE_VERSION=24\n@@ -8,17 +8,29 @@ ENV NODE_VERSION=${NODE_VERSION}\n ENV DEBIAN_FRONTEND=noninteractive\n ENV LANG=C.UTF-8\n \n-# 基本パッケージとNode.jsのインストール\n-# Tauri開発に必要なシステムライブラリも併せてインストール\n+RUN apt-get update \\\n+    && apt-get install -y curl ca-certificates gnupg zstd \\\n+    && useradd -m -s /bin/bash $USERNAME \\\n+    && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \\\n+    && apt-get install -y nodejs \\\n+    && rm -rf /var/lib/apt/lists/*\n+\n+# 起動後は通信制限がかかるため、開発ユーザーのホームに指定の Lean を用意する。\n+USER $USERNAME\n+COPY --from=lean-harness lean-toolchain install-linux.sh /opt/lean-harness/\n+RUN ELAN_HOME=\"$HOME/.elan\" bash /opt/lean-harness/install-linux.sh \\\n+    && echo '. \"$HOME/.elan/env\"' >> \"$HOME/.profile\"\n+ENV PATH=\"${PATH}:/home/${USERNAME}/.elan/bin\"\n+\n+FROM lean AS devcontainer\n+USER root\n+\n # fonts-noto-cjk: ubuntu:24.04 には CJK フォントが無く、Storybook や\n # playwright-cli での目視確認(rules/ui-verification.md)で日本語が豆腐(□)になる。\n # CI(storybook-visual-regression.yml)と同じフォントを入れて描画結果を揃える。\n RUN apt-get update \\\n     && apt-get install -y \\\n-        curl \\\n-        ca-certificates \\\n         fonts-noto-cjk \\\n-        gnupg \\\n         git \\\n         jq \\\n         sudo \\\n@@ -41,11 +53,8 @@ RUN apt-get update \\\n         ipset \\\n         dnsutils \\\n         aggregate \\\n-    && useradd -m -s /bin/bash $USERNAME \\\n     && echo \"$USERNAME ALL=(ALL) NOPASSWD:ALL\" > /etc/sudoers.d/$USERNAME \\\n     && chmod 0440 /etc/sudoers.d/$USERNAME \\\n-    && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \\\n-    && apt-get install -y nodejs \\\n     && rm -rf /var/lib/apt/lists/*\n \n RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/16c39c3dc4682c7e2fd03c83d0f34b42/raw/install-playwright-deps.sh | bash\n@@ -72,6 +81,7 @@ RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/dcc09dc9d2dcefceb9b0cd\n RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/148b1392cf435ba3562da0d398bee442/raw/install-ai-tools.sh | bash\n RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/356434ec2b182f71d99dc0c467555ba5/raw/tmux-setup.sh | bash\n RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/6e5249a1b3682e702c875851756f0373/raw/install-playwright.sh | bash\n+RUN --network=none lean --version\n \n # 実行時ユーザー(vscode)から sudo 権限を剥奪する。\n # ビルド中は上記スクリプトのために sudo を使えるようにしておき、",
+          "patchLines": 61,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 7,
+          "patch": "@@ -81,15 +81,11 @@ jobs:\n       - name: CanvasView.fitTo の証明と実装照合\n         run: |\n           set -euo pipefail\n-          toolchain=$(cat harness/lean/lean-toolchain)\n-          version=${toolchain##*:v}\n           dir=$(mktemp -d)\n           trap 'rm -rf \"$dir\"' EXIT\n-          curl -fsSL --retry 3 -o \"$dir/lean.tar.zst\" \\\n-            \"https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst\"\n-          echo \"47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  $dir/lean.tar.zst\" | sha256sum -c -\n-          tar --zstd -xf \"$dir/lean.tar.zst\" -C \"$dir\" --strip-components=1\n-          PATH=\"$dir/bin:$PATH\" bash harness/lean/verify.sh\n+          export ELAN_HOME=\"$dir/.elan\"\n+          bash harness/lean/install-linux.sh\n+          PATH=\"$ELAN_HOME/bin:$PATH\" bash harness/lean/verify.sh\n \n       - name: E2E 用の Chromium を準備\n         run: pnpm exec playwright install --with-deps --only-shell chromium",
+          "patchLines": 19,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/lean-devcontainer.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 41,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,41 @@\n+name: Lean Dev Container\n+\n+on:\n+  pull_request:\n+    paths:\n+      - .devcontainer/docker-compose.yml\n+      - .devcontainer/node/Dockerfile\n+      - harness/lean/install-linux.sh\n+      - harness/lean/lean-toolchain\n+      - .github/workflows/lean-devcontainer.yml\n+\n+permissions:\n+  contents: read\n+\n+jobs:\n+  offline:\n+    strategy:\n+      fail-fast: false\n+      matrix:\n+        runner: [ubuntu-24.04, ubuntu-24.04-arm]\n+    runs-on: ${{ matrix.runner }}\n+    timeout-minutes: 15\n+    steps:\n+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n+        with:\n+          persist-credentials: false\n+\n+      - name: Dev Container の Lean ステージをビルドする\n+        run: |\n+          docker compose -f .devcontainer/docker-compose.yml -f - build app <<'YAML'\n+          services:\n+            app:\n+              image: lean-devcontainer\n+              build:\n+                target: lean\n+          YAML\n+\n+      - name: 通信を遮断し、開発ユーザーで証明と実装照合を実行する\n+        run: |\n+          docker run --rm --network none --user vscode -v \"$PWD:/workspace:ro\" -w /workspace \\\n+            lean-devcontainer bash -ec 'lean --version && bash -lc \"bash harness/lean/verify.sh\"'",
+          "patchLines": 42,
+          "truncated": false
+        },
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -82,7 +82,7 @@ Dev Container などでダウンロードが制限される場合は、利用で\n \n ## 開発環境（Dev Container）\n \n-必要なのは Docker と VS Code、[Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)。VS Code でプロジェクトを開き、コマンドパレット（`F1`）→ **Dev Containers: Reopen in Container** を選ぶ。Ubuntu 24.04 ベースのコンテナに、Tauri のビルドに必要なシステムライブラリ・Node.js 24・Rust ツールチェーンを組み込んである（[`.devcontainer/`](.devcontainer/)）。\n+必要なのは Docker と VS Code、[Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)。VS Code でプロジェクトを開き、コマンドパレット（`F1`）→ **Dev Containers: Reopen in Container** を選ぶ。Ubuntu 24.04 ベースのコンテナに、Tauri のビルドに必要なシステムライブラリ・Node.js 24・Rust ツールチェーン・[検証用の Lean](harness/lean/README.md) を組み込んである（[`.devcontainer/`](.devcontainer/)）。\n \n | ポート | 用途 |\n | --- | --- |",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,9 @@ Lean で、前提を満たすすべての入力についてモデルが仕様を\n \n ## 実行\n \n-Node.js 24 と [lean-toolchain](lean-toolchain) が指定する Lean を用意し、リポジトリのルートで実行する。elan を使う場合はスクリプトがこのディレクトリに移動すると指定のバージョンが選ばれる。\n+[Dev Container](../../.devcontainer/node/Dockerfile) はビルド時に Node.js 24、elan、[lean-toolchain](lean-toolchain) が指定する Lean を導入する。既存のコンテナは **Dev Containers: Rebuild Container** で作り直す。コンテナ外では同じバージョンの Node.js と Lean を用意する。\n+\n+リポジトリのルートで実行する。\n \n ```bash\n bash harness/lean/verify.sh\n@@ -12,6 +14,10 @@ bash harness/lean/verify.sh\n \n [frontend CI](../../.github/workflows/frontend.yml) も同じコマンドを実行する。pre-push では Lean を起動せず、[判定表](audit-cases.sh) で公理監査の判定を確かめる。\n \n+Lean を更新するときは `lean-toolchain` と [導入スクリプト](install-linux.sh) の x86_64・ARM64 用の SHA256 を更新し、コンテナを作り直す。\n+\n+## 失敗したとき\n+\n - 証明に失敗したら、定理の前提とモデルの計算式を仕様と照らし合わせる。\n - `Lean audit` で止まったら、定理の欠落や依存する公理の変化を確認する。未証明の箇所や独自の公理を許容しない。\n - 照合に失敗したら、報告された入力で期待値と実測値を比較し、モデルと製品コードのどちらが仕様から外れたか調べる。",
+          "patchLines": 22,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/install-linux.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 44,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,44 @@\n+#!/usr/bin/env bash\n+# Dev Container と CI で、指定した空の ELAN_HOME に同じ Lean を導入する。\n+set -euo pipefail\n+\n+: \"${ELAN_HOME:?ELAN_HOME にインストール先を指定してください}\"\n+toolchain=$(cat \"$(dirname \"$0\")/lean-toolchain\")\n+version=${toolchain#leanprover/lean4:v}\n+arch=$(uname -m)\n+case \"$arch\" in\n+  x86_64)\n+    platform=linux\n+    elan_sha=797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4\n+    lean_sha=47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4\n+    ;;\n+  aarch64)\n+    platform=linux_aarch64\n+    elan_sha=bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695\n+    lean_sha=fdb974c2cdb4627e090d5d4007b913e09d13c4868720fb5594e22808b3de9e37\n+    ;;\n+  *)\n+    echo \"Lean の未対応アーキテクチャ: $arch\" >&2\n+    exit 1\n+    ;;\n+esac\n+\n+scratch=$(mktemp -d)\n+trap 'rm -rf \"$scratch\"' EXIT\n+\n+fetch_release() {\n+  local asset=$1 file=$2 sha=$3\n+  curl -fsSL --retry 3 -o \"$scratch/$file\" \"https://github.com/leanprover/$asset\"\n+  echo \"$sha  $scratch/$file\" | sha256sum -c -\n+}\n+\n+fetch_release \"elan/releases/download/v4.5.0/elan-$arch-unknown-linux-gnu.tar.gz\" elan.tar.gz \"$elan_sha\"\n+tar -xzf \"$scratch/elan.tar.gz\" -C \"$scratch\"\n+\"$scratch/elan-init\" -y --no-modify-path --default-toolchain none\n+\n+fetch_release \"lean4/releases/download/v$version/lean-$version-$platform.tar.zst\" lean.tar.zst \"$lean_sha\"\n+dest=\"$ELAN_HOME/lean-$version\"\n+mkdir \"$dest\"\n+tar --zstd -xf \"$scratch/lean.tar.zst\" -C \"$dest\" --strip-components=1\n+\"$ELAN_HOME/bin/elan\" toolchain link \"$toolchain\" \"$dest\"\n+\"$ELAN_HOME/bin/elan\" default \"$toolchain\"",
+          "patchLines": 45,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -749,6 +884,16 @@
     {
       "from": ".claude/hooks/lib/named-path-violations.py",
       "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": "README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".devcontainer/devcontainer.json",
+      "to": ".devcontainer/docker-compose.yml",
       "status": "kept"
     },
     {
@@ -1108,7 +1253,7 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
-      "to": "harness/lean/lean-toolchain",
+      "to": "harness/lean/install-linux.sh",
       "status": "added"
     },
     {
@@ -1130,6 +1275,31 @@
       "from": ".github/workflows/frontend.yml",
       "to": "pnpm-lock.yaml",
       "status": "kept"
+    },
+    {
+      "from": ".github/workflows/lean-devcontainer.yml",
+      "to": ".devcontainer/docker-compose.yml",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/lean-devcontainer.yml",
+      "to": ".devcontainer/node/Dockerfile",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/lean-devcontainer.yml",
+      "to": "harness/lean/install-linux.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/lean-devcontainer.yml",
+      "to": "harness/lean/lean-toolchain",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/lean-devcontainer.yml",
+      "to": "harness/lean/verify.sh",
+      "status": "added"
     },
     {
       "from": "harness/githooks/lib/check-tally-cases.sh",
@@ -1424,6 +1594,11 @@
     {
       "from": "harness/lean/audit-cases.sh",
       "to": "harness/lean/audit.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/install-linux.sh",
+      "to": "harness/lean/lean-toolchain",
       "status": "added"
     },
     {
