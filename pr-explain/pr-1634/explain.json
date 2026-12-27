@@ -2,7 +2,7 @@
   "version": 1,
   "pr": 1634,
   "issue": 1633,
-  "sha": "4ba98f36ccb2f72dd2979dec702a0be038ad0b51",
+  "sha": "803a5bed76f44da39c948df976c65c2f413fdfc9",
   "overview": {
     "title": "キャンバスの中央は、ズームしても同じか",
     "lead": "幅800pxの画面で、余白までぴったり入る対象の上限は7,952px。1px広げるとどこがはみ出すのかを、数式と製品コードの両方から確かめます。",
@@ -19,6 +19,9 @@
       {
         "text": "同じ計算を製品に任せ、6,812件で期待値との差を測る。",
         "message": "e4"
+      },
+      {
+        "text": "開発コンテナのビルド時に Lean を用意し、起動後はネットワーク接続なしで検証できる。"
       }
     ],
     "highlights": [
@@ -37,6 +40,11 @@
       "id": "fit",
       "label": "収める計算の検証",
       "role": "モデルの誤りと製品側だけのずれを別々に検出する"
+    },
+    {
+      "id": "environment",
+      "label": "検証環境",
+      "role": "開発コンテナと CI で同じ Lean を使い、通信を遮断しても検証できることを確かめる"
     }
   ],
   "concepts": [
@@ -106,7 +114,7 @@
     {
       "path": "harness/lean/README.md",
       "name": "検証の手引き",
-      "role": "検証の前提と失敗箇所の調べ方を示す",
+      "role": "共通の実行方法と検証対象の追加方法を示す",
       "feature": "fit",
       "graph": false
     },
@@ -136,6 +144,41 @@
       "name": "証明環境の固定",
       "role": "CI と手元が同じ版の Lean を使うようにする。",
       "feature": "fit",
+      "graph": false
+    },
+    {
+      "path": ".devcontainer/docker-compose.yml",
+      "name": "ビルドに渡すファイル",
+      "role": "検証用のディレクトリを追加で渡す",
+      "feature": "environment",
+      "graph": false
+    },
+    {
+      "path": ".devcontainer/node/Dockerfile",
+      "name": "開発コンテナ",
+      "role": "開発ユーザーのホームに検証環境を用意する",
+      "feature": "environment",
+      "graph": false
+    },
+    {
+      "path": ".github/workflows/lean-devcontainer.yml",
+      "name": "オフライン検査",
+      "role": "二つの CPU で通信を遮断して検証する",
+      "feature": "environment",
+      "graph": false
+    },
+    {
+      "path": "harness/lean/install-linux.sh",
+      "name": "配布物の導入",
+      "role": "CPU ごとに取得するファイルを選び、展開前にハッシュを照合する",
+      "feature": "environment",
+      "graph": false
+    },
+    {
+      "path": "README.md",
+      "name": "開発環境の案内",
+      "role": "共通の手順に案内する",
+      "feature": "environment",
       "graph": false
     }
   ],
@@ -475,6 +518,64 @@
           "text": "Lean の差分はプレーンテキストで表示する。"
         }
       ]
+    },
+    {
+      "sha": "695e810ff68554673d7bef45ecf6d2444af2c888",
+      "phase": "revise",
+      "role": "共通の手順と証明の前提を分ける",
+      "why": "検証対象が増えても、定理の一覧や入力例を手順書に転記せずに済むようにする。",
+      "featureRanges": [
+        {
+          "path": "harness/lean/README.md",
+          "start": 1,
+          "end": 3,
+          "text": "全対象に共通する証明と実装照合の役割を示す。",
+          "feature": "fit"
+        }
+      ]
+    },
+    {
+      "sha": "803a5bed76f44da39c948df976c65c2f413fdfc9",
+      "phase": "revise",
+      "role": "通信制限がある開発環境での検証を可能にする",
+      "why": "検証に使うバージョンをイメージに入れておくと、ネットワークが制限された起動後にダウンロードを求められない。",
+      "featureRanges": [
+        {
+          "path": ".devcontainer/docker-compose.yml",
+          "start": 6,
+          "end": 7,
+          "text": "追加のビルドコンテキストで検証用のディレクトリを渡す。",
+          "feature": "environment"
+        },
+        {
+          "path": ".devcontainer/node/Dockerfile",
+          "start": 18,
+          "end": 25,
+          "text": "開発ユーザーのホームに導入する。",
+          "feature": "environment"
+        },
+        {
+          "path": "harness/lean/install-linux.sh",
+          "start": 10,
+          "end": 19,
+          "text": "実行環境ごとに配布物と照合するハッシュを選ぶ。",
+          "feature": "environment"
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "start": 86,
+          "end": 88,
+          "text": "開発コンテナと同じ導入処理を使う。",
+          "feature": "environment"
+        },
+        {
+          "path": ".github/workflows/lean-devcontainer.yml",
+          "start": 38,
+          "end": 41,
+          "text": "外部通信を止め、開発ユーザーで証明から照合まで実行する。",
+          "feature": "environment"
+        }
+      ]
     }
   ],
   "suites": [
@@ -789,8 +890,8 @@
           "path": "harness/lean/CanvasFit.lean",
           "text": "パンと倍率を元に戻す",
           "lineRange": {
-            "start": 75,
-            "end": 89
+            "start": 78,
+            "end": 92
           }
         }
       ],
@@ -811,9 +912,9 @@
           "kind": "excerpt",
           "excerpt": {
             "path": "harness/lean/CanvasFit.lean",
-            "start": 75,
-            "end": 89,
-            "text": "\n-- 旧倍率とパンを取り除いた結果はドキュメントと表示領域だけで決まる。\ntheorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    fitTo v (draw v d p) p = place (padded d) p := by\n  have ht : hasArea (draw v d p) := ⟨Rat.mul_pos hd.1 hv, Rat.mul_pos hd.2 hv⟩\n  simp only [fitTo, ht, hp, ite_true]\n  simp only [paddedDocumentBounds, draw, recover _ _ _ _ hv,\n    Rat.mul_div_cancel (Rat.ne_of_gt hv), padded, show (24 : Rat) * 2 = 48 by grind]\n\ntheorem independent (u v : View) (d p : Rect) (hu : 0 < u.scale) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    fitTo u (draw u d p) p = fitTo v (draw v d p) p := by\n  rw [normalize u d p hu hd hp, normalize v d p hv hd hp]\n"
+            "start": 78,
+            "end": 92,
+            "text": "-- 以降は旧倍率と両矩形の幅・高さが正で、測定値が draw の結果と一致する場合を扱う。\n-- 測定値から復元した配置は、ドキュメント座標から直接求めた配置に一致する。\ntheorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    fitTo v (draw v d p) p = place (padded d) p := by\n  have ht : hasArea (draw v d p) := ⟨Rat.mul_pos hd.1 hv, Rat.mul_pos hd.2 hv⟩\n  simp only [fitTo, ht, hp, ite_true]\n  simp only [paddedDocumentBounds, draw, recover _ _ _ _ hv,\n    Rat.mul_div_cancel (Rat.ne_of_gt hv), padded, show (24 : Rat) * 2 = 48 by grind]\n\n-- 旧倍率やパンを変えてから測り直しても、同じ配置になる。\ntheorem independent (u v : View) (d p : Rect) (hu : 0 < u.scale) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    fitTo u (draw u d p) p = fitTo v (draw v d p) p := by\n  rw [normalize u d p hu hd hp, normalize v d p hv hd hp]"
           }
         }
       ]
@@ -829,8 +930,8 @@
           "path": "harness/lean/CanvasFit.lean",
           "text": "必要十分条件を読む",
           "lineRange": {
-            "start": 131,
-            "end": 137
+            "start": 136,
+            "end": 142
           }
         }
       ],
@@ -847,8 +948,8 @@
           "kind": "excerpt",
           "excerpt": {
             "path": "harness/lean/CanvasFit.lean",
-            "start": 131,
-            "end": 137,
+            "start": 136,
+            "end": 142,
             "text": "-- 四辺がすべて収まるための必要十分条件。最小倍率で収まらない場合も対象。\ntheorem containment (v : View) (d p : Rect) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    inside (fitTo v (draw v d p) p) d p ↔\n    (d.w + 48 ≤ 10 * p.w ∧ d.h + 48 ≤ 10 * p.h) := by\n  rw [normalize v d p hv hd hp, place_inside d p hd]\n  grind"
           }
         }
@@ -865,8 +966,8 @@
           "path": "harness/lean/CanvasFit.lean",
           "text": "証明の前提を調べる",
           "lineRange": {
-            "start": 150,
-            "end": 156
+            "start": 155,
+            "end": 161
           }
         }
       ],
@@ -883,8 +984,8 @@
           "kind": "excerpt",
           "excerpt": {
             "path": "harness/lean/CanvasFit.lean",
-            "start": 150,
-            "end": 156,
+            "start": 155,
+            "end": 161,
             "text": "#print axioms no_area\n#print axioms scale_bounds\n#print axioms normalize\n#print axioms independent\n#print axioms center\n#print axioms containment\n#print axioms maximal"
           }
         }
@@ -927,6 +1028,55 @@
             "end": 81,
             "text": "  Inputs.add(key);\n\n  const [scale, dx, dy, x, y, w, h, left, top, width, height, expected, ex, ey] = values;\n  const view = { ...CanvasView.create(), scale, offset: { x: dx, y: dy } };\n  const viewport = { left, top, width, height };\n  const target = {\n    left: left + x * scale + dx,\n    top: top + y * scale + dy,\n    width: w * scale,\n    height: h * scale,\n  };\n  const actual = CanvasView.fitTo(view, { target, viewport });\n  const error = Math.max(\n    Math.abs(actual.scale - expected),\n    Math.abs(actual.offset.x - ex),\n    Math.abs(actual.offset.y - ey),\n  );\n  if (!isWithinTolerance(error)) {\n    throw new Error(`fitTo mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);\n  }"
           }
+        }
+      ]
+    },
+    {
+      "id": "offline",
+      "label": "通信を切って確かめる理由",
+      "gist": "検証を最初に実行したときに Lean の取得が始まると、通信が制限された開発環境ではそこで止まります。",
+      "kind": "codebase",
+      "category": "検証環境",
+      "occurrences": [
+        {
+          "path": ".devcontainer/node/Dockerfile",
+          "text": "開発ユーザーへの導入",
+          "lineRange": {
+            "start": 18,
+            "end": 25
+          }
+        }
+      ],
+      "passages": [
+        {
+          "kind": "text",
+          "text": "ビルド中に elan と Lean を取得します。CPU に対応した配布物の SHA-256 を照合し、指定されたバージョンを開発ユーザーの既定値として登録します。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".devcontainer/node/Dockerfile",
+            "start": 18,
+            "end": 25,
+            "text": "# 起動後は通信制限がかかるため、開発ユーザーのホームに指定の Lean を用意する。\nUSER $USERNAME\nCOPY --from=lean-harness lean-toolchain install-linux.sh /opt/lean-harness/\nRUN ELAN_HOME=\"$HOME/.elan\" bash /opt/lean-harness/install-linux.sh \\\n    && echo '. \"$HOME/.elan/env\"' >> \"$HOME/.profile\"\nENV PATH=\"${PATH}:/home/${USERNAME}/.elan/bin\"\n\nFROM lean AS devcontainer"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "CI では x86_64 と ARM64 それぞれで、Node.js と Lean を用意する段階までイメージを組み立てます。次に外部通信を切り、リポジトリを読み取り専用で渡します。開発ユーザーで定理を証明し、製品コードと照合できるところまでが合格条件です。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/workflows/lean-devcontainer.yml",
+            "start": 38,
+            "end": 41,
+            "text": "      - name: 通信を遮断し、開発ユーザーで証明と実装照合を実行する\n        run: |\n          docker run --rm --network none --user vscode -v \"$PWD:/workspace:ro\" -w /workspace \\\n            lean-devcontainer bash -ec 'lean --version && bash -lc \"bash harness/lean/verify.sh\"'"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "既存のコンテナにはビルド時の変更が反映されません。VS Code で Dev Containers: Rebuild Container を実行し、リポジトリのルートから bash harness/lean/verify.sh を実行します。"
         }
       ]
     }
