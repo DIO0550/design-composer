@@ -8,15 +8,15 @@
 
 ```
 src/
-  app/         # エントリ層: main.tsx / App.tsx・ルーティング・Provider の組み立てのみ。薄く保つ
+  app/         # エントリ層: main.tsx / App.tsx・ルーティング・Provider の組み立て
   features/    # Feature 層: ユースケース単位（内部構成は後述）
   domains/     # ドメイン層: 複数 feature から使われるドメインオブジェクト（カテゴリを 1 段挟む）
-  services/    # ドメインサービス層: 複数ドメインを組み合わせるロジック（置く前に帰属先のドメインを探す）
+  services/    # ドメインサービス層: 複数ドメインのオーケストレーション
   components/  # 汎用 UI コンポーネント（ドメイン知識を持たない）
   hooks/       # 汎用カスタムフック（ドメイン知識を持たない）
-  libs/        # 外部世界との境界: 外部ライブラリのラップ、I/O、外部フォーマット（JSON 等）の解釈を閉じる
+  libs/        # 外部世界との境界（外部ライブラリ・I/O・外部フォーマット解釈）
   utils/       # 汎用純粋関数（ドメイン知識を持たない）
-  types/       # ロジックを持たない純粋な型定義のみ（コンパニオンオブジェクトを置いたら違反）
+  types/       # ロジックを持たない純粋な型定義のみ
 ```
 
 ```
@@ -32,10 +32,9 @@ features/<feature-name>/
 ## 配置の判断基準
 
 - ドメインオブジェクトはまず `features/<x>/domains/` に置き、**2 つ以上の feature が必要としたら `src/domains/<カテゴリ>/` に昇格**させる（重複実装は禁止）
-- ロジックを持たない純粋な型定義は `types/`（汎用は `src/types/`、feature 固有は `features/<x>/types/`）に置く。`domains/` に置いてよいのは型 + 同名コンパニオンオブジェクトが揃ったものだけ（→ `rules/coding.md`「実装の基本ルール」）
+- ロジックを持たない純粋な型定義は `types/`（汎用は `src/types/`、feature 固有は `features/<x>/types/`）に置く。`domains/` に置いてよいのは型 + 同名コンパニオンオブジェクトが揃ったものだけ（→ `rules/coding.md`「コンパニオンオブジェクトパターン」）
 - I/O（Tauri API・localStorage・fetch・外部ライブラリ）と外部フォーマットの解釈は必ず `src/libs/` を経由する
 - ストーリー専用の共有物（ラッパー・サンプルデータ）は、**使う範囲がいちばん狭いフォルダの `__stories__/`** に置く（1 モジュール内なら `<モジュール>/__stories__/`、1 feature 内なら `features/<x>/__stories__/`、2 つ以上の feature が使うなら `src/components/__stories__/`）
-- 複数ドメインを組み合わせるロジックで UI にも I/O にも依存しないものは `src/services/` に置く（置く前に帰属先のドメインオブジェクトを探す）
 
 ## ロジックの帰属先
 
@@ -62,7 +61,7 @@ features/<feature-name>/
 
 ### services の責務
 
-- 責務は**オーケストレーション**（ドメインを呼ぶ順序、ツリーの走査、`Result` の取り回し）に限る
+- 責務は UI・I/O に依存しない**オーケストレーション**（ドメインを呼ぶ順序、ツリーの走査、`Result` の取り回し）に限る
 - 値の組み立て・判定・変換や単一ドメインの検証は帰属先のドメインオブジェクトへ置く（`-validator` / `-manager` 等は `services/` に置かない）
 - 既存の service を触るときは、先にドメインへ移せないか確認してから変更する
 
@@ -109,7 +108,7 @@ app → features → services → domains
 ```
 
 - `src/domains/<カテゴリ>/<x>/` はカテゴリの向きに従い一方向で他 domain を import 可（循環禁止）。`services/` `features/` React・Tauri API への依存は禁止
-- **domains から libs への import は `__tests__/` 内のみ許可**（プロダクションコードは 0 件。外部の語彙は境界 `libs/` でドメインの語彙へ詰め替える）
+- **domains から libs への import は `__tests__/` 内のみ許可**（プロダクションコードでは禁止。外部の語彙は境界 `libs/` でドメインの語彙へ詰め替える）
 - `src/services/` は `src/domains/`・`src/types/`・`src/utils/` のみ import 可。React・Tauri API への依存は禁止
 - `features/<x>/` は自 feature 内部、`src/services/`、`src/domains/`、横断層（`components/` `hooks/` `libs/` `utils/` `types/`）を import 可。他 feature は**公開 API（`index.ts`）経由で親から直下の子のみ**（→ `rules/consistency.md`「feature の構成とネスト」）
 - `features/<x>/domains/` は `src/domains/` を import 可、他 feature の `domains/` への直接 import は禁止

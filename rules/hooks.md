@@ -34,7 +34,6 @@ hooks の責務は**状態の保持と UI イベントの仲介のみ**。React 
 - 1 箇所でしか使わない単純な state / handler を公開カスタムフックへ切り出さない（2 箇所に現れたら抽出する）
 - 複数コンポーネント間の状態共有には state lift up + props / Provider を使う
 - **UI を認識しない**（`rules/components.md`「hooks と UI の分離（headless 原則）」）
-- 配置: 汎用は `src/hooks/`、feature 固有は `features/<x>/hooks/`
 
 ## 共通
 
