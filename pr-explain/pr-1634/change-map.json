@@ -1,0 +1,1405 @@
+{
+  "version": 2,
+  "pr": 1634,
+  "headBranch": "codex/1633-canvas-fit-lean",
+  "baseBranch": "main",
+  "mergeBase": "caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca",
+  "head": "4ba98f36ccb2f72dd2979dec702a0be038ad0b51",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/verify-design-composer/references/features.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "status": "A",
+          "oldPath": null,
+          "additions": 158,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/Cases.lean",
+          "status": "A",
+          "oldPath": null,
+          "additions": 34,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/Compare.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 97,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/README.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 23,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/audit.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/lean-toolchain",
+          "status": "A",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "04091b6ac10a9656b05c89e21c4fbbad2876881f",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T16:38:16+09:00",
+      "subject": "🧪 [Tests]: #1633 Lean の公理監査で拒否する出力を固定する",
+      "body": "定理の欠落、未証明、独自公理の混入を受け入れると、実装との比較が成功しても証明を信頼できない。Lean 未導入の手元でも判定できるよう出力例を使う。",
+      "files": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -75,6 +75,9 @@ jobs:\n       - name: UI 案と Storybook の比較 CLI の実ブラウザ検査\n         run: node --test .github/scripts/visual-parity-browser-cases.mjs\n \n+      - name: Lean の公理監査の判定表\n+        run: bash harness/lean/audit-cases.sh\n+\n       - name: E2E 用の Chromium を準備\n         run: pnpm exec playwright install --with-deps --only-shell chromium\n ",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -32,6 +32,7 @@ run_check \"oxlint の設定の判定表\" bash .github/scripts/oxlint-config-case\n run_check \"Biome のプラグインの判定表\" bash .github/scripts/biome-plugin-cases.sh\n resume_checks\n \n+run_check \"Lean の公理監査の判定表\" bash harness/lean/audit-cases.sh\n run_check \"テスト規約\" bash .claude/hooks/lib/test-rules-scan.sh src\n \n # 疎通の見方を .github/scripts/lib/detector-precondition.sh と揃える。`command -v python3`",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,20 @@\n+#!/usr/bin/env bash\n+# Lean を導入していない環境でも、公理の報告を監査する判定を確かめる。\n+set -euo pipefail\n+here=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+source \"$here/../../.claude/hooks/lib/cases-report.sh\"\n+\n+verdict() {\n+  local output status=0\n+  output=\"$(bash \"$here/audit.sh\" <<<\"$1\" 2>&1)\" || status=$?\n+  decide \"$output\" \"$status\" '^Lean audit:'\n+}\n+\n+valid=\"$(printf \"'CanvasFit.%s' depends on axioms: [propext, Classical.choice, Quot.sound]\\n\" \\\n+  no_area scale_bounds normalize independent center containment maximal)\"\n+\n+report pass \"$(verdict \"$valid\")\" valid\n+report deny \"$(verdict \"${valid%$'\\n'*}\")\" missing\n+report deny \"$(verdict \"${valid/propext/propext, sorryAx}\")\" sorry\n+report deny \"$(verdict \"${valid/propext/propext, CanvasFit.assumption}\")\" custom\n+exit \"$cases_failed\"",
+          "patchLines": 21,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/lean/audit.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,2 @@\n+#!/usr/bin/env bash\n+exit 0",
+          "patchLines": 3,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "7f2221d5430f17af70a0e7173d3fc4fd2b044189",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T16:40:17+09:00",
+      "subject": "✨ [New Feature]: #1633 CanvasView.fitTo の証明と実装照合をハーネスに追加する",
+      "body": "有理数モデルで表示位置と倍率の性質を証明し、現行の TypeScript とのずれを 6,812 件の照合で検出する。ローカルの push は Lean 未導入でも使えるよう公理監査の判定表だけを実行し、対象変更時の PR 前と CI で本検査を行う。",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -62,7 +62,7 @@\n | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |\n | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` / `harness/records/firing-lines.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |\n | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |\n-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 37 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`・`harness/lean/audit-cases.sh`（計 38 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |\n | `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |\n | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |\n | `lib/*-cases.sh`（20 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |\n@@ -132,7 +132,7 @@ TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き\n \n 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。\n \n-- **層 1・層 2 の両方に置く（計 43 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）\n+- **層 1・層 2 の両方に置く（計 44 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs`・`harness/lean/audit-cases.sh` は `check`）\n - **層 1（CI）のみに置く（計 3 本）**:\n   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する\n   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する\n@@ -221,7 +221,7 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n \n ### 判定表・全体検査（推奨）\n \n-まず `pre-push` で層 2 対象の全 58 本（判定表 43 ステップを含む）を一括確認する。\n+まず `pre-push` で層 2 対象の全 59 本（判定表 44 ステップを含む）を一括確認する。\n \n ```bash\n PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo \"exit=$?\"",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/verify-design-composer/references/features.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -21,6 +21,10 @@\n \n [デスクトップ環境](../../../../TAURI_SETUP.md) で `pnpm tauri dev` を起動し、有効な .dcmp の一時コピーを「開く」から選ぶ。固有の文言に編集し、自動保存後にディスク上の該当値を読み、アプリを起動し直して同じコピーを開く。編集値・ファイルの値・再表示の文言を照合する。ブラウザ E2E や Storybook だけなら実ファイルへの保存は未確認とする。\n \n+## キャンバスを画面に収める\n+\n+`CanvasView.fitTo`・その座標変換や倍率制限・検証モデルを変更するときは、PR 前に [Lean の検証手順](../../../../harness/lean/README.md) に従い `bash harness/lean/verify.sh` を実行する。証明と実装照合の結果を分けて記録する。画面に影響する場合は、ズームとパンを変えてから同じ対象にもう一度合わせ、中央の位置と余白を実際の画面で確かめる。\n+\n ## UI を通らない処理・ハーネス\n \n - データ変換は対象の公開 API に検証用の入力を渡し、返った値やエラーを確認する。",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "patch": "@@ -78,6 +78,19 @@ jobs:\n       - name: Lean の公理監査の判定表\n         run: bash harness/lean/audit-cases.sh\n \n+      - name: CanvasView.fitTo の証明と実装照合\n+        run: |\n+          set -euo pipefail\n+          toolchain=$(cat harness/lean/lean-toolchain)\n+          version=${toolchain##*:v}\n+          dir=$(mktemp -d)\n+          trap 'rm -rf \"$dir\"' EXIT\n+          curl -fsSL --retry 3 -o \"$dir/lean.tar.zst\" \\\n+            \"https://github.com/leanprover/lean4/releases/download/v$version/lean-$version-linux.tar.zst\"\n+          echo \"47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  $dir/lean.tar.zst\" | sha256sum -c -\n+          tar --zstd -xf \"$dir/lean.tar.zst\" -C \"$dir\" --strip-components=1\n+          PATH=\"$dir/bin:$PATH\" bash harness/lean/verify.sh\n+\n       - name: E2E 用の Chromium を準備\n         run: pnpm exec playwright install --with-deps --only-shell chromium\n ",
+          "patchLines": 20,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 2,
+          "patch": "@@ -17,13 +17,14 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n ## 何が走るか\n \n-### `pre-push` が呼ぶ検査一覧（計 58 本）\n+### `pre-push` が呼ぶ検査一覧（計 59 本）\n \n | カテゴリ | 検査 | 呼んでいるもの |\n | --- | --- | --- |\n | 型・lint・規約検査（10 本） | 型 / lint / format / doc コメント / テスト規約 / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/gherkin-language-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |\n | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |\n | 検出器・フックの判定表（22 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/gherkin-language-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |\n+| Lean の公理監査の判定表（1 本） | 欠落・未証明・独自公理を拒否。証明と実装照合は [対象変更時と CI](../lean/README.md) に実行 | `harness/lean/audit-cases.sh` |\n | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |\n | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |\n | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |\n@@ -45,7 +46,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 4 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 43 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 44 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照\n \n ### ネストと仮引数の上限\n ",
+          "patchLines": 25,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "status": "A",
+          "oldPath": null,
+          "additions": 158,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,158 @@\n+import Std\n+\n+/-!\n+CanvasView.fitTo の数理モデル。Lean 4.34.1 標準ライブラリのみ。\n+座標と倍率は有理数。View は表示に関係する3値への射影。\n+client 座標から viewport の左上を引いた後にパンと倍率を戻す。\n+-/\n+namespace CanvasFit\n+\n+structure Rect where\n+  x : Rat\n+  y : Rat\n+  w : Rat\n+  h : Rat\n+  deriving Repr, DecidableEq\n+\n+structure View where\n+  scale : Rat\n+  dx : Rat\n+  dy : Rat\n+  deriving Repr, DecidableEq\n+\n+def hasArea (r : Rect) : Prop := 0 < r.w ∧ 0 < r.h\n+instance (r : Rect) : Decidable (hasArea r) := by unfold hasArea; infer_instance\n+\n+def draw (v : View) (d p : Rect) : Rect :=\n+  ⟨p.x + d.x * v.scale + v.dx, p.y + d.y * v.scale + v.dy,\n+   d.w * v.scale, d.h * v.scale⟩\n+\n+def paddedDocumentBounds (v : View) (t p : Rect) : Rect :=\n+  ⟨(t.x - p.x - v.dx) / v.scale - 24, (t.y - p.y - v.dy) / v.scale - 24,\n+   t.w / v.scale + 24 * 2, t.h / v.scale + 24 * 2⟩\n+\n+def centeredOrigin (available scaledLength scaledStart : Rat) :=\n+  (available - scaledLength) / 2 - scaledStart\n+\n+def clampScale (s : Rat) : Rat := min 4 (max (1 / 10) s)\n+\n+def place (c p : Rect) : View :=\n+  let s := clampScale (min (p.w / c.w) (p.h / c.h))\n+  ⟨s, centeredOrigin p.w (c.w * s) (c.x * s),\n+      centeredOrigin p.h (c.h * s) (c.y * s)⟩\n+\n+def fitTo (v : View) (t p : Rect) : View :=\n+  if hasArea t then\n+    if hasArea p then place (paddedDocumentBounds v t p) p else v\n+  else v\n+\n+-- 以下は仕様。余白は表示倍率をかける前のドキュメント座標で定義する。\n+def padded (d : Rect) : Rect := ⟨d.x - 24, d.y - 24, d.w + 48, d.h + 48⟩\n+\n+def centered (v : View) (d p : Rect) : Prop :=\n+  (d.x + d.w / 2) * v.scale + v.dx = p.w / 2 ∧\n+  (d.y + d.h / 2) * v.scale + v.dy = p.h / 2\n+\n+def inside (v : View) (d p : Rect) : Prop :=\n+  0 ≤ (d.x - 24) * v.scale + v.dx ∧\n+  (d.x + d.w + 24) * v.scale + v.dx ≤ p.w ∧\n+  0 ≤ (d.y - 24) * v.scale + v.dy ∧\n+  (d.y + d.h + 24) * v.scale + v.dy ≤ p.h\n+\n+theorem no_area (v : View) (t p : Rect) (h : ¬ hasArea t ∨ ¬ hasArea p) :\n+    fitTo v t p = v := by\n+  unfold fitTo\n+  split <;> simp_all\n+\n+theorem scale_bounds (v : View) (t p : Rect) (ht : hasArea t) (hp : hasArea p) :\n+    1 / 10 ≤ (fitTo v t p).scale ∧ (fitTo v t p).scale ≤ 4 := by\n+  simp only [fitTo, ht, hp, ite_true, place, clampScale, Rat.min_def, Rat.max_def]\n+  grind\n+\n+private theorem recover (a b x s : Rat) (hs : 0 < s) :\n+    (a + x * s + b - a - b) / s = x := by\n+  rw [show a + x * s + b - a - b = x * s by grind, Rat.mul_div_cancel (Rat.ne_of_gt hs)]\n+\n+-- 旧倍率とパンを取り除いた結果はドキュメントと表示領域だけで決まる。\n+theorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)\n+    (hd : hasArea d) (hp : hasArea p) :\n+    fitTo v (draw v d p) p = place (padded d) p := by\n+  have ht : hasArea (draw v d p) := ⟨Rat.mul_pos hd.1 hv, Rat.mul_pos hd.2 hv⟩\n+  simp only [fitTo, ht, hp, ite_true]\n+  simp only [paddedDocumentBounds, draw, recover _ _ _ _ hv,\n+    Rat.mul_div_cancel (Rat.ne_of_gt hv), padded, show (24 : Rat) * 2 = 48 by grind]\n+\n+theorem independent (u v : View) (d p : Rect) (hu : 0 < u.scale) (hv : 0 < v.scale)\n+    (hd : hasArea d) (hp : hasArea p) :\n+    fitTo u (draw u d p) p = fitTo v (draw v d p) p := by\n+  rw [normalize u d p hu hd hp, normalize v d p hv hd hp]\n+\n+private theorem center_axis (a x w s : Rat) :\n+    (x + w / 2) * s + centeredOrigin a ((w + 48) * s) ((x - 24) * s) = a / 2 := by\n+  unfold centeredOrigin\n+  grind\n+\n+theorem center (v : View) (d p : Rect) (hv : 0 < v.scale)\n+    (hd : hasArea d) (hp : hasArea p) :\n+    centered (fitTo v (draw v d p) p) d p := by\n+  rw [normalize v d p hv hd hp]\n+  exact ⟨center_axis _ _ _ _, center_axis _ _ _ _⟩\n+\n+private theorem inside_axis (a x w s : Rat) :\n+    (0 ≤ (x - 24) * s + centeredOrigin a ((w + 48) * s) ((x - 24) * s) ∧\n+     (x + w + 24) * s + centeredOrigin a ((w + 48) * s) ((x - 24) * s) ≤ a) ↔ (w + 48) * s ≤ a := by\n+  dsimp [centeredOrigin]\n+  grind\n+\n+private theorem length_iff (w a s : Rat) (hw : 0 < w) :\n+    w * s ≤ a ↔ s ≤ a / w := by\n+  have h := Rat.mul_lt_mul_right (a := a / w) (b := s) hw\n+  rw [Rat.div_mul_cancel (Rat.ne_of_gt hw), Rat.mul_comm s w] at h\n+  exact Rat.not_lt.symm.trans ((not_congr h).trans Rat.not_lt)\n+\n+private theorem clamp_fits (a b : Rat) :\n+    (clampScale (min a b) ≤ a ∧ clampScale (min a b) ≤ b) ↔\n+    (1 / 10 ≤ a ∧ 1 / 10 ≤ b) := by\n+  unfold clampScale\n+  grind\n+\n+private theorem place_inside (d p : Rect) (hd : hasArea d) :\n+    inside (place (padded d) p) d p ↔\n+    ((d.w + 48) * (1 / 10) ≤ p.w ∧ (d.h + 48) * (1 / 10) ≤ p.h) := by\n+  have hw : 0 < d.w + 48 := by have := hd.1; grind\n+  have hh : 0 < d.h + 48 := by have := hd.2; grind\n+  unfold inside\n+  rw [← and_assoc]\n+  dsimp only [place, padded]\n+  rw [inside_axis, inside_axis, length_iff _ _ _ hw, length_iff _ _ _ hh,\n+      length_iff _ _ _ hw, length_iff _ _ _ hh]\n+  exact clamp_fits _ _\n+\n+-- 四辺がすべて収まるための必要十分条件。最小倍率で収まらない場合も対象。\n+theorem containment (v : View) (d p : Rect) (hv : 0 < v.scale)\n+    (hd : hasArea d) (hp : hasArea p) :\n+    inside (fitTo v (draw v d p) p) d p ↔\n+    (d.w + 48 ≤ 10 * p.w ∧ d.h + 48 ≤ 10 * p.h) := by\n+  rw [normalize v d p hv hd hp, place_inside d p hd]\n+  grind\n+\n+-- 収まる許容倍率の中で最大。必要以上に縮小する実装も検出する。\n+theorem maximal (v : View) (d p : Rect) (hv : 0 < v.scale)\n+    (hd : hasArea d) (hp : hasArea p) (s : Rat) (hmax : s ≤ 4)\n+    (hw : (d.w + 48) * s ≤ p.w) (hh : (d.h + 48) * s ≤ p.h) :\n+    s ≤ (fitTo v (draw v d p) p).scale := by\n+  rw [normalize v d p hv hd hp]\n+  rw [length_iff _ _ _ (by have := hd.1; grind)] at hw\n+  rw [length_iff _ _ _ (by have := hd.2; grind)] at hh\n+  dsimp only [place, padded, clampScale]\n+  grind\n+\n+#print axioms no_area\n+#print axioms scale_bounds\n+#print axioms normalize\n+#print axioms independent\n+#print axioms center\n+#print axioms containment\n+#print axioms maximal\n+\n+end CanvasFit",
+          "patchLines": 159,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/Cases.lean",
+          "status": "A",
+          "oldPath": null,
+          "additions": 34,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,34 @@\n+import CanvasFit\n+open CanvasFit\n+\n+-- CSV の数値は分子/分母。TypeScript 側で Number に変換する。\n+def encode (x : Rat) : String := s!\"{x.num}/{x.den}\"\n+\n+def emit (v : View) (d p : Rect) : IO Unit := do\n+  let r := fitTo v (draw v d p) p\n+  let values := [v.scale, v.dx, v.dy, d.x, d.y, d.w, d.h, p.x, p.y, p.w, p.h,\n+                 r.scale, r.dx, r.dy]\n+  IO.println (String.intercalate \",\" (values.map encode))\n+\n+def emitViews (d p : Rect) : IO Unit := do\n+  for s in ([1, 1/10, 3/10, 6/5, 2, 4] : List Rat) do\n+    for (dx, dy) in ([(0, 0), (-40, 30), (761/10, -887/10)] : List (Rat × Rat)) do\n+      emit ⟨s, dx, dy⟩ d p\n+\n+def emitPositions (w h : Rat) (p : Rect) : IO Unit := do\n+  for x in ([-453, 0, 100] : List Rat) do\n+    for y in ([-117, 0, 50] : List Rat) do\n+      emitViews ⟨x, y, w, h⟩ p\n+\n+def main : IO Unit := do\n+  let p : Rect := ⟨100, 50, 800, 600⟩\n+  for w in ([2, 152, 1552, 7951, 7952, 7953, 100000] : List Rat) do\n+    for h in ([2, 102, 352, 1552, 5952, 5953] : List Rat) do\n+      emitPositions w h p\n+  let v : View := ⟨2, -40, 30⟩\n+  let d : Rect := ⟨100, 50, 1552, 352⟩\n+  for n in ([0, -1] : List Rat) do\n+    emit v { d with w := n } p\n+    emit v { d with h := n } p\n+    emit v d { p with w := n }\n+    emit v d { p with h := n }",
+          "patchLines": 35,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/Compare.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 86,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,86 @@\n+/** Cases.lean の各行から画面座標を組み立て、実際の CanvasView.fitTo を呼ぶ。 */\n+import { existsSync, readFileSync } from \"node:fs\";\n+import { registerHooks } from \"node:module\";\n+import { join } from \"node:path\";\n+import { pathToFileURL } from \"node:url\";\n+\n+const Source = join(import.meta.dirname, \"../../src\");\n+registerHooks({\n+  resolve(name, context, next) {\n+    if (!name.startsWith(\"@/\")) {\n+      return next(name, context);\n+    }\n+    const base = join(Source, name.slice(2));\n+    const file = existsSync(base + \".ts\") ? base + \".ts\" : join(base, \"index.ts\");\n+    return next(pathToFileURL(file).href, context);\n+  },\n+});\n+\n+const { CanvasView } = await import(\"../../src/features/editor/features/canvas/domains/canvas-view/index.ts\");\n+\n+/** Lean が出力する分数だけを受け取る。 */\n+function rational(token: string): number {\n+  if (!/^-?\\d+\\/[1-9]\\d*$/.test(token)) {\n+    throw new Error(\"Invalid rational \" + token);\n+  }\n+  const [n, d] = token.split(\"/\").map(Number);\n+  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d)) {\n+    throw new Error(\"Unsafe rational \" + token);\n+  }\n+  return n / d;\n+}\n+\n+const Rows = readFileSync(0, \"utf8\").trim().split(\"\\n\");\n+if (Rows.length !== 6812) {\n+  throw new Error(`Expected 6812 rows, received ${Rows.length}`);\n+}\n+\n+const Tolerance = 1e-8;\n+const Inputs = new Set<string>();\n+let empty = 0;\n+let maxError = 0;\n+for (const row of Rows) {\n+  const values = row.split(\",\").map(rational);\n+  if (values.length !== 14) {\n+    throw new Error(\"Invalid row \" + row);\n+  }\n+  const key = values.slice(0, 11).join(\",\");\n+  if (Inputs.has(key)) {\n+    throw new Error(\"Duplicate input \" + key);\n+  }\n+  Inputs.add(key);\n+\n+  const [scale, dx, dy, x, y, w, h, left, top, width, height, expected, ex, ey] = values;\n+  const view = { ...CanvasView.create(), scale, offset: { x: dx, y: dy } };\n+  const viewport = { left, top, width, height };\n+  const target = {\n+    left: left + x * scale + dx,\n+    top: top + y * scale + dy,\n+    width: w * scale,\n+    height: h * scale,\n+  };\n+  const actual = CanvasView.fitTo(view, { target, viewport });\n+  const error = Math.max(\n+    Math.abs(actual.scale - expected),\n+    Math.abs(actual.offset.x - ex),\n+    Math.abs(actual.offset.y - ey),\n+  );\n+  if (!Number.isFinite(error) || error > Tolerance) {\n+    throw new Error(`fitTo mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);\n+  }\n+  maxError = Math.max(maxError, error);\n+  if (actual.dragFrom !== view.dragFrom) {\n+    throw new Error(\"Unexpected drag change \" + row);\n+  }\n+  if (Math.min(w, h, width, height) > 0) {\n+    continue;\n+  }\n+  empty++;\n+  if (actual !== view) {\n+    throw new Error(\"Expected original view \" + row);\n+  }\n+}\n+if (empty !== 8) {\n+  throw new Error(`Expected 8 empty cases, received ${empty}`);\n+}\n+console.log(`PASS ${Rows.length} comparisons (empty=${empty}, maxError=${maxError})`);",
+          "patchLines": 87,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/README.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,37 @@\n+# CanvasView.fitTo の検証\n+\n+[CanvasView.fitTo](../../src/features/editor/features/canvas/domains/canvas-view/index.ts) と、呼び出す [CanvasBounds](../../src/features/editor/features/canvas/domains/canvas-bounds/index.ts) の相対座標・面積判定、[NumberEx.clamp](../../src/utils/NumberEx.ts)、検証モデルを変更したら PR 前に実行する。初回の照合対象は `caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca`。\n+\n+## 実行\n+\n+Node.js 24 と Lean 4.34.1 を用意する。elan で Lean を管理している場合は、このディレクトリの `lean-toolchain` が版を選ぶ。リポジトリのルートで次を実行する。\n+\n+```bash\n+bash harness/lean/verify.sh\n+```\n+\n+成功すると `PASS 7 proofs` と `PASS 6812 comparisons` が出る。CI の frontend の check でも同じコマンドを実行する。pre-push では Lean を必要としない公理監査の判定表を実行する。\n+\n+## 何が分かるか\n+\n+[CanvasFit.lean](CanvasFit.lean) は表示を倍率と縦横の移動量で表す。画面座標から表示領域の位置とパンを引き、旧倍率で割り戻して四辺にドキュメント座標で 24 px ずつ余白を足す。座標・倍率には有理数を使う。\n+\n+| 定理 | 検証する性質 |\n+|---|---|\n+| no_area | 対象か表示領域の幅・高さのいずれかが 0 以下なら現在の表示を維持する |\n+| scale_bounds | 両矩形に面積があれば倍率は 0.1〜4 に収まる |\n+| normalize | 測定値から割り戻した後の配置は元のドキュメントから求めた配置に一致する |\n+| independent | 初期倍率とパンを変えても結果は同じ |\n+| center | 全体が収まらなくても対象の中心は画面中央に一致する |\n+| containment | 余白まで収まるのは、幅と高さそれぞれで「対象の長さ + 48 ≤ 表示領域の長さ × 10」が成り立つときに限る |\n+| maximal | 余白を含めて収まる 4 以下の任意の倍率は、選んだ倍率以下になる |\n+\n+後半の5定理では元の倍率と両矩形の幅・高さが正で、測定値がモデルの座標変換 `draw` と一致すると仮定する。例えば画面幅 800 px なら、最小倍率 10% で余白まで収まる対象幅の上限は 7,952 px。\n+\n+[Cases.lean](Cases.lean) で通常 6,804 件と面積なし 8 件の期待値を作り、[Compare.ts](Compare.ts) で現行の TypeScript を直接呼ぶ。倍率と各移動量の絶対差の許容値はこの入力集合に対して 1e-8。全入力での浮動小数点誤差、DOM の測定、描画は保証しない。画面に影響する変更では実操作も行う。\n+\n+## 失敗したとき\n+\n+- 証明が止まれば、対象の定理の前提・計算式と仕様を突き合わせる。`Lean audit` は定理の欠落か公理一覧の変化を示す。未証明や独自公理を許容して通さない。\n+- 実装照合で止まれば、表示された行の旧倍率・パン2値・対象矩形4値・表示領域4値・期待倍率と移動量2値を確認する。各矩形は左、上、幅、高さの順。モデルと実装のどちらが仕様から外れたかを調べる。\n+- 仕様を変えるときはモデル・定理・実装・境界入力を一緒に見直す。上記コマンドで再検証し、照合対象のコミットを更新する。Lean の更新時は CI の配布物の SHA256 と公理出力も確認する。",
+          "patchLines": 38,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/audit.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 14,
+          "deletions": 1,
+          "patch": "@@ -1,2 +1,15 @@\n #!/usr/bin/env bash\n-exit 0\n+# 固定した Lean の #print axioms 出力と突き合わせ、定理の欠落や公理の追加で止める。\n+set -euo pipefail\n+proofs=\"$(cat)\"\n+expected=\"[propext, Classical.choice, Quot.sound]\"\n+for name in no_area scale_bounds normalize independent center containment maximal; do\n+  if ! grep -Fxq \"'CanvasFit.$name' depends on axioms: $expected\" <<<\"$proofs\"; then\n+    echo \"Lean audit: $name の報告がないか、公理が変わりました\" >&2\n+    exit 1\n+  fi\n+done\n+if [[ $(wc -l <<<\"$proofs\") -ne 7 ]]; then\n+  echo \"Lean audit: 想定外の出力があります\" >&2\n+  exit 1\n+fi",
+          "patchLines": 17,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/lean/lean-toolchain",
+          "status": "A",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1 @@\n+leanprover/lean4:v4.34.1",
+          "patchLines": 2,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,15 @@\n+#!/usr/bin/env bash\n+# 証明の公理を監査し、その証明に使ったモデルで実装照合用の期待値を作る。\n+set -euo pipefail\n+cd \"$(dirname \"$0\")\"\n+scratch=\"$(mktemp -d)\"\n+trap 'rm -rf \"$scratch\"' EXIT\n+export LEAN_PATH=\"$scratch\"\n+\n+version=\"$(cat lean-toolchain)\"\n+lean --version | grep -F \"version ${version##*:v},\"\n+lean -DwarningAsError=true -o \"$scratch/CanvasFit.olean\" CanvasFit.lean | tee \"$scratch/audit\"\n+bash audit.sh < \"$scratch/audit\"\n+echo 'PASS 7 proofs'\n+lean -DwarningAsError=true --run Cases.lean > \"$scratch/cases\"\n+node Compare.ts < \"$scratch/cases\"",
+          "patchLines": 16,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "97d46e3b5407fa365d928b9ea02745cd7445ab17",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T16:43:25+09:00",
+      "subject": "♻️ [Refactoring]: #1633 分数と許容誤差の判定に名前を付ける",
+      "body": "変換時の整数精度と比較時の数値誤差をそれぞれ独立した条件として読めるようにする。",
+      "files": [
+        {
+          "path": "harness/lean/Compare.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 2,
+          "patch": "@@ -18,13 +18,18 @@ registerHooks({\n \n const { CanvasView } = await import(\"../../src/features/editor/features/canvas/domains/canvas-view/index.ts\");\n \n+/** 除算前の分子と分母をともに整数として正確に表せるか。 */\n+function hasSafeFractionParts(numerator: number, denominator: number): boolean {\n+  return Number.isSafeInteger(numerator) && Number.isSafeInteger(denominator);\n+}\n+\n /** Lean が出力する分数だけを受け取る。 */\n function rational(token: string): number {\n   if (!/^-?\\d+\\/[1-9]\\d*$/.test(token)) {\n     throw new Error(\"Invalid rational \" + token);\n   }\n   const [n, d] = token.split(\"/\").map(Number);\n-  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d)) {\n+  if (!hasSafeFractionParts(n, d)) {\n     throw new Error(\"Unsafe rational \" + token);\n   }\n   return n / d;\n@@ -36,6 +41,12 @@ if (Rows.length !== 6812) {\n }\n \n const Tolerance = 1e-8;\n+\n+/** モデルと実装の最大絶対誤差が有限かつ許容範囲か。 */\n+function isWithinTolerance(error: number): boolean {\n+  return Number.isFinite(error) && error <= Tolerance;\n+}\n+\n const Inputs = new Set<string>();\n let empty = 0;\n let maxError = 0;\n@@ -65,7 +76,7 @@ for (const row of Rows) {\n     Math.abs(actual.offset.x - ex),\n     Math.abs(actual.offset.y - ey),\n   );\n-  if (!Number.isFinite(error) || error > Tolerance) {\n+  if (!isWithinTolerance(error)) {\n     throw new Error(`fitTo mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);\n   }\n   maxError = Math.max(maxError, error);",
+          "patchLines": 42,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "334714d8319622303c916240f33b5f482323d0c8",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T16:46:52+09:00",
+      "subject": "🧪 [Tests]: #1633 定理の重複と置換、行末の余分な出力を拒否する例を追加する",
+      "body": "行数判定、最後の定理の照合、行全体の一致を個別に外しても検出できるようにする。",
+      "files": [
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -17,4 +17,7 @@ report pass \"$(verdict \"$valid\")\" valid\n report deny \"$(verdict \"${valid%$'\\n'*}\")\" missing\n report deny \"$(verdict \"${valid/propext/propext, sorryAx}\")\" sorry\n report deny \"$(verdict \"${valid/propext/propext, CanvasFit.assumption}\")\" custom\n+report deny \"$(verdict \"$valid\"$'\\n'\"${valid##*$'\\n'}\")\" duplicate\n+report deny \"$(verdict \"${valid/maximal/center}\")\" replaced\n+report deny \"$(verdict \"${valid}extra\")\" trailing\n exit \"$cases_failed\"",
+          "patchLines": 8,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "4ba98f36ccb2f72dd2979dec702a0be038ad0b51",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T16:49:59+09:00",
+      "subject": "🔧 [Config]: #1633 解説ページで Lean の差分をプレーンテキストとして扱う",
+      "body": "専用の色分けがない拡張子として lean を明示する。未知の拡張子の検出は続ける。",
+      "files": [
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -81,7 +81,7 @@ Policy = {\n \n # 色を付けない拡張子。ここにも `LanguageByExtension` にも無い拡張子が追跡ファイルに現れたら違反にする\n # (`.rs` が表に無いまま Rust の差分が無彩色で出ていた)。\n-NotHighlighted = frozenset({\"md\", \"feature\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n+NotHighlighted = frozenset({\"md\", \"feature\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\", \"lean\"})\n \n LanguageTable = re.compile(r\"const LanguageByExtension = \\{([^}]*)\\}\")\n TableKey = re.compile(r\"(\\w+)\\s*:\")",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-explain-template-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".github/workflows/frontend.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages.sh",
+      "to": ".github/scripts/check-pr-explain-template.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/post-check-weakening.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/lean-toolchain",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/verify.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/audit-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/audit-cases.sh",
+      "to": "harness/lean/audit.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/CanvasFit.lean",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/Cases.lean",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/Compare.ts",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/audit.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/lean-toolchain",
+      "status": "added"
+    }
+  ]
+}
