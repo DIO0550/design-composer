@@ -4,7 +4,7 @@
   "headBranch": "codex/1633-canvas-fit-lean",
   "baseBranch": "main",
   "mergeBase": "caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca",
-  "head": "4ba98f36ccb2f72dd2979dec702a0be038ad0b51",
+  "head": "695e810ff68554673d7bef45ecf6d2444af2c888",
   "groups": [
     {
       "label": "ハーネス",
@@ -138,7 +138,7 @@
           "path": ".claude/skills/verify-design-composer/references/features.md",
           "status": "M",
           "oldPath": null,
-          "additions": 4,
+          "additions": 6,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -335,7 +335,7 @@
           "path": "harness/lean/CanvasFit.lean",
           "status": "A",
           "oldPath": null,
-          "additions": 158,
+          "additions": 163,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -344,7 +344,7 @@
           "path": "harness/lean/Cases.lean",
           "status": "A",
           "oldPath": null,
-          "additions": 34,
+          "additions": 37,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -362,7 +362,7 @@
           "path": "harness/lean/README.md",
           "status": "A",
           "oldPath": null,
-          "additions": 37,
+          "additions": 23,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -685,6 +685,56 @@
           "deletions": 1,
           "patch": "@@ -81,7 +81,7 @@ Policy = {\n \n # 色を付けない拡張子。ここにも `LanguageByExtension` にも無い拡張子が追跡ファイルに現れたら違反にする\n # (`.rs` が表に無いまま Rust の差分が無彩色で出ていた)。\n-NotHighlighted = frozenset({\"md\", \"feature\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\"})\n+NotHighlighted = frozenset({\"md\", \"feature\", \"png\", \"svg\", \"ico\", \"icns\", \"lock\", \"toml\", \"awk\", \"grit\", \"lean\"})\n \n LanguageTable = re.compile(r\"const LanguageByExtension = \\{([^}]*)\\}\")\n TableKey = re.compile(r\"(\\w+)\\s*:\")",
           "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "695e810ff68554673d7bef45ecf6d2444af2c888",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T22:33:28+09:00",
+      "subject": "📝 [Doc]: #1633 Lean の共通手順と各検証の前提を分ける",
+      "body": "- README に実行方法、失敗の切り分け、対象の追加方法をまとめる\n- 定理の前提と境界値を Lean のコメントで説明し、検証が必要な変更を機能別の手順に記す\n\n背景:\n対象ごとの件数や定理一覧を共通手順にも載せると、検証を増やすたびに更新箇所が増える。\n\n採用理由:\n前提や入力を実際の定義と一緒に確認できるようにする。\n\n代替案:\n検証ごとの README を設ける案は実行手順が重複するため見送った。\n\n影響とトレードオフ:\n検証の詳細は各ファイルを参照する。証明と照合の処理は変わらない。\n\n参考:\n#1633",
+      "files": [
+        {
+          "path": ".claude/skills/verify-design-composer/references/features.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -23,7 +23,9 @@\n \n ## キャンバスを画面に収める\n \n-`CanvasView.fitTo`・その座標変換や倍率制限・検証モデルを変更するときは、PR 前に [Lean の検証手順](../../../../harness/lean/README.md) に従い `bash harness/lean/verify.sh` を実行する。証明と実装照合の結果を分けて記録する。画面に影響する場合は、ズームとパンを変えてから同じ対象にもう一度合わせ、中央の位置と余白を実際の画面で確かめる。\n+`CanvasView.fitTo`・その座標変換や倍率制限・検証モデルを変更するときは、PR 前に [Lean の検証手順](../../../../harness/lean/README.md) に従い `bash harness/lean/verify.sh` を実行する。`CanvasBounds.relativeTo`・`CanvasBounds.hasArea`・`NumberEx.clamp` の変更も対象に含める。\n+\n+証明と実装照合の結果を分けて記録する。画面に影響する場合は、ズームとパンを変えてから同じ対象にもう一度合わせ、中央の位置と余白を実際の画面で確かめる。\n \n ## UI を通らない処理・ハーネス\n ",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 2,
+          "patch": "@@ -1,7 +1,7 @@\n import Std\n \n /-!\n-CanvasView.fitTo の数理モデル。Lean 4.34.1 標準ライブラリのみ。\n+CanvasView.fitTo の数理モデル。\n 座標と倍率は有理数。View は表示に関係する3値への射影。\n client 座標から viewport の左上を引いた後にパンと倍率を戻す。\n -/\n@@ -59,11 +59,13 @@ def inside (v : View) (d p : Rect) : Prop :=\n   0 ≤ (d.y - 24) * v.scale + v.dy ∧\n   (d.y + d.h + 24) * v.scale + v.dy ≤ p.h\n \n+-- 対象か表示領域の幅・高さのいずれかが 0 以下なら現在の表示を維持する。\n theorem no_area (v : View) (t p : Rect) (h : ¬ hasArea t ∨ ¬ hasArea p) :\n     fitTo v t p = v := by\n   unfold fitTo\n   split <;> simp_all\n \n+-- 両矩形に面積があれば、測定値の由来にかかわらず倍率は 0.1〜4 に収まる。\n theorem scale_bounds (v : View) (t p : Rect) (ht : hasArea t) (hp : hasArea p) :\n     1 / 10 ≤ (fitTo v t p).scale ∧ (fitTo v t p).scale ≤ 4 := by\n   simp only [fitTo, ht, hp, ite_true, place, clampScale, Rat.min_def, Rat.max_def]\n@@ -73,7 +75,8 @@ private theorem recover (a b x s : Rat) (hs : 0 < s) :\n     (a + x * s + b - a - b) / s = x := by\n   rw [show a + x * s + b - a - b = x * s by grind, Rat.mul_div_cancel (Rat.ne_of_gt hs)]\n \n--- 旧倍率とパンを取り除いた結果はドキュメントと表示領域だけで決まる。\n+-- 以降は旧倍率と両矩形の幅・高さが正で、測定値が draw の結果と一致する場合を扱う。\n+-- 測定値から復元した配置は、ドキュメント座標から直接求めた配置に一致する。\n theorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)\n     (hd : hasArea d) (hp : hasArea p) :\n     fitTo v (draw v d p) p = place (padded d) p := by\n@@ -82,6 +85,7 @@ theorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)\n   simp only [paddedDocumentBounds, draw, recover _ _ _ _ hv,\n     Rat.mul_div_cancel (Rat.ne_of_gt hv), padded, show (24 : Rat) * 2 = 48 by grind]\n \n+-- 旧倍率やパンを変えてから測り直しても、同じ配置になる。\n theorem independent (u v : View) (d p : Rect) (hu : 0 < u.scale) (hv : 0 < v.scale)\n     (hd : hasArea d) (hp : hasArea p) :\n     fitTo u (draw u d p) p = fitTo v (draw v d p) p := by\n@@ -92,6 +96,7 @@ private theorem center_axis (a x w s : Rat) :\n   unfold centeredOrigin\n   grind\n \n+-- 最小倍率で全体が収まらない場合も、対象の中心は表示領域の中央に一致する。\n theorem center (v : View) (d p : Rect) (hv : 0 < v.scale)\n     (hd : hasArea d) (hp : hasArea p) :\n     centered (fitTo v (draw v d p) p) d p := by",
+          "patchLines": 49,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/Cases.lean",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -22,11 +22,14 @@ def emitPositions (w h : Rat) (p : Rect) : IO Unit := do\n \n def main : IO Unit := do\n   let p : Rect := ⟨100, 50, 800, 600⟩\n+  -- 各辺の余白 24 px を含め、倍率 4 で収まる上限は幅 152・高さ 102。\n+  -- 最小倍率 0.1 での上限（幅 7952・高さ 5952）と、それを 1 px 超える場合も照合する。\n   for w in ([2, 152, 1552, 7951, 7952, 7953, 100000] : List Rat) do\n     for h in ([2, 102, 352, 1552, 5952, 5953] : List Rat) do\n       emitPositions w h p\n   let v : View := ⟨2, -40, 30⟩\n   let d : Rect := ⟨100, 50, 1552, 352⟩\n+  -- 面積判定の抜けを検出するため、幅・高さのうち一つだけを 0 または負にする。\n   for n in ([0, -1] : List Rat) do\n     emit v { d with w := n } p\n     emit v { d with h := n } p",
+          "patchLines": 15,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 11,
+          "deletions": 25,
+          "patch": "@@ -1,37 +1,23 @@\n-# CanvasView.fitTo の検証\n+# Lean による検証\n \n-[CanvasView.fitTo](../../src/features/editor/features/canvas/domains/canvas-view/index.ts) と、呼び出す [CanvasBounds](../../src/features/editor/features/canvas/domains/canvas-bounds/index.ts) の相対座標・面積判定、[NumberEx.clamp](../../src/utils/NumberEx.ts)、検証モデルを変更したら PR 前に実行する。初回の照合対象は `caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca`。\n+Lean で、前提を満たすすべての入力についてモデルが仕様を満たすことを証明する。モデルと製品コードのずれを検出するため、境界値を含む有限個の入力で、同じモデルの計算結果と TypeScript の実行結果を照合する。全入力での浮動小数点誤差やブラウザの描画は保証しない。\n \n ## 実行\n \n-Node.js 24 と Lean 4.34.1 を用意する。elan で Lean を管理している場合は、このディレクトリの `lean-toolchain` が版を選ぶ。リポジトリのルートで次を実行する。\n+Node.js 24 と [lean-toolchain](lean-toolchain) が指定する Lean を用意し、リポジトリのルートで実行する。elan を使う場合はスクリプトがこのディレクトリに移動すると指定のバージョンが選ばれる。\n \n ```bash\n bash harness/lean/verify.sh\n ```\n \n-成功すると `PASS 7 proofs` と `PASS 6812 comparisons` が出る。CI の frontend の check でも同じコマンドを実行する。pre-push では Lean を必要としない公理監査の判定表を実行する。\n+[frontend CI](../../.github/workflows/frontend.yml) も同じコマンドを実行する。pre-push では Lean を起動せず、[判定表](audit-cases.sh) で公理監査の判定を確かめる。\n \n-## 何が分かるか\n+- 証明に失敗したら、定理の前提とモデルの計算式を仕様と照らし合わせる。\n+- `Lean audit` で止まったら、定理の欠落や依存する公理の変化を確認する。未証明の箇所や独自の公理を許容しない。\n+- 照合に失敗したら、報告された入力で期待値と実測値を比較し、モデルと製品コードのどちらが仕様から外れたか調べる。\n \n-[CanvasFit.lean](CanvasFit.lean) は表示を倍率と縦横の移動量で表す。画面座標から表示領域の位置とパンを引き、旧倍率で割り戻して四辺にドキュメント座標で 24 px ずつ余白を足す。座標・倍率には有理数を使う。\n+## 検証対象を追加する\n \n-| 定理 | 検証する性質 |\n-|---|---|\n-| no_area | 対象か表示領域の幅・高さのいずれかが 0 以下なら現在の表示を維持する |\n-| scale_bounds | 両矩形に面積があれば倍率は 0.1〜4 に収まる |\n-| normalize | 測定値から割り戻した後の配置は元のドキュメントから求めた配置に一致する |\n-| independent | 初期倍率とパンを変えても結果は同じ |\n-| center | 全体が収まらなくても対象の中心は画面中央に一致する |\n-| containment | 余白まで収まるのは、幅と高さそれぞれで「対象の長さ + 48 ≤ 表示領域の長さ × 10」が成り立つときに限る |\n-| maximal | 余白を含めて収まる 4 以下の任意の倍率は、選んだ倍率以下になる |\n-\n-後半の5定理では元の倍率と両矩形の幅・高さが正で、測定値がモデルの座標変換 `draw` と一致すると仮定する。例えば画面幅 800 px なら、最小倍率 10% で余白まで収まる対象幅の上限は 7,952 px。\n-\n-[Cases.lean](Cases.lean) で通常 6,804 件と面積なし 8 件の期待値を作り、[Compare.ts](Compare.ts) で現行の TypeScript を直接呼ぶ。倍率と各移動量の絶対差の許容値はこの入力集合に対して 1e-8。全入力での浮動小数点誤差、DOM の測定、描画は保証しない。画面に影響する変更では実操作も行う。\n-\n-## 失敗したとき\n-\n-- 証明が止まれば、対象の定理の前提・計算式と仕様を突き合わせる。`Lean audit` は定理の欠落か公理一覧の変化を示す。未証明や独自公理を許容して通さない。\n-- 実装照合で止まれば、表示された行の旧倍率・パン2値・対象矩形4値・表示領域4値・期待倍率と移動量2値を確認する。各矩形は左、上、幅、高さの順。モデルと実装のどちらが仕様から外れたかを調べる。\n-- 仕様を変えるときはモデル・定理・実装・境界入力を一緒に見直す。上記コマンドで再検証し、照合対象のコミットを更新する。Lean の更新時は CI の配布物の SHA256 と公理出力も確認する。\n+1. Lean でモデルと定理を定義し、前提を定理のそばに書く。`#print axioms` で依存する公理を確認し、[公理監査](audit.sh) の対象と判定表を更新する。\n+2. モデルから入力と期待値の組を生成し、製品コードを直接呼んで照合する。境界値の選び方や許容誤差の根拠は検証コードに残す。\n+3. [verify.sh](verify.sh) に証明・監査・照合の呼び出しを追加し、上のコマンドで確認する。[機能別の手順](../../.claude/skills/verify-design-composer/references/features.md) に PR 前に検証する変更範囲を記す。",
+          "patchLines": 49,
           "truncated": false
         }
       ]
