@@ -11,7 +11,7 @@ model: opus
 
 ## 先に読むもの
 
-- `rules/coding.md` — 同じ処理が 2 箇所に現れたら共通化する・規約の適用範囲
+- `rules/coding.md` — 実装の基本ルール（共通化）・規約の適用範囲
 - `rules/testing.md` — テスト用ヘルパーの置き場所
 - `harness/case-law/coding.md`・`harness/case-law/testing.md` — 過去に踏んだ実例
 

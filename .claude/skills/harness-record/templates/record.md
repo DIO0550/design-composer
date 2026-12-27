@@ -108,10 +108,10 @@
 
 | 分類 | 対応する規範 | 旧語彙 |
 | --- | --- | --- |
-| `ownership` | rules/architecture.md「ロジックの帰属先」「配置の判断基準」「services」「utils の形式」 | `ownership-*` `domain-*` `logic-ownership` `service-placement` `utils-form` |
-| `dependency` | rules/architecture.md「モジュールの公開API」「依存方向のルール」 | `layer-dependency` `module-api` |
-| `type` | rules/coding.md「コンパニオンオブジェクト」「イミュータブル」「Result / Option」「関数のシグネチャ」「値の語彙」「型による境界」 | `companion-object` `immutability` `result-option` `signature` `type-vocabulary` `illegal-state` |
-| `duplication` | rules/coding.md「同じ処理が2箇所に現れたら共通化する」 / rules/testing.md「テスト用ヘルパーの置き場所」 | `duplication-*` |
+| `ownership` | rules/architecture.md「ロジックの帰属先」「配置の判断基準」「services はドメインを探してから使う」「utils の形式」 | `ownership-*` `domain-*` `logic-ownership` `service-placement` `utils-form` |
+| `dependency` | rules/architecture.md「モジュールの公開API」「依存方向のルール（必須要件）」 | `layer-dependency` `module-api` |
+| `type` | rules/coding.md「コンパニオンオブジェクトパターン」「イミュータブル」「エラーと不在の表現（Result / Option）」「関数のシグネチャ」「値の語彙を型で閉じる」「不正な状態を型で表現できなくする（型による境界）」 | `companion-object` `immutability` `result-option` `signature` `type-vocabulary` `illegal-state` |
+| `duplication` | rules/coding.md「実装の基本ルール」 / rules/testing.md「テスト用ヘルパーの置き場所」 | `duplication-*` |
 | `naming` | rules/naming.md | `naming-*` |
 | `comment` | rules/coding.md「コメントは doc と Why / Why not に絞る」 | `comment-*` |
 | `test` | rules/testing.md | `test-*` |

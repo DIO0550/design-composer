@@ -104,7 +104,9 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ�
 
 - **空文字は禁止。** 未知のキーと重複キーは入れ子を含めてエラーになる。任意配列は省略すると `[]` と同等に扱われる
 - **コード表記（`` `…` ``）:** 以下の説明文中の `` `…` `` はコードとして描画される（HTML タグは文字のまま出力）。一方、名前（`name`・`label`）、`code`（`declaration` を含む）、`quiz` の `title`・`items` はそのまま出力される（例外として `primers` の `label` だけは `` `…` `` をコード描画する）
-  - 対象キー: `title`・`lead`・`text`・`why`・`given` / `when` / `then`（`impact` 内は下の規則）、`primers` の `label` / `gist` / `text`・注意メモ段の `text`・引数の `text`・出現箇所の `text`、`terms[].text`、`features[].review`、`featureRanges[].text`、`calls` の `gist` / `text` / `review` と箱の `role` / `was` / `now`・線の `was` / `now`、`flows` の `gist` / `text` と `stepChanges` の `beforeText` / `afterText` / `change`・`measure` の `what` / `before` / `after`、`actors[].role`、`quiz` の `prompt` / `why` / `options`
+  - 共通・経緯・テスト: `title`・`lead`・`text`・`why`・`given` / `when` / `then`（`impact` 内は下の規則）、`features[].review`、`featureRanges[].text`
+  - 手引き・用語: `primers` の `label` / `gist` / `text`・注意メモ段の `text`・引数の `text`・出現箇所の `text`、`terms[].text`
+  - 構成・流れ・クイズ: `calls` の `gist` / `text` / `review` と箱の `role` / `was` / `now`・線の `was` / `now`、`flows` の `gist` / `text` と `stepChanges` の `beforeText` / `afterText` / `change`・`measure` の `what` / `before` / `after`、`actors[].role`、`quiz` の `prompt` / `why` / `options`
 - **用語の印（`[[表示|用語の id]]`）:** 書けるのは `primers` の `gist`・`text` 段・注意メモ段の `text`・引数の `text` のみ。印の表示テキストには `` `…` `` を入れられるが、`` `…` `` の中に印は書けない。`` `…` `` の外に印でない `[[` / `]]` を書くのも不可（対になった `` `…` `` の中なら可。閉じていない `` ` `` の後ろはコードにならない）。理由は `build-pr-explain.py` 冒頭を参照
 - **見出し（`Heading`）は概念名（`docs/` の語彙）で書く:** 検査対象は `build-pr-explain.py` の `Heading` キー（名前系から `tests[].name` と `calls` 箱の `name` を除いたもの、および `highlights`・`quiz` の `title`）。`docs/` にないキャメルケース等の複合語（小文字と大文字の継ぎ目）はエラーになる。大文字略語（UI 案・VRT 等）は可。1 語の識別子（`Result`・`Token`）・ファイル名・`snake_case` は機械検査しないが見出しには書かない。例外: `impact` の `label` は下の `UserText`、`primers[].label`・`terms[].label`・引数の `name` は技術名なので `Text`（識別子可）
 - **振る舞い（`impact`）はすべてユーザー視点の言葉（`UserText`）で書き、コード名を書かない:** 関数・型・ファイル名・`snake_case` を避け、`` `…` `` も使えない（そのまま文字出力されるため）。機械検査が弾くのは継ぎ目のある複合語（`docs/` の語を除く）と `` ` `` だけなので、1 語識別子・ファイル名・`snake_case` は書く側で避ける。例外は仕様の場所の `path`（`Text`）と `shas`（`Sha`）。詳細は `build-pr-explain.py` 冒頭を参照（根拠に出るテスト名・やりとり名・仕様パス・技術の手引きの節題は対象外）
@@ -177,9 +179,15 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ�
 
 ### 一意性と参照の検査
 
-- **一意性:** `features` / `messages` / `flows` / `suites` / `tests` / `actors` / `quiz` の `id`、`primers` の `id`（kind 横断）、`calls` の箱・線の `id`（箱・線横断）、`terms` の `id` と `label`、`commitStories` の `sha`、`concepts` の `path`、`layerRoles` の `layer` をそれぞれ一意にする。`quiz` は「問い・選択肢・並べる項目」の組も一意にする（後述の保存キーのため）。`todo: true` のテストは `commit` も `excerpt` も持たない
-- **解説内の参照（必須・未解決ならエラー）:** `message` の `from` / `to`（`concepts` か `actors`）、`flow` の `steps` / `beforeSteps`、`commitStory` の `flows`、`featureRanges` の `feature`、`calls` 箱の `module` と線の `from` / `to`、`Behavior` の `message`、`test` の `suite` / `covers` / `targets`、`concept` の `feature`、`Target`（`highlights`・`quiz[].go`）の `feature` / `message` / `flow` / `callBox` / `callEdge` / `stepChange`（`flow` と対応数以内の番号）、`ImpactLine` の `message`、`SituationOutcome`・`AddedSituation`・`KeptLine` の `tests`、`ImpactChange`・`AddedSituation` の `primers`、`primers` の `seeAlso` / `tests` / `flows`、用語の印 → `terms`（全 `terms` は最低 1 箇所から参照）
-- **地図を指す参照（検査しない）:** `commitStory` の `sha`、`Note`・`FeatureRange` のパスと行、`Target` の `layer` / `file` / `module`、`LayerRole` の `layer`、`concept` の `path`、`Occurrence` の `path` / `lineRange` / `shas`、仕様の場所の `path` / `shas`。外れた参照はページ側で「地図に無い」と表示される（`FeatureRange` の外れはどの hunk にも付かない）。理由は `build-pr-explain.py` 冒頭を参照
+- **一意性**
+  - 各配列内: `features` / `messages` / `flows` / `suites` / `tests` / `actors` / `quiz` の `id`、`commitStories` の `sha`、`concepts` の `path`、`layerRoles` の `layer`
+  - 横断・複合: `primers` の `id`（kind 横断）、`calls` の箱・線の `id`（箱・線横断）、`terms` の `id` と `label`、`quiz` の「問い・選択肢・並べる項目」の組（保存キーのため）
+  - `todo: true` のテストは `commit` も `excerpt` も持たない
+- **解説内の参照（必須・未解決ならエラー）**
+  - 構造・流れ・経緯: `message` の `from` / `to`（`concepts` か `actors`）、`flow` の `steps` / `beforeSteps`、`commitStory` の `flows`、`featureRanges` の `feature`、`calls` 箱の `module` と線の `from` / `to`、`Behavior` の `message`、`concept` の `feature`
+  - テスト・振る舞い・手引き: `test` の `suite` / `covers` / `targets`、`ImpactLine` の `message`、`SituationOutcome`・`AddedSituation`・`KeptLine` の `tests`、`ImpactChange`・`AddedSituation` の `primers`、`primers` の `seeAlso` / `tests` / `flows`、用語の印 → `terms`（全 `terms` は最低 1 箇所から参照）
+  - 遷移先 `Target`（`highlights`・`quiz[].go`）: `feature` / `message` / `flow` / `callBox` / `callEdge` / `stepChange`（`flow` と対応数以内の番号）
+- **地図を指す参照（検査しない）:** `commitStory` の `sha`、`Note`・`FeatureRange` のパスと行、`Target` の `layer` / `file` / `module`、`LayerRole` の `layer`、`concept` の `path`、`Occurrence` の `path` / `lineRange` / `shas`、仕様の場所の `path` / `shas`（外れた参照はページ側で「地図に無い」と表示され、`FeatureRange` の外れはどの hunk にも付かない。理由は `build-pr-explain.py` 冒頭を参照）
 
 ## 書き方
 
