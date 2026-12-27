@@ -22,11 +22,14 @@ def emitPositions (w h : Rat) (p : Rect) : IO Unit := do
 
 def main : IO Unit := do
   let p : Rect := ⟨100, 50, 800, 600⟩
+  -- 各辺の余白 24 px を含め、倍率 4 で収まる上限は幅 152・高さ 102。
+  -- 最小倍率 0.1 での上限（幅 7952・高さ 5952）と、それを 1 px 超える場合も照合する。
   for w in ([2, 152, 1552, 7951, 7952, 7953, 100000] : List Rat) do
     for h in ([2, 102, 352, 1552, 5952, 5953] : List Rat) do
       emitPositions w h p
   let v : View := ⟨2, -40, 30⟩
   let d : Rect := ⟨100, 50, 1552, 352⟩
+  -- 面積判定の抜けを検出するため、幅・高さのうち一つだけを 0 または負にする。
   for n in ([0, -1] : List Rat) do
     emit v { d with w := n } p
     emit v { d with h := n } p

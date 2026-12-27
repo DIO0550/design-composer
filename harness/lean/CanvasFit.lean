@@ -1,7 +1,7 @@
 import Std
 
 /-!
-CanvasView.fitTo の数理モデル。Lean 4.34.1 標準ライブラリのみ。
+CanvasView.fitTo の数理モデル。
 座標と倍率は有理数。View は表示に関係する3値への射影。
 client 座標から viewport の左上を引いた後にパンと倍率を戻す。
 -/
@@ -59,11 +59,13 @@ def inside (v : View) (d p : Rect) : Prop :=
   0 ≤ (d.y - 24) * v.scale + v.dy ∧
   (d.y + d.h + 24) * v.scale + v.dy ≤ p.h
 
+-- 対象か表示領域の幅・高さのいずれかが 0 以下なら現在の表示を維持する。
 theorem no_area (v : View) (t p : Rect) (h : ¬ hasArea t ∨ ¬ hasArea p) :
     fitTo v t p = v := by
   unfold fitTo
   split <;> simp_all
 
+-- 両矩形に面積があれば、測定値の由来にかかわらず倍率は 0.1〜4 に収まる。
 theorem scale_bounds (v : View) (t p : Rect) (ht : hasArea t) (hp : hasArea p) :
     1 / 10 ≤ (fitTo v t p).scale ∧ (fitTo v t p).scale ≤ 4 := by
   simp only [fitTo, ht, hp, ite_true, place, clampScale, Rat.min_def, Rat.max_def]
@@ -73,7 +75,8 @@ private theorem recover (a b x s : Rat) (hs : 0 < s) :
     (a + x * s + b - a - b) / s = x := by
   rw [show a + x * s + b - a - b = x * s by grind, Rat.mul_div_cancel (Rat.ne_of_gt hs)]
 
--- 旧倍率とパンを取り除いた結果はドキュメントと表示領域だけで決まる。
+-- 以降は旧倍率と両矩形の幅・高さが正で、測定値が draw の結果と一致する場合を扱う。
+-- 測定値から復元した配置は、ドキュメント座標から直接求めた配置に一致する。
 theorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)
     (hd : hasArea d) (hp : hasArea p) :
     fitTo v (draw v d p) p = place (padded d) p := by
@@ -82,6 +85,7 @@ theorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)
   simp only [paddedDocumentBounds, draw, recover _ _ _ _ hv,
     Rat.mul_div_cancel (Rat.ne_of_gt hv), padded, show (24 : Rat) * 2 = 48 by grind]
 
+-- 旧倍率やパンを変えてから測り直しても、同じ配置になる。
 theorem independent (u v : View) (d p : Rect) (hu : 0 < u.scale) (hv : 0 < v.scale)
     (hd : hasArea d) (hp : hasArea p) :
     fitTo u (draw u d p) p = fitTo v (draw v d p) p := by
@@ -92,6 +96,7 @@ private theorem center_axis (a x w s : Rat) :
   unfold centeredOrigin
   grind
 
+-- 最小倍率で全体が収まらない場合も、対象の中心は表示領域の中央に一致する。
 theorem center (v : View) (d p : Rect) (hv : 0 < v.scale)
     (hd : hasArea d) (hp : hasArea p) :
     centered (fitTo v (draw v d p) p) d p := by

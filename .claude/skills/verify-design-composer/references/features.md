@@ -23,7 +23,9 @@
 
 ## キャンバスを画面に収める
 
-`CanvasView.fitTo`・その座標変換や倍率制限・検証モデルを変更するときは、PR 前に [Lean の検証手順](../../../../harness/lean/README.md) に従い `bash harness/lean/verify.sh` を実行する。証明と実装照合の結果を分けて記録する。画面に影響する場合は、ズームとパンを変えてから同じ対象にもう一度合わせ、中央の位置と余白を実際の画面で確かめる。
+`CanvasView.fitTo`・その座標変換や倍率制限・検証モデルを変更するときは、PR 前に [Lean の検証手順](../../../../harness/lean/README.md) に従い `bash harness/lean/verify.sh` を実行する。`CanvasBounds.relativeTo`・`CanvasBounds.hasArea`・`NumberEx.clamp` の変更も対象に含める。
+
+証明と実装照合の結果を分けて記録する。画面に影響する場合は、ズームとパンを変えてから同じ対象にもう一度合わせ、中央の位置と余白を実際の画面で確かめる。
 
 ## UI を通らない処理・ハーネス
 
