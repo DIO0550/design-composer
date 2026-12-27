@@ -1,0 +1,984 @@
+{
+  "version": 1,
+  "pr": 1634,
+  "issue": 1633,
+  "sha": "4ba98f36ccb2f72dd2979dec702a0be038ad0b51",
+  "overview": {
+    "title": "キャンバスの中央は、ズームしても同じか",
+    "lead": "幅800pxの画面で、余白までぴったり入る対象の上限は7,952px。1px広げるとどこがはみ出すのかを、数式と製品コードの両方から確かめます。",
+    "before": [
+      {
+        "text": "代表的な矩形と表示倍率の組み合わせを選び、テストで配置を確認していた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "倍率や位置を変えても成り立つ規則を、有理数で証明する。",
+        "message": "e1"
+      },
+      {
+        "text": "同じ計算を製品に任せ、6,812件で期待値との差を測る。",
+        "message": "e4"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "証明から実装まで",
+        "text": "途中で失敗すると、後続の照合には進みません。",
+        "go": {
+          "kind": "flow",
+          "id": "proof"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "fit",
+      "label": "収める計算の検証",
+      "role": "モデルの誤りと製品側だけのずれを別々に検出する"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/workflows/frontend.yml",
+      "name": "PR の検査",
+      "role": "固定した配布物を検査して Lean を準備する",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/lean/verify.sh",
+      "name": "一括検証",
+      "role": "証明、監査、期待値生成、照合を一度に実行する",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/lean/CanvasFit.lean",
+      "name": "座標と倍率の証明",
+      "role": "有理数で表示位置を表し、7つの性質が成り立つことを示す",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/lean/audit.sh",
+      "name": "証明の監査",
+      "role": "欠落した定理や未証明の仮定を検出する",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/lean/Cases.lean",
+      "name": "比較入力の生成",
+      "role": "境界の前後を含む入力と期待値を分数で出力する",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/lean/Compare.ts",
+      "name": "実装との照合",
+      "role": "製品の計算を呼んで倍率と移動量を比べる",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/lean/audit-cases.sh",
+      "name": "監査の判定表",
+      "role": "不完全な証明を見逃すような変更を検出する",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": "harness/githooks/pre-push",
+      "name": "送信前の検査",
+      "role": "Lean がなくても監査の判定を検査する",
+      "feature": "fit",
+      "graph": true
+    },
+    {
+      "path": ".claude/skills/verify-design-composer/references/features.md",
+      "name": "実操作の手順",
+      "role": "キャンバスの変更で必要な操作を案内する",
+      "feature": "fit",
+      "graph": false
+    },
+    {
+      "path": "harness/lean/README.md",
+      "name": "検証の手引き",
+      "role": "検証の前提と失敗箇所の調べ方を示す",
+      "feature": "fit",
+      "graph": false
+    },
+    {
+      "path": ".claude/hooks/README.md",
+      "name": "判定表の配置",
+      "role": "どの検査を送信前に実行するかを示す。",
+      "feature": "fit",
+      "graph": false
+    },
+    {
+      "path": "harness/githooks/README.md",
+      "name": "検査の一覧",
+      "role": "軽い公理監査と証明全体の違いを案内する。",
+      "feature": "fit",
+      "graph": false
+    },
+    {
+      "path": ".github/scripts/check-pr-explain-template.py",
+      "name": "拡張子の確認",
+      "role": "証明の差分を色分けなしで表示できるようにする。",
+      "feature": "fit",
+      "graph": false
+    },
+    {
+      "path": "harness/lean/lean-toolchain",
+      "name": "証明環境の固定",
+      "role": "CI と手元が同じ版の Lean を使うようにする。",
+      "feature": "fit",
+      "graph": false
+    }
+  ],
+  "messages": [
+    {
+      "id": "e0",
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/verify.sh",
+      "name": "検証を開始",
+      "code": "bash harness/lean/verify.sh",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "e1",
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/CanvasFit.lean",
+      "name": "証明を検査",
+      "code": "lean -DwarningAsError=true -o \"$scratch/CanvasFit.olean\" CanvasFit.lean",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "e2",
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/audit.sh",
+      "name": "依存する公理を確認",
+      "code": "bash audit.sh",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "e3",
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/Cases.lean",
+      "name": "期待値を生成",
+      "code": "lean -DwarningAsError=true --run Cases.lean",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "e4",
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/Compare.ts",
+      "name": "実装と比較",
+      "code": "node Compare.ts",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "e5",
+      "from": "harness/githooks/pre-push",
+      "to": "harness/lean/audit-cases.sh",
+      "name": "出力例を検査",
+      "code": "bash harness/lean/audit-cases.sh",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "e6",
+      "from": "harness/lean/audit-cases.sh",
+      "to": "harness/lean/audit.sh",
+      "name": "公理の報告を判定",
+      "code": "bash audit.sh",
+      "kind": "cmd",
+      "via": "exec",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "proof",
+      "label": "PR で全体を検査",
+      "gist": "証明と製品の比較を必ず対で実行する。",
+      "steps": [
+        "e0",
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "証明、監査、期待値生成、照合を一度に実行する"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "有理数で表示位置を表し、7つの性質が成り立つことを示す"
+        },
+        {
+          "status": "added",
+          "afterStep": 3,
+          "afterText": "欠落した定理や未証明の仮定を検出する"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "afterText": "境界の前後を含む入力と期待値を分数で出力する"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "afterText": "製品の計算を呼んで倍率と移動量を比べる"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "label": "送信前に監査を試す",
+      "gist": "手元に Lean がない場合も、監査が不正な入力を見逃さないか確認できる。",
+      "steps": [
+        "e5",
+        "e6"
+      ],
+      "beforeSteps": [],
+      "stepChanges": [
+        {
+          "status": "added",
+          "afterStep": 1,
+          "afterText": "不完全な証明を見逃すような変更を検出する"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "欠落した定理や未証明の仮定を検出する"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "PR では本検査、送信前は軽い判定表を実行する。",
+    "boxes": [
+      {
+        "module": ".github/workflows/frontend.yml",
+        "id": "b0",
+        "name": "PR の検査",
+        "role": "固定した配布物を検査して Lean を準備する",
+        "now": "固定した配布物を検査して Lean を準備する"
+      },
+      {
+        "module": "harness/lean/verify.sh",
+        "id": "b1",
+        "name": "一括検証",
+        "role": "証明、監査、期待値生成、照合を一度に実行する",
+        "now": "証明、監査、期待値生成、照合を一度に実行する",
+        "status": "added"
+      },
+      {
+        "module": "harness/lean/CanvasFit.lean",
+        "id": "b2",
+        "name": "座標と倍率の証明",
+        "role": "有理数で表示位置を表し、7つの性質が成り立つことを示す",
+        "now": "有理数で表示位置を表し、7つの性質が成り立つことを示す",
+        "status": "added"
+      },
+      {
+        "module": "harness/lean/audit.sh",
+        "id": "b3",
+        "name": "証明の監査",
+        "role": "欠落した定理や未証明の仮定を検出する",
+        "now": "欠落した定理や未証明の仮定を検出する",
+        "status": "added"
+      },
+      {
+        "module": "harness/lean/Cases.lean",
+        "id": "b4",
+        "name": "比較入力の生成",
+        "role": "境界の前後を含む入力と期待値を分数で出力する",
+        "now": "境界の前後を含む入力と期待値を分数で出力する",
+        "status": "added"
+      },
+      {
+        "module": "harness/lean/Compare.ts",
+        "id": "b5",
+        "name": "実装との照合",
+        "role": "製品の計算を呼んで倍率と移動量を比べる",
+        "now": "製品の計算を呼んで倍率と移動量を比べる",
+        "status": "added"
+      },
+      {
+        "module": "harness/lean/audit-cases.sh",
+        "id": "b6",
+        "name": "監査の判定表",
+        "role": "不完全な証明を見逃すような変更を検出する",
+        "now": "不完全な証明を見逃すような変更を検出する",
+        "status": "added"
+      },
+      {
+        "module": "harness/githooks/pre-push",
+        "id": "b7",
+        "name": "送信前の検査",
+        "role": "Lean がなくても監査の判定を検査する",
+        "now": "Lean がなくても監査の判定を検査する"
+      }
+    ],
+    "edges": [
+      {
+        "id": "c0",
+        "from": "b0",
+        "to": "b1",
+        "now": "検証を開始",
+        "code": "bash harness/lean/verify.sh",
+        "status": "added"
+      },
+      {
+        "id": "c1",
+        "from": "b1",
+        "to": "b2",
+        "now": "証明を検査",
+        "code": "lean -DwarningAsError=true -o \"$scratch/CanvasFit.olean\" CanvasFit.lean",
+        "status": "added"
+      },
+      {
+        "id": "c2",
+        "from": "b1",
+        "to": "b3",
+        "now": "依存する公理を確認",
+        "code": "bash audit.sh",
+        "status": "added"
+      },
+      {
+        "id": "c3",
+        "from": "b1",
+        "to": "b4",
+        "now": "期待値を生成",
+        "code": "lean -DwarningAsError=true --run Cases.lean",
+        "status": "added"
+      },
+      {
+        "id": "c4",
+        "from": "b1",
+        "to": "b5",
+        "now": "実装と比較",
+        "code": "node Compare.ts",
+        "status": "added"
+      },
+      {
+        "id": "c5",
+        "from": "b7",
+        "to": "b6",
+        "now": "出力例を検査",
+        "code": "bash harness/lean/audit-cases.sh",
+        "status": "added"
+      },
+      {
+        "id": "c6",
+        "from": "b6",
+        "to": "b3",
+        "now": "公理の報告を判定",
+        "code": "bash audit.sh",
+        "status": "added"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "04091b6ac10a9656b05c89e21c4fbbad2876881f",
+      "phase": "prep",
+      "role": "失敗する出力例を固定",
+      "why": "定理の欠落や未証明が通る検査を避ける。",
+      "featureRanges": [
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "start": 16,
+          "end": 19,
+          "feature": "fit",
+          "text": "失敗する出力例を固定"
+        }
+      ]
+    },
+    {
+      "sha": "7f2221d5430f17af70a0e7173d3fc4fd2b044189",
+      "phase": "core",
+      "role": "有理数で証明し、現行実装と照合",
+      "why": "証明だけでは製品側の変更に気づけない。",
+      "featureRanges": [
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "start": 132,
+          "end": 137,
+          "feature": "fit",
+          "text": "有理数で証明し、現行実装と照合"
+        }
+      ]
+    },
+    {
+      "sha": "97d46e3b5407fa365d928b9ea02745cd7445ab17",
+      "phase": "revise",
+      "role": "数値の判定に名前を付ける",
+      "why": "分子・分母の変換と、計算後の誤差を区別する。",
+      "featureRanges": [
+        {
+          "path": "harness/lean/Compare.ts",
+          "start": 21,
+          "end": 24,
+          "feature": "fit",
+          "text": "数値の判定に名前を付ける"
+        }
+      ]
+    },
+    {
+      "sha": "334714d8319622303c916240f33b5f482323d0c8",
+      "phase": "hard",
+      "role": "定理を入れ替えて検査の穴を塞ぐ",
+      "why": "件数が合っていても、同じ定理を二度報告すれば別の定理が欠ける。",
+      "featureRanges": [
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "start": 20,
+          "end": 22,
+          "feature": "fit",
+          "text": "定理を入れ替えて検査の穴を塞ぐ"
+        }
+      ]
+    },
+    {
+      "sha": "4ba98f36ccb2f72dd2979dec702a0be038ad0b51",
+      "phase": "fin",
+      "role": "証明の差分を解説ページでも読めるようにする",
+      "why": "専用の色分けがない拡張子を明示し、未登録の拡張子を検出する仕組みを維持する。",
+      "featureRanges": [
+        {
+          "path": ".github/scripts/check-pr-explain-template.py",
+          "start": 84,
+          "end": 84,
+          "feature": "fit",
+          "text": "Lean の差分はプレーンテキストで表示する。"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "checks",
+      "file": "harness/lean/audit-cases.sh",
+      "label": "証明の報告を受け取る条件"
+    }
+  ],
+  "tests": [
+    {
+      "id": "valid",
+      "suite": "checks",
+      "name": "標準の7行",
+      "why": "正しい報告を退けると開発が止まる",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "7定理を各1回報告する",
+      "then": "受理する",
+      "techniques": [
+        "equivalence"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 16,
+        "end": 16,
+        "text": "report pass \"$(verdict \"$valid\")\" valid"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    },
+    {
+      "id": "missing",
+      "suite": "checks",
+      "name": "定理が1件ない",
+      "why": "証明の一部を落としても成功に見えてしまう",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "最後の定理を省く",
+      "then": "拒否する",
+      "techniques": [
+        "error"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 17,
+        "end": 17,
+        "text": "report deny \"$(verdict \"${valid%$'\\n'*}\")\" missing"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    },
+    {
+      "id": "sorry",
+      "suite": "checks",
+      "name": "未証明の仮定",
+      "why": "証明の穴を残さない",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "未証明を示す公理を加える",
+      "then": "拒否する",
+      "techniques": [
+        "error"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 18,
+        "end": 18,
+        "text": "report deny \"$(verdict \"${valid/propext/propext, sorryAx}\")\" sorry"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    },
+    {
+      "id": "custom",
+      "suite": "checks",
+      "name": "独自の公理",
+      "why": "追加の仮定に頼る証明を分ける",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "独自の仮定を混ぜる",
+      "then": "拒否する",
+      "techniques": [
+        "error"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 19,
+        "end": 19,
+        "text": "report deny \"$(verdict \"${valid/propext/propext, CanvasFit.assumption}\")\" custom"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    },
+    {
+      "id": "duplicate",
+      "suite": "checks",
+      "name": "末尾の重複",
+      "why": "余分な報告を見逃さない",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "最後の行をもう一度加える",
+      "then": "拒否する",
+      "techniques": [
+        "error"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 20,
+        "end": 20,
+        "text": "report deny \"$(verdict \"$valid\"$'\\n'\"${valid##*$'\\n'}\")\" duplicate"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    },
+    {
+      "id": "replaced",
+      "suite": "checks",
+      "name": "7件のまま置換",
+      "why": "件数だけでは定理を特定できない",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "最大性を中央配置で置き換える",
+      "then": "拒否する",
+      "techniques": [
+        "error"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 21,
+        "end": 21,
+        "text": "report deny \"$(verdict \"${valid/maximal/center}\")\" replaced"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    },
+    {
+      "id": "trailing",
+      "suite": "checks",
+      "name": "行末の余分な文字",
+      "why": "部分一致では不正な報告を通してしまう",
+      "given": "7定理が標準の公理だけに依存する報告を用意する",
+      "when": "正しい行に余分な文字を足す",
+      "then": "拒否する",
+      "techniques": [
+        "error"
+      ],
+      "excerpt": {
+        "path": "harness/lean/audit-cases.sh",
+        "start": 22,
+        "end": 22,
+        "text": "report deny \"$(verdict \"${valid}extra\")\" trailing"
+      },
+      "targets": [
+        "harness/lean/audit.sh"
+      ],
+      "covers": [
+        "e6"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "画面の動きと検査の変化",
+    "lead": "見え方はそのままに、配置の規則が壊れたときに見つける機会を増やします。",
+    "changed": {
+      "before": [
+        {
+          "text": "代表的な矩形で配置を試し、結果を確かめていた。"
+        }
+      ],
+      "after": [
+        {
+          "text": "計算規則が成り立つことを証明し、製品と照らし合わせる。",
+          "message": "e4"
+        }
+      ],
+      "primers": [
+        "fit",
+        "bounds"
+      ]
+    },
+    "tables": [
+      {
+        "label": "表示幅800px、高さ600px、対象の高さ352pxの場合",
+        "rowHeads": [
+          {
+            "id": "at",
+            "label": "幅7,952px"
+          },
+          {
+            "id": "over",
+            "label": "幅7,953px"
+          },
+          {
+            "id": "flat",
+            "label": "幅0px"
+          }
+        ],
+        "columnHeads": [
+          {
+            "id": "size",
+            "label": "余白込みの表示幅"
+          },
+          {
+            "id": "effect",
+            "label": "画面での見え方"
+          }
+        ],
+        "outcomes": [
+          {
+            "rowHead": "at",
+            "columnHead": "size",
+            "result": "800px"
+          },
+          {
+            "rowHead": "at",
+            "columnHead": "effect",
+            "result": "左右の余白までぴったり入る"
+          },
+          {
+            "rowHead": "over",
+            "columnHead": "size",
+            "result": "800.1px"
+          },
+          {
+            "rowHead": "over",
+            "columnHead": "effect",
+            "result": "対象は中央。左右の余白が各0.05pxはみ出す"
+          },
+          {
+            "rowHead": "flat",
+            "columnHead": "size",
+            "result": "再計算しない"
+          },
+          {
+            "rowHead": "flat",
+            "columnHead": "effect",
+            "result": "倍率と位置を維持する"
+          }
+        ]
+      }
+    ],
+    "kept": [
+      {
+        "text": "ズームとパンを変えた後でも、同じ対象を収め直すと同じ場所に戻る。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "rat",
+      "label": "分数で計算する理由",
+      "gist": "Lean の `Rat` は有理数を正確に扱います。たとえば 10% を 1/10 として計算できます。",
+      "kind": "language",
+      "category": "数の表現",
+      "occurrences": [
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "text": "分数で計算する理由",
+          "lineRange": {
+            "start": 34,
+            "end": 42
+          }
+        }
+      ],
+      "passages": [
+        {
+          "kind": "text",
+          "text": "横と縦の比のうち小さいほうを選び、倍率を 1/10 以上 4 以下に制限します。その後で最終倍率を使って余った長さを左右・上下に等分します。"
+        },
+        {
+          "kind": "caution",
+          "text": "画面の数値を扱う製品には丸め誤差が生じます。数学上の等式と画面の測定値が常に完全一致するとは限りません。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/lean/CanvasFit.lean",
+            "start": 34,
+            "end": 42,
+            "text": "def centeredOrigin (available scaledLength scaledStart : Rat) :=\n  (available - scaledLength) / 2 - scaledStart\n\ndef clampScale (s : Rat) : Rat := min 4 (max (1 / 10) s)\n\ndef place (c p : Rect) : View :=\n  let s := clampScale (min (p.w / c.w) (p.h / c.h))\n  ⟨s, centeredOrigin p.w (c.w * s) (c.x * s),\n      centeredOrigin p.h (c.h * s) (c.y * s)⟩"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "パンと倍率を元に戻す",
+      "gist": "同じ対象を等倍で見ていても、2倍に拡大して見ていても、収め直した結果は同じになります。",
+      "kind": "codebase",
+      "category": "配置の検証",
+      "occurrences": [
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "text": "パンと倍率を元に戻す",
+          "lineRange": {
+            "start": 75,
+            "end": 89
+          }
+        }
+      ],
+      "passages": [
+        {
+          "kind": "text",
+          "text": "ドキュメント上で左端が100、幅が1,552の矩形を考えます。表示領域の左端は100、倍率は2、パンは−40です。画面で測った左端は260になります。"
+        },
+        {
+          "kind": "text",
+          "text": "左端の260から表示領域の100とパンの−40を引き、2で割ると元の100です。幅は3,104を2で割って1,552に戻ります。左右の余白を足すと1,600です。"
+        },
+        {
+          "kind": "memo",
+          "text": "幅800の表示領域で横幅が制約になるとき、倍率は0.5です。左の余白は画面上で12pxになり、対象の中心は400pxに来ます。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/lean/CanvasFit.lean",
+            "start": 75,
+            "end": 89,
+            "text": "\n-- 旧倍率とパンを取り除いた結果はドキュメントと表示領域だけで決まる。\ntheorem normalize (v : View) (d p : Rect) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    fitTo v (draw v d p) p = place (padded d) p := by\n  have ht : hasArea (draw v d p) := ⟨Rat.mul_pos hd.1 hv, Rat.mul_pos hd.2 hv⟩\n  simp only [fitTo, ht, hp, ite_true]\n  simp only [paddedDocumentBounds, draw, recover _ _ _ _ hv,\n    Rat.mul_div_cancel (Rat.ne_of_gt hv), padded, show (24 : Rat) * 2 = 48 by grind]\n\ntheorem independent (u v : View) (d p : Rect) (hu : 0 < u.scale) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    fitTo u (draw u d p) p = fitTo v (draw v d p) p := by\n  rw [normalize u d p hu hd hp, normalize v d p hv hd hp]\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bounds",
+      "label": "必要十分条件を読む",
+      "gist": "余白を含めた全体が入るかどうかは、最小倍率での幅と高さで決まります。",
+      "kind": "codebase",
+      "category": "配置の検証",
+      "occurrences": [
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "text": "必要十分条件を読む",
+          "lineRange": {
+            "start": 131,
+            "end": 137
+          }
+        }
+      ],
+      "passages": [
+        {
+          "kind": "text",
+          "text": "画面幅800pxに倍率10%で置けるのは、左右の余白を含めて8,000pxまでです。左右の24pxを引くと7,952px。縦方向にも同じ条件が必要です。"
+        },
+        {
+          "kind": "rule",
+          "text": "中央に置く性質は、余白がはみ出しても成り立ちます。全体が収まるという性質とは別に証明します。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/lean/CanvasFit.lean",
+            "start": 131,
+            "end": 137,
+            "text": "-- 四辺がすべて収まるための必要十分条件。最小倍率で収まらない場合も対象。\ntheorem containment (v : View) (d p : Rect) (hv : 0 < v.scale)\n    (hd : hasArea d) (hp : hasArea p) :\n    inside (fitTo v (draw v d p) p) d p ↔\n    (d.w + 48 ≤ 10 * p.w ∧ d.h + 48 ≤ 10 * p.h) := by\n  rw [normalize v d p hv hd hp, place_inside d p hd]\n  grind"
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "label": "証明の前提を調べる",
+      "gist": "7つの定理ごとに依存する公理を出力し、想定した標準公理と照合します。",
+      "kind": "codebase",
+      "category": "配置の検証",
+      "occurrences": [
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "text": "証明の前提を調べる",
+          "lineRange": {
+            "start": 150,
+            "end": 156
+          }
+        }
+      ],
+      "passages": [
+        {
+          "kind": "text",
+          "text": "定理が7行あっても、同じ名前が2回登場すれば、別の定理が抜けています。そこで件数と各行の内容をどちらも調べます。"
+        },
+        {
+          "kind": "caution",
+          "text": "未証明の箇所を示す `sorryAx` や独自の仮定が混じると、実装の比較を始める前に停止します。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/lean/CanvasFit.lean",
+            "start": 150,
+            "end": 156,
+            "text": "#print axioms no_area\n#print axioms scale_bounds\n#print axioms normalize\n#print axioms independent\n#print axioms center\n#print axioms containment\n#print axioms maximal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "label": "証明が成功しても検出できない変更",
+      "gist": "製品側だけで中央配置の引き算を足し算に変えても、Lean の定理は変わりません。",
+      "kind": "codebase",
+      "category": "配置の検証",
+      "occurrences": [
+        {
+          "path": "harness/lean/Compare.ts",
+          "text": "証明が成功しても検出できない変更",
+          "lineRange": {
+            "start": 62,
+            "end": 81
+          }
+        }
+      ],
+      "passages": [
+        {
+          "kind": "text",
+          "text": "使い捨てのコピーで符号を反転したところ、7つの証明が通った後に最初の入力で不一致になりました。期待した移動量は横2,208、縦764、製品側は横−1,608、縦−364でした。"
+        },
+        {
+          "kind": "memo",
+          "text": "元に戻すと6,812件が通りました。最大絶対差は約9.1×10⁻¹³です。許容差はこの入力集合で1×10⁻⁸としました。"
+        },
+        {
+          "kind": "caution",
+          "text": "画面の実測、描画のタイミング、すべての浮動小数点入力については別途確認します。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "harness/lean/Compare.ts",
+            "start": 62,
+            "end": 81,
+            "text": "  Inputs.add(key);\n\n  const [scale, dx, dy, x, y, w, h, left, top, width, height, expected, ex, ey] = values;\n  const view = { ...CanvasView.create(), scale, offset: { x: dx, y: dy } };\n  const viewport = { left, top, width, height };\n  const target = {\n    left: left + x * scale + dx,\n    top: top + y * scale + dy,\n    width: w * scale,\n    height: h * scale,\n  };\n  const actual = CanvasView.fitTo(view, { target, viewport });\n  const error = Math.max(\n    Math.abs(actual.scale - expected),\n    Math.abs(actual.offset.x - ex),\n    Math.abs(actual.offset.y - ey),\n  );\n  if (!isWithinTolerance(error)) {\n    throw new Error(`fitTo mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);\n  }"
+          }
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "center",
+      "title": "中央配置",
+      "prompt": "幅7,953pxの対象を幅800pxの画面に収めたとき、左右の余白の一部がはみ出しても中央配置は成立しますか。",
+      "holds": true,
+      "why": "倍率の下限を守ると、余った長さは−0.1px。両側に同じ量を振り分けるので中心は動きません。",
+      "kind": "yesno",
+      "go": [
+        {
+          "kind": "file",
+          "path": "harness/lean/CanvasFit.lean"
+        }
+      ]
+    },
+    {
+      "id": "ts",
+      "title": "検証の範囲",
+      "prompt": "7定理が証明できれば、製品側で符号を逆にしても必ず証明が失敗しますか。",
+      "holds": false,
+      "why": "証明は有理数モデルに対するものです。製品側だけの変更を探すために、同じ入力で両者を照合します。",
+      "kind": "yesno",
+      "go": [
+        {
+          "kind": "file",
+          "path": "harness/lean/Compare.ts"
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "title": "監査の条件",
+      "prompt": "7行の報告があっても、定理名が一つ重複すれば失敗しますか。",
+      "holds": true,
+      "why": "7行に加えて、必要な各定理名とその依存先が一致することを要求します。",
+      "kind": "yesno",
+      "go": [
+        {
+          "kind": "file",
+          "path": "harness/lean/audit.sh"
+        }
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "証明と比較を実行し、PR の検査や手元の確認に結果を渡す。"
+    }
+  ]
+}
