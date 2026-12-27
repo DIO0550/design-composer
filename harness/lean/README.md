@@ -4,13 +4,19 @@ Lean で、前提を満たすすべての入力についてモデルが仕様を
 
 ## 実行
 
-Node.js 24 と [lean-toolchain](lean-toolchain) が指定する Lean を用意し、リポジトリのルートで実行する。elan を使う場合はスクリプトがこのディレクトリに移動すると指定のバージョンが選ばれる。
+[Dev Container](../../.devcontainer/node/Dockerfile) はビルド時に Node.js 24、elan、[lean-toolchain](lean-toolchain) が指定する Lean を導入する。既存のコンテナは **Dev Containers: Rebuild Container** で作り直す。コンテナ外では同じバージョンの Node.js と Lean を用意する。
+
+リポジトリのルートで実行する。
 
 ```bash
 bash harness/lean/verify.sh
 ```
 
 [frontend CI](../../.github/workflows/frontend.yml) も同じコマンドを実行する。pre-push では Lean を起動せず、[判定表](audit-cases.sh) で公理監査の判定を確かめる。
+
+Lean を更新するときは `lean-toolchain` と [導入スクリプト](install-linux.sh) の x86_64・ARM64 用の SHA256 を更新し、コンテナを作り直す。
+
+## 失敗したとき
 
 - 証明に失敗したら、定理の前提とモデルの計算式を仕様と照らし合わせる。
 - `Lean audit` で止まったら、定理の欠落や依存する公理の変化を確認する。未証明の箇所や独自の公理を許容しない。
