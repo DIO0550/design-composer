@@ -18,13 +18,18 @@ registerHooks({
 
 const { CanvasView } = await import("../../src/features/editor/features/canvas/domains/canvas-view/index.ts");
 
+/** 除算前の分子と分母をともに整数として正確に表せるか。 */
+function hasSafeFractionParts(numerator: number, denominator: number): boolean {
+  return Number.isSafeInteger(numerator) && Number.isSafeInteger(denominator);
+}
+
 /** Lean が出力する分数だけを受け取る。 */
 function rational(token: string): number {
   if (!/^-?\d+\/[1-9]\d*$/.test(token)) {
     throw new Error("Invalid rational " + token);
   }
   const [n, d] = token.split("/").map(Number);
-  if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d)) {
+  if (!hasSafeFractionParts(n, d)) {
     throw new Error("Unsafe rational " + token);
   }
   return n / d;
@@ -36,6 +41,12 @@ if (Rows.length !== 6812) {
 }
 
 const Tolerance = 1e-8;
+
+/** モデルと実装の最大絶対誤差が有限かつ許容範囲か。 */
+function isWithinTolerance(error: number): boolean {
+  return Number.isFinite(error) && error <= Tolerance;
+}
+
 const Inputs = new Set<string>();
 let empty = 0;
 let maxError = 0;
@@ -65,7 +76,7 @@ for (const row of Rows) {
     Math.abs(actual.offset.x - ex),
     Math.abs(actual.offset.y - ey),
   );
-  if (!Number.isFinite(error) || error > Tolerance) {
+  if (!isWithinTolerance(error)) {
     throw new Error(`fitTo mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);
   }
   maxError = Math.max(maxError, error);
