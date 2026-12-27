@@ -1,0 +1,34 @@
+import CanvasFit
+open CanvasFit
+
+-- CSV の数値は分子/分母。TypeScript 側で Number に変換する。
+def encode (x : Rat) : String := s!"{x.num}/{x.den}"
+
+def emit (v : View) (d p : Rect) : IO Unit := do
+  let r := fitTo v (draw v d p) p
+  let values := [v.scale, v.dx, v.dy, d.x, d.y, d.w, d.h, p.x, p.y, p.w, p.h,
+                 r.scale, r.dx, r.dy]
+  IO.println (String.intercalate "," (values.map encode))
+
+def emitViews (d p : Rect) : IO Unit := do
+  for s in ([1, 1/10, 3/10, 6/5, 2, 4] : List Rat) do
+    for (dx, dy) in ([(0, 0), (-40, 30), (761/10, -887/10)] : List (Rat × Rat)) do
+      emit ⟨s, dx, dy⟩ d p
+
+def emitPositions (w h : Rat) (p : Rect) : IO Unit := do
+  for x in ([-453, 0, 100] : List Rat) do
+    for y in ([-117, 0, 50] : List Rat) do
+      emitViews ⟨x, y, w, h⟩ p
+
+def main : IO Unit := do
+  let p : Rect := ⟨100, 50, 800, 600⟩
+  for w in ([2, 152, 1552, 7951, 7952, 7953, 100000] : List Rat) do
+    for h in ([2, 102, 352, 1552, 5952, 5953] : List Rat) do
+      emitPositions w h p
+  let v : View := ⟨2, -40, 30⟩
+  let d : Rect := ⟨100, 50, 1552, 352⟩
+  for n in ([0, -1] : List Rat) do
+    emit v { d with w := n } p
+    emit v { d with h := n } p
+    emit v d { p with w := n }
+    emit v d { p with h := n }
