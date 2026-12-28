@@ -1,0 +1,41 @@
+name: Lean Dev Container
+
+on:
+  pull_request:
+    paths:
+      - .devcontainer/docker-compose.yml
+      - .devcontainer/node/Dockerfile
+      - harness/lean/install-linux.sh
+      - harness/lean/lean-toolchain
+      - .github/workflows/lean-devcontainer.yml
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Dev Container の Lean ステージをビルドする
+        run: |
+          docker compose -f .devcontainer/docker-compose.yml -f - build app <<'YAML'
+          services:
+            app:
+              image: lean-devcontainer
+              build:
+                target: lean
+          YAML
+
+      - name: 通信を遮断し、開発ユーザーで証明と実装照合を実行する
+        run: |
+          docker run --rm --network none --user vscode -v "$PWD:/workspace:ro" -w /workspace \
+            lean-devcontainer bash -ec 'lean --version && bash -lc "bash harness/lean/verify.sh"'

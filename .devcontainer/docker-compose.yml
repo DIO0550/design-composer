@@ -3,6 +3,8 @@ services:
     build:
       context: ./node
       dockerfile: Dockerfile
+      additional_contexts:
+        lean-harness: ../harness/lean
     volumes:
       - ..:/workspace:cached
     ports:
