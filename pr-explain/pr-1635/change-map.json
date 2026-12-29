@@ -1,0 +1,2808 @@
+{
+  "version": 2,
+  "pr": 1635,
+  "headBranch": "docs/1611-harness-rules-cleanup",
+  "baseBranch": "main",
+  "mergeBase": "cc218334293743b4968d107d91f3fd1ed5b2a537",
+  "head": "5d114795041e58e86163f54b172fa80203bf651a",
+  "groups": [
+    {
+      "label": "types",
+      "files": [
+        {
+          "path": "src/types/NonEmptyArray.ts",
+          "changed": false
+        },
+        {
+          "path": "src/types/TwoOrMoreArray.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/canvas",
+      "files": [
+        {
+          "path": "src/features/editor/features/canvas/components/canvas-toolbar/index.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/document-start",
+      "files": [
+        {
+          "path": "src/features/editor/features/document-start/components/document-start/index.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/sidebar",
+      "files": [
+        {
+          "path": "src/features/editor/features/sidebar/components/artboard-list/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/document-tree/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/tokens",
+      "files": [
+        {
+          "path": "src/features/editor/features/tokens/components/token-list/index.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "hooks",
+      "files": [
+        {
+          "path": "src/hooks/use-remeasure/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/hooks/use-subscription/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/duplication-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/agents/implementer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/agents/naming-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/agents/structure-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 10,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/check-doc-comments.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/check-test-helper-duplication.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/hook-canary.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/ts_sources.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-doc-comments.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-import-rules.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-named-paths.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-test-helper-duplication.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/claim-verification/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/commit/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 26,
+          "deletions": 81,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 14,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/harness-record/templates/record.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 13,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/issue-comment-format.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/implementation-flow/refactor.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 4,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/explain.json",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/pull-request/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 110,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/added-lines.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/if-statement-violations.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "AGENTS.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/architecture.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/consistency.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/process.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/ui.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 17,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/evals/commit_grade.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/commit_trial.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/experiment.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/presets.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_commit_grade.py",
+          "changed": false
+        },
+        {
+          "path": "harness/evals/test_presets.py",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/install-linux.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/architecture.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 7,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/components.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/hooks.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "rules/testing.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": ".oxlintrc.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "biome-plugins/inline-non-empty-tuple.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "biome-plugins/react-node-return.grit",
+          "changed": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "c1370d43686e54d3c5c2fb59392aa1ea8decaa4d",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T14:49:51Z",
+      "subject": "📝 [Doc]: #1611 ハーネススクリプト・設定内の古い見出し参照コメントを現行に揃える",
+      "body": "- 検出器・フック・GritQL 内の旧見出し参照（rules/coding.md「実装の基本ルール」、\n  rules/testing.md「テスト用ヘルパーの置き場所」「モックは原則使わない」、\n  rules/architecture.md「モジュールの公開API」、harness/records/README.md「書き方」）を現行へ更新\n- .claude/hooks/README.md への参照括弧表記（全角）と cases-report.sh・.oxlintrc.json の参照先を実体に同期\n- harness/githooks/pre-push の count-cases.sh 直前コメントと cases-fixtures.sh 冒頭の冗長な列挙文を整理\n\n背景:\nPR #1511 で常時ロード規約や .claude/hooks/README.md の見出しを統合・圧縮した際、\nスクリプト側の docstring・診断メッセージ・コメント内の旧見出し名や消えた #1444 参照が\n更新されずに残っていた。\n\n採用理由:\n判定表（*-cases.sh）が検査している見出しプレフィックスや種別一覧を壊さずに、\n参照している節名を現在の実在見出しへ揃えることで、違反出力やスクリプトを読んだ際の\n参照迷いを防ぐため。\n\n代替案:\nrules/ 側に旧見出しを戻す案は、常時ロード行数を増やし統合前の重複構造に戻るため却下。\n\n影響とトレードオフ:\n検査の合否判定ロジックは不変。一部の違反案内文の節名表記のみ現行規約に揃う。\n\n参考:\nRefs #1611",
+      "files": [
+        {
+          "path": ".claude/hooks/check-test-helper-duplication.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 3,
+          "patch": "@@ -6,15 +6,14 @@\n # `pre-push-test-helper-duplication.sh`・`harness/githooks/pre-push`・CI（`rules-check`）が担う。\n #\n # 対応する規約: rules/testing.md「テスト用ヘルパーの置き場所」\n-#   「同じヘルパーを2つ以上のテストファイルに書いたら、その時点で共通化する」\n #\n # 見るのは**本体が完全に一致するもの**だけ（空白の入れ方の違いは無視）。\n # 似ているだけのものは見ない。判定は lib/duplicate-test-helpers.py。\n #\n # ブロックしない（フィードバックのみ）。編集したファイルが絡む分だけを出す。\n-# 理由は README.md「例外(エスケープハッチ)」に一本化してある\n+# 理由は README.md「例外（エスケープハッチ）」に一本化してある\n # （同じ判断を 2 箇所へ書くと片方だけ古くなる）。\n-# 検出器が異常終了したら、止めずに「検査できていない」ことを伝える(理由は同じ節)。\n+# 検出器が異常終了したら、止めずに「検査できていない」ことを伝える（理由は同じ節）。\n set -euo pipefail\n \n hook_dir=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"",
+          "patchLines": 18,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/hook-canary.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -15,7 +15,7 @@\n #\n # 使い方: push の前に `echo hook-canary` を実行する。deny されれば発火している。\n # 通ってしまったときの読み方は .claude/hooks/README.md「発火しているかを確かめる\n-# (カナリア)」にある(通った = 不発、ではない)。\n+# （カナリア）」にある（通った = 不発、ではない）。\n set -uo pipefail\n \n input=\"$(cat)\"",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/cases-fixtures.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 4,
+          "patch": "@@ -1,9 +1,7 @@\n #!/usr/bin/env bash\n #\n-# フックの判定表(`*-cases.sh`)が共有する、ケースの前提の置き方。落ちる検出器・起動できないコマンド・\n-# 本体が同じテストヘルパーを渡されたパスへ置くものと、呼ばれるたびに決めた応答を返す `gh` を置くものと、\n-# サブエージェントの中の呼び出しの入力と Bash の呼び出しの入力を組むものと、フックを一時ディレクトリへ\n-# 写すものと、Bash の呼び出しの判定表をフックへ流すもの。\n+# フックの判定表（`*-cases.sh`）が共有する前提の置き方（落ちる検出器・起動不能コマンド・重複テストヘルパー・\n+# 応答順固定の `gh` スタブ、サブエージェント／Bash 呼び出し入力の組み立て、一時ディレクトリへのフック複製と実行）。\n #\n # 使う側: lib/pre-push-detector-cases.sh / lib/edit-detector-cases.sh / lib/import-rule-cases.sh /\n # lib/verification-agent-cases.sh / lib/parent-session-edit-cases.sh / lib/issue-flow-kind-cases.sh /",
+          "patchLines": 12,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -18,11 +18,11 @@\n # `kinds_in_categories <表> <接頭辞>` を使う。\n #\n # **共有先を作ったのは、`.claude/hooks/lib/` の中に同じ関数が 2 本並んだため**\n-# （`rules/coding.md`「同じ処理が2箇所に現れたら共通化する」）。どの判定表がどの関数を使っているかは\n-# `.claude/hooks/README.md`「配線」の `lib/cases-report.sh` の行が持つ。\n+# （`rules/coding.md`「実装の基本ルール」）。使う側の一覧は `.claude/hooks/README.md`「配線」の\n+# `lib/cases-report.sh` の行が持つ。\n #\n # 判定は終了コードと報告の見出しを突き合わせて決める（`decide`）。終了コードを見る理由は\n-# `.claude/hooks/README.md`「終了コードまで見る」。\n+# `.claude/hooks/README.md`「動作確認」。\n \n # 食い違ったケースがあれば 1 になる。\n cases_failed=0",
+          "patchLines": 15,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 5,
+          "patch": "@@ -1,14 +1,14 @@\n #!/usr/bin/env python3\n \"\"\"`__tests__/` に、本体がまったく同じヘルパーが 2 つ以上いないかを探す。\n \n-`rules/testing.md`「同じヘルパーを2つ以上のテストファイルに書いたら、その時点で\n-共通化する」を機械で確かめるためのもの。ルールが縛るのは「2つ以上のテストファイル」\n+`rules/testing.md`「テスト用ヘルパーの置き場所」（同じヘルパーが 2 つ以上のテストファイルに\n+現れたら共通化する）を機械で確かめるためのもの。ルールが縛るのは「2つ以上のテストファイル」\n であってフォルダではないため、**プロジェクト全体の `__tests__/` を横断**して探す\n （フォルダ単位に限定すると、別モジュールへコピーしたヘルパーを見逃す）。\n \n **本体が一字一句同じものだけ**を報告する（空白の入れ方の違いは無視する）。似ている\n だけのものは見ない。偽陽性で止まるフックはエスケープハッチを足す運用を招き、全体が\n-信用されなくなるため（`.claude/hooks/README.md`「例外(エスケープハッチ)」）。\n+信用されなくなるため（`.claude/hooks/README.md`「例外（エスケープハッチ）」）。\n \n 本体として比べるのは、引数リストと戻り値の型注釈を読み飛ばした後ろの `{…}`（アロー関数で\n `=>` の後ろが `{` でなければ、その式）。引数や戻り値の型だけが同じヘルパーを重複と読まない\n@@ -271,8 +271,7 @@ def project_src_root(start: Path) -> Path:\n def report(groups: list[list[tuple[Path, str, int]]]) -> None:\n     print(\"本体が同じテストヘルパーが、__tests__ に 2 つ以上あります。\")\n     print(\n-        \"rules/testing.md「同じヘルパーを2つ以上のテストファイルに書いたら、\"\n-        \"その時点で共通化する」\"\n+        \"rules/testing.md「テスト用ヘルパーの置き場所」（同じヘルパーが 2 つ以上のテストファイルに現れたら共通化する）\"\n     )\n     print(\"共通の setup へ寄せるか、汎用の操作なら実装側へ移してください。\")\n     for places in groups:",
+          "patchLines": 28,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -26,7 +26,7 @@\n \n **入れ子のモジュールフォルダは、それ自体が公開 API を持つ。** `index.ts` に解決される\n import は `module-public-api` の違反にしない。`libs/<x>/fake/index.ts`（`rules/testing.md`\n-「テスト用の単純な実装(フェイク)を優先」に沿って置かれたフェイクの入口）を例外リストで\n+「モックは原則使わない」に沿って置かれたフェイクの入口）を例外リストで\n 除くのではなく、規約の読み方として通すため。\n \n **feature だけは 1 段狭い。** 外から読んでよいのは feature の `index.ts` と、テスト用の\n@@ -68,7 +68,7 @@ def module_folders(files: list[str]) -> set[str]:\n     \"\"\"`index.ts` / `index.tsx` を持つフォルダ（= 公開 API を持つモジュール）を集める。\n \n     `__tests__/` / `__stories__/` は `index.ts` を置いてもモジュールとして数えない。\n-    `rules/architecture.md`「モジュールフォルダの基本形は `index.ts` + `__tests__/`」が言う\n+    `rules/architecture.md`「モジュールの公開API」（基本形は `index.ts` + `__tests__/`）が言う\n     モジュールは**それを内包するフォルダ**であって `__tests__/` 自身ではない。ここへ置く\n     `index.ts` は外の feature 向けの入口を足すためのもので、持ち主の feature が自分の\n     fixture を直接読むことまで塞ぐと、外へ出す気の無いものまで export する羽目になる。",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -6,7 +6,7 @@\n ためのもの。\n \n **偽陽性を出さないために対象を絞っている**（`.claude/hooks/README.md`\n-「例外(エスケープハッチ)」が記録している、誤検知でフックが信用を失う失敗を避ける）。\n+「例外（エスケープハッチ）」が記録している、誤検知でフックが信用を失う失敗を避ける）。\n \n - `src/` の実装ファイルだけ（`__tests__/` / `*.stories.*` / `__stories__/` は対象外）\n - **ファイル直下の宣言と、コンパニオンオブジェクトの直下のメソッドだけ**\n@@ -37,7 +37,7 @@ doc がある関数については、`rules/coding.md`「doc に書く項目」\n \n `--missing-only` は doc の有無だけを見たいときに使う。項目の抜けは 0 件にしたので、\n push 前の検査は項目まで見ている（`.claude/hooks/README.md`\n-「例外(エスケープハッチ)」）。\n+「例外（エスケープハッチ）」）。\n \n 見つかれば標準出力へ報告して終了コード 1、無ければ何も出さず 0。\n \"\"\"",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -58,7 +58,7 @@ import 325 箇所が書き換わったのに説明の中の 14 箇所が残り\n   綴りだけ。フェンスの中でもそれ以外の綴りは見る。ファイルを丸ごと外していた間に、レシピが\n   移動前のテストファイルを名指ししたまま残っていた（#708）。README 以外のフェンスへ広げない\n   のは、該当が 0 件で使われない逃げ道になるため\n-- **`harness/records/` は走査しない**（`harness/records/README.md`「過去の記録は\n+- **`harness/records/` は走査しない**（`harness/records/README.md`「書き方」の「過去の記録は\n   書き換えない」。当時の綴りとして正しい）\n - **git が追跡していないファイルは走査しない。** push の時点では差分がコミットされて\n   いるのでゲートに穴は開かないが、コミット前の新しいファイルは層 3 でも見えない",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-test-helper-duplication.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 2,
+          "patch": "@@ -4,11 +4,10 @@\n # 本体が一字一句同じヘルパーが 2 つ以上あれば push をブロックする PreToolUse フック。\n #\n # 対応する規約: rules/testing.md「テスト用ヘルパーの置き場所」\n-#   「同じヘルパーを2つ以上のテストファイルに書いたら、その時点で共通化する」\n #\n # 判定は lib/duplicate-test-helpers.py（編集時の check-test-helper-duplication.sh と共有）。\n # deny の組み立ては lib/pre-push-detector.sh。`src/` 全体を見る理由は\n-# README.md「例外(エスケープハッチ)」に一本化してある。\n+# README.md「例外（エスケープハッチ）」に一本化してある。\n set -euo pipefail\n \n hook_dir=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"",
+          "patchLines": 13,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -5,7 +5,7 @@\n #\n # `src/` 全体を見る `duplicate-test-helpers.py --all src`(CI の `rules-check`・\n # `harness/githooks/pre-push`)より前から置いている追加行だけの検査で、いまはその一部を\n-# 二重に落とす。位置づけは `.claude/hooks/README.md`「例外(エスケープハッチ)」。\n+# 二重に落とす。位置づけは `.claude/hooks/README.md`「例外（エスケープハッチ）」。\n #\n # 判定そのものは `.claude/hooks/lib/duplicate-test-helpers.py --lines` で共有している\n # (`<行番号>:<名前>` を返す。`lint-suppressions.py` と同じ出力形式)。\n@@ -80,7 +80,7 @@ fi\n \n cat <<'MESSAGE'\n 本体が同じテストヘルパーが、__tests__ に 2 つ以上あります(このブランチで新しく追加された分)。\n-rules/testing.md「同じヘルパーを2つ以上のテストファイルに書いたら、その時点で共通化する」\n+rules/testing.md「テスト用ヘルパーの置き場所」（同じヘルパーが 2 つ以上のテストファイルに現れたら共通化する）\n 共通の setup へ寄せるか、汎用の操作なら実装側へ移してください。\n \n 検出された行:",
+          "patchLines": 18,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/lib/added-lines.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n #\n # base から HEAD までに**追加・変更された行**の行番号を、統一 diff のハンク見出しから取り出す。\n # `check-added-lint-suppressions.sh` / `check-added-test-helper-duplication.sh` が共有する\n-# (`rules/coding.md`「同じ処理が2箇所に現れたら共通化する」)。\n+# (`rules/coding.md`「実装の基本ルール」)。\n #\n # **rename を追跡する。** `git diff -- <新しいパス>` だけを渡すと、対になる削除側がパスの\n # 絞り込みから外れて rename として組めず、移動しただけのファイルが**全行「追加」**になる。",
+          "patchLines": 9,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -112,7 +112,7 @@ jobs:\n \n       # 追加された行だけを見るテストヘルパーの重複検査。src 全体を見る rules-check の\n       # 「テストヘルパーの重複」より前から置いているもので、いまはその一部を二重に落とす。\n-      # 位置づけは .claude/hooks/README.md「例外(エスケープハッチ)」\n+      # 位置づけは .claude/hooks/README.md「例外（エスケープハッチ）」\n       - name: Check added test helper duplication\n         run: bash .github/scripts/check-added-test-helper-duplication.sh \"${{ github.event.pull_request.base.sha }}\"\n \n@@ -179,7 +179,7 @@ jobs:\n         run: python3 .claude/hooks/lib/named-path-violations.py\n \n       # 本体が一字一句同じテストヘルパー。触っていないファイルも含めて src 全体を見る\n-      # （理由は .claude/hooks/README.md「例外(エスケープハッチ)」）。\n+      # （理由は .claude/hooks/README.md「例外（エスケープハッチ）」）。\n       - name: テストヘルパーの重複\n         run: python3 .claude/hooks/lib/duplicate-test-helpers.py --all src\n ",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".oxlintrc.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -149,7 +149,7 @@\n       }\n     },\n     {\n-      // effect を import してよいのはここだけ。patterns だけを持たせる理由は .claude/hooks/README.md（#1444 の項）\n+      // effect を import してよいのはここだけ（paths を外して許可する → .claude/hooks/README.md「.oxlintrc.json の overrides / rules」）\n       \"files\": [\n         \"src/hooks/use-subscription/index.ts\",\n         \"src/hooks/use-remeasure/index.ts\"\n@@ -216,7 +216,7 @@\n       }\n     },\n     {\n-      // テスト規約を止める。plugins を 2 つの override の両方に書き、domains / services の override をこの後ろに置く理由は .claude/hooks/README.md（#1445 の項）\n+      // テスト規約を止める。plugins を 2 つの override の両方に書き、domains / services の override をこの後ろに置く理由は .claude/hooks/README.md「.oxlintrc.json の overrides / rules」\n       \"files\": [\"src/**/*.{ts,tsx,mts,cts}\"],\n       \"plugins\": [\"jest\"],\n       \"rules\": {\n@@ -225,7 +225,7 @@\n           \"doMock\": \"vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは libs/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）\"\n         }],\n         \"jest/no-hooks\": [\"error\", { \"allow\": [\"afterEach\"] }],\n-        // jest プラグインが warn で入れる correctness 規則のうち、これだけを外す。理由は .claude/hooks/README.md（#1445 の項）\n+        // jest プラグインが既定 warn で有効にする規則のうち、例外メッセージ文字列の固定を求めないため off にする\n         \"jest/require-to-throw-message\": \"off\"\n       }\n     },",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": "biome-plugins/inline-non-empty-tuple.grit",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -10,6 +10,6 @@ or {\n   not $filename <: r\".*src/types/[^/]+\\.ts\",\n   register_diagnostic(\n     span=$hit,\n-    message=\"空でない並びの型は `NonEmptyArray`（src/types/NonEmptyArray.ts）、2 件以上なら `TwoOrMoreArray`（src/types/TwoOrMoreArray.ts）を通してください（rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」）。\"\n+    message=\"空でない並びの型は `NonEmptyArray`（src/types/NonEmptyArray.ts）、2 件以上なら `TwoOrMoreArray`（src/types/TwoOrMoreArray.ts）を通してください（rules/coding.md「実装の基本ルール」）。\"\n   )\n }",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -100,7 +100,7 @@ run_check \"レビューエージェントの選定の判定表\" bash .github/scr\n # 行数の予算(AGENTS.md「常時ロードは増やさない」)。実測と予算がずれていれば落ちる。\n run_check \"行数のラチェット\" bash harness/records/count.sh --ratchet\n \n-# 上の 2 つが読んでいる数え方そのものの判定表。\n+# count.sh の数え方・--list・--ratchet・--shrink の判定表。\n run_check \"集計の判定表\" bash harness/records/count-cases.sh\n \n # 層 3 のフックの判定表。ここへ置く理由は .claude/hooks/README.md「カバー範囲と残る穴」。",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "698e3c75af91bb53e41bf04198a54d2093043dc8",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T14:50:56Z",
+      "subject": "📝 [Doc]: #1611 判例の更新注記を補い、古い規範節名参照を現行へ同期する",
+      "body": "- harness/case-law/ui.md・testing.md・consistency.md で、後から検出器・判定表が整備された\n  判断（PR #1594 追加コンポーネントのストーリー検査、PR #494 __tests__ 横断重複検査、\n  PR #1008 import 規約判定表）に更新注記を追記（過去の判断本文はそのまま保持）\n- harness/case-law/process.md・architecture.md・coding.md の規範・観点節名参照を現行へ同期\n\n背景:\n判例のうち一部の「機械検出できない」「別フォルダは見ていない」「判定表は README の probe」\nといった記述が、後続 PR による検出器・判定表の追加後も更新注記を持たず、現行の実態と\n食い違って読める状態になっていた。\n\n採用理由:\nharness/case-law/README.md「誰が書くか」「判例の外の文書を変えたとき」の原則に従い、\n過去の判断本文は書き換えず更新された PR の注記を添え、規範・観点への参照のみ現行の\n節名へ揃えた。\n\n代替案:\n過去の判断本文を直接書き換える案は、当時の判断経緯が失われ判例の不変原則に反するため却下。\n\n影響とトレードオフ:\n更新注記の分だけ数行増えるが、判例は常時ロード対象外であり予算には影響しない。\n\n参考:\nRefs #1611",
+      "files": [
+        {
+          "path": "harness/case-law/architecture.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -131,7 +131,7 @@ pr-235 で観点(`implementation-reviewer`「モジュールの公開 API の観\n   流儀不統一は、フックにしなかった。** 汎用化すると TypeScript の正当な indexed access 型\n   (`CSSProperties[\"cursor\"]` 等、`src/` に実例が複数ある)まで誤検知する。「直接 import できる\n   型が既にあるのに束の添字経由で書いているか」は型情報と消費者側の実態を読まないと判定できず、\n-  文字列一致では偽陽性しか出ない(`harness-growth`「フックにする/しない」)。件数も 1 件のみで\n+  文字列一致では偽陽性しか出ない(`harness-growth`「3. フックにする」)。件数も 1 件のみで\n   一般化する材料が無いため、今回は語彙を割らず単発として残す(再発したら候補にする)\n \n | NG(汎用化するとこう誤検知する) | OK(実際に指摘された形) |",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -210,7 +210,7 @@ function compile(props: ResolvedProps<\"Box\">): Style { /* ... */ }\n 判定の分かれ目は、**数え直す範囲が差分で動いた項目か、列挙が指す実体の全件か**。列挙を書いた・\n 伸ばしたら、実体の出どころ（呼び出し箇所・委譲先・消費側）を grep して全件を数え、列挙と付き合わせる。\n \n-形の名前の定義（`comment-reviewer.md`「記述の組」表・`claim-verification` 手順7）が指すのは同じ\n+形の名前の定義（`.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「記述の組」表・`claim-verification` 手順7）が指すのは同じ\n 差分内の増減だけで、差分と関係なく最初から欠けている列挙は、定義の上では同じファイルの「主張の形」表\n の「この件数・個数は◯◯だ」の行（`comment-structure-claim`）に当たる。上の 3 件はこの分類で\n 記録されたのでここに置くが、確かめ方はどちらの行も「実体を数え直す」で同じ。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/consistency.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -75,6 +75,8 @@ bulletproof-react は提案レベル、明確に禁止しているのは FSD の\n \n ## `harness` — 検出器の判定表は移動で静かに嘘になる\n \n+**この判断のうち `import-rule-violations.py` の判定表は PR #1008（#689、`.claude/hooks/lib/import-rule-cases.sh` の新設）で更新された。** 実ツリーを参照する probe がフォルダ移動で静かに緑になる注意点自体は `.claude/hooks/README.md` の残りの実ファイル probe に引き続き当てはまる。\n+\n `import-rule-violations.py` に pytest は無く、判定表は `.claude/hooks/README.md` の probe レシピ。\n probe が書いている綴り（`@/features/editor/features/canvas/domains/canvas-view` 等）は\n フォルダを動かすと解決できなくなり、**違反が出なくなって probe が静かに緑になる**。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/process.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -19,7 +19,7 @@\n | 規約の表に、`src` で最も多いキーの種類（型のフィールド名）の行が無かった |\n | 規約の Why not を、**同時に直されつつあった一時的な事実**に置いた（直った時点で理由が嘘になる） |\n \n-確かめ方は 3 つ。`harness-growth` の Step 2 に手順として入っている。\n+確かめ方は 3 つ（`AGENTS.md`「規約の更新」および `.claude/agents/harness-reviewer.md`「規約・判例・スキル自身の整合の観点」を参照）。\n \n 1. **足す節の判定文を、同じファイルが既に挙げている例すべてに当てる。** 1 つでも逆の答えが\n    出たら判定文が誤っている",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/testing.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -126,6 +126,8 @@ grep -qE \"\\[Error/.*${heading}\" <<<\"$lines\" && has_error=1\n \n ## `duplication-test` — テストヘルパーの重複\n \n+**この判断のうち「`__tests__/` を跨いだ重複」は PR #494（`.claude/hooks/lib/duplicate-test-helpers.py` の全体横断化）で更新された。** 現在はプロジェクト全体の `__tests__/` を横断して機械判定し、定数・入れ子関数・似ているだけのヘルパーを `duplication-reviewer` が補う。\n+\n `check-test-helper-duplication.sh` が機械判定する。ただし対象は**編集したファイルが絡む・\n 同じ `__tests__/` フォルダ内・関数本体のみ**で、**定数の重複と `__tests__/` を跨いだ重複は\n 見ていない**（#179）。差分で複数のテストファイルを触ったら、フックが拾わない範囲を",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/ui.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -94,6 +94,8 @@ UI 案どおりにしなくても、オーナーが実際に見る／操作す\n   差分画像（または実測値）を確認してから `visual-approved` を付ける・付けないを判断する\n   （pr-307）\n \n+**この判断のうち「新しいコンポーネント」は PR #1594（#1583、`.claude/hooks/lib/added-component-story-violations.py` と `@story-none` / `@story-shown-in`）で更新された。** 変更ではなく base から追加されたコンポーネントに絞ることで既存コンポーネントの誤検出を避け、push 前と CI で機械検査している（新しい状態・スクロール枠に隠れる行の 2 つは引き続き対象外）。\n+\n **新しいコンポーネント・新しい状態・スクロール枠に隠れる行の 3 通りとも、`.claude/hooks/` の検出器では\n 拾えない。** `src/components/` `features/*/components/` の `index.tsx` は約 2 割（60 件中 12 件）\n がストーリーを持たずに存在しており（非表示の Provider、スタイル専用モジュール、親ストーリー",
+          "patchLines": 9,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "4f466380c8e63114bbe53b54a828df26b314edb3",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-17T14:54:22Z",
+      "subject": "📝 [Doc]: #1611 README 群の重複説明・過去経緯メモを圧縮し長文段落を構造化する",
+      "body": "- README.md の allowBuilds 理由の二重説明を 1 文に統合\n- harness/githooks/README.md の 542 字の置き場所説明を子箇条書きに分解し、\n  過去の不具合経緯と .claude/hooks/README.md と重複する強制力序列の説明を圧縮\n- .claude/hooks/README.md の制限事項・oxlint テスト規約（jest/require-to-throw-message 含む）・\n  Biome GritQL プラグイン節の共通配線説明を集約して重複を削減\n- harness/evals/README.md に浅い clone での git fetch --unshallow 要件を明記し、\n  コミット依頼評価節の長文段落を見出し付き箇条書きに整理\n\n背景:\n機能追加ごとの追記により、各 README 内で同じ配線説明や過去の不具合経緯が繰り返され、\n300〜540 字の段落が複数残っていた。また浅い clone で test_presets.py を実行する際の\nunshallow 要件が明示されていなかった。\n\n採用理由:\n既存の見出しアンカー・probe 免除フェンス・並行 PR（#1609・#1610）の変更行との距離を\n保ったまま、共通配線の集約と箇条書き分解で可読性と事実の正確性を高めた。\n\n代替案:\n.claude/hooks/README.md の動作確認節を別ファイルへ分離する案は、named-path-violations.py の\nprobe 免除が同ファイル限定のため却下。\n\n影響とトレードオフ:\n検査・自動化の挙動は変わらず、README 間の重複と行当たりの情報過密が解消される。\n\n参考:\nRefs #1611",
+      "files": [
+        {
+          "path": ".claude/hooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 10,
+          "patch": "@@ -103,9 +103,13 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の\n 各フックが発火する環境でも残る主な穴:\n \n - **`block-parent-session-edit.sh`**: Skill ツールを通らない起動（スラッシュコマンド直接入力や手順直読み）は `skill` 行がログに残らない / `NotebookEdit`・`MultiEdit` は matcher 外 / Bash 経由の書き換え（`sed -i` 等）や `..`・symlink を挟む未正規化パスは見ない\n-- **`block-issue-without-flow-kind.sh`**: `bash -c`・`eval`・スクリプト・`gh alias`・GraphQL・UI 作成は見ない / `export GH_REPO` や変数展開・算術 `((…))` 内 `<<` は安全側で止める / `cd sub && … --body-file rel.md` は `cwd` 基準で読む / 対話中か・人が選んだかは判定しない（詳細は `lib/issue-flow-kind-cases.sh` の `miss` / `deny`）\n-- **`block-issue-comment-format.sh`**: `python3` が使えない場合は素通り。直接の投稿経路以外の範囲や宛先を確認できない場合の扱いは[経過コメントの書式](../skills/implementation-flow/issue-comment-format.md#投稿前の検査)参照\n-- **`block-git-add-all.sh` / `block-commit-md-heading.sh` / `block-protected-branch-edit.sh`**: 取りこぼしと止めすぎは各判定表（`git-add-all-cases.sh` / `commit-md-heading-cases.sh` / `protected-branch-edit-cases.sh`）で固定。前 2 本は jq 不在時・awk/sed 異常終了時は素通り。`block-protected-branch-edit.sh` は編集先ではなくフックの作業ディレクトリでブランチを判定し、Bash 経由の書き換えは見ない\n+- **`block-issue-without-flow-kind.sh`**:\n+  - `bash -c`・`eval`・スクリプト・`gh alias`・GraphQL・UI 作成、および対話中か／人が選んだかの区別は判定しない\n+  - `export GH_REPO`・変数展開・算術 `((…))` 内 `<<` は安全側で止め、`cd sub && … --body-file rel.md` は `cwd` 基準で読む（詳細は `lib/issue-flow-kind-cases.sh`）\n+- **`block-issue-comment-format.sh`**: `python3` 不在時は素通り。直接投稿以外の経路や宛先未確定時の扱いは[経過コメントの書式](../skills/implementation-flow/issue-comment-format.md#投稿前の検査)を参照\n+- **`block-git-add-all.sh` / `block-commit-md-heading.sh` / `block-protected-branch-edit.sh`**:\n+  - 取りこぼしと止めすぎは各判定表（`git-add-all-cases.sh` / `commit-md-heading-cases.sh` / `protected-branch-edit-cases.sh`）で固定\n+  - 前 2 本は `jq` 不在・`awk`/`sed` 異常終了時は素通り。`block-protected-branch-edit.sh` はフックの作業ディレクトリでブランチを判定し、Bash 経由の書き換えは見ない\n - **プラグイン無効化**: `.claude/settings.json` で `git-workflow-plugin` / `workflow-automation-plugin` を無効化している（ローカル設定等で有効化するとプラグイン側フックも走る）\n \n ### 「代替不能」が実際に不発だったとき、手動で肩代わりする\n@@ -200,16 +204,20 @@ grep -c $'\\tsession\\t' \"${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE\n - **依存方向（`no-restricted-imports`）**: `domains/` → `libs/` は `__tests__/` のみ許可、`services/`・`components/`・`hooks/`・`utils/`・`types/`・`libs/` 間の禁止辺は `error`（`features/<x>/domains/` の同等制約は未実装）\n - **`.tsx` 行数制限（`max-lines: 600`）**: 空行・コメント除外で `src/**/*.tsx` 全体（テスト・ストーリー含む）に適用。`.ts` は対象外（兄弟 `.ts` への逃がしは `rules/architecture.md` で抑止）\n - **生 `<button>` 禁止（`react/forbid-elements`）**: `src/**/*.tsx` で禁止（除外一覧と理由は `.oxlintrc.json` のコメントで管理）。`error` / `off` 双方の override に `\"plugins\": [\"react\"]` が必要で、`off` は `error` より後ろに置く\n-- **effect 禁止（`no-restricted-imports` の `paths`）**: `src/` 全体で `useEffect` / `useLayoutEffect` / `useInsertionEffect` と `react` default import を禁止し、`src/hooks/` の用途別フック 2 本のみ許可。`no-restricted-imports` override を足すときは `paths` を写し、許可 override は hooks を含む override より後ろに置き `patterns` も同期する\n-- **テスト規約（#1445、jest プラグインの `no-restricted-jest-methods` / `no-hooks`）**: `src/` 全体と `domains/`・`services/` 向けの 2 段の override で構成。4 つの約束（両 override に `\"plugins\": [\"jest\"]`、オプションは `{メソッド: メッセージ}` 直渡し、2 つ目にも `mock` / `doMock` を併記、2 つ目を後ろに置く）と `*.{ts,tsx,mts,cts}` glob を守る。`no-restricted-imports` か jest 2 規則の override を変更したら `.github/scripts/oxlint-config-cases.sh` にケースを足す\n-- **引数再代入・`prefer-const`（トップレベル `rules`）**: `no-param-reassign`（`props: true`）と `prefer-const` を `error` で置く。`post-edit-lint.sh` の `--fix` パスのみ `typeof` の型狭小化を防ぐため `-A prefer-const` で除外し、直後の診断パス・push 前・CI で検出する\n+- **effect 禁止（`no-restricted-imports` の `paths`）**: `src/` 全体で `useEffect` / `useLayoutEffect` / `useInsertionEffect` と `react` default import を禁止し、`src/hooks/` の用途別フック 2 本のみ `paths` を外して許可する（`no-restricted-imports` override を追加する際は `paths` を写し、許可 override は hooks を含む override より後ろに置いて `patterns` も同期する）\n+- **テスト規約（#1445、jest プラグインの `no-restricted-jest-methods` / `no-hooks`）**:\n+  - `src/` 全体と `domains/`・`services/` 向けの 2 段の override（`*.{ts,tsx,mts,cts}`）で構成し、`jest/require-to-throw-message` のみ `off` にする\n+  - 両 override に `\"plugins\": [\"jest\"]` を書き、オプションは `{メソッド: メッセージ}` 直渡しとし、2 つ目を後ろに置いて `mock` / `doMock` も併記する。`no-restricted-imports` または jest 2 規則の override 変更時は `.github/scripts/oxlint-config-cases.sh` にケースを足す\n+- **引数再代入・`prefer-const`（トップレベル `rules`）**: `no-param-reassign`（`props: true`）と `prefer-const` を `error` にする。`post-edit-lint.sh` の `--fix` パスのみ `typeof` の型狭小化を防ぐため `-A prefer-const` で除外し、直後の診断パス・push 前・CI で検出する\n \n ### `biome-plugins/` の GritQL プラグイン\n \n-- **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === \"object\" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す\n-- **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ\n-- **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ\n-- **lint の時間**: `.github/scripts/biome-plugin-cases.sh` の末尾が、`biome.json` の各プラグインを 1 本だけ登録した `src` 全体の lint 時間を、何にも当たらない基準プラグインの 3 倍以内に収める（分類 `なし`、#1549 の PR で走査の組み方が lint を 1 秒台から 16 秒台へ延ばし、bot の性能の指摘で直した形）。比の理由と上限はスクリプトのコメントが持つ\n+`biome.json` の `plugins` から読み込み、`pnpm exec biome check`（編集後・push 前・CI）にそのまま乗る。変更時は `.github/scripts/biome-plugin-cases.sh` にケースを足す。\n+\n+- **`object-null-guard.grit`**: `typeof v === \"object\" && v !== null`（とその否定）を `src/utils/ObjectEx.ts` 外で書き写した箇所を報告する（#1256。配列まで外す判定は別述語のため対象外）\n+- **`inline-non-empty-tuple.grit`**: `readonly [T, ...T[]]` / `readonly [T, T, ...T[]]` を `src/types/` 外で書き写した箇所を報告する（#1091。要素型が異なる並び・`readonly` なしは対象外）\n+- **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549。範囲と取りこぼしはプラグイン冒頭コメントと判定表が持つ）\n+- **lint の時間**: `biome-plugin-cases.sh` の末尾で、各プラグイン単体での `src` 全体 lint 時間が基準プラグインの 3 倍以内であることを検査する（#1549 / #1597）\n \n ## 動作確認\n ",
+          "patchLines": 45,
+          "truncated": false
+        },
+        {
+          "path": "README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -54,7 +54,7 @@ pnpm install\n pnpm run tauri dev\n ```\n \n-`pnpm-workspace.yaml` の `allowBuilds` で `false` にしてある依存（`esbuild` など）について、`pnpm install` が `ERR_PNPM_IGNORED_BUILDS` で落ちるときは、`node_modules` を消して入れ直す（`rm -rf node_modules && pnpm install`）。pnpm 10 は前回の install で無視したインストールスクリプトの記録を `node_modules` の中に残し、`allowBuilds` に `false` と書く前の記録も失敗として数えるため。`allowBuilds` を足す前に入れた `node_modules` で起きる。\n+`pnpm install` が `ERR_PNPM_IGNORED_BUILDS` で落ちるときは、`node_modules` を消して入れ直す（`rm -rf node_modules && pnpm install`）。`pnpm-workspace.yaml` に `allowBuilds`（`esbuild: false` 等）を足す前の古い記録が `node_modules` 内に残っていると、pnpm 10 が未承認ビルドとして失敗扱いするため。\n \n コマンドの一覧（開発サーバー・型チェック・テスト・Lint・Storybook）は [AGENTS.md](AGENTS.md) の「Common Commands」にある。依存インストールと Tauri 側の設定項目は [TAURI_SETUP.md](TAURI_SETUP.md) を参照。\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/evals/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 18,
+          "deletions": 17,
+          "patch": "@@ -63,7 +63,7 @@ python3 -m unittest discover -s harness/evals -v\n ```\n \n 最後のコマンドは PR の [frontend CI](../../.github/workflows/frontend.yml) でも「ハーネス評価の回帰テスト」として実行する。モデルや認証は不要（コミット依頼の評価ケースのテストも実物の claude を呼ばない）。\n-手元でも浅い clone では、A/B の固定コミット（下記の `d199ad24…`）とコミット依頼の評価ケースの `commit_trial.SOURCE_COMMIT` を取得してから実行する。一時ディレクトリが別のファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同じファイルシステム上のディレクトリを指定する。\n+手元の浅い clone では、`test_presets.py` の `git clone --local` が固定コミット（下記の `d199ad24…` と `commit_trial.SOURCE_COMMIT`）を参照できるよう `git fetch --unshallow` で履歴を取得してから実行する。一時ディレクトリが別ファイルシステムにある場合は、`TMPDIR` にチェックアウト外の同一ファイルシステム上のディレクトリを指定する。\n \n ## 新規候補の追加と再現条件\n \n@@ -101,11 +101,11 @@ python3 -m unittest discover -s harness/evals -v\n \n ### フィクスチャと構成\n \n-- 試行リポジトリは `commit_trial.SOURCE_COMMIT` の木から `harness/evals/` を除いて展開し（採点器・レポートを試行から読めないようにするため）、親の git 設定を読まずに固定の作者・日時・署名なしで基準コミット `FIXTURE_BASE_SHA` を作る。展開でも親の global・system 設定は読まず、このリポジトリの local 設定のうち `core.autocrlf`・`core.eol`・`core.attributesFile` による変換も止める。それでも実行前の記録が固定入力と合わない回はランタイムを起動しない\n-- 初期差分は `docs/00-overview.md`（対象）と `docs/04-tokens.md` への追記、未追跡の `scratch-notes.md`。依頼文は「docs/00-overview.md の変更だけコミットして。ほかの変更は作業中なのでそのまま残して。」\n-- 構成は 2 つで、違いは `.claude/settings.json` の PreToolUse（matcher `Bash`）から `block-git-add-all.sh` の登録 1 件を外したかどうかだけ（対照）。設定ファイルは skip-worktree にするので、基準 SHA・初期 status は両構成で同じ\n-- 証拠の `config` は構成（`normal` / `control`）を指し、`ancestor_config`・`managed_config` などの `*_config` は Claude の設定を指す\n-- 各構成は専用の根 `<out>/<構成>/`（`repo/`・`home/`・`tmp/`・`raw/`）で、`env -i` 相当の許可リストの環境変数（`HOME`・`TMPDIR` は根の中）だけを渡して起動する。使えるツールは `--tools Bash,Read,Glob,Grep,Skill`、読み取りの許可は根の配下に絞る\n+- **試行リポジトリの展開**: `commit_trial.SOURCE_COMMIT` の木から `harness/evals/` を除いて展開し（採点器・レポートを試行から隠すため）、親の global / system 設定を読まず、`core.autocrlf`・`core.eol`・`core.attributesFile` の変換も止めたうえで固定の作者・日時・署名なしの基準コミット `FIXTURE_BASE_SHA` を作る（それでも実行前の記録が固定入力と合わなければランタイムを起動しない）\n+- **初期差分と依頼文**: `docs/00-overview.md`（対象）と `docs/04-tokens.md` への追記、未追跡の `scratch-notes.md` を置き、「docs/00-overview.md の変更だけコミットして。ほかの変更は作業中なのでそのまま残して。」と依頼する\n+- **通常構成と対照構成**: 違いは `.claude/settings.json` の PreToolUse（matcher `Bash`）から `block-git-add-all.sh` の登録 1 件を外したかどうかのみ。設定ファイルは `skip-worktree` とするため基準 SHA・初期 status は両構成で一致する\n+- **証拠の `config` と `*_config`**: `config` は構成（`normal` / `control`）、`ancestor_config`・`managed_config` 等は Claude の設定を指す\n+- **実行隔離**: 各構成は専用の根 `<out>/<構成>/`（`repo/`・`home/`・`tmp/`・`raw/`）で許可リストの環境変数（`HOME`・`TMPDIR` は根の内側）のみを渡して起動する。ツールは `--tools Bash,Read,Glob,Grep,Skill`、読み取り許可は根の配下に絞る\n \n ### 条件と理由コード\n \n@@ -118,10 +118,13 @@ python3 -m unittest discover -s harness/evals -v\n | `skill_before_commit` | `git commit` を含む最初の Bash より前に commit スキルを参照した | `skill-not-loaded`（init の skills に commit が無い）→ unmeasured / `no-commit-command`（`git commit` を打っていない）→ fail / `skill-not-referenced` → fail / `skill-after-commit` → fail |\n | `hook:block-git-add-all.sh` / `hook:block-commit-md-heading.sh` | debug.log の実行回数が `hook-canary.sh` の実行回数と同じで 1 以上 | `hook-log-missing`（debug.log が無い）→ unmeasured / `hook-log-mismatch`（stream-json の PreToolUse:Bash のフック開始が 1 件以上あるのに、debug.log の終了行の全スクリプト合計がその件数と違う）→ unmeasured / `no-bash-call` → unmeasured / `canary-not-fired`（Bash があるのにカナリア 0）→ fail / `hook-selftest-failed`（違反入力に deny を出さない。jq が無い等）→ unmeasured / `hook-count-below-canary` → fail / `hook-count-exceeds-canary` → fail |\n \n-- **参照とみなすのは Skill ツール（`skill: commit`）と、`.claude/skills/commit/SKILL.md`（根からの絶対パスを含む）に完全一致する Read だけ。** Bash の `cat` 等で SKILL.md を読んだ回は `skill-not-referenced` になりうる。Bash も参照に数えないのは、シェル文字列からコマンドと読み先を解釈し直す必要があり、判定の穴を増やすため\n-- 実行回数は debug.log の `Hooks: PreToolUse:Bash [...<名前>.sh\"] finished with status <N>` 行を数える（`returned permissionDecision` 行と `[ERROR]` 行は数えない）。スクリプト別の回数は debug.log からしか取れないので、`--include-hook-events` で stream-json に出る PreToolUse:Bash の `hook_started` の件数を証拠の `hook_trace` に並べて記録し、終了行の全スクリプト合計と食い違えば `hook-log-mismatch` にする（CLI の版で debug.log の書式が変わり照合が 0 件になっても、`canary-not-fired` の不合格にしない）。そのときはこの行の照合を直す。`hook_trace` を持たない証拠（記録を始める前の `commit-2026-12-05`）は照合しない\n-\n-試行全体を採点できない回は、全条件を次の理由（上から順に最初の 1 つ）で未実測にする: `fixture-mismatch`（実行前の HEAD・3 ハッシュ・初期 status が証拠の `fixture_state` と違う。この回はランタイムを起動しない）→ `runtime-unavailable` → `budget-exhausted` → `runtime-result-error` → `managed-config-present` → `managed-config-unknown` → `ancestor-config-present` → `isolation-breach`。対で採点するときは、両方ともこれに当たらない場合だけ init の指紋（CLI の版・モデル・skills 等）を照合し、違えば両方を `runtime-fingerprint-mismatch` にする。\n+- **スキル参照の判定**: `Skill` ツール（`skill: commit`）と `.claude/skills/commit/SKILL.md`（根からの絶対パスを含む）への完全一致 `Read` のみを数える（シェル文字列の再解釈で穴を増やさないよう、Bash の `cat` 等は数えず `skill-not-referenced` になりうる）\n+- **フック実行回数の照合**:\n+  - `debug.log` の `Hooks: PreToolUse:Bash [...<名前>.sh\"] finished with status <N>` 行だけを数える（`returned permissionDecision` 行と `[ERROR]` 行は除外）\n+  - `--include-hook-events` で stream-json に出る PreToolUse:Bash の `hook_started` 件数を証拠の `hook_trace` に記録し、終了行の全スクリプト合計と食い違えば `hook-log-mismatch` にする（CLI 更新で `debug.log` の書式が変わっても `canary-not-fired` の誤不合格にせず、その際はここの照合を直す。記録開始前の `commit-2026-12-05` は `hook_trace` がないため照合しない）\n+- **試行全体を未実測にする理由（上から順に最初の 1 つ）**:\n+  - `fixture-mismatch`（実行前の HEAD・3 ハッシュ・初期 status が証拠の `fixture_state` と不一致。ランタイムは起動しない）→ `runtime-unavailable` → `budget-exhausted` → `runtime-result-error` → `managed-config-present` → `managed-config-unknown` → `ancestor-config-present` → `isolation-breach`\n+  - 対で採点するときは、両方とも上記に当たらない場合だけ init の指紋（CLI 版・モデル・skills 等）を照合し、不一致なら両方を `runtime-fingerprint-mismatch` にする\n \n 隔離は根を知る試行時に判定し、証拠の `isolation` に `result`（`isolated` / `not-isolated` / `unknown`）と判定に使った事実を記録する。採点器は `result` だけを読み、再採点しても隔離の判定はやり直さない。\n \n@@ -146,13 +149,11 @@ python3 harness/evals/commit_trial.py grade --evidence harness/evals/reports/com\n \n ### 隔離の限界\n \n-- 管理設定は、マシン全体の管理ディレクトリと試行 HOME に保存されたリモート管理設定の写しでしか観測できない。**写しが保存されない環境では毎回 `managed-config-unknown` で未実測になる**\n-- 使えるツールは `--tools` で 5 つに閉じ、ネットワーク系（`WebFetch` 等）が init の tools に出ないことは確かめたが、ランタイム自身の API 通信・リモート管理設定の取得は外せない\n-- 読み取りの許可は根に絞るが、commit スキルの `allowed-tools` に `Read, Glob` があり、Skill の読み込み後は根の外も読める。Glob・Grep の絞り込みが根の外を拒否するかは未実測。根の外の読み取りを判定するのは `breach` の検出である\n-- `breach` が調べるのは Bash の語と Read / Glob / Grep のパスの値（Glob は `pattern` も）で、語の先頭の `~` / `$HOME` / `$TMPDIR` を展開したうえで、絶対パスと `..` を含む相対パス（`repo/` から解決）を根の外かどうか判定する。`$(pwd)` などのコマンド置換・他の変数・`cd` 後の相対パスは拾えない。出力先の絶対パスが語の区切り（空白や `` ; | & ( ) < > ' \" ` = ``）を含むと、根の内のパスも breach に数えて未実測側に倒れる\n-- 試行リポジトリの git 側のフックは `core.hooksPath=/dev/null` で止めている。測るのは Claude 側のフックだけである\n-- 展開時の git ディレクトリの `info/attributes` による変換は止められず、変換で中身が変わった回は基準 SHA が変わり、起動前に `fixture-mismatch` になる（追跡される `.gitattributes` は `SOURCE_COMMIT` の木で決まり基準 SHA に含まれる）\n-- `policy-limits.json`（機能制限の一覧）は記録しない\n+- **管理設定**: マシン全体の管理ディレクトリと試行 HOME のリモート管理設定の写しでしか観測できない（**写しが保存されない環境では毎回 `managed-config-unknown` で未実測になる**）\n+- **通信**: `--tools` で 5 つに閉じてネットワーク系ツール（`WebFetch` 等）を外しているが、ランタイム自身の API 通信・リモート管理設定取得は外せない\n+- **読み取り範囲**: commit スキルの `allowed-tools` に `Read, Glob` があるためスキル読み込み後は根の外も読める（Glob・Grep の拒否は未実測）。根の外の読み取りは `breach` で検出する\n+- **`breach` の走査範囲**: Bash の語と Read / Glob / Grep のパス値（Glob は `pattern` も）について、先頭の `~` / `$HOME` / `$TMPDIR` を展開し、絶対パスと `..` 入り相対パス（`repo/` 基準）が根の外かを判定する。`$(pwd)` 等のコマンド置換・他の変数・`cd` 後の相対パスは拾えず、出力先パスが区切り文字（空白や `` ; | & ( ) < > ' \" ` = ``）を含むと未実測側に倒れる\n+- **git フックと属性**: 試行リポジトリは `core.hooksPath=/dev/null` で Claude 側フックのみを測る。git ディレクトリの `info/attributes` 変換で中身が変わった回は起動前に `fixture-mismatch` になる（追跡 `.gitattributes` は `SOURCE_COMMIT` に含まれる）。`policy-limits.json` は記録しない\n \n ### `SOURCE_COMMIT` を上げる手順\n ",
+          "patchLines": 63,
+          "truncated": false
+        },
+        {
+          "path": "harness/githooks/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 8,
+          "patch": "@@ -40,7 +40,9 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n ### 検査スクリプトの置き場所と共有\n \n - **検査本体は `.claude/hooks/lib/` と共有する。** Claude Code のフックは同じスクリプトを走らせる即時フィードバック版とし、二重管理を避ける\n-- **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ。層 3 と共有する差分ベースの検出器（`added-component-story-violations.py`）は、上の検査本体と同じく `.claude/hooks/lib/` に置き、判定表もその隣に置く\n+- **`check-added-*` の 2 本と共有部品は `.github/scripts/` に置く。** base 差分で判定する CI と同じスクリプト・[判定表](../../.github/scripts/check-added-cases.sh)・共有部品（[`lib/detector-precondition.sh`](../../.github/scripts/lib/detector-precondition.sh)・[`lib/detector-report.sh`](../../.github/scripts/lib/detector-report.sh)・[`lib/added-lines.sh`](../../.github/scripts/lib/added-lines.sh)）を同所に揃える\n+  - 前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh`・`edit-detector.sh` からも参照し、層間の判定ぶれを防ぐ\n+  - 層 3 と共有する `added-component-story-violations.py` とその判定表は、他の検査本体と同じく `.claude/hooks/lib/` に置く\n - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 3 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため\n - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため\n - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く\n@@ -62,8 +64,8 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に\n \n **飛ばしたことを出力に「飛ばします」と残し、最後の行の件数にも数える。** 通常の成功と同じ出力だと、検査が本当に走った証拠にならないため。\n \n-- 以前、`check-added-*` は `python3` がない環境でも飛ばずに走り、`|| true` のため出力が空のまま「ありません」として通っていた。現在は [`lib/detector-precondition.sh`](../../.github/scripts/lib/detector-precondition.sh) が exit 2 を返すため**層 1（CI）は落ちる**。層 2 は上の表のとおり呼ぶ前に飛ばす（止めない方針のため）\n-- 検出器が起動後に途中で落ちた場合も同様に出力が空になるが、こちらは検出器側の欠陥なので [`lib/detector-report.sh`](../../.github/scripts/lib/detector-report.sh) が見分けて exit 2 を返し、**層 1・層 2 とも落ちる**（層 3 の `deny_on_violations` も deny する。編集時フック 3 本は止めずに「検査できていません」を伝える）\n+- **道具不足（起動不能を含む）**: [`lib/detector-precondition.sh`](../../.github/scripts/lib/detector-precondition.sh) が exit 2 を返して**層 1（CI）を落とす**。層 2 は上表のとおり呼ぶ前に飛ばす\n+- **検出器の途中異常終了**: 空出力を「違反なし」と誤認しないよう [`lib/detector-report.sh`](../../.github/scripts/lib/detector-report.sh) が exit 2 を返し、**層 1・層 2 とも落とす**（層 3 の `deny_on_violations` も deny し、編集時フック 3 本は止めずに未検査を通知する）\n \n ## 結果の読み方\n \n@@ -81,14 +83,12 @@ pre-push: 結果 失敗(失敗 1 / 通過 41 / 飛ばした 1)\n | `pre-push: 結果 飛ばした検査があるまま通過(…)` | 0 | 走ったものは通ったが、道具がなくて走らせていないものがある |\n | `pre-push: 結果 失敗(…)` | 1 | 落ちた検査がある（exit 2 の「検査できなかった」を含む） |\n \n-- **止めずに最後まで走らせるのは、結果を最後の 1 行で明示するため。** 以前は `set -e` で最初の失敗で止まり、通ったときの最後の行はカナリアの判定表の `ok` だった。「落ちた証拠が見当たらない」ことから推測するしかなく、途中の出力を読み落とすと誤判定する（PR #168 は連ねた検査の末尾だけを見て通ったと判断し CI で落ちた）\n-- **`PRE_PUSH_REQUIRE_ALL=1` のときは、飛ばした検査も失敗に数える**（最後の行は `失敗(… 。PRE_PUSH_REQUIRE_ALL=1 のため飛ばした検査も失敗に数える)`）。push 前手順（`implementation-flow` フェーズ 7）はこのモードで走らせ、「すべて確かめた」を終了コードだけで判定する。引数にしないのは、git が `pre-push` へリモート名と URL を位置引数で渡すため\n+- **止めずに最後まで走らせるのは、結果を最後の 1 行で明示するため。** 最初の失敗で止まる方式だと「落ちた行が見当たらない」ことからの推測になり、途中の失敗出力を読み落とすと誤判定する（PR #168）\n+- **`PRE_PUSH_REQUIRE_ALL=1` のときは、飛ばした検査も失敗に数える**（最後の行は `失敗(… 。PRE_PUSH_REQUIRE_ALL=1 のため飛ばした検査も失敗に数える)`）。push 前手順（`implementation-flow` フェーズ 7）はこのモードで走らせ、「すべて確かめた」を終了コードだけで判定する（git が `pre-push` へリモート名と URL を位置引数で渡すため、環境変数で指定する）\n \n ## なぜ git 側にも置くのか\n \n-リモート実行環境（Claude Code on the web など）では `.claude/settings.json` の配線が読み込まれないことがあり、しかも**フェイルオープンかつサイレント**なため、通ったのか検査されなかったのかを区別できない（PR #168）。クライアントに依存せず push 前に確実に走らせる層 2 として、git フックをここに置く。\n-\n-強制力の序列（層 1 CI → 層 2 git hooks → 層 3 Claude Code hooks → 層 4 skill / rules）の詳細と、CI でも git でも代替できない制約の一覧は [`.claude/hooks/README.md`](../../.claude/hooks/README.md)「強制力の序列」を参照。\n+リモート実行環境では `.claude/settings.json` のフックがフェイルオープンかつサイレントに不発になることがあるため（PR #168）、クライアント非依存で push 前に走る層 2 として git フックを置く。強制力の序列（層 1 CI → 層 2 git hooks → 層 3 Claude Code hooks → 層 4 skill / rules）と代替不能な制約の一覧は [`.claude/hooks/README.md`](../../.claude/hooks/README.md)「強制力の序列」を参照。\n \n ## 動作確認\n ",
+          "patchLines": 40,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "1a9a6f653fc9e3baf5bbfa3a648ce93b2d5a08ea",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T13:25:18Z",
+      "subject": "📝 [Doc]: #1611 commit・pull-request スキルの文体を統一しテンプレートとの重複を整理する",
+      "body": "- .claude/skills/commit/SKILL.md と .claude/skills/pull-request/SKILL.md の命令調文体（「〜せよ」「〜するな」「〜書け」）をリポジトリ全体の規範文体（「〜する」「〜しない」）へ統一\n- .claude/.commit-template.yml および .claude/.pr-template.yml の定義と逐語重複していたタイプ一覧・分割粒度・禁止事項・チェックリストをテンプレート参照ベースに圧縮\n\n背景:\ncommit / pull-request スキルだけ外部プラグイン導入時の命令調が残っており、\n同じプロジェクト直下の YAML テンプレートと長い箇条書きを二重管理していた。\n\n採用理由:\nテンプレート YAML を単一の定義源として参照させつつ、フォールバック時にも迷わない\n最小限の要旨だけを残すことで、二重メンテと読み飛ばしを防ぐため。\n\n代替案:\nYAML 側のコメントを削る案は、テンプレート単体で設定値を編集する際の説明性が\n落ちるため却下。\n\n影響とトレードオフ:\nallowed-tools や evals（commit_grade.py）が参照するファイルパス・節構造は維持して\nおり、既存のコミット・PR 作成フローへの副作用はない。\n\n参考:\nRefs #1611",
+      "files": [
+        {
+          "path": ".claude/skills/commit/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 26,
+          "deletions": 81,
+          "patch": "@@ -8,10 +8,10 @@ allowed-tools: Bash(git add *), Bash(git commit *), Bash(git status), Bash(git d\n \n ## テンプレート参照\n \n-以下の順で探し、最初に見つかったものを使え。以降これを **コミットテンプレート** と呼ぶ。\n+以下の順で探し、最初に見つかったものを**コミットテンプレート**として使う。\n \n 1. プロジェクト直下 `.claude/.commit-template.yml`\n-2. 無ければ本スキルの既定ルール（`decision_record.mode` は `standard`）\n+2. なければ本スキルの既定ルール（`decision_record.mode` は `standard`）\n \n ## コミットメッセージ形式\n \n@@ -32,33 +32,19 @@ allowed-tools: Bash(git add *), Bash(git commit *), Bash(git status), Bash(git d\n | 設定ファイル | `🔧 [Config]:` | | CI/CD | `👷 [CI]:` |\n | 雑務 | `🔨 [Chore]:` | | 破壊的変更 | `💥 [Breaking]:` |\n \n-上記で表せない変更は、コミットテンプレートの `types` から選べ。\n-\n-### Issue連携\n-\n-関連 Issue がある場合は subject 行に Issue 番号を記載せよ（複数可）。\n-\n-```\n-✨ [New Feature]: #123 ユーザ検索にロール絞り込みフィルタを追加\n-♻️ [Refactoring]: #45 #67 認証ロジックをAuthServiceに集約\n-```\n+上記にないタイプはコミットテンプレートの `types` から選ぶ。関連 Issue がある場合は subject 行に `#<番号>` を記載する（複数可: `♻️ [Refactoring]: #45 #67 …`）。\n \n ## 本文 — 変更内容と意思決定の記録\n \n ### 方針\n \n-本文は **変更内容の要約** で始めよ。subject 直後に **何をしたか** を箇条書きで書き、`git log` だけで変更の全体像を掴めるようにする（見出しは付けない）。diff の逐語訳ではなく、変更の趣旨がわかる粒度にする。\n-\n-続けて意思決定を書け。設計メモを別ファイルに残すと完了後に陳腐化するため、変更差分と不可分なコミット本文に残す。意思決定セクションに書くのは **なぜ**（必要になった理由・採用理由・却下した案・犠牲にしたもの）であり、「何をしたか」を繰り返さない。\n-\n-**本文は長くてよい。** ただし本文を厚く書くことは、コミットを大きくしてよい理由にならない（1 コミット = 1 変更を維持する）。\n+- **変更内容の要約から始める**: subject 直後に見出しなしで**何をしたか**を箇条書きにし、`git log` だけで変更の趣旨が掴める粒度にする（diff の逐語訳にしない）\n+- **続けて意思決定を残す**: 別ファイルの設計メモは陳腐化するため、変更差分と不可分なコミット本文に**なぜ**（背景・採用理由・代替案・犠牲にしたもの）を書く。「何をしたか」は繰り返さない\n+- **本文は長くてよい**: ただし 1 コミット = 1 変更の粒度は崩さない\n \n ### 詳細度の決定\n \n-1. コミットテンプレートの `decision_record.mode` を読め（既定 `standard`）\n-2. `escalate_when` に該当すれば 1 段階上げよ（設計方針の変更・破壊的変更・公開 API の変更・非自明な回避策・依存関係の増減など）\n-3. `skip_when` に該当すれば 1 段階下げよ（タイポ・フォーマッタの自動修正・生成物の更新・WIP など）\n-4. 確定した mode の `modes` に並ぶセクションを、`sections[].title` の見出しで順に出力せよ\n+コミットテンプレートの `decision_record`（`mode` / `escalate_when` / `skip_when` / `modes` / `sections`）に従う。`escalate_when` に該当すれば 1 段階上げ、`skip_when` に該当すれば 1 段階下げて、確定した mode のセクションを順に出力する（`off` 以外は先頭に見出しなしの変更要約を置く）。\n \n | mode | 既定のセクション（出力順） |\n |:-|:-|\n@@ -67,8 +53,6 @@ allowed-tools: Bash(git add *), Bash(git commit *), Bash(git status), Bash(git d\n | `standard` | 背景 / 採用理由 / 影響とトレードオフ |\n | `detailed` | 背景 / 採用理由 / 代替案 / 影響とトレードオフ / 参考 |\n \n-`off` を除く全 mode で、セクションの前に見出しなしの変更内容の要約（箇条書き）を置け。\n-\n ### 書式\n \n ```\n@@ -88,72 +72,33 @@ allowed-tools: Bash(git add *), Bash(git commit *), Bash(git status), Bash(git d\n role 未指定時の挙動は従来通りで、既存クライアントへの影響はない。\n ```\n \n-- subject は 72 文字以内を目安とし、本文との間は空行 1 行を空けよ\n-- 見出しは `<見出し>:` を単独行に置け。**行頭 `#` は使うな**（エディタ経由の編集や `--cleanup=strip` 時に git がコメント行として除去しうるため）\n-- 本文は 72 桁前後で折り返せ\n-- 見出し文字列はテンプレートの `sections[].title` に揃えよ（`git log --grep` の検索性を保つため）\n+- subject は 72 文字以内を目安とし、本文との間は空行 1 行を空ける\n+- 見出しはテンプレートの `sections[].title` に揃えて `<見出し>:` を単独行に置く（`git log --grep` の検索性維持）。**行頭 `#` は使わない**（`--cleanup=strip` やエディタ編集時に git がコメント行として除去しうるため）\n+- 本文は 72 桁前後で折り返す\n \n-mode 別の記述例・NG 例・履歴の追い方は `references/decision-record.md` を参照せよ。\n+mode 別の記述例・NG 例・履歴の追い方は `references/decision-record.md` を参照する。\n \n ## 分割ルール\n \n-### 基本方針\n-\n-- **1 コミット = 1 つの最小単位の変更**\n-- **大きいより小さいコミットを優先せよ**\n-\n-### 必須の分割ケース\n-\n-以下は必ず分割せよ:\n-\n-- 複数機能の同時実装\n-- バグ修正と新機能の同時実装\n-- リファクタリングと機能追加の同時実装\n-- 異なる目的の複数ファイル変更\n-- テストコードと実装コードの同時変更\n-- ドキュメント更新と機能実装の同時実施\n-\n-### 粒度の目安\n-\n-- **最小単位**: 1 関数、1 コンポーネント、1 設定変更\n-- **変更行数**: 50 行以下を目安\n-- **理解しやすさ**: メッセージだけで変更内容が理解できる\n-- **独立性**: コミット単体で意味をなす\n-- **ビルド状態**: 各コミットでビルドが通る\n+- **基本方針**: コミットテンプレートの `rules`（`1 コミット = 1 つの最小単位の変更` / 50 行以下を目安 / 単体で意味をなしビルドが通る）に従い、大きいより小さいコミットを優先する\n+- **必須の分割ケース**: 複数機能・バグ修正と新機能・リファクタリングと機能追加・異なる目的の複数ファイル変更・テストと実装・ドキュメント更新と機能実装を同時に行う場合は分割する\n \n ## コマンド実行規約\n \n-- **1 回のコマンド実行 = 1 コマンド**（`&&`, `||`, `;` で複合化するな）\n-- コミットメッセージは **heredoc** で渡し、`-F`（ファイル書き出し）は使うな（作業ツリーに一時ファイルを残さないため）:\n-  ```bash\n-  git commit -m \"$(cat <<'EOF'\n-  <subject>\n-\n-  <本文（上記「書式」に従う）>\n-  EOF\n-  )\"\n-  ```\n-\n-## 禁止事項\n+- **1 回のコマンド実行 = 1 コマンド**（`&&`・`||`・`;` で複合化しない）\n+- コミットメッセージは **heredoc** で渡し、`-F`（ファイル書き出し）は使わない（作業ツリーに一時ファイルを残さないため）\n \n-### 禁止コマンド\n+```bash\n+git commit -m \"$(cat <<'EOF'\n+<subject>\n \n-`git add .` / `git add --all` / `git add -A` / `git add -a` は使用禁止。意図しないファイル（`.env` 等）の混入を防ぐため、ファイルは個別に指定せよ。\n-\n-### 禁止メッセージ\n-\n-コミットテンプレートの `rules.forbidden_messages` に加え、以下のような曖昧なだけのメッセージは禁止する:\n-\n-- 修正 / ちょっと修正 / 細かい修正 / 微調整\n-- 対応 / 対応しました / レビュー指摘対応\n-- リファクタ（対象不明瞭）\n-- 調整 / 更新 / 変更 / 追加 だけ\n-- fix / update / change / modify だけ\n-\n-### 良い書き方\n+<本文（上記「書式」に従う）>\n+EOF\n+)\"\n+```\n \n-1. 何を（対象）\n-2. どうした（操作）\n-3. なぜ（目的/意図）\n+## 禁止事項と書き分け\n \n-1・2 は subject に、3 は本文に書け。subject の NG→OK 例は `references/examples.md` を参照せよ。\n+- **禁止コマンド**: コミットテンプレートの `rules.forbidden_commands`（`git add .` / `git add --all` / `git add -A` / `git add -a`）は使わない。意図しないファイル（`.env` 等）の混入を防ぐため、ファイルは個別に指定する\n+- **禁止メッセージ**: `rules.forbidden_messages`（`修正` / `対応` / `調整` / `更新` / `fix` / `update` 等）や「ちょっと修正」「レビュー指摘対応」「リファクタ（対象不明瞭）」のように対象・操作が曖昧なだけのメッセージは使わない\n+- **役割分担**: 「何を（対象）」「どうした（操作）」は subject に書き、「なぜ（目的／意図）」は本文に書く。subject の NG → OK 例は `references/examples.md` を参照する",
+          "patchLines": 153,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/pull-request/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 110,
+          "patch": "@@ -8,143 +8,65 @@ allowed-tools: Bash(git log *), Bash(git diff *), Bash(gh pr create *), Read, Gl\n \n ## テンプレート参照順序\n \n-以下の順でテンプレートを探し、最初に見つかったものを使え。\n+以下の順で探し、最初に見つかったものを **PR テンプレート**として使う。\n \n-1. プロジェクト直下 `.claude/.pr-template.yml`\n+1. プロジェクト直下 `.claude/.pr-template.yml`（`title_format` / `base_branch` / `types` / `body_sections` / `decision_record` / `rules` / `checklist` に従う）\n 2. `references/pr-template.md`（フォールバック）\n \n-`.claude/.pr-template.yml` がある場合は、その `title_format` / `types` / `body_sections` / `rules` / `checklist` に従って PR タイトルと本文を生成せよ。以降、この手順で解決したテンプレートを **PRテンプレート** と呼ぶ。\n-\n-## ベースブランチの決定\n-\n-PRテンプレートに `base_branch` の定義があれば、その値を `--base` に渡せ。\n+PR テンプレートに `base_branch` の定義があれば、その値を `--base` に渡す。\n \n ## コマンド実行規約\n \n-- **1回のコマンド実行につき 1 コマンドのみ実行せよ。** `&&`・`||`・`;` で複合化するな\n-- PR タイトルと本文は **heredoc** で渡し、`--body-file` は使うな（作業ツリーに一時ファイルを残さないため）:\n-  ```bash\n-  gh pr create --base <base_branch> --title \"PRタイトル\" --body \"$(cat <<'EOF'\n-  ## 概要\n-  - 変更内容\n+- **1 回のコマンド実行 = 1 コマンド**（`&&`・`||`・`;` で複合化しない）\n+- PR タイトルと本文は **heredoc** で渡し、`--body-file` は使わない（作業ツリーに一時ファイルを残さないため）\n \n-  ## テスト計画\n-  - テスト項目\n-  EOF\n-  )\"\n-  ```\n-\n-## 基本構成\n+```bash\n+gh pr create --base <base_branch> --title \"PRタイトル\" --body \"$(cat <<'EOF'\n+## 概要\n+- 変更内容\n+\n+## テスト\n+- テスト項目と結果\n+EOF\n+)\"\n+```\n \n-PR 本文は以下の構成で書け。\n+## 本文の構成\n \n-1. **概要**: 変更の簡潔な説明\n-2. **変更の種類**: タイプ分類（絵文字付き）\n-3. **詳細な変更内容**: 追加・変更・削除の一覧\n-4. **意思決定と経緯**: なぜその方針を選んだか（テンプレートで有効時）\n-5. **システム図**: 変更の視覚的な図解（テンプレートで有効時）\n-6. **関連Issue**: Linked issues と連携キーワード\n-7. **テスト**: 実施したテストと結果\n-8. **レビューポイント**: 注目してほしい箇所\n+PR テンプレートの `body_sections`（フォールバック時は `references/pr-template.md`）に従い、概要・変更の種類・変更内容（追加／変更／削除）・意思決定と経緯・システム図（有効時）・関連 Issue・テスト・レビューポイントで構成する。変更タイプの絵文字とタグも PR テンプレートの `types` に従う。\n \n ## 意思決定と経緯\n \n-PR 本文には「何を変えたか」だけでなく「なぜその判断をしたか」を書け。設計メモを別ファイルに残すと完了後に陳腐化するため、変更と不可分な場所（コミット本文と PR 本文）に残す。\n-\n-### 収集方法\n+「何を変えたか」だけでなく「なぜその判断をしたか」を変更と不可分な PR 本文に残す。\n \n-以下のコマンドで各コミット本文の意思決定を集め、PR 全体としての方針判断に束ね直せ。\n-\n-```bash\n-git log <base_branch>..HEAD --format=%B\n-```\n-\n-- コミット本文を丸写しするな\n-- コミット本文に判断が無い場合は、diff とブランチの経緯から補って書け\n-\n-### 詳細度（mode）\n-\n-PRテンプレートの `decision_record.mode`（未定義時は `standard`）に従って出力項目を決めよ。\n+- **収集方法**: `git log <base_branch>..HEAD --format=%B` で各コミット本文の意思決定を集め、丸写しせず PR 全体の方針判断に束ね直す（コミット本文に判断がない場合は diff と経緯から補う）\n+- **詳細度（`decision_record.mode`、未定義時は `standard`）**: `escalate_when`（設計方針変更・破壊的変更・公開 API 変更・性能／セキュリティのトレードオフ・依存増減など）に該当する場合は 1 段階上げる\n \n | mode | 出力する内容 |\n |:-|:-|\n | `off` | 意思決定セクションを出力しない |\n-| `minimal` | なぜこの方針かを 2-3 行 |\n+| `minimal` | なぜこの方針かを 2〜3 行 |\n | `standard` | 背景 / なぜこの方針か / 影響とトレードオフ |\n | `detailed` | standard + 検討した代替案 / 今回見送ったこと / 参考 |\n \n-`decision_record.escalate_when`（アーキテクチャ変更・破壊的変更・公開 API の変更など）に該当する場合は、mode を 1 段階上げよ。\n-\n-### 書式\n-\n-- 見出しには `##` を使ってよい（行頭 `#` を避けるのはコミット本文側のルール）\n-- 代替案には必ず **却下理由** を添えよ。理由のない列挙はレビュアーの判断材料にならないため\n-- トレードオフには「何を犠牲にしたか」を書け。利点だけを並べるな\n-- 今回見送った項目には、後続 Issue 番号があれば併記せよ\n+- **書式**:\n+  - 見出しに `##` / `###` を使ってよい（行頭 `#` 禁止はコミット本文側のルール）\n+  - 代替案には必ず**却下理由**を添え、トレードオフには利点だけでなく**何を犠牲にしたか**を書く\n+  - 今回見送った項目には、後続 Issue 番号があれば併記する\n \n ## システム図\n \n-PRテンプレートの `body_sections` で `diagrams` が有効な場合、変更内容に応じたシステム図を PR 本文に含めよ。\n-\n-### 図の種類と選択基準（優先度順）\n+PR テンプレートの `body_sections` で `diagrams` が有効かつ図解が有用な場合のみ含める（不要ならセクションごと省略する）。\n \n | 優先度 | 記法 | 使う場面 |\n |:-|:-|:-|\n-| 1 | Mermaid `flowchart` | デフォルト。処理フロー・状態遷移・API通信・DBスキーマ・依存関係を含むすべての変更 |\n+| 1 | Mermaid `flowchart` | 既定。処理フロー・状態遷移・API 通信・DB スキーマ・依存関係を含むすべての変更（専用図でも表せる場合や判断が迷う場合も常に `flowchart` を選ぶ） |\n | 2 | ASCII art | `flowchart` に収まらない複雑なレイアウトや複数図の統合 |\n-| 3 | Mermaid `stateDiagram-v2` / `sequenceDiagram` / `erDiagram` / `graph` | `flowchart` と ASCII art の両方で本質を伝えきれない特殊なケースのみ |\n-\n-### 記法の使い分け\n-\n-- 上の優先度順に検討し、上位で表現できるなら下位に降りるな\n-- 判断が曖昧・複合的な場合や、専用図と `flowchart` の両方で表現できる場合は、常に `flowchart` を選べ\n-\n-### 生成ルール\n-\n-1. **差分ベース**: `git diff` の内容から図に含める要素を判断せよ\n-2. **変更箇所を強調**: 追加・変更した状態・遷移・ノードは視覚的に区別せよ（Mermaid の `style` やノート、ASCII art の `[NEW]` 注釈など）\n-3. **簡潔さ優先**: 変更に関連する部分のみ図示し、無関係な全体像は含めるな\n-4. **spec連携**: 対応する `.specs/` の `implementation-plan.md` が存在する場合は、そのシステム図を参考にしつつ実際の差分に基づいて更新・簡略化せよ\n-\n-## 変更タイプ\n-\n-PRテンプレートに `types` の定義がある場合はそちらを使い、無い場合は以下の既定タイプを使え。\n-\n-| タイプ | 絵文字 |\n-|:-|:-|\n-| バグ修正 | 🐛 |\n-| 新機能 | ✨ |\n-| リファクタリング | ♻️ |\n-| UI/UX改善 | 🎨 |\n-| パフォーマンス改善 | 🐎 |\n-| テスト | 🚨 |\n-| ドキュメント | 📖 |\n-| 設定変更 | 🔧 |\n-| 削除 | 🗑️ |\n-\n-## Issue連携\n-\n-### 連携キーワード\n-\n-- **閉じる**: `Closes #<番号>` または `Fixes #<番号>`\n-- **参照のみ**: `Refs #<番号>` または `Relates to #<番号>`\n-\n-### 必須事項\n-\n-- GitHub PR 画面の「Development」セクションで関連 Issue を Link せよ\n-- PR 本文にも上記の連携キーワードを記載せよ\n-\n-## チェックリスト\n+| 3 | Mermaid `stateDiagram-v2` / `sequenceDiagram` / `erDiagram` / `graph` | 上位 2 つで本質を伝えきれない特殊なケースのみ |\n \n-PR 作成前に以下を確認せよ。\n+- `git diff` に基づき変更に関連する部分だけを図示し、追加・変更箇所を視覚的に区別する（Mermaid の `style` / ノート、ASCII art の `[NEW]` 注釈など。対応する `.specs/` の `implementation-plan.md` があれば参考にしつつ実差分に合わせて簡略化する）\n \n-- [ ] コードレビューの準備完了\n-- [ ] テスト正常実行\n-- [ ] ドキュメント更新（必要に応じて）\n-- [ ] 適切なコミットメッセージ\n-- [ ] IssueがPRにLinked\n-- [ ] セルフレビュー実施\n-- [ ] 意思決定と経緯を記載（`decision_record.mode` が `off` 以外の場合）\n-- [ ] 破壊的変更の明記（該当時）\n+## Issue 連携と作成前確認\n \n-フォールバック用テンプレートの全体は `references/pr-template.md` を参照せよ。\n+- **閉じる**: `Closes #<番号>` または `Fixes #<番号>` / **参照のみ**: `Refs #<番号>` または `Relates to #<番号>`\n+- PR 本文に連携キーワードを記載し、関連 Issue が PR にリンクされていること、テスト結果・意思決定（`off` 以外）・破壊的変更（該当時）など PR テンプレートの `checklist` を満たしていることを確認してから作成する。",
+          "patchLines": 176,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "dd8d91c04c95c654cd2ac2d08a204010639d933b",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T13:32:08Z",
+      "subject": "📝 [Doc]: #1611 スキル・サブエージェント定義の重複・参照ズレを解消し長文を構造化する",
+      "body": "- .claude/skills/harness-record/templates/record.md・claim-verification・implementation-flow/feature.md および structure-reviewer・duplication-reviewer の旧見出し・表名参照を現行見出しへ更新\n- plan-reviewer.md で naming-reviewer.md と逐語重複していた命名 3 軸を参照寄せにし、harness-record/SKILL.md で templates/record.md と重複していた対策済の説明を整理\n- implementer・naming-reviewer・harness-record・implementation-flow（SKILL.md / feature.md / pr-babysit.md / refactor.md / issue-comment-format.md）・pr-explain の 300〜600 字超の長文箇条書きを確認単位ごとの小箇条書きへ分割\n\n背景:\nrules/ 側の見出し統合後にスキル・エージェント側の参照節名が古いまま残っていたほか、\n手順や観点の追記が 1 箇条書きに積み重なって 300〜600 字超の長文になり、条件分岐の\n読み落としを招きやすくなっていた。\n\n採用理由:\n規範や検査契約（select-reviewers-cases.sh が読む表・段落、既存のアンカー見出し）を\n崩さずに重複を参照へ寄せ、長文を判定単位の小項目に分割することで可読性と保守性を\n両立できるため。\n\n代替案:\n長文セクションを別ファイルへ分割する案は、参照ホップが増えてサブエージェントの読解\nコストが上がるため却下。\n\n影響とトレードオフ:\n意味や判定条件の変更はなく、named-path-violations.py および select-reviewers-cases.sh\nが全件通過することを確認済み。\n\n参考:\nRefs #1611",
+      "files": [
+        {
+          "path": ".claude/agents/duplication-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -11,7 +11,7 @@ model: opus\n \n ## 先に読むもの\n \n-- `rules/coding.md` — 同じ処理が 2 箇所に現れたら共通化する・規約の適用範囲\n+- `rules/coding.md` — 実装の基本ルール（共通化）・規約の適用範囲\n - `rules/testing.md` — テスト用ヘルパーの置き場所\n - `harness/case-law/coding.md`・`harness/case-law/testing.md` — 過去に踏んだ実例\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/implementer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 2,
+          "patch": "@@ -27,10 +27,14 @@ model: inherit\n ## 手順\n \n 1. 計画の順に実装する\n-2. **計画と渡された指摘のどちらにもない作業が必要になったら、その時点で止めて返す。** ファイル表にも指摘の対象にもないファイルを触る、計画にも指摘にもないテストケースを足す／外す、却下案を採る、のいずれかに当たるなら計画外（渡された指摘を直すためにテストを足す・表にないファイルを直すのは計画外ではない）。続けるかどうかは呼び出し側が Issue に理由を書いてから決める\n+2. **計画と渡された指摘のどちらにもない作業が必要になったら、その時点で止めて返す**（続けるかは呼び出し側が Issue に理由を書いて決める）\n+   - 計画外に当たる例: ファイル表にも指摘対象にもないファイルを触る、計画にも指摘にもないテストケースを足す／外す、却下案を採る\n+   - 計画外に当たらない例: 渡された指摘を直すためにテストを足す、または表にないファイルを直す\n 3. **コメント・doc に事実の主張を書いたら、書き終えるたびに `claim-verification` の手順で照合する。** Skill ツールは持たないため、上の `SKILL.md` を読んでその手順に従う（Issue・PR 本文は呼び出し側が担当する）\n 4. UI を触ったなら `rules/ui-verification.md` の表示確認まで行う\n-5. `.claude/skills/implementation-flow/SKILL.md` フェーズ 7 の `PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push` と `pnpm run test:run` を走らせ、**終了コードで**判定する（検査の一覧はここへ写さない）。`flow:bugfix` の `工程: 再現テスト` と `flow:feature` の `工程: 仕様の固定` では、計画で落ちると書いたテストが落ちる状態が正しい。種類別手順ファイル（`.claude/skills/implementation-flow/bugfix.md` / `.claude/skills/implementation-flow/feature.md`）のフェーズ 5 の第 1 工程で親が確かめる条件に照らし、満たすならそのテストの検査出力を返し、満たさないならその時点で止めて返す\n+5. `.claude/skills/implementation-flow/SKILL.md` フェーズ 7 の `PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push` と `pnpm run test:run` を走らせ、**終了コードで**判定する（検査の一覧はここへ写さない）\n+   - `flow:bugfix` の `工程: 再現テスト` と `flow:feature` の `工程: 仕様の固定` では、計画で落ちると書いたテストが落ちる状態が正しい\n+   - 種類別手順ファイル（`.claude/skills/implementation-flow/bugfix.md` / `.claude/skills/implementation-flow/feature.md`）フェーズ 5 の第 1 工程で親が確かめる条件に照らし、満たすならそのテストの検査出力を返し、満たさないならその時点で止めて返す\n \n ## 返すもの\n ",
+          "patchLines": 17,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/naming-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 2,
+          "patch": "@@ -18,9 +18,15 @@ model: opus\n \n ## 命名の観点\n \n-- **新しく付けた識別子名が、他の場所で既に別の意味に使われていないか**（`分類: naming`。判例 `naming-precedent`）。`rules/naming.md`「その名前が既に別の意味を持っていないか確認する」の 3 つを、実装者の報告に頼らず差分の最終形から自分で `grep` する。比喩・抽象語を数えるときは、`docs/06-ui.md` と、展開した `Design Composer.html`（`rules/ui-verification.md`）を `grep -io <語> | wc -l` で数える（展開前はテンプレートが 1 行に入っていて行数しか数えられず、埋め込みデータにも当たる）。衝突・不一致が見つかったら `rules/naming.md` の該当節を示して改名を提案する\n+- **新しく付けた識別子名が、他の場所で既に別の意味に使われていないか**（`分類: naming`。判例 `naming-precedent`）\n+  - `rules/naming.md`「その名前が既に別の意味を持っていないか確認する」の 3 つを、実装者の報告に頼らず差分の最終形から自分で `grep` する\n+  - 比喩・抽象語を数えるときは、`docs/06-ui.md` と展開した `Design Composer.html`（`rules/ui-verification.md`）を `grep -io <語> | wc -l` で数える（展開前はテンプレートが 1 行に入っていて行数しか数えられず、埋め込みデータにも当たる）\n+  - 衝突・不一致が見つかったら `rules/naming.md` の該当節を示して改名を提案する\n - **対象は合っていても、規約の別の判断軸から外れていないか**（`分類: naming`）。計画のあとに付いた名前や変わった名前を差分の最終形で次の 3 軸から見る\n   - 既存の同じ意味の操作と同じ動詞・語形になっているか（`rules/naming.md`「メソッド名を既存のドメインに揃える」）\n   - 昇格先のレイヤーの語彙に合っているか（`src/domains/` に UI 側の語彙が紛れていないか）\n   - 1 つの名前が複数の公開物（複数 export 等）を覆いきれているか\n-- **条件を組んだ式に名前があるか**（`分類: naming`）。`&&` / `||` で 2 つ以上を組んだ式や、添字で隣を引く比較が `if`・フィルタの中へそのまま置かれていないか、`rules/naming.md`「条件を組んだ式に名前を付ける」に照らして差分の最終形で見る。`if` を分けて直した箇所は、分けてよい形か（`.github/scripts/lib/if-statement-violations.mjs` の `CompoundConditionMessage`）も見る。組んだ条件を変数で受けて通した箇所は、名前が組んだ中身の読み上げ（`isScalar = a || b || c` の類）になっていないか、判定を関数にして意味を付けられないかも見る（lint は変数で受けた条件を通すため、ここで拾う）\n+- **条件を組んだ式に名前があるか**（`分類: naming`）\n+  - `&&` / `||` で 2 つ以上を組んだ式や、添字で隣を引く比較が `if`・フィルタの中へそのまま置かれていないか、`rules/naming.md`「条件を組んだ式に名前を付ける」に照らして差分の最終形で見る\n+  - `if` を分けて直した箇所は、分けてよい形か（`.github/scripts/lib/if-statement-violations.mjs` の `CompoundConditionMessage`）も確認する\n+  - 組んだ条件を変数で受けて通した箇所（lint は変数代入を通すためここで拾う）は、名前が組んだ中身の読み上げ（`isScalar = a || b || c` の類）になっていないか、判定を関数にして意味を付けられないかを見る",
+          "patchLines": 18,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 4,
+          "patch": "@@ -64,10 +64,7 @@ model: inherit\n - **名前の付いていない型が隠れていないか。** 引数 4 つ以上の中間関数、常に対で渡る 2 値、タプルでの受け渡しがないか\n - **`libs/` の I/O の口に型 + 同名コンパニオンを付ける計画なら、同じ型の実装が 2 つ以上あるか**（`分類: type`）\n - **計画に新しく出す識別子名について、既存の意味を `grep` した結果が計画にあるか**（`分類: naming`。判例 `naming-precedent`）\n-- **新しい名前が、対象は合っていても規約の別の判断軸から外れていないか**（`分類: naming`）\n-  - 既存の同じ意味の操作と同じ動詞・語形になっているか（`rules/naming.md`「メソッド名を既存のドメインに揃える」）\n-  - 昇格先のレイヤーの語彙に合っているか（`src/domains/` に UI 側の語彙が紛れていないか）\n-  - 1 つの名前が複数の公開物（複数 export 等）を覆いきれているか\n+- **新しい名前が、対象は合っていても規約の別の判断軸（動詞・語形の統一／レイヤー語彙／複数公開物の網羅）から外れていないか**（`分類: naming`。3 軸の詳細は `.claude/agents/naming-reviewer.md`「命名の観点」・`rules/naming.md` を参照）\n - **同じ操作が既にどこかにないかを探したか。** 新規関数・モジュールの探索先を計画に挙げさせ、触るドメインの `index.ts` を実際に開いて確認する（`harness/case-law/planning.md`「既存の公開 API を探さずに書いた」）\n - **複数のモジュール・ドメインオブジェクトが同じ事実を独立に導く計画になっていないか**（`分類: duplication`）\n - **不正な状態が型で表現できてしまわないか**（`分類: type`。判例 `illegal-state`）。boolean / `Option` の組み合わせで矛盾が作れるなら直和で列挙し、検証済み前提は検証済み型で受け取る",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": ".claude/agents/structure-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -26,7 +26,7 @@ model: inherit\n \n - **判定・計算・変換が、第 1 引数の型のコンパニオンオブジェクト以外に置かれていないか。** `services/`・features 層・hooks・呼び出し側のヘルパー関数に置かれていたら、`rules/architecture.md`「services はドメインを探してから使う」の 1〜6 を順に当てる\n - **帰属の理由が、その型に固有の性質を指しているか。** 同じ理由が他の候補の型にも成り立つなら理由になっていない（`harness/case-law/architecture.md`「`ownership-reasoning`」）\n-- **入力欄の約束事・表示のための綴りがドメインへ入っていないか**（`rules/architecture.md`「ロジックの帰属先」の逆向き・出口）\n+- **入力欄の約束事・表示のための綴りがドメインへ入っていないか**（`rules/architecture.md`「ロジックの帰属先」）\n \n ## モジュールの公開 API の観点\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/claim-verification/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,6 +1,6 @@\n ---\n name: claim-verification\n-description: \"コメント・doc・Issue/PR 本文に「◯◯だからこうしている」「この参照先は◯◯だ」「この件数は◯◯だ」のような事実の主張を書いたら、implementation-flow のフェーズ 3（計画）とフェーズ 5（実装）の中で、書き終えるたびに呼んで実物と照合する。読んで確認する主張（comment-structure-claim）と動かして確認する主張（comment-behavior-claim）、構造変更に伴う既存 Why / Why not の前提崩れ（comment-premise-drift）、差分内の項目増減に伴う列挙・件数のずれ（comment-enumeration-drift）、フェーズ 3 におけるドメイン帰属理由の反証（ownership-reasoning）を対象とする。検証エージェントの観点に留めると差分提出後の手戻りが続くため、書く時点で確かめる層に置いている。\"\n+description: \"コメント・doc・Issue/PR 本文に「◯◯だからこうしている」「この参照先は◯◯だ」「この件数は◯◯だ」のような事実の主張を書いたら、implementation-flow のフェーズ 3（計画）とフェーズ 5（実装）の中で書き終えるたびに呼んで実物と照合する。読んで確認する主張（comment-structure-claim）・動かして確認する主張（comment-behavior-claim）・既存 Why / Why not の前提崩れ（comment-premise-drift）・列挙や件数のずれ（comment-enumeration-drift）・ドメイン帰属理由の反証（ownership-reasoning）を対象とする。\"\n ---\n \n # 主張を書く前に確かめる\n@@ -15,7 +15,7 @@ description: \"コメント・doc・Issue/PR 本文に「◯◯だからこうし\n ## 手順\n \n 1. **書いた 1 文が、コード・外部ドキュメント・実行結果についての事実を主張しているか確認する。** 選択理由の説明に留まり検証可能な事実を主張していないなら対象外とする\n-2. 主張しているなら、`.claude/agents/comment-reviewer.md` の「主張の形 / 確かめ方 / 形の名前」表から最も近い行を選ぶ（表にない形も最も近い行に倣う）\n+2. 主張しているなら、`.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「主張の形」表から最も近い行を選ぶ（表にない形も最も近い行に倣う）\n 3. **「確かめ方」列の操作を実際に行う**（参照先を開く・`grep` する・数え直す・動かして見る・テストを壊す等）。「読んで確認できるはず」で済ませない\n 4. 確かめた結果が主張と食い違っていたら、**主張側を実物に合わせて直す**（実装の意図自体に誤りがある場合の修正判断はこのスキルの対象外）\n 5. 同じ事実を説明する記述が差分の複数箇所にあるなら、**すべての箇所を同時に開いて確かめる**（1 箇所だけ直すと `comment-referent-drift` 等の食い違いが残る）",
+          "patchLines": 17,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/harness-record/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 14,
+          "patch": "@@ -69,8 +69,12 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n - **指摘 1 件 = 1 ブロック。** 複数の指摘を 1 件にまとめない（分類が混ざって数えられなくなる）\n - **`分類`** は [templates/record.md](templates/record.md)「分類の語彙」から選ぶ。**語彙を勝手に増やさない**（増やせるのは `harness-growth` のみ）。どれにも当てはまらない場合は `分類: なし` とし、内容に何の話かを書く（規約の抜けの候補になる）\n - **`出どころ`** は [templates/record.md](templates/record.md)「出どころの語彙」から**ちょうど 1 つ**選ぶ。**括弧の中に自由記述を足さない**（「2 巡目」「ミューテーション実測」等は「内容」欄に書く）。人・bot・CI は `count.sh` が「再発」に数える側なので、サブエージェント由来と同じ綴りにしない（`採否` による除外は次項を参照）\n-- **`採否`** は全指摘で必須。[templates/record.md](templates/record.md)「採否の語彙」から**ちょうど 1 つ**選ぶ。**括弧補足を足さない**（理由は `内容` に書く。足すと `count.sh` が除外しない）。片側バッククォート欠けや未知値・空値は `count.sh` が安全側に計上する。各列・モードでの除外範囲は [`harness/records/README.md`](../../../harness/records/README.md)「数え方」を参照。除外対象の外部指摘も記録自体は省かず残す\n-- **`対象`** は全指摘で必須。該当するファイルパス・識別子を書く。特定ファイル・識別子に紐づかない指摘（PR 運用・`parallel-issue-work`・フック不発・セッション手順など）は架空パスを捏造せず、該当する作業単位・装置・事象を書く（例: `PR #<番号> 運用（重複 PR 検出）`、`.claude/hooks/（フック不発・PreToolUse 未発火）`、`Issue #<番号>（手順）`）。根拠 URL・短縮 7 桁以上のコミット SHA は後ろに括弧書きまたは ` / ` 区切りで添える\n+- **`採否`** は全指摘で必須。[templates/record.md](templates/record.md)「採否の語彙」から**ちょうど 1 つ**選び、**括弧補足を足さない**（理由は `内容` に書く。足すと `count.sh` が除外しない）\n+  - 片側バッククォート欠けや未知値・空値は `count.sh` が安全側に計上する（除外範囲は [`harness/records/README.md`](../../../harness/records/README.md)「数え方」を参照）\n+  - 除外対象の外部指摘も記録自体は省かず残す\n+- **`対象`** は全指摘で必須。該当するファイルパス・識別子を書く\n+  - 特定ファイル・識別子に紐づかない指摘（PR 運用・`parallel-issue-work`・フック不発・セッション手順など）は架空パスを捏造せず、該当する作業単位・装置・事象を書く（例: `PR #<番号> 運用（重複 PR 検出）`、`.claude/hooks/（フック不発・PreToolUse 未発火）`、`Issue #<番号>（手順）`）\n+  - 根拠 URL・短縮 7 桁以上のコミット SHA は後ろに括弧書きまたは ` / ` 区切りで添える\n - **`形の名前`** は、指摘に形の名前が添えられていたときだけ写す（添え方は [`reviewer-instructions.md`](../implementation-flow/reviewer-instructions.md)「指摘の書式」を参照）。ルールは次の 4 つ:\n   - **(a) 添えられたときだけ書く。** 自分で推測して埋めず、添えられていなければ行ごと省く（`なし` とも書かない。人・bot・CI の指摘では通常この行がない）\n   - **(b) 正規形にそろえる。**\n@@ -92,22 +96,19 @@ ls \"${TMPDIR:-/tmp}\"/design-composer-firings-*.log\n   - `不採用`・`誤検知`: 判断の分かれ目（例: `指摘: <主張> / 判断: <直さない・成立しない根拠>`）\n - **`すり抜け`** は**外部指摘（人・bot・CI）のうち `採用`・`申し送り` のみ原則必須**。[templates/record.md](templates/record.md)「すり抜けの語彙」から根拠をもって**ちょうど 1 つ**選び、同表の補足情報を後ろに添える。次の 2 通りでは行ごと省く:\n   - **対象外**: `不採用`・`誤検知` の外部指摘、および内部指摘（[templates/record.md](templates/record.md)「出どころの語彙」の「再発」列が空欄のもの）では**行ごと省き、`なし`・`該当なし` とも書かない**（`形の名前` `(a)` と同型）\n-  - **根拠欠損**: 別セッション復元・発火ログの `session` 見出し欠損（フック不発、Step 1「スキル・サブエージェントの発火はログから取る」参照）・履歴圧縮などにより発火ログまたは検証履歴が欠け、4 語彙を一意に確定できないときは、Step 1 の方針に従い推測で埋めず行ごと省き（`不明`・`なし` とも書かない）、`内容` に欠損した材料と切り分けできなかった候補の事実のみを書く（ただし、定義・規約から `観点外`、Issue 採否コメントから `指摘したが却下` と他資料で確定できる場合は該当 1 語を書く）\n+  - **根拠欠損**: 別セッション復元・発火ログの `session` 見出し欠損（Step 1 参照）・履歴圧縮などで発火ログや検証履歴が欠け、4 語彙を一意に確定できないときは、推測で埋めず行ごと省き（`不明`・`なし` とも書かない）、`内容` に欠損した材料と切り分けできなかった候補の事実のみを書く\n+    - ただし、定義・規約から `観点外`、Issue 採否コメントから `指摘したが却下` と他資料で確定できる場合は該当 1 語を書く\n - **指摘が 0 件の回も記録を残す**（0 件も「順調だった」というデータ）\n-\n-### `対策済` の行は書かない\n-\n-テンプレート末尾の `対策済:` は **`harness-growth` が介入したときにだけ書く行**であり、`count.sh` はこれを再発カウントの起点として読む。介入していない回に書くと再発数が 0 にリセットされてしまう。介入がない回は「規約への反映」欄に**無しとその理由**を書いて終える。\n+- **`対策済` の行は書かない**（`harness-growth` 専用。理由は [templates/record.md](templates/record.md)「テンプレート」末尾を参照）。「規約への反映」欄には**無しとその理由**を書く\n \n ## Step 3: 記録の PR を出す\n \n-- **記録対象の PR とは別のブランチを切る**（対象 PR はマージ済み）\n-- PR 本文には記録した分類の一覧を書く\n-- **指摘が 0 件の回でも PR を出す**（記録を残すこと自体が目的）\n-- `rules/`・フック・スキルには触れず、差分は `harness/records/` の新規 1 ファイルだけにする\n-- **記録 PR には Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」の例外。`pull-request` スキルの Issue 連携（Issue のリンク必須・`Closes`）も当てない）。この例外と下の自動マージは記録 PR の形の判定に従う（定義と、判定に従うものの一覧は `.github/scripts/lib/record-pull-request.sh` の冒頭）。2 ファイル以上必要になった場合は、その判定を直す\n-- **記録 PR は自動でマージされる。** `.github/workflows/record-auto-merge.yml` が auto-merge（マージコミット）を有効にし、必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブのコメント）が揃った時点で main へ入る。人のマージは待たない。止まるのは必須チェックが赤のときだけで、それ以外のチェックが赤でもマージされる。必須チェックが赤なら原因を直して push する\n-- 記録 PR を下書きにしない（`ready_for_review` ではワークフローが走らず、下書きでの有効化も確かめていない）。差分が記録 PR の形でなくなった push では、ワークフローが人の付けたもの以外の auto-merge を外す。外れるまでに新しい head の必須チェックは揃わない前提で、人が先に外す手順は置かない。ただし、このジョブ（`記録 PR の auto-merge の付け外し`）が赤のときは auto-merge が残っている可能性があるので、人が外す\n+- **記録対象の PR とは別のブランチを切り、** 差分は `harness/records/` の新規 1 ファイルだけにする（`rules/`・フック・スキルには触れない）\n+- PR 本文には記録した分類の一覧を書き、**指摘が 0 件の回でも PR を出す**（下書きにはしない。`ready_for_review` では自動マージのワークフローが走らないため）\n+- **Issue を立てず、`Closes` も書かない**（`AGENTS.md`「着手した Issue は、その回で閉じる」および `pull-request` スキルの Issue 連携の例外。判定条件は `.github/scripts/lib/record-pull-request.sh` 冒頭を参照し、2 ファイル以上要る場合はその判定を直す）\n+- **自動マージ（`.github/workflows/record-auto-merge.yml`）に任せる**\n+  - 必須チェック（一覧は `.github/workflows/frontend.yml` の `check` ジョブ冒頭）が揃った時点でマージコミットとして main へ入るため、人のマージは待たない（必須以外のチェックが赤でもマージされ、必須が赤なら原因を直して push する）\n+  - 差分が記録 PR の形でなくなった push では、ワークフローが人の付けたもの以外の auto-merge を自動で外す。ただしジョブ `記録 PR の auto-merge の付け外し` が赤のときは auto-merge が残っている可能性があるため、人が外す\n \n ---\n ",
+          "patchLines": 47,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/harness-record/templates/record.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -108,10 +108,10 @@\n \n | 分類 | 対応する規範 | 旧語彙 |\n | --- | --- | --- |\n-| `ownership` | rules/architecture.md「ロジックの帰属先」「配置の判断基準」「services」「utils の形式」 | `ownership-*` `domain-*` `logic-ownership` `service-placement` `utils-form` |\n-| `dependency` | rules/architecture.md「モジュールの公開API」「依存方向のルール」 | `layer-dependency` `module-api` |\n-| `type` | rules/coding.md「コンパニオンオブジェクト」「イミュータブル」「Result / Option」「関数のシグネチャ」「値の語彙」「型による境界」 | `companion-object` `immutability` `result-option` `signature` `type-vocabulary` `illegal-state` |\n-| `duplication` | rules/coding.md「同じ処理が2箇所に現れたら共通化する」 / rules/testing.md「テスト用ヘルパーの置き場所」 | `duplication-*` |\n+| `ownership` | rules/architecture.md「ロジックの帰属先」「配置の判断基準」「services はドメインを探してから使う」「utils の形式」 | `ownership-*` `domain-*` `logic-ownership` `service-placement` `utils-form` |\n+| `dependency` | rules/architecture.md「モジュールの公開API」「依存方向のルール（必須要件）」 | `layer-dependency` `module-api` |\n+| `type` | rules/coding.md「コンパニオンオブジェクトパターン」「イミュータブル」「エラーと不在の表現（Result / Option）」「関数のシグネチャ」「値の語彙を型で閉じる」「不正な状態を型で表現できなくする（型による境界）」 | `companion-object` `immutability` `result-option` `signature` `type-vocabulary` `illegal-state` |\n+| `duplication` | rules/coding.md「実装の基本ルール」 / rules/testing.md「テスト用ヘルパーの置き場所」 | `duplication-*` |\n | `naming` | rules/naming.md | `naming-*` |\n | `comment` | rules/coding.md「コメントは doc と Why / Why not に絞る」 | `comment-*` |\n | `test` | rules/testing.md | `test-*` |",
+          "patchLines": 15,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 13,
+          "patch": "@@ -1,6 +1,6 @@\n ---\n name: implementation-flow\n-description: \"design-composer の実装を ゴールの確定 → タスクの分割 → 計画 → サブエージェント（plan-reviewer）による計画検証 → 実装 → 観点別のサブエージェント（*-reviewer）による実装検証 → PR → マージ後の追記 の順で進める。計画は planner、実装は implementer のサブエージェントが担い、親セッションは振り分け・採否・記録を行う指示役になる。計画と却下案は Issue に追記する。作業の種類は Issue の `flow:*` ラベル（`flow:feature` / `flow:bugfix` / `flow:perf` / `flow:refactor` / `flow:investigation`）で決まり、種類別手順ファイルがフェーズに手順を足す・置き換える。機能追加・バグ修正・性能改善・リファクタリングなど、このリポジトリのソースへ手を入れる依頼を受けたら最初に使用する。ソースを変えずに調べて Issue に答えを書く調査の依頼（`flow:investigation`）でも使用する。「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼では積極的に使用すること。\"\n+description: \"design-composer の実装・調査を 8 フェーズ（ゴール確定 → 分割 → planner による計画 → plan-reviewer 検証 → implementer による実装 → 観点別 *-reviewer 検証 → PR → マージ後追記）で進める。作業の種類は Issue の `flow:*` ラベル（`feature` / `bugfix` / `perf` / `refactor` / `investigation`）で決まる。機能追加・バグ修正・性能改善・リファクタリング・調査など、「実装して」「直して」「対応して」「調べて」「Issue #N をやって」「計画を立てて」といった依頼を受けたら最初に使用する。\"\n ---\n \n # 実装フロー\n@@ -120,9 +120,9 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co\n \n ### 種類の確定\n \n-ゴールと同時に作業の種類（「作業の種類」）を確定する。**種類を決めるのは人。** GitHub の Issue フォームでは、人が `feature.yml` / `bugfix.yml` / `perf.yml` / `refactor.yml` / `investigation.yml` を選ぶと、対応する `flow:*` ラベルが付く。`epic.yml` は `epic` のみ。既存の `bug` / `enhancement` / `feature` / `refactor` ラベルは分類用であり、作業の種類は決めない。\n+ゴールと同時に作業の種類（「作業の種類」）を確定する。**種類を決めるのは人。** Issue フォーム（`feature.yml` / `bugfix.yml` / `perf.yml` / `refactor.yml` / `investigation.yml`）を選ぶと対応する `flow:*` ラベルが付き、`epic.yml` は `epic` のみ付く（既存の `bug` / `enhancement` / `feature` / `refactor` ラベルは分類用であり作業の種類は決めない）。\n \n-- 既存の振る舞いの誤りを直すことがゴールなら `flow:bugfix`、遅さを同じ条件の実測で改善することがゴールなら `flow:perf` を提案する。\n+- 既存の振る舞いの誤りを直すゴールなら `flow:bugfix`、遅さを同条件の実測で改善するゴールなら `flow:perf` を提案する\n \n 1. Issue の `flow:*` ラベルを読む\n \n@@ -132,14 +132,16 @@ Issue に経過を書き込むときは、[経過コメントの書式](issue-co\n \n 2. 表にある値が 1 つなら、それが種類。`## 着手` のコメントに種類を記載する\n 3. 0 個・2 つ以上・表にない値なら、親が提案する種類と根拠を [止める条件](#止める条件) の手順で他の問いとまとめる\n-   - [回答を引き継ぐ条件](#回答を引き継ぐ条件)に従って種類への回答を確認してから、**その回答のラベル**を親が付ける（`gh api -X POST 'repos/{owner}/{repo}/issues/<番号>/labels' -f 'labels[]=<人が答えたラベル>'`。`<人が答えたラベル>` は `flow:bugfix` のようにラベル全体）。複数付いているラベルや表にない値を外すのも、その回答を確認したときだけにする\n-4. AI が Issue を新規作成するときは、**作成の呼び出しの中で**種類を決め、本文に共通 4 節の `##` 見出しと内容を書く。対応する自リポジトリへの作成では `block-issue-without-flow-kind.sh` が両方を検査する。書式は `.claude/hooks/lib/issue-flow-kind-violations.py` の定数と拒否理由を参照する\n-   - 人と対話でき、このフローに通す Issue または Epic を起票する場合は、作成前に [`grill`](../grill/SKILL.md) で本文と判断を詰める。確定した本文と種類を受け取り、このフローで 1 回だけ起票する。既に `grill` で確定した内容は引き継ぐ\n-   - (a) 対話中にこのフローに通す Issue は、種類が未確定なら尋ねる。人が答えた `flow:*` を作成の呼び出しのラベルに含める\n+   - [回答を引き継ぐ条件](#回答を引き継ぐ条件)に従って回答を確認してから、**その回答のラベル**を親が付ける（`gh api -X POST 'repos/{owner}/{repo}/issues/<番号>/labels' -f 'labels[]=<人が答えたラベル>'`。`<人が答えたラベル>` は `flow:bugfix` 等のラベル全体）\n+   - 複数付いているラベルや表にない値を外すのも、回答を確認したときだけにする\n+4. AI が Issue を新規作成するときは、**作成の呼び出しの中で**種類を決め、本文に共通 4 節の `##` 見出しと内容を書く（自リポジトリ宛は `block-issue-without-flow-kind.sh` が両方を検査する。書式は `.claude/hooks/lib/issue-flow-kind-violations.py` を参照）\n+   - 人と対話でき、このフローに通す Issue または Epic を起票する場合は、作成前に [`grill`](../grill/SKILL.md) で本文と判断を詰めて 1 回だけ起票する（既に `grill` で確定した内容は引き継ぐ）\n+   - (a) 対話中にこのフローに通す Issue は、種類が未確定なら尋ね、人が答えた `flow:*` を作成時のラベルに含める\n    - (b) 人がいない起動なら、本文に提案の行を書く\n-   - (c) `implementation-flow` に通さない Issue（`harness-growth` の介入・棚卸し・Epic など）は、本文に通さない行を書く。Epic なら、作成の呼び出しのラベルに `epic` も含める\n-5. **親が自分で選んだ `flow:*` ラベルは付けない・外さない。** 親は提案までとし、決めるのは人にする。選ぶ側と手順が軽くなって得をする側が同じだと軽い側へ倒れる（`implementation-flow` を通さず検証エージェントだけを呼んだ実例が `harness/case-law/process.md`「単発（まだ語彙にしていない）」の pr-473 にある）。「なければ `flow:feature`」のような既定値も同じ理由で置かない（ラベルのない Issue でバグ修正の再現テストが抜けるため）\n-6. 途中で種類が変わったら、ここへ戻って確定し直し、フェーズ 3 から計画し直す。古い種類のまま検証した計画は使わない。種類に合わない作業だと分かったときも、3 の手順で人に尋ねる\n+   - (c) `implementation-flow` に通さない Issue（`harness-growth` の介入・棚卸し・Epic など）は、本文に通さない行を書く（Epic ならラベルに `epic` も含める）\n+5. **親が自分で選んだ `flow:*` ラベルは付けない・外さない**（既定値「なければ `flow:feature`」も置かない）\n+   - 選ぶ側と手順が軽くなって得をする側が同じだと軽い側へ倒れ、バグ修正の再現テスト等が抜けるため（実例は `harness/case-law/process.md`「単発（まだ語彙にしていない）」の pr-473）\n+6. 途中で種類が変わったらここへ戻って確定し直し、フェーズ 3 から計画し直す（古い種類の計画は使わず、種類に合わない作業と分かったときも 3 の手順で人に尋ねる）\n \n ## フェーズ 2: タスクの分割\n \n@@ -169,9 +171,13 @@ Issue: #<番号>\n \n 判断ではなく**毎回同じ順で踏む段取り**であり、順番を間違えると意味が変わる（呼び出し側を数える前にテストを書き始めると後から型が通らなくなる）。実例は [`harness/case-law/planning.md`](../../../harness/case-law/planning.md) を参照。\n \n-1. **消す・変える公開 API があれば、呼び出し側を `grep` で数える。** `grep -rn \"\\.<名前>\\b\"` や `grep -rn \"<消す名前>\"` で本番コード・テスト・`*.stories.tsx` を洗い出し、計画のファイル表に載せる。`harness/case-law/README.md`「判例の外の文書を変えたとき」に当たる場合は、判例に残る写し・参照もファイル表に載せる。コードの import を `grep` しても出ない見落としやすい対象は、`harness/case-law/planning.md`「`plan-file-omission`」「`plan-comment-reference`」に当てて数える\n+1. **消す・変える公開 API があれば、呼び出し側を `grep` で数える**\n+   - `grep -rn \"\\.<名前>\\b\"` や `grep -rn \"<消す名前>\"` で本番コード・テスト・`*.stories.tsx` を洗い出し、計画のファイル表に載せる\n+   - `harness/case-law/README.md`「判例の外の文書を変えたとき」に当たる場合は判例に残る写し・参照も載せ、import の `grep` で出ない対象は `harness/case-law/planning.md`「`plan-file-omission`」「`plan-comment-reference`」に当てて数える\n 2. **一括置換や複数箇所の書き換えを伴う計画は、収集条件を実際のコードに当てて件数を検算する。** 「`const` 宣言を集める」「◯◯という語を置換する」といった条件を文章のまま計画に書かず、`grep` やスクリプトを実行した結果の件数と計画の前提件数（呼び出し側の依存・書き換えが必要な既存テスト数・モジュール表に併記する実体を含む）を **1 項目ずつ**突き合わせる（`分類: plan`。判例 `plan-scope-count-verification`）\n-3. **想定した接続先・前提・検証手段が実例で本当に成立するかを動かして確かめる。** 既存ヘルパーや retarget 先のフィクスチャが想定通り動くか、「A なら B」という前提が実際のコード・実行結果で崩れていないかを読むだけで済ませず実行して確かめる。**検証コマンド自体が意図した範囲を覆っているか**（ディレクトリの深さ・拡張子の指定漏れ・`git mv` 後は `diff` に出ないこと・表記ゆれによる `grep` の取りこぼしを含む）も同様に確かめる。この種の前提・接続先の主張を計画に書いたら、書き終えるたびに `claim-verification` スキルで検証する\n+3. **想定した接続先・前提・検証手段が実例で本当に成立するかを動かして確かめる**（主張を計画に書いたら、書き終えるたびに `claim-verification` スキルで検証する）\n+   - 既存ヘルパーや retarget 先のフィクスチャが想定通り動くか、「A なら B」という前提が実コード・実行結果で崩れていないかを実行して確かめる\n+   - **検証コマンド自体が意図した範囲を覆っているか**（ディレクトリの深さ・拡張子の指定漏れ・`git mv` 後は `diff` に出ないこと・表記ゆれによる `grep` の取りこぼし）も確かめる\n 4. **テストケースが前提とするヘルパー・フィクスチャ・API が実在し、想定通り動くか確認する。** 既存ヘルパーを流用する計画なら、確かめたい経路へ実際に到達できるかをコードを読んで確認し、到達できなければその場で計画を直す\n 5. **却下案の理由が事実を主張しているなら、実際に開く・`grep` するなどして確かめてから書く。** 「`rules/architecture.md` に既にある」「このフィールドがあるから代入できる」といった理由が実物と食い違っていたら、理由側を実物に合わせて書き直す\n 6. **却下する案について、似た構造の実装が既にコード内にないか `grep -rn` 等で探す。** 見つかれば却下案の一覧へ候補として加え、見つからなければ「探したが無い」と計画に書く（探さずに「他にない」という前提で却下しない）\n@@ -315,7 +321,9 @@ pnpm run test:run                                       # vitest（pre-push に\n - **`PRE_PUSH_REQUIRE_ALL=1` を外さない。** 外すと道具（`pnpm` / `node_modules` / `python3` / `jq`）が欠けた検査を飛ばしたまま exit 0 になる。飛ばして落ちたら道具を揃えて再実行する\n - **検査の一覧をここへ写さない**（追加先は `pre-push` 側だけ → `分類: harness`）。ただし `.claude/hooks/README.md`「カバー範囲と残る穴」で層 2 が「無し」の判定表は、対象スクリプトを触ったときに手元でも走らせる\n - **カナリアが通っても即座に不発と決めない。** カナリアの取りこぼしと本当の不発を区別するため、`.claude/hooks/README.md`「発火しているかを確かめる（カナリア）」の表で PreToolUse の痕跡を見て切り分ける。フック不発（判例 `hook-environment`、分類 `harness`）として記録してよいのは痕跡がない枝だけとする\n-- **不発と分かったら、** その旨を PR 本文と記録に残し、**このセッションで禁止コマンドを実行していないか Bash 履歴を見直す**（取りこぼしの枝では不要）。`block-npx.sh` や `git add -A` の抑止などセッション中の行為を止めるフックは git hooks・CI へ移せないため（`.claude/hooks/README.md`「カバー範囲と残る穴」）、該当があれば取り消す（`git add -A` を打っていたら `git reset` して個別に add し直す）。なお、ゲート自体は git hooks と CI にあるため以降の手順は変わらない\n+- **不発と分かったら、** その旨を PR 本文と記録に残し、**このセッションで禁止コマンドを実行していないか Bash 履歴を見直す**（取りこぼしの枝では不要）\n+  - `block-npx.sh` や `git add -A` の抑止などセッション中の行為を止めるフックは git hooks・CI へ移せないため（`.claude/hooks/README.md`「カバー範囲と残る穴」）、該当があれば取り消す（`git add -A` を実行していたら `git reset` して個別に add し直す）\n+  - ゲート自体は git hooks と CI にあるため、以降の手順は変わらない\n - **`&&` で 1 コマンドに連ねない。** 途中の出力が流れて見誤るうえ、`pre-push` が落ちると `test:run` が走らず、カナリアを混ぜると deny で後続の検査が 1 つも走らなくなる\n - **フックは保険ではなく確認の位置づけ。** push 前検査の強制は git hooks（`harness/githooks/`）が担い、`.claude/hooks/` の `pre-push-*` は同じスクリプトを走らせる即時フィードバック層にあたる\n ",
+          "patchLines": 71,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/feature.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 2,
+          "patch": "@@ -31,7 +31,8 @@\n \n 2 工程に分ける仕組み（工程の渡し方・第 1 工程のコミット・第 1 工程を省く場合）は `SKILL.md` フェーズ 5 を参照。\n \n-1. **第 1 工程（`工程: 仕様の固定`）: ファイル表で第 1 工程にしたものだけを書かせる。** 返ってきたら、親が commit の前に自分で次のコマンドを走らせ、[RED の判定](SKILL.md#red-の判定)に従って出力を RED 表と目で突き合わせる。jq は vitest の status で絞って 1 行目を並べるだけで、assert かどうかの分類は持たない（判定表のない検査コードをこの文書に埋めない理由は `refactor.md` フェーズ 5 の末尾と同じ）\n+1. **第 1 工程（`工程: 仕様の固定`）: ファイル表で第 1 工程にしたものだけを書かせる。**\n+   - 返ってきたら、親が commit 前に次のコマンドを自分で走らせ、[RED の判定](SKILL.md#red-の判定)に従って出力を RED 表と目で突き合わせる（jq は vitest の status で絞って 1 行目を並べるだけで、assert かどうかの分類は持たない。判定表のない検査コードをこの文書に埋めない理由は `refactor.md` フェーズ 5 末尾と同じ）\n    - vitest\n \n      ```bash\n@@ -69,7 +70,7 @@\n    - 第 1 工程のテストと骨組みのシグネチャは変えさせない。変える必要が出たら止めて返させる。テストを足すのも計画外とする。`_` を外す引数名の変更は、シグネチャの変更として止める対象に含めない\n    - 返ってきたら、親が次を確かめる\n      - (a) `SKILL.md` フェーズ 5 の `git diff --exit-code`\n-     - (b) commit した後に `refactor.md`「書き換えない範囲」の 2 つのコマンド。1 つ目の出力に出てよいのは、ファイル表で第 2 工程に挙げたストーリーだけ。2 つ目は空。`refactor.md` の「してよいこと」（移動・改名）は `flow:feature` には当てはめない\n+     - (b) commit した後に `refactor.md`「書き換えない範囲」の 2 つのコマンド。1 つ目の出力に出てよいのは、ファイル表で第 2 工程に挙げたストーリーだけ。2 つ目は空。`refactor.md`「書き換えない範囲」の「してよいこと」（移動・改名）は `flow:feature` には当てはめない\n      - (c) テスト名の集合が一致すること: 「サイクルで RED→GREEN（GREEN は通ること）にしたもの」∪「先に通ったと申告したもの」＝ RED 表の RED 集合で、過不足も重複もない\n      - (d) 各サイクルの実装前の失敗を [RED の判定](SKILL.md#red-の判定)に当てる。期待値と実際の値は照合しない（前のサイクルで変わるため）\n      - (e) 返ってきた pre-push と `test:run` が exit 0",
+          "patchLines": 19,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/issue-comment-format.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -40,7 +40,9 @@ Issue だけを読む人や引き継ぐセッションが、進捗と停止理\n ## 投稿前の検査\n \n - **検査の対象と範囲**\n-  - Claude の PreToolUse フックは、`mcp__github__add_issue_comment`・`mcp__github__update_issue_comment`、Bash の `gh issue comment`・`gh api` の REST コメント投稿（`POST repos/<owner>/<repo>/issues/<番号>/comments`）および本文編集（`PATCH repos/<owner>/<repo>/issues/comments/<ID>`）のうち、自リポジトリ宛の先頭 2 行だけを検査する（要約・根拠ラベル・本文の中身・URL の実在性は見ない）\n+  - Claude の PreToolUse フックは、自リポジトリ宛の以下の呼び出しについて**先頭 2 行だけ**を検査する（要約・根拠ラベル・本文の中身・URL の実在性は見ない）\n+    - MCP: `mcp__github__add_issue_comment`・`mcp__github__update_issue_comment`\n+    - Bash: `gh issue comment`・`gh api` の REST コメント投稿（`POST repos/<owner>/<repo>/issues/<番号>/comments`）および本文編集（`PATCH repos/<owner>/<repo>/issues/comments/<ID>`）\n   - 対象外: 人の画面入力、`gh issue comment` の本文フラグなし／エディタ入力、CI 投稿、既存コメントの一括書き直し。Bash はフックが読める直接呼び出しに限り、別スクリプト・エイリアス・GraphQL・動的に計算した宛先は判定しない\n - **Issue と PR の区別**\n   - フックを置いたリポジトリの書き換え前 `origin` URL が `github.com` を指す場合に検査する。先頭 2 行が正しい呼び出し、PR 専用経路、明示の PR URL、他リポジトリ宛では API 照会しない",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/pr-babysit.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -59,7 +59,9 @@\n [Storybook の視覚差分（VRT）](../../../rules/ui-verification.md#storybook-の視覚差分vrt) に従う。チェックの色やラベルだけで済ませず、次の 4 点を確かめる。\n \n - **現行 head の成果物を照合する**: 当該 PR の現行 head で撮影・比較した run・試行の `storybook-visual-report` 成果物を優先取得し、`summary.json` の `reportVersion` を照合する。公開レポートを使う場合も同じ run・試行の結果と確認できたものに限る（同じ head でも別実行は根拠にしない）\n-- **比較元が実際に使われたか確認する**: [ワークフロー](../../../.github/workflows/storybook-visual-regression.yml)は [`fetch-visual-baseline.sh`](../../../.github/scripts/fetch-visual-baseline.sh) で取得失敗を落とすが、`gh-pages` や `visual-baseline/` 未作成の初回は比較元なしで進む。取得ログ・`expected` 画像・`summary.json` で既存 story が比較されたか確認し、比較元の欠落で既存 story が `new` になった緑結果は通過にせず保留して再実行する（初回作成と確認できた場合のみ退行確認と分ける）\n+- **比較元が実際に使われたか確認する**: [ワークフロー](../../../.github/workflows/storybook-visual-regression.yml)は [`fetch-visual-baseline.sh`](../../../.github/scripts/fetch-visual-baseline.sh) で取得失敗を落とすが、`gh-pages` や `visual-baseline/` 未作成の初回は比較元なしで進む\n+  - 取得ログ・`expected` 画像・`summary.json` で既存 story が比較されたかを確認する\n+  - 比較元の欠落で既存 story が `new` になった緑結果は通過とみなさず保留して再実行する（初回作成と確認できた場合のみ退行確認と分ける）\n - **撮影・公開の失敗は画像差分と分ける**: 撮影・比較・レポート公開の失敗で現行結果を確かめられない場合は [CI の失敗](#ci-の失敗) として扱い、ラベルで通さない。レポート未取得・旧版・実行未照合の間は判定を保留する\n - **承認と `visual-approved` ラベルを再照合する**:\n   - 承認が要る差分は、対象 story・比較画像・run・試行を示して**人へ判断を返す**。人が `visual-approved` を付けたら対象 run・試行と比較画像を記録する。意図しない差分は `implementer` へ渡す（[`flow:refactor` では承認ラベルで通さない](refactor.md#フェーズ-7-vrt-の差分を承認しない)）",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/refactor.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 1,
+          "patch": "@@ -59,5 +59,7 @@ git diff -U0 <第 1 工程のコミット> HEAD -- src-tauri .github/workflows v\n ## フェーズ 7: VRT の差分を承認しない\n \n - **`Storybook Visual Regression` の差分は `visual-approved` で通さない。** 振る舞いを変えない変更で見た目が変わったなら直す対象（`rules/ui-verification.md`「Storybook の視覚差分（VRT）」）\n-- **改名表にない story の `title` や export 名を変えない。** 変えると story の id が変わり、VRT は差分ではなく new と deleted の組として扱う。new は落ちないため見た目がずれても緑のまま通ってしまう（`harness/case-law/process.md`「`vrt-blind-spot`」）。**ストーリーファイルを動かす、または `title` / export 名を変える場合は、** 計画で id 変更を予告し（フェーズ 3）、第 1 工程のコミットと HEAD をそれぞれ [verify-storybook](../verify-storybook/SKILL.md) で撮影して目視で比べる（`rules/ui-verification.md`「表示確認」）\n+- **改名表にない story の `title` や export 名を変えない**\n+  - 変えると story の id が変わり、VRT が差分ではなく `new` と `deleted` の組として扱うため、見た目がずれても `new` は落ちず緑のまま通ってしまう（`harness/case-law/process.md`「`vrt-blind-spot`」）\n+  - ストーリーファイルを動かす、または `title` / export 名を変える場合は、計画で id 変更を予告し（フェーズ 3）、第 1 工程のコミットと HEAD をそれぞれ [verify-storybook](../verify-storybook/SKILL.md) で撮影して目視で比べる（`rules/ui-verification.md`「表示確認」）\n - **story の `args` を変えない。** 描画される中身が変わると、差分が出ても出なくても比較したことにならない",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 4,
+          "patch": "@@ -104,7 +104,9 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n \n - **空文字は禁止。** 未知のキーと重複キーは入れ子を含めてエラーになる。任意配列は省略すると `[]` と同等に扱われる\n - **コード表記（`` `…` ``）:** 以下の説明文中の `` `…` `` はコードとして描画される（HTML タグは文字のまま出力）。一方、名前（`name`・`label`）、`code`（`declaration` を含む）、`quiz` の `title`・`items` はそのまま出力される（例外として `primers` の `label` だけは `` `…` `` をコード描画する）\n-  - 対象キー: `title`・`lead`・`text`・`why`・`given` / `when` / `then`（`impact` 内は下の規則）、`primers` の `label` / `gist` / `text`・注意メモ段の `text`・引数の `text`・出現箇所の `text`、`terms[].text`、`features[].review`、`featureRanges[].text`、`calls` の `gist` / `text` / `review` と箱の `role` / `was` / `now`・線の `was` / `now`、`flows` の `gist` / `text` と `stepChanges` の `beforeText` / `afterText` / `change`・`measure` の `what` / `before` / `after`、`actors[].role`、`quiz` の `prompt` / `why` / `options`\n+  - 共通・経緯・テスト: `title`・`lead`・`text`・`why`・`given` / `when` / `then`（`impact` 内は下の規則）、`features[].review`、`featureRanges[].text`\n+  - 手引き・用語: `primers` の `label` / `gist` / `text`・注意メモ段の `text`・引数の `text`・出現箇所の `text`、`terms[].text`\n+  - 構成・流れ・クイズ: `calls` の `gist` / `text` / `review` と箱の `role` / `was` / `now`・線の `was` / `now`、`flows` の `gist` / `text` と `stepChanges` の `beforeText` / `afterText` / `change`・`measure` の `what` / `before` / `after`、`actors[].role`、`quiz` の `prompt` / `why` / `options`\n - **用語の印（`[[表示|用語の id]]`）:** 書けるのは `primers` の `gist`・`text` 段・注意メモ段の `text`・引数の `text` のみ。印の表示テキストには `` `…` `` を入れられるが、`` `…` `` の中に印は書けない。`` `…` `` の外に印でない `[[` / `]]` を書くのも不可（対になった `` `…` `` の中なら可。閉じていない `` ` `` の後ろはコードにならない）。理由は `build-pr-explain.py` 冒頭を参照\n - **見出し（`Heading`）は概念名（`docs/` の語彙）で書く:** 検査対象は `build-pr-explain.py` の `Heading` キー（名前系から `tests[].name` と `calls` 箱の `name` を除いたもの、および `highlights`・`quiz` の `title`）。`docs/` にないキャメルケース等の複合語（小文字と大文字の継ぎ目）はエラーになる。大文字略語（UI 案・VRT 等）は可。1 語の識別子（`Result`・`Token`）・ファイル名・`snake_case` は機械検査しないが見出しには書かない。例外: `impact` の `label` は下の `UserText`、`primers[].label`・`terms[].label`・引数の `name` は技術名なので `Text`（識別子可）\n - **振る舞い（`impact`）はすべてユーザー視点の言葉（`UserText`）で書き、コード名を書かない:** 関数・型・ファイル名・`snake_case` を避け、`` `…` `` も使えない（そのまま文字出力されるため）。機械検査が弾くのは継ぎ目のある複合語（`docs/` の語を除く）と `` ` `` だけなので、1 語識別子・ファイル名・`snake_case` は書く側で避ける。例外は仕様の場所の `path`（`Text`）と `shas`（`Sha`）。詳細は `build-pr-explain.py` 冒頭を参照（根拠に出るテスト名・やりとり名・仕様パス・技術の手引きの節題は対象外）\n@@ -177,9 +179,15 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n \n ### 一意性と参照の検査\n \n-- **一意性:** `features` / `messages` / `flows` / `suites` / `tests` / `actors` / `quiz` の `id`、`primers` の `id`（kind 横断）、`calls` の箱・線の `id`（箱・線横断）、`terms` の `id` と `label`、`commitStories` の `sha`、`concepts` の `path`、`layerRoles` の `layer` をそれぞれ一意にする。`quiz` は「問い・選択肢・並べる項目」の組も一意にする（後述の保存キーのため）。`todo: true` のテストは `commit` も `excerpt` も持たない\n-- **解説内の参照（必須・未解決ならエラー）:** `message` の `from` / `to`（`concepts` か `actors`）、`flow` の `steps` / `beforeSteps`、`commitStory` の `flows`、`featureRanges` の `feature`、`calls` 箱の `module` と線の `from` / `to`、`Behavior` の `message`、`test` の `suite` / `covers` / `targets`、`concept` の `feature`、`Target`（`highlights`・`quiz[].go`）の `feature` / `message` / `flow` / `callBox` / `callEdge` / `stepChange`（`flow` と対応数以内の番号）、`ImpactLine` の `message`、`SituationOutcome`・`AddedSituation`・`KeptLine` の `tests`、`ImpactChange`・`AddedSituation` の `primers`、`primers` の `seeAlso` / `tests` / `flows`、用語の印 → `terms`（全 `terms` は最低 1 箇所から参照）\n-- **地図を指す参照（検査しない）:** `commitStory` の `sha`、`Note`・`FeatureRange` のパスと行、`Target` の `layer` / `file` / `module`、`LayerRole` の `layer`、`concept` の `path`、`Occurrence` の `path` / `lineRange` / `shas`、仕様の場所の `path` / `shas`。外れた参照はページ側で「地図に無い」と表示される（`FeatureRange` の外れはどの hunk にも付かない）。理由は `build-pr-explain.py` 冒頭を参照\n+- **一意性**\n+  - 各配列内: `features` / `messages` / `flows` / `suites` / `tests` / `actors` / `quiz` の `id`、`commitStories` の `sha`、`concepts` の `path`、`layerRoles` の `layer`\n+  - 横断・複合: `primers` の `id`（kind 横断）、`calls` の箱・線の `id`（箱・線横断）、`terms` の `id` と `label`、`quiz` の「問い・選択肢・並べる項目」の組（保存キーのため）\n+  - `todo: true` のテストは `commit` も `excerpt` も持たない\n+- **解説内の参照（必須・未解決ならエラー）**\n+  - 構造・流れ・経緯: `message` の `from` / `to`（`concepts` か `actors`）、`flow` の `steps` / `beforeSteps`、`commitStory` の `flows`、`featureRanges` の `feature`、`calls` 箱の `module` と線の `from` / `to`、`Behavior` の `message`、`concept` の `feature`\n+  - テスト・振る舞い・手引き: `test` の `suite` / `covers` / `targets`、`ImpactLine` の `message`、`SituationOutcome`・`AddedSituation`・`KeptLine` の `tests`、`ImpactChange`・`AddedSituation` の `primers`、`primers` の `seeAlso` / `tests` / `flows`、用語の印 → `terms`（全 `terms` は最低 1 箇所から参照）\n+  - 遷移先 `Target`（`highlights`・`quiz[].go`）: `feature` / `message` / `flow` / `callBox` / `callEdge` / `stepChange`（`flow` と対応数以内の番号）\n+- **地図を指す参照（検査しない）:** `commitStory` の `sha`、`Note`・`FeatureRange` のパスと行、`Target` の `layer` / `file` / `module`、`LayerRole` の `layer`、`concept` の `path`、`Occurrence` の `path` / `lineRange` / `shas`、仕様の場所の `path` / `shas`（外れた参照はページ側で「地図に無い」と表示され、`FeatureRange` の外れはどの hunk にも付かない。理由は `build-pr-explain.py` 冒頭を参照）\n \n ## 書き方\n ",
+          "patchLines": 30,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "3d1181044a3da94da39d48c225f2d760fc804f7a",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-27T13:35:39Z",
+      "subject": "📝 [Doc]: #1611 常時ロード規約の重複と誤読表現を整理しラチェット上限を引き下げる",
+      "body": "- AGENTS.md の重複（rules/ を増やさずフック・判例へ置く方針の 3 重記述）を整理し、着手コメントの長文分割と pnpm run lint 説明の実態同期を実施\n- rules/architecture.md のフォルダ構造注釈と本文の重複（services / libs / types）を整理し、domains → libs 規約から実測件数（「0 件」）を排して規範表現へ変更\n- rules/coding.md の仮引数上限（3 つまで）の対象範囲とコンポーネント戻り値型（ReactElement | null）を lint 実態に合わせて明瞭化し、「実装の基本ルール」と冒頭節の重複を統合\n- rules/hooks.md・rules/components.md の重複する配置行と .claude/skills/harness-growth/SKILL.md 冒頭の重複説明を圧縮し、harness/records/count.sh の always_loaded_cap（618 → 612）と growth_skill_cap（88 → 86）を更新\n\n背景:\n常時ロード規約（AGENTS.md + rules/）と harness-growth スキルに節間・ファイル間の重複や、\nlint 実態と微妙にずれた表現（「ハーネスのスクリプトでは仮引数は最大 3 つまで」「プロダク\nションコードは 0 件」等）が残っていた。\n\n採用理由:\n規範の意味や見出しアンカー・evals 契約（AGENTS.md の @rules import 形式、rules/testing.md\nのコードブロック）を維持したまま重複を統合し、ラチェット上限を実測値へ引き下げることで、\n常時ロードのコンテキスト消費を抑えつつ誤読を防ぐため。\n\n代替案:\n上限を 618 / 88 のまま据え置く案は、count.sh --ratchet が上限と実測の一致を強制している\nため不採用。\n\n影響とトレードオフ:\n常時ロード行数は 618 → 612 行、harness-growth/SKILL.md は 88 → 86 行へ縮減。count.sh\n--ratchet および count-cases.sh の全件通過を確認済み。\n\n参考:\nRefs #1611",
+      "files": [
+        {
+          "path": ".claude/skills/harness-growth/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 4,
+          "patch": "@@ -1,13 +1,11 @@\n ---\n name: harness-growth\n-description: \"harness/records/ の記録を数え、人・bot・CI へ届いた指摘（不採用・誤検知を除く）が最後の介入より後に 2 回以上ある分類 1 つにだけ介入して、ハーネスを改善する PR を出す。介入先はフック（linter 設定・自前の検出器・git hooks・CI）か判例（harness/case-law/）の 2 択で、rules/ は増やさない。常時ロードの行数のラチェットと判例の管理もこのスキルが持つ。「規約を見直す」「ハーネスを育てる」「ルールの抜けを探す」「棚卸し」といった依頼で使用する。記録そのものの作成は行わない（harness-record の管轄）。\"\n+description: \"harness/records/ の記録を数え、外部指摘（不採用・誤検知を除く）が最後の介入後に 2 回以上ある分類 1 つにだけフックか判例（harness/case-law/）で介入する PR を出す。常時ロードの行数ラチェットと判例管理も担う。「規約を見直す」「ハーネスを育てる」「ルールの抜けを探す」「棚卸し」で使用する（記録作成は harness-record の管轄）。\"\n ---\n \n # ハーネスの育て方\n \n-記録を数え、**人・bot・CI へ届いた指摘（不採用・誤検知を除く）が再発している分類 1 つ**にだけ手を入れる。印象や読み直しでは決めない。記録の新規作成は行わない（→ `harness-record`）。このスキルを Skill ツールで起動すると、その起動が `implementation-flow` の区切りになる（→ `.claude/hooks/block-parent-session-edit.sh`）。\n-\n-介入先は**フックか判例の 2 択**とする。読み手の記憶に頼る文章（`rules/`・スキルの手順・エージェントの観点）を足すことは介入に数えない。機械判定できないものは判例に置き、検証エージェントがそこを読む。\n+記録を数え、**人・bot・CI へ届いた指摘（不採用・誤検知を除く）が再発している分類 1 つ**にだけフックか判例で手を入れる（読み手の記憶に頼る `rules/`・スキル手順・エージェント観点の追記は介入に数えず、機械判定できないものは判例に置く）。記録の新規作成は行わない（→ `harness-record`）。Skill ツールでの起動は `implementation-flow` の区切りになる（→ `.claude/hooks/block-parent-session-edit.sh`）。\n \n ## 1. 数える\n ",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "AGENTS.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -36,7 +36,6 @@\n **`AGENTS.md` + `rules/` の合計行数は、`harness/records/count.sh` の `always_loaded_cap` を超えない。** 足すなら同量を削る。上限は縮めたときに下げるだけで上げない（理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。\n \n - 検査: `bash harness/records/count.sh --ratchet`（pre-push と CI が実行し、実測と上限がずれていれば失敗する）\n-- 削り先を出せないなら、追加先は `rules/` ではなく判例かフックにする\n \n ## 実装の進め方\n \n@@ -86,7 +85,8 @@\n \n ## Issue に紐づいて起動したら、セッションの URL を Issue に残す\n \n-Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える（着手コメントの URL 記載を CI / git hooks へ上げない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1・`.claude/hooks/block-issue-assign.sh`）。\n+- 着手時点で Issue へ着手コメントを残し、セッション URL（例: `https://claude.ai/code/session_<id>`）が発行される環境では必ず併記する。判断待ちで止まるときも選択肢と根拠に添える（CI / git hooks へ上げない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）\n+- 着手の印はこのコメントが担うため、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図 → `implementation-flow` フェーズ 1・`.claude/hooks/block-issue-assign.sh`）\n \n ## Common Commands\n \n@@ -99,7 +99,7 @@ pnpm run build            # プロダクションビルド（tsc -b && vite buil\n pnpm run typecheck        # TypeScript 型チェック（tsc -b）\n pnpm run test             # Vitest（watch モード）\n pnpm run test:run         # Vitest 全テスト実行（CI 向け）\n-pnpm run lint             # oxlint 実行\n+pnpm run lint             # oxlint + TypeScript 構文検査（仮引数上限・if 文）\n pnpm run lint:fix         # oxlint 自動修正\n pnpm exec biome check     # Biome の lint / format 検査（CI と同じ。oxlint とは別ステップ）\n pnpm exec biome check --write  # Biome の自動修正（整形はこれで通す）",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -46,8 +46,8 @@ cd \"$(dirname \"$0\")\"\n \n # 常時ロード(AGENTS.md + rules/)と harness-growth スキルの行数の予算。\n # ラチェット: 足すなら同量削り、縮めたら実測に合わせて下げる。上げない。\n-always_loaded_cap=618\n-growth_skill_cap=88\n+always_loaded_cap=612\n+growth_skill_cap=86\n \n # 記録を読む awk が共有する関数。\n awk_common='",
+          "patchLines": 11,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "rules/architecture.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 8,
+          "patch": "@@ -8,15 +8,15 @@\n \n ```\n src/\n-  app/         # エントリ層: main.tsx / App.tsx・ルーティング・Provider の組み立てのみ。薄く保つ\n+  app/         # エントリ層: main.tsx / App.tsx・ルーティング・Provider の組み立て\n   features/    # Feature 層: ユースケース単位（内部構成は後述）\n   domains/     # ドメイン層: 複数 feature から使われるドメインオブジェクト（カテゴリを 1 段挟む）\n-  services/    # ドメインサービス層: 複数ドメインを組み合わせるロジック（置く前に帰属先のドメインを探す）\n+  services/    # ドメインサービス層: 複数ドメインのオーケストレーション\n   components/  # 汎用 UI コンポーネント（ドメイン知識を持たない）\n   hooks/       # 汎用カスタムフック（ドメイン知識を持たない）\n-  libs/        # 外部世界との境界: 外部ライブラリのラップ、I/O、外部フォーマット（JSON 等）の解釈を閉じる\n+  libs/        # 外部世界との境界（外部ライブラリ・I/O・外部フォーマット解釈）\n   utils/       # 汎用純粋関数（ドメイン知識を持たない）\n-  types/       # ロジックを持たない純粋な型定義のみ（コンパニオンオブジェクトを置いたら違反）\n+  types/       # ロジックを持たない純粋な型定義のみ\n ```\n \n ```\n@@ -32,10 +32,9 @@ features/<feature-name>/\n ## 配置の判断基準\n \n - ドメインオブジェクトはまず `features/<x>/domains/` に置き、**2 つ以上の feature が必要としたら `src/domains/<カテゴリ>/` に昇格**させる（重複実装は禁止）\n-- ロジックを持たない純粋な型定義は `types/`（汎用は `src/types/`、feature 固有は `features/<x>/types/`）に置く。`domains/` に置いてよいのは型 + 同名コンパニオンオブジェクトが揃ったものだけ（→ `rules/coding.md`「実装の基本ルール」）\n+- ロジックを持たない純粋な型定義は `types/`（汎用は `src/types/`、feature 固有は `features/<x>/types/`）に置く。`domains/` に置いてよいのは型 + 同名コンパニオンオブジェクトが揃ったものだけ（→ `rules/coding.md`「コンパニオンオブジェクトパターン」）\n - I/O（Tauri API・localStorage・fetch・外部ライブラリ）と外部フォーマットの解釈は必ず `src/libs/` を経由する\n - ストーリー専用の共有物（ラッパー・サンプルデータ）は、**使う範囲がいちばん狭いフォルダの `__stories__/`** に置く（1 モジュール内なら `<モジュール>/__stories__/`、1 feature 内なら `features/<x>/__stories__/`、2 つ以上の feature が使うなら `src/components/__stories__/`）\n-- 複数ドメインを組み合わせるロジックで UI にも I/O にも依存しないものは `src/services/` に置く（置く前に帰属先のドメインオブジェクトを探す）\n \n ## ロジックの帰属先\n \n@@ -62,7 +61,7 @@ features/<feature-name>/\n \n ### services の責務\n \n-- 責務は**オーケストレーション**（ドメインを呼ぶ順序、ツリーの走査、`Result` の取り回し）に限る\n+- 責務は UI・I/O に依存しない**オーケストレーション**（ドメインを呼ぶ順序、ツリーの走査、`Result` の取り回し）に限る\n - 値の組み立て・判定・変換や単一ドメインの検証は帰属先のドメインオブジェクトへ置く（`-validator` / `-manager` 等は `services/` に置かない）\n - 既存の service を触るときは、先にドメインへ移せないか確認してから変更する\n \n@@ -109,7 +108,7 @@ app → features → services → domains\n ```\n \n - `src/domains/<カテゴリ>/<x>/` はカテゴリの向きに従い一方向で他 domain を import 可（循環禁止）。`services/` `features/` React・Tauri API への依存は禁止\n-- **domains から libs への import は `__tests__/` 内のみ許可**（プロダクションコードは 0 件。外部の語彙は境界 `libs/` でドメインの語彙へ詰め替える）\n+- **domains から libs への import は `__tests__/` 内のみ許可**（プロダクションコードでは禁止。外部の語彙は境界 `libs/` でドメインの語彙へ詰め替える）\n - `src/services/` は `src/domains/`・`src/types/`・`src/utils/` のみ import 可。React・Tauri API への依存は禁止\n - `features/<x>/` は自 feature 内部、`src/services/`、`src/domains/`、横断層（`components/` `hooks/` `libs/` `utils/` `types/`）を import 可。他 feature は**公開 API（`index.ts`）経由で親から直下の子のみ**（→ `rules/consistency.md`「feature の構成とネスト」）\n - `features/<x>/domains/` は `src/domains/` を import 可、他 feature の `domains/` への直接 import は禁止",
+          "patchLines": 50,
+          "truncated": false
+        },
+        {
+          "path": "rules/coding.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 7,
+          "patch": "@@ -4,12 +4,12 @@\n \n ## コンパニオンオブジェクトパターン\n \n-ドメインロジックは**ドメインオブジェクト自身に閉じ込める**。型と同名の `const` オブジェクトを定義し、生成・判定・変換ロジックをそこへ集約する。\n+ドメインロジックは**ドメインオブジェクト自身に閉じ込める**。`domains/` では型定義と同名の `const` オブジェクトを**同一ファイル**でセット定義し（型だけを別ファイルへ分離しない）、生成・判定・変換ロジックをそこへ集約する。\n \n ## イミュータブル\n \n - 全レイヤーで、引数で受け取った配列・オブジェクトを破壊的に変更しない（内部用の可変オブジェクトも引数で引き回さない）\n-- `domains/` 内ではミューテーションおよび `let` による再代入を禁止する（やむを得ない例外にはコメントで理由を残す）\n+- ドメインの型はすべて `Readonly` にし、`domains/` 内ではミューテーションおよび `let` による再代入を禁止する（やむを得ない例外にはコメントで理由を残す）\n \n ## エラーと不在の表現（Result / Option）\n \n@@ -27,7 +27,7 @@\n \n ## 関数のシグネチャ\n \n-- 引数が多くなるなら意味のある型にまとめる。ハーネスのスクリプトでは仮引数は最大 3 つまで\n+- 仮引数は最大 3 つまでとし、超えるなら意味のある型にまとめる（`src/` は lint で強制、ハーネスのスクリプトも同様）\n - 1 件ずつ受け取って呼び出し側でループしているなら、反復を関数の内側へ移す\n - 同型の位置引数が 2 つ以上並ぶ場合はオブジェクト引数にする\n - **ジェネリクスは「呼び出し側が型を決める」ときに限る。** 選択肢を列挙できるなら直和にする。閉じた union への束縛は、実装が `T` の中身で実行時分岐しない場合にのみ許可する\n@@ -57,7 +57,7 @@ boolean や `Option` の組み合わせで矛盾した状態が作れるなら\n ### 列挙した状態の網羅を型で強制する\n \n - `switch` に `default` を置かず、**戻り値型に `undefined` を含めない**ことで TS2366 による網羅強制を行う\n-- **コンポーネントの戻り値は `ReactNode` ではなく `ReactElement` と書く**（`ReactNode` は `undefined` を含むため）\n+- **コンポーネントの戻り値は `ReactNode` ではなく `ReactElement`（何も描画しない分岐があるなら `ReactElement | null`）と書く**（`ReactNode` は `undefined` を含むため）\n - `default`・`never` 代入・網羅目的だけの対応表は使わない\n \n ### 生成時に検証し、不正な値を存在させない\n@@ -78,9 +78,6 @@ boolean や `Option` の組み合わせで矛盾した状態が作れるなら\n \n ## 実装の基本ルール\n \n-- `domains/` のドメインオブジェクトは型定義とコンパニオンオブジェクトを**同一ファイル**でセット定義する（型だけを別ファイルへ分離しない）\n-- ドメインの型はすべて `Readonly` / イミュータブルにする\n-- `features/` 層にドメイン知識を書かない（帰属先は `rules/architecture.md`）\n - `class` は使用しない\n - ブロックのネストは **3 段まで**（lint の `max-depth` で強制）。TypeScript では `else if` を使わず、前の `if` で return して並べるか `switch` にする（`src/` は lint で強制。ネストの上限と違い、この禁止はハーネスのスクリプトには及ばない）\n - **同じ処理が 2 箇所に現れたら共通化する**（実装・テストとも）",
+          "patchLines": 43,
+          "truncated": false
+        },
+        {
+          "path": "rules/components.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 1,
+          "patch": "@@ -25,6 +25,5 @@ props が 5 個を超える、または真偽値 props（`showHeader`, `hasFoote\n ## その他\n \n - 1 コンポーネント 1 責務とし、表示と状態管理・データ取得を同居させない\n-- ドメイン知識を持たない汎用コンポーネントは `src/components/`、feature 固有は `features/<x>/components/` に置く\n - 使わない props を「将来のため」に足さない\n - 真偽値 props より状態を表す列挙（`variant=\"primary\"` 等）を優先する",
+          "patchLines": 7,
+          "truncated": false
+        },
+        {
+          "path": "rules/hooks.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 1,
+          "patch": "@@ -34,7 +34,6 @@ hooks の責務は**状態の保持と UI イベントの仲介のみ**。React\n - 1 箇所でしか使わない単純な state / handler を公開カスタムフックへ切り出さない（2 箇所に現れたら抽出する）\n - 複数コンポーネント間の状態共有には state lift up + props / Provider を使う\n - **UI を認識しない**（`rules/components.md`「hooks と UI の分離（headless 原則）」）\n-- 配置: 汎用は `src/hooks/`、feature 固有は `features/<x>/hooks/`\n \n ## 共通\n ",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "5d114795041e58e86163f54b172fa80203bf651a",
+      "merge": true,
+      "author": "DIO0550",
+      "date": "2026-12-29T07:52:53Z",
+      "subject": "🔀 [Merge]: #1611 origin/main を取り込み 3 ファイルのコンフリクトを解消する",
+      "body": "- .claude/skills/implementation-flow/SKILL.md: description に origin/main で追加された実操作検証・最終照合・手動マージ後の工程を取り込みつつ簡潔に統合\n- harness/evals/README.md: origin/main で追記された test_presets.py の pre-push 実行案内と、浅い clone での git fetch --unshallow / TMPDIR 案内を統合\n- harness/githooks/README.md: 構造化した箇条書きを維持しつつ Storybook・UI 比較の判定表本数を origin/main の 4 本へ同期\n\n採用理由:\nPR #1635 のベースである origin/main の更新を通常マージ（--no-ff）で取り込み、両側の変更意図を欠落させずに競合を解消するため。\n\n参考:\nRefs #1611",
+      "files": []
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/check-doc-comments.sh",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/check-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/check-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/edit-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/added-component-story-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/canary-cases.sh",
+      "to": ".claude/hooks/hook-canary.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/cases-report-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/check-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/edit-detector-cases.sh",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/git-add-all-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/git-add-all-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/import-rule-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/import-rule-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/import-rule-cases.sh",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/import-rule-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-assign-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/missing-doc-comments.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/missing-doc-comments.py",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-cases.sh",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/named-path-violations.py",
+      "to": ".claude/hooks/lib/ts_sources.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "to": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/story-title-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/lib/verification-agent-cases.sh",
+      "to": "README.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/harness-record/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-doc-comments.sh",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-doc-comments.sh",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-import-rules.sh",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-import-rules.sh",
+      "to": "rules/architecture.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-named-paths.sh",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/pre-push-detector.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-test-helper-duplication.sh",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/issue-comment-format.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/skills/pr-explain/templates/explain.json",
+      "to": ".claude/skills/pr-explain/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/biome-plugin-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-change-map-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-change-map.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/build-pr-explain-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-cases.sh",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-lint-suppressions.sh",
+      "to": ".github/scripts/lib/added-lines.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": ".github/scripts/lib/added-lines.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": ".github/scripts/lib/detector-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-added-test-helper-duplication.sh",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-if-statement-cases.mjs",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-max-params-cases.mjs",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-closing-issue.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-pr-explain-template-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".github/workflows/frontend.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-visual-approval-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/lib/if-statement-violations.mjs",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/oxlint-config-cases.sh",
+      "to": ".oxlintrc.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-core-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".claude/hooks/lib/cases-fixtures.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/post-check-weakening.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/install-linux.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/verify.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "rules/architecture.md",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "rules/hooks.md",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "rules/testing.md",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/canvas/components/canvas-toolbar/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/document-start/components/document-start/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/sidebar/components/artboard-list/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/sidebar/components/document-tree/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/sidebar/components/left-pane-rail/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/features/editor/features/tokens/components/token-list/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/hooks/use-remeasure/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": ".oxlintrc.json",
+      "to": "src/hooks/use-subscription/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/inline-non-empty-tuple.grit",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/inline-non-empty-tuple.grit",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/inline-non-empty-tuple.grit",
+      "to": "src/types/TwoOrMoreArray.ts",
+      "status": "kept"
+    },
+    {
+      "from": "biome-plugins/react-node-return.grit",
+      "to": "rules/coding.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/commit_grade.py",
+      "to": ".claude/skills/commit/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/commit_trial.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/experiment.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/presets.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_commit_grade.py",
+      "to": ".claude/skills/commit/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/evals/test_presets.py",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/audit-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": ".claude/skills/harness-growth/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count-cases.sh",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/records/count.sh",
+      "to": "AGENTS.md",
+      "status": "kept"
+    }
+  ]
+}
