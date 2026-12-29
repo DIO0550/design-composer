@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import { expect, test } from "vitest";
+import { Node } from "@/domains/dcmp/node";
 import { DocumentJson } from "@/libs/document-json";
 import { Result } from "@/utils/Result";
 import { documentWithSiblings } from "./sibling-setup";
@@ -22,13 +23,14 @@ test("保存して読み直すと兄弟レイヤーの名前と表示内容が�
       const text = DocumentJson.serialize(documentWithSiblings(labels));
       const restored = Result.unwrap(DocumentJson.parse(text));
       const children = restored.artboards[0].children;
-      expect(children).toMatchObject(
-        labels.map(({ name, content }) => ({
-          name,
-          type: "Text",
-          props: { content },
-        })),
-      );
+      const restoredLabels = children.map((child) => {
+        expect(child).toHaveProperty("type", "Text");
+        return {
+          name: child.name,
+          content: Node.writtenPropsOf(child).content,
+        };
+      });
+      expect(restoredLabels).toEqual(labels);
     }),
     {
       seed: 1639,
