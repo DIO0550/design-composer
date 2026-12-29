@@ -1,0 +1,335 @@
+{
+  "version": 2,
+  "pr": 1638,
+  "headBranch": "codex/1637-edit-history-oracles",
+  "baseBranch": "main",
+  "mergeBase": "ec7aaa785487655aa192f98c9a68c87a550c5269",
+  "head": "74f571d80109a771815aa3772984a3671a186e24",
+  "groups": [
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/Option.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "types",
+      "files": [
+        {
+          "path": "src/types/NonEmptyArray.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor",
+      "files": [
+        {
+          "path": "src/features/editor/domains/edit-history/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 139,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/features/editor/domains/edit-history/index.ts"
+        },
+        {
+          "path": "src/features/editor/domains/edit-history/__tests__/setup.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "docs",
+      "files": [
+        {
+          "path": "docs/06-ui.md",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/post-edit-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-typecheck.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/deploy-storybook-main.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/set-hooks-path.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "biome.json",
+          "changed": false
+        },
+        {
+          "path": "e2e/support/browser.ts",
+          "changed": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 5,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": [
+      "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "74f571d80109a771815aa3772984a3671a186e24",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-29T11:37:25+09:00",
+      "subject": "🧪 EditHistory の連続操作を TanStack Oracles で検証する (#1637)",
+      "body": "編集途中の変更と確定時の差を区別するため、幅の時系列を参照モデルにして公開 API の現在値と Undo・Redo の移動先を照合する。固定した操作列を既存の Vitest で再現できるようにする。\n\n開発依存とその推移依存を公開後7日を経過した版に限定し、信頼性の検査を維持するため Babel が使う semver 6 系だけを 6.3.2 に上げる。",
+      "files": [
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -36,6 +36,7 @@\n     \"@storybook/addon-a11y\": \"^10.3.5\",\n     \"@storybook/addon-themes\": \"^10.3.5\",\n     \"@storybook/react-vite\": \"^10.3.5\",\n+    \"@tanstack/oracles\": \"0.0.7\",\n     \"@tauri-apps/cli\": \"^2.11.4\",\n     \"@testing-library/jest-dom\": \"^7.0.0\",\n     \"@testing-library/react\": \"^16.3.2\",\n@@ -45,6 +46,7 @@\n     \"@types/react-dom\": \"^19.1.6\",\n     \"@vitejs/plugin-react\": \"^6.0.1\",\n     \"@vitest/coverage-v8\": \"^4.1.4\",\n+    \"fast-check\": \"4.11.1\",\n     \"happy-dom\": \"^20.8.9\",\n     \"odiff-bin\": \"4.5.0\",\n     \"oxlint\": \"^1.58.0\",",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 5,
+          "patch": "@@ -42,6 +42,9 @@ importers:\n       '@storybook/react-vite':\n         specifier: ^10.3.5\n         version: 10.3.5(esbuild@0.27.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(storybook@10.3.5(@testing-library/dom@10.4.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(typescript@5.8.3)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n+      '@tanstack/oracles':\n+        specifier: 0.0.7\n+        version: 0.0.7(fast-check@4.11.1)(vitest@4.1.4)\n       '@tauri-apps/cli':\n         specifier: ^2.11.4\n         version: 2.11.4\n@@ -69,6 +72,9 @@ importers:\n       '@vitest/coverage-v8':\n         specifier: ^4.1.4\n         version: 4.1.4(vitest@4.1.4)\n+      fast-check:\n+        specifier: 4.11.1\n+        version: 4.11.1\n       happy-dom:\n         specifier: ^20.8.9\n         version: 20.8.9\n@@ -977,6 +983,14 @@ packages:\n     peerDependencies:\n       vite: ^5.2.0 || ^6 || ^7 || ^8\n \n+  '@tanstack/oracles@0.0.7':\n+    resolution: {integrity: sha512-50AswcGeqU695++Rse0XB++MUJAzAJ2yukWU0ZGwJ/8EM4IuwEjF8dNvra1fWfcYsilI8GUKMEX2Zj26fi29Tw==}\n+    engines: {node: '>=20'}\n+    hasBin: true\n+    peerDependencies:\n+      fast-check: ^4.0.0\n+      vitest: ^4.1.0 || ^5.0.0\n+\n   '@tauri-apps/api@2.11.1':\n     resolution: {integrity: sha512-M2FPuYND2m+wh5hfW9ZpSdxMPdEJovPBWwoHJmwUpysTYNHaOkVFN419m/K0LIgjb/7KU2vBgsUepJWugQCvAA==}\n \n@@ -1423,6 +1437,10 @@ packages:\n     resolution: {integrity: sha512-knvyeauYhqjOYvQ66MznSMs83wmHrCycNEN6Ao+2AeYEfxUIkuiVxdEa1qlGEPK+We3n0THiDciYSsCcgW/DoA==}\n     engines: {node: '>=12.0.0'}\n \n+  fast-check@4.11.1:\n+    resolution: {integrity: sha512-Kj5b8mS4aSm19XLX0jMewF+uixh57G8Uw2kE5vhjXETUuJzAQ6r3j3c3intUplKjbw4q8nq9UkBHeSHw4gw5tA==}\n+    engines: {node: '>=12.17.0'}\n+\n   fdir@6.5.0:\n     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}\n     engines: {node: '>=12.0.0'}\n@@ -1792,6 +1810,9 @@ packages:\n   property-expr@2.0.6:\n     resolution: {integrity: sha512-SVtmxhRE/CGkn3eZY1T6pC8Nln6Fr/lu1mKSgRud0eC73whjGfoAogbn78LkD8aFL0zz3bAFerKSnOl7NlErBA==}\n \n+  pure-rand@8.4.2:\n+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}\n+\n   react-docgen-typescript@2.4.0:\n     resolution: {integrity: sha512-ZtAp5XTO5HRzQctjPU0ybY0RRCQO19X/8fxn3w7y2VVTUbGHDKULPTL4ky3vB05euSgG5NpALhEhDPvQ56wvXg==}\n     peerDependencies:\n@@ -1860,8 +1881,8 @@ packages:\n   seed-random@2.2.0:\n     resolution: {integrity: sha512-34EQV6AAHQGhoc0tn/96a9Fsi6v2xdqe/dMUwljGRaFOzR3EgRmECvD0O8vi8X+/uQ50LGHfkNu/Eue5TPKZkQ==}\n \n-  semver@6.3.1:\n-    resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}\n+  semver@6.3.2:\n+    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}\n     hasBin: true\n \n   semver@7.7.4:\n@@ -2218,7 +2239,7 @@ snapshots:\n       debug: 4.4.3(supports-color@11.0.0)\n       gensync: 1.0.0-beta.2\n       json5: 2.2.3\n-      semver: 6.3.1\n+      semver: 6.3.2\n     transitivePeerDependencies:\n       - supports-color\n \n@@ -2236,7 +2257,7 @@ snapshots:\n       '@babel/helper-validator-option': 7.27.1\n       browserslist: 4.28.2\n       lru-cache: 5.1.1\n-      semver: 6.3.1\n+      semver: 6.3.2\n \n   '@babel/helper-globals@7.28.0': {}\n \n@@ -2875,6 +2896,11 @@ snapshots:\n       tailwindcss: 4.2.2\n       vite: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n \n+  '@tanstack/oracles@0.0.7(fast-check@4.11.1)(vitest@4.1.4)':\n+    dependencies:\n+      fast-check: 4.11.1\n+      vitest: 4.1.4(@types/node@25.5.2)(@vitest/coverage-v8@4.1.4)(happy-dom@20.8.9)(vite@8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1))\n+\n   '@tauri-apps/api@2.11.1': {}\n \n   '@tauri-apps/cli-darwin-arm64@2.11.4':\n@@ -3300,6 +3326,10 @@ snapshots:\n \n   expect-type@1.3.0: {}\n \n+  fast-check@4.11.1:\n+    dependencies:\n+      pure-rand: 8.4.2\n+\n   fdir@6.5.0(picomatch@4.0.4):\n     optionalDependencies:\n       picomatch: 4.0.4\n@@ -3618,6 +3648,8 @@ snapshots:\n \n   property-expr@2.0.6: {}\n \n+  pure-rand@8.4.2: {}\n+\n   react-docgen-typescript@2.4.0(typescript@5.8.3):\n     dependencies:\n       typescript: 5.8.3\n@@ -3718,7 +3750,7 @@ snapshots:\n \n   seed-random@2.2.0: {}\n \n-  semver@6.3.1: {}\n+  semver@6.3.2: {}\n \n   semver@7.7.4: {}\n ",
+          "patchLines": 126,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 139,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,139 @@\n+import { differs, oracleProperty, pass } from \"@tanstack/oracles\";\n+import fc from \"fast-check\";\n+import type { NonEmptyArray } from \"@/types/NonEmptyArray\";\n+import { Option } from \"@/utils/Option\";\n+import { EditHistory } from \"../index\";\n+import { documentOfWidth } from \"./setup\";\n+\n+const InitialWidth = 375;\n+type HistoryAction = \"undo\" | \"redo\" | NonEmptyArray<number>;\n+\n+const Width = fc.constantFrom(InitialWidth, 414, 768);\n+const WidthChanges = fc\n+  .tuple(Width, fc.array(Width, { maxLength: 3 }))\n+  .map(([first, rest]) => [first, ...rest] as const);\n+const EditSequences = fc.array(\n+  fc.oneof(WidthChanges, fc.constantFrom(\"undo\", \"redo\")),\n+  { minLength: 6, maxLength: 24 },\n+);\n+\n+const HistoryCases: readonly (readonly HistoryAction[])[] = [\n+  [[414], \"undo\", [375, 375], \"redo\"],\n+  [[414], \"undo\", [375, 768, 375], \"redo\"],\n+  ...fc.sample(EditSequences, { seed: 1637, numRuns: 64 }),\n+];\n+\n+type WidthTimeline = Readonly<{ widths: readonly number[]; cursor: number }>;\n+\n+/**\n+ * ひとまとまりの編集が確定した時点の幅を時系列に並べ、取り消しとやり直しは位置だけを変える。\n+ *\n+ * @param timeline 操作前の時系列と現在位置\n+ * @param action 移動方向または編集途中も含む幅の列\n+ * @returns 操作後の時系列と現在位置\n+ */\n+function nextTimeline(\n+  timeline: WidthTimeline,\n+  action: HistoryAction,\n+): WidthTimeline {\n+  const { widths, cursor } = timeline;\n+  if (action === \"undo\") {\n+    return { widths, cursor: Math.max(0, cursor - 1) };\n+  }\n+  if (action === \"redo\") {\n+    return { widths, cursor: Math.min(widths.length - 1, cursor + 1) };\n+  }\n+\n+  const start = widths[cursor];\n+  if (action.every((width) => width === start)) {\n+    return timeline;\n+  }\n+  const retained = widths.slice(0, cursor + 1);\n+  const finalWidth = action[action.length - 1];\n+  if (finalWidth === start) {\n+    return { widths: retained, cursor };\n+  }\n+  return { widths: [...retained, finalWidth], cursor: cursor + 1 };\n+}\n+\n+/**\n+ * 取り消し・やり直しまたはひとまとまりの編集を履歴に反映する。\n+ *\n+ * @param history 操作前の履歴\n+ * @param action 移動方向または編集途中も含む幅の列\n+ * @returns 操作後の履歴。移動先がなければ元の履歴\n+ */\n+function applyHistoryAction(\n+  history: EditHistory,\n+  action: HistoryAction,\n+): EditHistory {\n+  if (typeof action === \"string\") {\n+    return Option.unwrapOr(EditHistory[action](history), history);\n+  }\n+  const [first, ...rest] = action;\n+  return rest.reduce(\n+    (current, width) => EditHistory.amend(current, documentOfWidth(width)),\n+    EditHistory.record(history, documentOfWidth(first)),\n+  );\n+}\n+\n+/**\n+ * 移動先の版を幅で区別する。\n+ *\n+ * @param destination 取り消しまたはやり直しの結果\n+ * @returns 移動先の幅。移動できないときは「なし」\n+ */\n+function destinationWidth(destination: Option<EditHistory>): number | \"なし\" {\n+  if (!Option.isSome(destination)) {\n+    return \"なし\";\n+  }\n+  return destination.value.present.artboards[0].width;\n+}\n+\n+oracleProperty({\n+  id: \"連続編集を取り消し・やり直しすると確定した版を順にたどれる\",\n+  owns: [\"src/features/editor/domains/edit-history/index.ts\"],\n+  law: {\n+    statement:\n+      \"最終的に幅が変わった編集だけを一度で戻せる。途中で一度でも幅が変わるとやり直し先は消える。\",\n+    authority: \"docs/06-ui.md「編集操作の一覧」undo / redo\",\n+    limits:\n+      \"アートボード 1 枚の幅の編集に限る。入力をひとまとまりに区切る UI は対象外。\",\n+  },\n+  histories: HistoryCases.map((actions, index) => ({ actions, index })),\n+  label: ({ index }) => `操作列 ${index + 1}`,\n+  model: ({ actions }) => {\n+    // 途中の時系列をすべて複製せず、モデル内だけで直前の状態を引き継ぐ。\n+    let timeline: WidthTimeline = { widths: [InitialWidth], cursor: 0 };\n+    return actions.map((action) => {\n+      timeline = nextTimeline(timeline, action);\n+      const { widths, cursor } = timeline;\n+      return {\n+        present: widths[cursor],\n+        undo: widths[cursor - 1] ?? \"なし\",\n+        redo: widths[cursor + 1] ?? \"なし\",\n+      };\n+    });\n+  },\n+  driver: ({ actions }, observe) => {\n+    actions.reduce(\n+      (current, action, index) => {\n+        const next = applyHistoryAction(current, action);\n+        observe(`操作 ${index + 1}`, {\n+          present: next.present.artboards[0].width,\n+          undo: destinationWidth(EditHistory.undo(next)),\n+          redo: destinationWidth(EditHistory.redo(next)),\n+        });\n+        return next;\n+      },\n+      EditHistory.create(documentOfWidth(InitialWidth)),\n+    );\n+  },\n+  check: (_, trace, expected) =>\n+    differs(\n+      \"各操作後の幅\",\n+      \"履歴の移動\",\n+      trace.map(({ value }) => value),\n+      expected,\n+    ) ?? pass,\n+});",
+          "patchLines": 140,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/post-edit-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-typecheck.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-tauri-version-match.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/deploy-storybook-main.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/check-harness-limits.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/run-lint.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "e2e/support/browser.ts",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "harness/githooks/set-hooks-path.sh",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+      "to": "docs/06-ui.md",
+      "status": "added"
+    },
+    {
+      "from": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+      "to": "src/features/editor/domains/edit-history/__tests__/setup.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+      "to": "src/features/editor/domains/edit-history/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts",
+      "to": "src/utils/Option.ts",
+      "status": "added"
+    }
+  ]
+}
