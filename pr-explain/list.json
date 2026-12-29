@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1642,
+      "title": "📝 [Doc]: PR #1638 の EditHistory への TanStack Oracles 導入を振り返る"
+    },
+    {
       "pr": 1641,
       "title": "📝 [Doc]: PR #1640 のプロパティベーステスト導入を振り返る"
     },
