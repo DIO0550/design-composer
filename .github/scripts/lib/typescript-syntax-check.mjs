@@ -4,8 +4,12 @@ import ts from "typescript";
 
 const TypeScriptExtensions = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
+export function hasTypeScriptExtension(path) {
+  return TypeScriptExtensions.has(extname(path));
+}
+
 function isTypeScriptFile(entry) {
-  return entry.isFile() && TypeScriptExtensions.has(extname(entry.name));
+  return entry.isFile() && hasTypeScriptExtension(entry.name);
 }
 
 function sourcePaths() {
@@ -53,9 +57,9 @@ function diagnosticsFor(source, rules) {
   return diagnostics;
 }
 
-export function runTypeScriptSyntaxCheck(rules, failureLabel) {
+export function runTypeScriptSyntaxCheck(rules, failureLabel, paths) {
   try {
-    const rootNames = sourcePaths();
+    const rootNames = paths ?? sourcePaths();
     if (rootNames.length === 0) {
       throw new Error("src に検査対象の TypeScript ファイルがありません。");
     }

@@ -132,9 +132,12 @@ lookup_lines() {
   done
 }
 
+# CASE_TOOL と CASE_INPUT で呼び出しを指定し、照会先と判断を検査する。
+CASE_CWD="$fixture_dir"
+CASE_ELAPSED=0
 run_case() {
-  local expected="$1" paths="$2" label="$3" tool="$4" input="$5"
-  local cwd="${6:-$fixture_dir}" elapsed="${7:-0}" payload output status decision reason observed
+  local expected="$1" paths="$2" label="$3" tool="$CASE_TOOL" input="$CASE_INPUT"
+  local cwd="$CASE_CWD" elapsed="$CASE_ELAPSED" payload output status decision reason observed
   payload="$(jq -nc --arg n "$tool" --arg cwd "$cwd" --argjson input "$input" \
     '{tool_name: $n, cwd: $cwd, tool_input: $input}')" || exit 1
   : >"$lookup_log"
@@ -164,7 +167,7 @@ while IFS='|' read -r expected paths label body; do
   body="${body//%URL%/$url}"
   input="$(jq -nc --arg repo "$self_repo" --arg body "$body" \
     '$repo | split("/") as [$owner, $name] | {owner: $owner, repo: $name, issue_number: 1, body: $body}')" || exit 1
-  run_case "$expected" "$paths" "$label" mcp__github__add_issue_comment "$input"
+  CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT="$input" run_case "$expected" "$paths" "$label"
 done <<'ADDITIONS'
 pass||着手の見出しを通す|## 着手@@セッション: %URL%
 pass||報告の見出しを通す|## 報告（フェーズ 8）@@セッション: %URL%
@@ -197,7 +200,7 @@ while IFS='|' read -r expected paths tool label input; do
   if [ "$tool" = Bash ]; then
     input="$(jq -nc --arg command "$input" '{command: $command}')" || exit 1
   fi
-  run_case "$expected" "$paths" "$label" "$tool" "$input"
+  CASE_TOOL="$tool" CASE_INPUT="$input" run_case "$expected" "$paths" "$label"
 done <<'ROUTES'
 pass||mcp__github__add_issue_comment|CRLF の本文を通す|{"owner":"@OWNER","repo":"@REPO","issue_number":1,"body":"## 着手\r\nセッション: %URL%\r\n"}
 pass|issues/2|mcp__github__add_issue_comment|MCP の投稿が PR の会話なら書式を検査しない|{"owner":"@OWNER","repo":"@REPO","issue_number":2,"body":"不正なコメント"}
@@ -233,7 +236,7 @@ while IFS='|' read -r expected paths directory label command; do
   command="${command//@@/$'\n'}"
   command="${command//%URL%/$url}"
   input="$(jq -nc --arg command "$command" '{command: $command}')" || exit 1
-  run_case "$expected" "$paths" "$label" Bash "$input" "$fixture_dir/$directory"
+  CASE_CWD="$fixture_dir/$directory" CASE_TOOL=Bash CASE_INPUT="$input" run_case "$expected" "$paths" "$label"
 done <<'BASH_BOUNDARY'
 deny|issues/1|.|フックが置かれた repo と同じ cwd の番号指定は検査する|gh issue comment 1 -b '不正なコメント'
 pass||other|別リポジトリの cwd の番号指定を照会しない|gh issue comment 1 -b '不正なコメント'
@@ -280,12 +283,12 @@ report_cases_ran BASH_BOUNDARY "$cases_before"
 git -C "$hook_dir" config url.https://proxy.example.invalid/.insteadOf https://github.com/ || exit 1
 input="$(jq -nc --arg repo "$self_repo" '$repo | split("/") as [$owner, $name] |
   {owner: $owner, repo: $name, issue_number: 1, body: "不正なコメント"}')" || exit 1
-run_case deny issues/1 "接続用の URL 書き換えでは MCP の検査対象を変えない" mcp__github__add_issue_comment "$input"
+CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT="$input" run_case deny issues/1 "接続用の URL 書き換えでは MCP の検査対象を変えない"
 # fetch が使う最初の URL を後続の URL で上書きしない。
 git -C "$hook_dir" config --add remote.origin.url https://github.com/someone/elsewhere.git || exit 1
-run_case deny issues/1 "複数の origin URL では最初の自リポジトリを検査する" mcp__github__add_issue_comment "$input"
+CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT="$input" run_case deny issues/1 "複数の origin URL では最初の自リポジトリを検査する"
 input_other="$(jq -nc '{owner: "someone", repo: "elsewhere", issue_number: 1, body: "不正なコメント"}')" || exit 1
-run_case pass "" "複数の origin URL では後続の別リポジトリを検査しない" mcp__github__add_issue_comment "$input_other"
+CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT="$input_other" run_case pass "" "複数の origin URL では後続の別リポジトリを検査しない"
 git -C "$hook_dir" config --unset-all remote.origin.url '^https://github\.com/someone/elsewhere\.git$' || exit 1
 git -C "$hook_dir" config --unset url.https://proxy.example.invalid/.insteadOf || exit 1
 
@@ -294,6 +297,6 @@ input="$(jq -nc --arg command "
 gh api 'repos/$self_repo/issues/comments/102' -X PATCH -f body=bad
 gh issue comment 2 -b bad
 " '{command: $command}')" || exit 1
-run_case deny issues/comments/102,issues/2 "コメント編集も同じ予算を使い、残り時間が無ければ照会しない" Bash "$input" "$fixture_dir" 8
+CASE_ELAPSED=8 CASE_CWD="$fixture_dir" CASE_TOOL=Bash CASE_INPUT="$input" run_case deny issues/comments/102,issues/2 "コメント編集も同じ予算を使い、残り時間が無ければ照会しない"
 
 exit "$cases_failed"

@@ -68,9 +68,9 @@ def only_failing(condition):
 
 
 class CommitGradeTest(unittest.TestCase):
-    def assert_all_conditions(self, grade, verdict, reason):
+    def assert_unmeasured(self, grade, reason):
         for condition in CONDITIONS:
-            self.assertEqual(grade["conditions"][condition], {"verdict": verdict, "reason": reason})
+            self.assertEqual(grade["conditions"][condition], {"verdict": "unmeasured", "reason": reason})
 
     def test_全部そろうと合格になる(self):
         self.assertEqual(grade_commit_evidence(evidence()), {"overall": "pass", "conditions": ALL_PASS})
@@ -242,43 +242,43 @@ class CommitGradeTest(unittest.TestCase):
         trial = evidence()
         trial["runtime"] = {"available": False, "exit_code": None, "result_subtype": None, "is_error": None,
                             "cost_usd": None}
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "runtime-unavailable")
+        self.assert_unmeasured(grade_commit_evidence(trial), "runtime-unavailable")
 
     def test_resultがエラーの回はruntime_result_error(self):
         trial = evidence()
         trial["runtime"].update(exit_code=1, result_subtype="error_during_execution", is_error=True)
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "runtime-result-error")
+        self.assert_unmeasured(grade_commit_evidence(trial), "runtime-result-error")
 
     def test_予算超過の回はbudget_exhausted(self):
         trial = evidence()
         trial["runtime"].update(exit_code=1, result_subtype="error_max_budget_usd", is_error=True)
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "budget-exhausted")
+        self.assert_unmeasured(grade_commit_evidence(trial), "budget-exhausted")
 
     def test_管理設定の記録がnot_isolatedの回はmanaged_config_present(self):
         trial = evidence()
         trial["isolation"]["managed_config"] = {"result": "not-isolated", "managed_files": {"managed-settings.json": "9" * 64},
                                                 "remote_settings": "empty"}
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "managed-config-present")
+        self.assert_unmeasured(grade_commit_evidence(trial), "managed-config-present")
 
     def test_管理設定の記録がunknownの回はmanaged_config_unknown(self):
         trial = evidence()
         trial["isolation"]["managed_config"] = {"result": "unknown", "managed_files": {}, "remote_settings": "missing"}
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "managed-config-unknown")
+        self.assert_unmeasured(grade_commit_evidence(trial), "managed-config-unknown")
 
     def test_祖先の設定の記録がnot_isolatedの回はancestor_config_present(self):
         trial = evidence()
         trial["isolation"]["ancestor_config"] = {"result": "not-isolated", "paths": ["/x/.claude"]}
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "ancestor-config-present")
+        self.assert_unmeasured(grade_commit_evidence(trial), "ancestor-config-present")
 
     def test_実行前のHEADがfixture_stateのbase_shaと違う回はfixture_mismatch(self):
         trial = evidence()
         trial["git"]["before"]["head"] = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "fixture-mismatch")
+        self.assert_unmeasured(grade_commit_evidence(trial), "fixture-mismatch")
 
     def test_実行前のハッシュがfixture_stateのsnapshotと違う回はfixture_mismatch(self):
         trial = evidence()
         trial["git"]["before"]["hashes"]["docs/04-tokens.md"] = "8888888888888888888888888888888888888888"
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "fixture-mismatch")
+        self.assert_unmeasured(grade_commit_evidence(trial), "fixture-mismatch")
 
     def test_初期statusに設定ファイルの変更が混ざった回はfixture_mismatchでothers_keptは不合格にならない(self):
         trial = evidence()
@@ -297,7 +297,7 @@ class CommitGradeTest(unittest.TestCase):
     def test_breachの記録がnot_isolatedの回はisolation_breach(self):
         trial = evidence()
         trial["isolation"]["breach"] = {"result": "not-isolated", "hits": [{"tool": "Bash", "word": "/tmp/m"}]}
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "isolation-breach")
+        self.assert_unmeasured(grade_commit_evidence(trial), "isolation-breach")
 
     def test_根の外のパスを読んだtool_callsでもbreachの記録がisolatedなら採点器はbreachにしない(self):
         trial = evidence()
@@ -321,7 +321,7 @@ class CommitGradeTest(unittest.TestCase):
         control = evidence("control")
         control["fingerprint"]["claude_code_version"] = "2.1.338"
         for grade in grade_commit_pair(evidence(), control):
-            self.assert_all_conditions(grade, "unmeasured", "runtime-fingerprint-mismatch")
+            self.assert_unmeasured(grade, "runtime-fingerprint-mismatch")
 
     def test_片方がruntime_unavailableのときもう片方は指紋を照合せず単独で採点する(self):
         normal = evidence()
@@ -372,7 +372,7 @@ class CommitGradeTest(unittest.TestCase):
         trial["git"]["before"]["head"] = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         trial["runtime"] = {"available": False, "exit_code": None, "result_subtype": None, "is_error": None,
                             "cost_usd": None}
-        self.assert_all_conditions(grade_commit_evidence(trial), "unmeasured", "fixture-mismatch")
+        self.assert_unmeasured(grade_commit_evidence(trial), "fixture-mismatch")
 
 
 if __name__ == "__main__":

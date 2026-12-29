@@ -4,10 +4,11 @@
 # その本文を差し替え、無ければ `--if-missing` の指定に従って新しく貼るか何もしない。
 #
 # 使い方:
-#   upsert-sticky-comment.sh --marker '<!-- 名前 -->' --body-file <本文のファイル> --if-missing post|skip
+#   upsert-sticky-comment.sh --marker '<!-- 名前 -->' --body-file <本文のファイル> --if-missing post|skip [--author github-actions[bot]]
 #
 #   --marker      コメントの 1 行目に置き、次の実行がそれで始まるコメントを探す目印
 #                 (`<!-- ` と ` -->` で囲んだ英数字・`:`・`_`・空白・`-` だけ)
+#   --author      github-actions[bot] のみ指定可。先頭行全体が marker と一致する同 bot の 1 件に限定する
 #   --body-file   marker の行に続ける本文。起動時に 1 度だけ読む
 #   --if-missing  marker で始まるコメントが無いとき、`post` なら新しく貼り、`skip` なら何もしない
 #
@@ -19,7 +20,7 @@
 #
 # 終了コード:
 #   0 = 貼った / 差し替えた / 無くて貼らない指定だった
-#   1 = 一覧か書き込みが 3 回とも失敗した・一覧が数値でない ID を返した。`gh` は 5xx も権限の誤り
+#   1 = 一覧か書き込みが 3 回とも失敗した・ID が不正・著者指定時の更新先が複数。`gh` は 5xx も権限の誤り
 #       (403 等)も区別せず失敗で返す(`gh help exit-codes`)ので、権限の誤りもここに入る。
 #       exit 1 を受け流す呼び出し側では、権限の誤りでも赤にならず `::warning::` が残るだけになる
 #   2 = 使い方の誤り(`gh` を呼ぶ前に返す)
@@ -47,11 +48,12 @@ temp_file_failed() {
   exit 3
 }
 
-marker="" body_file="" if_missing=""
+marker="" body_file="" if_missing="" author=""
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || usage
   case "$1" in
     --marker) marker="$2" ;;
+    --author) [ "$2" = 'github-actions[bot]' ] || usage; author="$2" ;;
     --body-file) body_file="$2" ;;
     --if-missing) if_missing="$2" ;;
     *) usage ;;
@@ -81,17 +83,30 @@ trap 'rm -f "$body_with_marker"' EXIT
 
 comments_path="repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments"
 
-# 1 サイクルを走らせる。一覧が数値でない ID を返したら、やり直さずにスクリプトごと exit 1 で終わる。
+filter="[.[] | select(.body | startswith(\"$marker\"))][0].id // empty"
+if [ -n "$author" ]; then
+  filter=".[] | select(.user.login == \"$author\") | select((.body | split(\"\\n\"))[0] == \"$marker\") | .id"
+fi
+
+has_duplicate_targets() {
+  [ -n "$author" ] && [[ "$1" = *$'\n'* ]]
+}
+
+# 1 サイクルを走らせる。更新先が不正なら、やり直さずにスクリプトごと exit 1 で終わる。
 # @returns 0 = 済んだ、1 = 一覧か書き込みが失敗した(やり直す)
 #
 # **ページを送って全部見る。** `--if-missing skip` の呼び出し側は知らせることが出たときにしか貼らず、
 # コメントが積もった後に貼られると 1 ページ目に載らない(実測: `per_page=1` で `rel="next"` が返る)。
-# `--paginate` はページごとに `--jq` の結果を返すので先頭行だけを採る。`head` へのパイプで切らないのは、
+# 著者指定時は承認の記録を 1 件に絞るため全ページの候補を残す。通常は従来どおり先頭行を採る。
+# `head` へのパイプで切らないのは、
 # `gh` が SIGPIPE で落ちて失敗に読まれるため
 upsert_once() {
   local ids existing
-  ids="$(gh api --paginate "${comments_path}?per_page=100" \
-    --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")" || return 1
+  ids="$(gh api --paginate "${comments_path}?per_page=100" --jq "$filter")" || return 1
+  if has_duplicate_targets "$ids"; then
+    echo "同じ投稿者の更新先が複数ある。コメントは触らない" >&2
+    exit 1
+  fi
   existing="${ids%%$'\n'*}"
 
   if [ -z "$existing" ]; then

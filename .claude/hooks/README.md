@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `block-npx.sh` | `PreToolUse`（Bash） | **npx / pnpm dlx 禁止**。パッケージは `pnpm add` で導入して使う |
 | `block-lint-suppress.sh` | `PreToolUse`（Edit/Write） | **lint 抑制コメント禁止**。`biome-ignore` / `eslint-disable` / `oxlint-disable` の追加を拒否。検出器異常終了時は止めずに通知 |
-| `post-edit-lint.sh` | `PostToolUse`（Edit/Write） | **編集後の自動リント**。oxlint / Biome を `--fix` 付きで実行し、残った診断をフィードバック |
+| `post-edit-lint.sh` | `PostToolUse`（Edit/Write） | **編集後の自動リント**。oxlint / Biome の自動修正後の診断と、ネスト・仮引数の検査結果を通知する |
 | `check-test-rules.sh` | `PostToolUse`（Edit/Write） | **テスト規約検証**（`rules/testing.md`）。`describe` 禁止・テスト内条件分岐禁止・命名・`__tests__/` 配置を検査 |
 | `pre-push-typecheck.sh` | `PreToolUse`（Bash） | **push 前の型チェック**（`pnpm run typecheck`） |
 | `pre-push-lint.sh` | `PreToolUse`（Bash） | **push 前の全体 lint**（oxlint / Biome） |
@@ -18,6 +18,7 @@
 | `pre-push-doc-comments.sh` | `PreToolUse`（Bash） | **push 前の doc コメント検査**（`src/` 全体） |
 | `pre-push-import-rules.sh` | `PreToolUse`（Bash） | **push 前の import 規約検査**（`rules/architecture.md`。種別は `lib/import-rule-violations.py` docstring） |
 | `pre-push-story-titles.sh` | `PreToolUse`（Bash） | **push 前の story の `title` 検査**（種別は `lib/story-title-violations.py` docstring） |
+| `pre-push-gherkin-language.sh` | `PreToolUse`（Bash） | **push 前の Gherkin の言語指定の検査**（`README.md`「シナリオとステップ定義の規約」。種別は `lib/gherkin-language-violations.py` docstring） |
 | `pre-push-added-component-stories.sh` | `PreToolUse`（Bash） | **push 前の追加されたコンポーネントのストーリー検査**（`origin/main` から足したコンポーネント。種別は `lib/added-component-story-violations.py` docstring） |
 | `pre-push-named-paths.sh` | `PreToolUse`（Bash） | **push 前の名指ししたパスの検査**（種別は `lib/named-path-violations.py` docstring） |
 | `pre-push-test-helper-duplication.sh` | `PreToolUse`（Bash） | **push 前のテストヘルパー重複検査**（`src/` の `__tests__/` 全体） |
@@ -50,20 +51,21 @@
 | `lib/ts_sources.py` | `src/` を見る Python の検出器ほか（読む側と読むものは docstring 参照） | `src/` 走査・報告形式・CLI 引数・`feature_of()`（Python import 名のためアンダースコア区切り） |
 | `lib/named-path-violations.py` | `pre-push-named-paths.sh` / `harness/githooks/pre-push` / `frontend.yml` | `.ts` / `.tsx` コメントと `.md` 全文の実在しないパス参照を報告（種別は docstring 参照） |
 | `lib/story-title-violations.py` | `pre-push-story-titles.sh` / `harness/githooks/pre-push` / `frontend.yml` | story の `title` 違反を報告（種別は docstring 参照） |
+| `lib/gherkin-language-violations.py` | `pre-push-gherkin-language.sh` / `harness/githooks/pre-push` / `frontend.yml` | `e2e/features` の `.feature` 冒頭の英語以外の `# language:` を報告（種別は docstring 参照） |
 | `lib/added-component-story-violations.py` | `pre-push-added-component-stories.sh` / `harness/githooks/pre-push` / `frontend.yml` | base から足したコンポーネントのストーリーと印の違反を報告（種別は docstring 参照） |
 | `lib/issue-flow-kind-violations.py` | `block-issue-without-flow-kind.sh` | Issue 作成呼び出しの作業の種類と共通 4 節を検査（種別・書式は docstring と定数参照） |
 | `lib/issue-assign-violations.py` | `block-issue-assign.sh` | Issue への assignee 付与呼び出しを検出（字句分割は `issue-flow-kind-violations.py` を共有、形は docstring 参照） |
 | `lib/issue-comment-format-violations.py` | `block-issue-comment-format.sh` | 自リポジトリの Issue コメントの書式を検査。Bash の字句分割は `issue-flow-kind-violations.py` と共有し、書式不正の共有経路だけ Issue と PR を照会して区別 |
 | `lib/pre-tool-use-deny.sh` | `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` | `jq` を使わずに PreToolUse の拒否理由を JSON にする |
-| `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 6 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |
+| `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 7 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |
 | `lib/edit-detector.sh` | `block-lint-suppress.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | 編集時フックの共通処理。検出器異常終了時は編集を止めず `additionalContext` で通知 |
 | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |
-| `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
+| `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` / `harness/records/firing-lines.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
 | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |
-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 32 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
-| `lib/cases-fixtures.sh` | 判定表 11 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`・`harness/lean/audit-cases.sh`（計 38 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
+| `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
 | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |
-| `lib/*-cases.sh`（19 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
+| `lib/*-cases.sh`（20 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
 
 ## 強制力の序列 — フックが発火しない実行環境がある
 
@@ -85,7 +87,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | 効かなくなるもの | CI / 層 2 の代替 |
 | --- | --- |
 | `block-lint-suppress.sh` | **あり**。`.github/scripts/check-added-lint-suppressions.sh` が追加行を CI と `pre-push` で検査（`lib/lint-suppressions.py` 共有） |
-| `post-edit-lint.sh` / `check-test-rules.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | **あり**。`pre-push` と CI（`rules-check`）が全体検査する（即時性のみ失われる） |
+| `post-edit-lint.sh` / `check-test-rules.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | **あり**。`pre-push` と CI（lint は `check`、ほかは `rules-check`）が全体検査する（即時性のみ失われる） |
 | `block-npx.sh` | **無し**（push 時に痕跡が残らない） |
 | `block-git-during-verification-agent.sh` | **無し**（実行タイミング起因でコミット後に痕跡が残らない） |
 | `session-url-notice.sh` | **無し**（着手時の案内のみ。ガードは破れない） |
@@ -98,7 +100,9 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |
 | `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。このフックは編集ツールだけを止め、ローカルの main へのコミットはフックが発火していても止めない。GitHub 側は main のルールセットに必須チェックがあり（一覧は `frontend.yml` の `check` ジョブのコメント）、push 時の GitHub 側の拒否は未確認） |
 
-仮引数の上限と if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこれらの検査を実行しない。
+`post-edit-lint.sh` は編集したファイルだけを検査し、違反や解析失敗を `additionalContext` で知らせる。編集自体は拒否しない。ネスト 3 段と仮引数 3 個の上限は、`src/` の TypeScript（.ts / .tsx / .mts / .cts）と[ハーネスの Python・Shell](../../harness/githooks/README.md#ネストと仮引数の上限)に適用する。Claude Code の `pre-push-lint.sh` は仮引数と Python・Shell を検査しない。Git の `pre-push` と CI が全件を検査する。
+
+TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き・else を持たない if の then に、else を持たない if だけを置く入れ子・`else if` と `else { if }`）は `pnpm run lint` を呼ぶ層 1・2 のみで検査する。Claude Code の編集後・push 前 lint はこの判定を実行しない。
 
 各フックが発火する環境でも残る主な穴:
 
@@ -132,7 +136,7 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 
 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。
 
-- **層 1・層 2 の両方に置く（計 38 本）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
+- **層 1・層 2 の両方に置く（計 44 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-red-tests-cases.sh`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs`・`harness/lean/audit-cases.sh` は `check`）
 - **層 1（CI）のみに置く（計 3 本）**:
   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する
   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する
@@ -225,7 +229,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 
 ### 判定表・全体検査（推奨）
 
-まず `pre-push` で層 2 対象の全 51 本（判定表 38 本を含む）を一括確認する。
+まず `pre-push` で層 2 対象の全 59 本（判定表 44 ステップを含む）を一括確認する。
 
 ```bash
 PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo "exit=$?"
@@ -245,6 +249,7 @@ node .github/scripts/verify-storybook-cases.mjs; echo "exit=$?"
 node .github/scripts/visual-parity-cases.mjs; echo "exit=$?"
 python3 .claude/hooks/lib/import-rule-violations.py src; echo "exit=$?"
 python3 .claude/hooks/lib/story-title-violations.py src; echo "exit=$?"
+python3 .claude/hooks/lib/gherkin-language-violations.py; echo "exit=$?"
 python3 .claude/hooks/lib/named-path-violations.py; echo "exit=$?"
 python3 .claude/hooks/lib/missing-doc-comments.py --all src; echo "exit=$?"
 python3 .claude/hooks/lib/duplicate-test-helpers.py --all src; echo "exit=$?"
@@ -307,4 +312,5 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts
 | `.claude/skills/pr-explain/` | PR 解説ページ生成・公開 | `build-pr-explain-cases.sh` ほか判定表 5 本 |
 | `.claude/skills/verify-storybook/` | Storybook 実ブラウザ操作検証 | `verify-storybook-cases.mjs` |
 | `.claude/skills/visual-parity/` | UI 案と Storybook の見た目比較 | `visual-parity-cases.mjs` / `visual-parity-browser-cases.mjs` |
+| `.claude/skills/arena/` | 実装方式の試作と比較 | 候補担当は読み取り専用。既存の書き込み制限を維持 |
 | `.claude/skills/why/` | コードから設計判断と却下案の経緯を調査 | — |

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 #
-# スキル・サブエージェントの発火ログのパス。コードで組み立てるのは、書く `record-firings.sh` と読む
-# `block-parent-session-edit.sh` の 2 本で、この 2 本の間で組み立てを割らないために 1 箇所に置く。
-# `harness-record` の SKILL.md と `.claude/hooks/README.md` で手で打つコマンドは、パスをリテラルで書いている。
+# 発火ログの書き手と読み手が同じセッションのファイルを参照するため、パスの組み立てを共有する。
 
 # セッションの発火ログのパスを出す。
 #

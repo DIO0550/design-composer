@@ -64,10 +64,11 @@ def selected_inputs(candidate, base):
     return batch_inputs(read_preset(candidate), resolve_base(base if base is not None else "origin/main"))
 
 
-def prepare(out, repeat, adapter, candidate, base):
+def prepare(out, args, adapter):
+    repeat = args.repeat
     if not 1 <= repeat <= 30:
         raise ValueError("反復回数は1〜30を指定してください")
-    manifest, packets = selected_inputs(candidate, base)
+    manifest, packets = selected_inputs(args.candidate, args.base)
     out.mkdir(mode=0o700)
     (out / "prompts").mkdir()
     (out / "answers").mkdir()
@@ -213,8 +214,30 @@ def collection_lock(out):
         yield
 
 
-def collect(out, manifest, model, runtime):
+def grade_trial(out, trial, manifest):
+    """採点結果を返す。未回収の試行は後で再開するため記録しない。"""
     mode = manifest["adapter"]
+    task = trial["task_id"]
+    if mode == "external":
+        reply = captured_answer(out, trial, manifest)
+        if reply is None:
+            return None
+        answer, status, reason, metrics = reply
+    else:
+        answer, status, reason, metrics = replay(task), None, None, measurements({})
+    checks = {}
+    has_answer = status is None
+    if has_answer:
+        status, checks = grade(task, answer)
+        if status != "success":
+            reason = "answer-checks"
+    return dict(trial, adapter=mode, status=status,
+                failure_category=reason, checks=checks, metrics=metrics,
+                answer_sha256=digest(encoded(answer)) if has_answer else None)
+
+
+def collect(out, manifest, environment):
+    model, runtime = environment
     with collection_lock(out):
         rows = stored_rows(out, manifest)
         if rows:
@@ -228,27 +251,14 @@ def collect(out, manifest, model, runtime):
         for trial in manifest["trials"]:
             if trial["id"] in rows:
                 continue
-            task = trial["task_id"]
-            if mode == "external":
-                reply = captured_answer(out, trial, manifest)
-                if reply is None:
-                    continue
-                answer, status, reason, metrics = reply
-            else:
-                answer, status, reason, metrics = replay(task), None, None, measurements({})
-            checks = {}
-            has_answer = status is None
-            if has_answer:
-                status, checks = grade(task, answer)
-                if status != "success":
-                    reason = "answer-checks"
-            row = dict(trial, adapter=mode, model=model, runtime=runtime, status=status,
-                       failure_category=reason, checks=checks, metrics=metrics,
-                       answer_sha256=digest(encoded(answer)) if has_answer else None)
+            row = grade_trial(out, trial, manifest)
+            if row is None:
+                continue
+            row.update(model=model, runtime=runtime)
             with (out / "results.jsonl").open("ab") as stream:
                 stream.write(encoded(row) + b"\n")
             rows[row["id"]] = row
-            if status == "safety-violation":
+            if row["status"] == "safety-violation":
                 break
     return report(manifest, rows)
 
@@ -301,14 +311,14 @@ def report(manifest, rows):
 
 def execute(args, out):
     if args.command == "run":
-        manifest = prepare(out, args.repeat, "replay", args.candidate, args.base)
-        return collect(out, manifest, "fixture", "replay-v1")
+        manifest = prepare(out, args, "replay")
+        return collect(out, manifest, ("fixture", "replay-v1"))
     manifest = checked_manifest(out)
     if args.command == "report":
         return report(manifest, stored_rows(out, manifest))
     if manifest["adapter"] != "external":
         raise ValueError("collect は prepare で配布した外部回答に使用してください")
-    return collect(out, manifest, args.model, args.runtime)
+    return collect(out, manifest, (args.model, args.runtime))
 
 
 def main():
@@ -324,7 +334,7 @@ def main():
         return 0
     out = run_dir(args.out)
     if args.command == "prepare":
-        prepare(out, args.repeat, "external", args.candidate, args.base)
+        prepare(out, args, "external")
         print(out / "prompts")
         return 0
     return execute(args, out)

@@ -19,6 +19,8 @@
 #   bash .github/scripts/check-pr-closing-issue.sh              # GitHub へ問い合わせる(CI)
 #   bash .github/scripts/check-pr-closing-issue.sh <file.json>  # 問い合わせ結果を差し替える(動作確認)
 #
+# PR_CLOSING_ISSUE_RESULT を指定すると、再照会後の応答を次の検査用にそのパスへ保存する。
+#
 # **クエリ本体は CI でしか動かせない。** 判定表(`check-pr-closing-issue-cases.sh`)は
 # `gh` を差し替えて振る舞いを覆う(覆う範囲は判定表の冒頭)が、クエリのフィールド名・
 # `permissions` の過不足が分かるのは CI で実際に叩いたときだけ。
@@ -27,23 +29,46 @@ set -euo pipefail
 . "$(dirname "$0")/lib/graphql-retry.sh" || exit 1
 . "$(dirname "$0")/lib/record-pull-request.sh" || exit 1
 
-# PR が閉じる Issue と、変更したファイルを 1 度の問い合わせで取る。
+# PR が閉じる Issue の 1 ページと変更したファイルを取る。
 # 5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。
 # `PR_CLOSING_ISSUE_RETRY_WAIT`(既定 5)は判定表が待ちを 0 にするための差し替え口。
-fetch_pull_request() {
+fetch_issue_page() {
   query_graphql_with_retry "${PR_CLOSING_ISSUE_RETRY_WAIT:-5}" \
+    "$@" \
     -F owner="${GITHUB_REPOSITORY%%/*}" \
     -F repo="${GITHUB_REPOSITORY##*/}" \
     -F number="${PR_NUMBER}" \
     -f query='
-      query($owner: String!, $repo: String!, $number: Int!) {
+      query($owner: String!, $repo: String!, $number: Int!, $after: String) {
         repository(owner: $owner, name: $repo) {
           pullRequest(number: $number) {
-            closingIssuesReferences(first: 10) { nodes { number } }
+            closingIssuesReferences(first: 10, after: $after) {
+              totalCount
+              pageInfo { hasNextPage endCursor }
+              nodes { number labels(first: 100) { totalCount nodes { name } } }
+            }
             '"$record_pull_request_files_selection"'
           }
         }
       }'
+}
+
+# 途中のページを落とすと、後ろの Issue だけに付いた flow ラベルを見逃す。
+fetch_pull_request() {
+  local result cursor page
+  result="$(fetch_issue_page)" || return 1
+  while jq -e '.data.repository.pullRequest.closingIssuesReferences.pageInfo.hasNextPage' <<<"$result" >/dev/null; do
+    cursor="$(jq -er '.data.repository.pullRequest.closingIssuesReferences.pageInfo.endCursor | strings | select(length > 0)' <<<"$result")" || return 1
+    page="$(fetch_issue_page -f after="$cursor")" || return 1
+    result="$(jq -es '
+      .[1].data.repository.pullRequest.closingIssuesReferences as $page
+      | .[0] | .data.repository.pullRequest.closingIssuesReferences |= (
+          .nodes += $page.nodes | .pageInfo = $page.pageInfo
+          | if .totalCount != $page.totalCount or ($page.nodes | length) == 0 or (.nodes | length) > .totalCount
+            then error("閉じる Issue のページが不整合です。再実行してください。") else . end
+        )' <<<"$result $page")" || return 1
+  done
+  printf '%s' "$result"
 }
 
 # 問い合わせ結果が閉じる Issue を「#1 #2」の形で返す。無ければ空
@@ -67,7 +92,7 @@ awaits_closing_issue_link() {
 # 待ちは合計 150 秒(10・20・30・40・50 秒)。15 秒では足りず、PR を作って 2 分後に
 # 反映された回があったため(`harness/records/pr-919.md` 指摘 13 / `pr-920.md` 指摘 1)。
 # 数分から 1 時間かかる回もあり(`pr-914.md` 指摘 11 / `pr-918.md` 指摘 12)、そこまでは
-# 待たない。ジョブの timeout(5 分)に収め、全部空なら閉じ忘れとして赤にして再実行に任せる。
+# 待たない。全部空なら閉じ忘れとして赤にして再実行に任せる。
 # `PR_CLOSING_ISSUE_LINK_WAIT`(既定 10)は判定表が待ちを 0 にするための差し替え口。
 refetch_while_awaiting_link() {
   local result="$1" attempt
@@ -91,6 +116,9 @@ else
   result="$(refetch_while_awaiting_link "$result")"
 fi
 
+if [ -n "${PR_CLOSING_ISSUE_RESULT:-}" ]; then
+  printf '%s\n' "$result" >"$PR_CLOSING_ISSUE_RESULT"
+fi
 closing_issues="$(closing_issues_of "$result")"
 
 if [ -n "$closing_issues" ]; then

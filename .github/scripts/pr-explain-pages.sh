@@ -186,9 +186,14 @@ case "$mode" in
     python3 "$scripts_dir/build-pr-explain.py" "$3" --pr "$pr" --out "$work/explain.json" --repo "$scripts_dir" || exit $?
     is_pushed_explain "$work/explain.json" || { echo "解説の sha がリモートの追跡ブランチにありません(push・fetch してから置きます)" >&2; exit 1; }
     ;;
-  put-map) python3 "$scripts_dir/check-pr-explain-template.py" "$4" || exit $? ;;
+  put-map)
+    map_path="$3"
+    template_path="$4"
+    python3 "$scripts_dir/check-pr-explain-template.py" "$template_path" || exit $?
+    ;;
   put-list)
-    python3 "$scripts_dir/check-pr-explain-template.py" "$3" || exit $?
+    template_path="$3"
+    python3 "$scripts_dir/check-pr-explain-template.py" "$template_path" || exit $?
     collect_titles "$2" "$work/titles.json" || exit 1
     ;;
 esac
@@ -267,11 +272,11 @@ apply_change() {
       ;;
     put-map)
       mkdir -p "$site/$folder"
-      cp "$3" "$site/$folder/change-map.json"
-      cp "$4" "$site/$folder/index.html"
+      cp "$map_path" "$site/$folder/change-map.json"
+      cp "$template_path" "$site/$folder/index.html"
       remove_others "$site"
       ;;
-    put-list) write_list "$site" "$3" ;;
+    put-list) write_list "$site" "$template_path" ;;
   esac
 }
 
@@ -308,7 +313,7 @@ for attempt in $(seq 1 "$max_attempts"); do
   checked_out=$?
   [ "$checked_out" -eq 4 ] && { echo "gh-pages がありません(一覧は作りません)"; exit 0; }
   if [ "$checked_out" -eq 0 ]; then
-    apply_change "$@"
+    apply_change
     applied=$?
     [ "$applied" -eq 3 ] && { echo "$folder/change-map.json がありません" >&2; exit 3; }
     [ "$applied" -eq 0 ] && commit_and_push && notify_stale && exit 0

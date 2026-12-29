@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import "./check-harness-limits-cases.mjs";
 
 const Checker = fileURLToPath(new URL("./check-max-params.mjs", import.meta.url));
 const LintRunner = fileURLToPath(new URL("./run-lint.mjs", import.meta.url));

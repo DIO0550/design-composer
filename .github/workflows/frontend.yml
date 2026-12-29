@@ -54,6 +54,9 @@ jobs:
       - name: 仮引数の上限の判定表
         run: node .github/scripts/check-max-params-cases.mjs
 
+      - name: RED を確認したテストの判定表
+        run: bash .github/scripts/check-red-tests-cases.sh
+
       - name: if 文の判定表
         run: node .github/scripts/check-if-statement-cases.mjs
 
@@ -71,6 +74,24 @@ jobs:
 
       - name: UI 案と Storybook の比較 CLI の実ブラウザ検査
         run: node --test .github/scripts/visual-parity-browser-cases.mjs
+
+      - name: Lean の公理監査の判定表
+        run: bash harness/lean/audit-cases.sh
+
+      - name: CanvasView.fitTo の証明と実装照合
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          export ELAN_HOME="$dir/.elan"
+          bash harness/lean/install-linux.sh
+          PATH="$ELAN_HOME/bin:$PATH" bash harness/lean/verify.sh
+
+      - name: E2E 用の Chromium を準備
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Cucumber でブラウザ E2E を実行
+        run: pnpm test:e2e
 
       # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する
       - name: Test with coverage
@@ -173,6 +194,11 @@ jobs:
       - name: story の title
         run: python3 .claude/hooks/lib/story-title-violations.py src
 
+      # E2E のシナリオの英語以外の言語指定（pr-1617）。言語指定を足したシナリオは Cucumber が
+      # そのまま通すので、E2E の実行では落ちない。
+      - name: Gherkin の言語指定
+        run: python3 .claude/hooks/lib/gherkin-language-violations.py
+
       # コメント・doc が名指ししているパスと実体の食い違い（#690 / #699）。フォルダを
       # 動かしても書き換わるのは import だけで、説明の中の綴りは古い位置を指したまま残る。
       - name: 名指ししたパス
@@ -203,6 +229,9 @@ jobs:
 
       - name: story の title の判定表
         run: bash .claude/hooks/lib/story-title-cases.sh
+
+      - name: Gherkin の言語指定の判定表
+        run: bash .claude/hooks/lib/gherkin-language-cases.sh
 
       - name: 名指ししたパスの判定表
         run: bash .claude/hooks/lib/named-path-cases.sh
@@ -286,8 +315,17 @@ jobs:
       - name: sticky コメントの投稿・差し替えの判定表
         run: bash .github/scripts/upsert-sticky-comment-cases.sh
 
+      - name: 検査の緩和候補の通知の判定表
+        run: bash .github/scripts/check-weakening-cases.sh
+
+      - name: 検査の適用範囲の変更の判定表
+        run: bash .github/scripts/check-weakening-edge-cases.sh
+
       - name: VRT の比較元の取得の判定表
         run: bash .github/scripts/fetch-visual-baseline-cases.sh
+
+      - name: VRT の承認の判定表
+        run: bash .github/scripts/check-visual-approval-cases.sh
 
       - name: レビューエージェントの選定の判定表
         run: bash .github/scripts/select-reviewers-cases.sh
@@ -325,7 +363,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          fetch-depth: 1
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Download coverage artifact
         continue-on-error: true
@@ -357,3 +396,12 @@ jobs:
             [ "$status" = 1 ] || exit "$status"
             echo '::warning::カバレッジのレポートを PR に貼れなかった(3 回とも失敗)'
           }
+
+      - name: 検査の変更を PR に通知
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/post-check-weakening.sh "$BASE_SHA" "$HEAD_SHA"
