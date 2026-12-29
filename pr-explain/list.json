@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1638,
+      "title": "✨ [New Feature]: #1637 EditHistory の連続操作を TanStack Oracles で検証する"
+    },
+    {
       "pr": 1636,
       "title": "📝 [Doc]: PR #1634 の Lean 検証と開発環境の振り返りを記録"
     },
