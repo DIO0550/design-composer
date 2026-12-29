@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1636,
+      "title": "📝 [Doc]: PR #1634 の Lean 検証と開発環境の振り返りを記録"
+    },
+    {
       "pr": 1634,
       "title": "✨ [New Feature]: #1633 CanvasView.fitTo の Lean 証明と実装照合をハーネスに追加する"
     },
