@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1636,
+  "headBranch": "codex/record-pr-1634",
+  "baseBranch": "main",
+  "mergeBase": "4d075f8f30c2da4db7d55365d0473a282508c2d7",
+  "head": "f74b1dcf814c82d455abe322064cf0546055c5a7",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1634.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 87,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "f74b1dcf814c82d455abe322064cf0546055c5a7",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-29T09:33:05+09:00",
+      "subject": "📝 [Doc]: PR #1634 の Lean 検証と開発環境の振り返りを記録",
+      "body": "公理監査の判定表で見逃した変更と、開発コンテナから証明を再現できるようにした経緯を残す。",
+      "files": [
+        {
+          "path": "harness/records/pr-1634.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 87,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,87 @@\n+# PR #1634 ✨ [New Feature]: #1633 CanvasView.fitTo の Lean 証明と実装照合をハーネスに追加する\n+\n+- マージ日: 2026-12-28\n+- 関連 Issue: #1633\n+- 差分規模: 19 ファイル / +513 -16\n+\n+## ゴールと結果\n+\n+[Issue #1633](https://github.com/DIO0550/design-composer/issues/1633) の目的は、キャンバスを画面に収める計算の前提を証明し、TypeScript 側だけを変更したときも差を検出すること。[PR #1634](https://github.com/DIO0550/design-composer/pull/1634) で `bash harness/lean/verify.sh` に証明、公理監査、実装照合をまとめた。\n+\n+Lean の有理数モデルで7定理を証明し、実際の `CanvasView.fitTo` を通常6,804件、面積なし8件で照合した。最大絶対差は約 9.1 × 10⁻¹³ で、許容差 10⁻⁸ 以内。中央配置の符号をモデルだけで反転すると証明で止まり、製品だけで反転すると証明を通った後の照合で止まった。浮動小数点演算の全入力や実画面の描画は保証の範囲外。\n+\n+最終版 `803a5be` の [CI](https://github.com/DIO0550/design-composer/pull/1634/checks) は8ワークフローが成功。Vitest は6,158件通過、画像比較は212件一致。GitHub のレビュー本文、行コメント、PR 全体のコメントに修正指摘はなかった。以下の5、6は会話で受けた追加依頼。\n+\n+## 指摘\n+\n+### 1. 公理監査の判定表を push 前にも実行する\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: `harness/githooks/pre-push`、`harness/lean/audit-cases.sh` / 04091b6\n+- 内容: 当初の計画では判定表の実行先は CI のみだった。公理の出力例を渡す検査は Lean がなくても動くため、pre-push にも追加した。証明と実装照合は対象変更時の PR 前と CI で実行する。\n+- 既存ルール: なし\n+\n+### 2. 入力件数が正しくても照合に漏れが出る\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: `harness/lean/Compare.ts` / 7f2221d\n+- 内容: 1行を別の行の複製に置き換えると総数は変わらない。1行の削除、件数を変えない重複、非有限値の混入を別々に試し、いずれも終了コード1を確認した。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 3. 分数の変換条件と誤差の許容条件に名前を付ける\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 採否: `採用`\n+- 対象: `harness/lean/Compare.ts` / 97d46e3\n+- 内容: 命名とハーネスの検証で、複合条件を判定箇所に直接書いていた点を修正した。分子と分母の安全性を `hasSafeFractionParts`、誤差の判定を `isWithinTolerance` に分けた。\n+- 既存ルール: rules/naming.md「条件を組んだ式に名前を付ける」\n+\n+### 4. 公理監査の検査を外しても当初の4例が通った\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: `harness/lean/audit.sh`、`harness/lean/audit-cases.sh` / 334714d\n+- 内容: 行数の検査を削る、最後の定理を除く、部分一致に緩めるという3通りの変更を見逃した。重複行の追加、定理名の置換、行末への文字追加を判定表に加え、各変更で失敗し、復元後に7例すべて通ることを確認した。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 5. Lean の共通手順と個別の定理の説明を分ける\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: `harness/lean/README.md`、`harness/lean/CanvasFit.lean`、`.claude/skills/verify-design-composer/references/features.md` / 695e810\n+- 内容: 検証対象を増やすたびに共通手順を複製すると、定理の変更時に記述がずれやすい。整理前後で証明と照合の出力は一致した。発火ログがなく、文書構成についてレビューの未実施と見落としは区別できない。\n+- NG → OK: NG: 共通の実行手順に fitTo 固有の前提や境界値も記載 → OK: 共通手順は README、対象の選び方は機能別手順、数式の前提と境界値は Lean のコメントに配置\n+- 既存ルール: rules/coding.md「規約の適用範囲」\n+\n+### 6. 開発コンテナでも証明と実装照合を実行できるようにする\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（人）`\n+- 採否: `採用`\n+- 対象: `.devcontainer/node/Dockerfile`、`harness/lean/install-linux.sh`、`.github/workflows/lean-devcontainer.yml` / 803a5be\n+- 内容: pre-push が通っても Lean のない環境では `verify.sh` が起動できなかった。[Docker CI](https://github.com/DIO0550/design-composer/actions/runs/52124305584) では ARM64 と x86_64 の両方で通信を遮断し、開発ユーザーで7定理と6,812件を確認した。発火ログがなく、開発環境の検証についてレビューの未実施と見落としは区別できない。\n+- NG → OK: NG: CI にだけ Lean の導入手順があり、開発環境で `lean: command not found` → OK: CI と導入処理を共通化し、コンテナのビルド時に指定版を登録\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+## 手戻り\n+\n+- 初回の pre-push では、想定した公理監査の失敗に加え、評価プリセットと Issue の割り当ての検査も失敗した。アーカイブ由来の作業環境に固定コミット `d199ad24` と origin を補い、既存2件の成功を確認した。\n+- 初めて追加した `.lean` を解説テンプレートの検査が拒否した。`4ba98f3` で色分け対象外に登録し、未知の拡張子を引き続き拒否することも確認した。\n+- ローカルで複数の検査を同時に動かすと Vitest 3件と Lint 通知の判定表1件がタイムアウトした。制限時間を変えず、Vitest は並列数4、pre-push は単独で再実行し、Vitest 6,158件と pre-push 59項目が通過した。\n+- 開発コンテナの確認は Lean と Node.js を導入したステージまで。Rust、Tauri、VS Code 拡張を含む最終イメージの起動は未確認。\n+- 実装時のカナリアは拒否されず、マーカーと発火ログもなかった。セッション中の起動回数は不明。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。対象の検証手順、判定表、開発環境に反映した。今回の記録では規約やフックを変更していない。",
+          "patchLines": 88,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
