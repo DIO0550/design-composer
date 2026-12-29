@@ -1,0 +1,237 @@
+{
+  "version": 2,
+  "pr": 1640,
+  "headBranch": "codex/1639-domain-properties",
+  "baseBranch": "main",
+  "mergeBase": "cc218334293743b4968d107d91f3fd1ed5b2a537",
+  "head": "6faba397c8ae5f8b5447937c0c92c5522d9b3e4e",
+  "groups": [
+    {
+      "label": "domains / dcmp",
+      "files": [
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/node/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/domains/dcmp/design-document/index.ts"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 103,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/domains/dcmp/design-document/index.ts"
+        },
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/sibling-setup.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    },
+    {
+      "label": "libs",
+      "files": [
+        {
+          "path": "src/libs/document-json/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/Result.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/canvas",
+      "files": [
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-view/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-view/__tests__/canvas-view.property.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/features/editor/features/canvas/domains/canvas-view/index.ts"
+        }
+      ]
+    },
+    {
+      "label": "docs",
+      "files": [
+        {
+          "path": "docs/06-ui.md",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [
+      {
+        "file": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+        "name": "保存して読み直すと兄弟レイヤーの名前と表示内容が同じ順序で残る"
+      },
+      {
+        "file": "src/features/editor/features/canvas/domains/canvas-view/__tests__/canvas-view.property.test.ts",
+        "name": "移動量はパンに依らず両軸とも倍率分だけ拡縮し、画面から戻すと元の量になる"
+      }
+    ],
+    "removed": [],
+    "files": [
+      "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+      "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+      "src/features/editor/features/canvas/domains/canvas-view/__tests__/canvas-view.property.test.ts"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "059265ecf610d937657fdb903347ca527e604fe8",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-29T16:16:38+09:00",
+      "subject": "🧪 [Tests]: #1639 移動量と保存の往復、兄弟レイヤーの連続並べ替えを検証する",
+      "body": "単発の変換は fast-check の縮小と再現を使う。逆方向の誤りが相殺されても拾えるよう、画面上の値も調べる。保存では生成した入力と復元結果を照合する。\n\n連続編集は移動区間内のずれから期待順を求める。実装の削除と挿入を使い回さず、最終的に元へ戻る例も Oracles で各操作後に照合する。",
+      "files": [
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 48,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,48 @@\n+import fc from \"fast-check\";\n+import { expect, test } from \"vitest\";\n+import { DocumentJson } from \"@/libs/document-json\";\n+import { Result } from \"@/utils/Result\";\n+import { documentWithSiblings } from \"./sibling-setup\";\n+\n+const Label = fc.record({\n+  name: fc.nat(99).map((id) => `label-${id}`),\n+  content: fc.oneof(\n+    fc.string(),\n+    fc.constantFrom(\"日本語\", \"行\\n末\", '「\"」', \"🙂\", \"\\\\\"),\n+  ),\n+});\n+const Siblings = fc.uniqueArray(Label, {\n+  selector: (label) => label.name,\n+  maxLength: 8,\n+});\n+\n+test(\"保存して読み直すと兄弟レイヤーの名前と表示内容が同じ順序で残る\", () => {\n+  fc.assert(\n+    fc.property(Siblings, (labels) => {\n+      const text = DocumentJson.serialize(documentWithSiblings(labels));\n+      const restored = Result.unwrap(DocumentJson.parse(text));\n+      const children = restored.artboards[0].children;\n+      expect(children).toMatchObject(\n+        labels.map(({ name, content }) => ({\n+          name,\n+          type: \"Text\",\n+          props: { content },\n+        })),\n+      );\n+    }),\n+    {\n+      seed: 1639,\n+      numRuns: 100,\n+      examples: [\n+        [[]],\n+        [[{ name: \"label-0\", content: \"\" }]],\n+        [\n+          [\n+            { name: \"label-2\", content: '日本語 \"引用\"\\n🙂' },\n+            { name: \"label-1\", content: \"末尾\\\\\" },\n+          ],\n+        ],\n+      ],\n+    },\n+  );\n+});",
+          "patchLines": 49,
+          "truncated": false
+        },
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 103,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,103 @@\n+import { differs, oracleProperty, pass } from \"@tanstack/oracles\";\n+import fc from \"fast-check\";\n+import { Result } from \"@/utils/Result\";\n+import { DesignDocument } from \"../index\";\n+import { documentWithSiblings } from \"./sibling-setup\";\n+\n+type Move = Readonly<{ from: number; to: number }>;\n+\n+const Sequences = fc.integer({ min: 3, max: 8 }).chain((count) => {\n+  const index = fc.nat(count - 1);\n+  return fc.record({\n+    count: fc.constant(count),\n+    moves: fc.array(fc.record({ from: index, to: index }), {\n+      minLength: 3,\n+      maxLength: 16,\n+    }),\n+  });\n+});\n+const Cases = [\n+  {\n+    count: 3,\n+    moves: [\n+      { from: 0, to: 2 },\n+      { from: 1, to: 1 },\n+      { from: 2, to: 0 },\n+    ],\n+  },\n+  ...fc.sample(Sequences, { seed: 1639, numRuns: 64 }),\n+];\n+\n+/**\n+ * 移動先以外では、通過した区間の兄弟だけが一つずつ隣へずれる。\n+ *\n+ * @param names 移動前の並び\n+ * @param move 移動元と移動後の位置\n+ * @returns 各位置に来るレイヤーの名前\n+ */\n+function expectedOrder(\n+  names: readonly string[],\n+  move: Move,\n+): readonly string[] {\n+  const { from, to } = move;\n+  return names.map((name, index) => {\n+    if (index === to) {\n+      return names[from];\n+    }\n+    if (index < Math.min(from, to)) {\n+      return name;\n+    }\n+    if (index > Math.max(from, to)) {\n+      return name;\n+    }\n+    return names[index + Math.sign(to - from)];\n+  });\n+}\n+\n+oracleProperty({\n+  id: \"同じ親のレイヤーを続けて並べ替えても、毎回移動した一つを除く兄弟の相対順が保たれる\",\n+  owns: [\"src/domains/dcmp/design-document/index.ts\"],\n+  law: {\n+    statement: \"移動したレイヤーは指定位置に入り、他の兄弟は元の相対順を保つ。\",\n+    authority: \"docs/06-ui.md「編集操作の一覧」並べ替え\",\n+    limits: \"同じアートボード直下の Text を有効な位置に一つずつ移動する。\",\n+  },\n+  histories: Cases.map(({ count, moves }, index) => ({\n+    names: Array.from({ length: count }, (_, i) => `label-${i}`),\n+    moves,\n+    index,\n+  })),\n+  label: ({ index }) => `操作列 ${index + 1}`,\n+  model: ({ names, moves }) => {\n+    // 各段階の予測に必要な直前の並びだけを引き継ぎ、操作列の先頭から計算し直さずに済ませる。\n+    let order: readonly string[] = names;\n+    return moves.map((move) => {\n+      order = expectedOrder(order, move);\n+      return order;\n+    });\n+  },\n+  driver: ({ names, moves }, observe) => {\n+    const labels = names.map((name) => ({ name, content: name }));\n+    moves.reduce((document, { from, to }, index) => {\n+      const next = Result.unwrap(\n+        DesignDocument.reorderNode(\n+          document,\n+          { parentName: \"home\", index: from },\n+          to,\n+        ),\n+      );\n+      observe(\n+        `操作 ${index + 1}（${from} → ${to}）`,\n+        next.artboards[0].children.map((child) => child.name),\n+      );\n+      return next;\n+    }, documentWithSiblings(labels));\n+  },\n+  check: (_, trace, expected) =>\n+    differs(\n+      \"各操作後の並び\",\n+      \"兄弟レイヤーの移動\",\n+      trace.map(({ value }) => value),\n+      expected,\n+    ) ?? pass,\n+});",
+          "patchLines": 104,
+          "truncated": false
+        },
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/sibling-setup.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 21,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,21 @@\n+import { DesignDocument, DocumentTemplate } from \"../index\";\n+\n+type Label = Readonly<{ name: string; content: string }>;\n+\n+/**\n+ * 同じ親を持つ Text を指定順に並べる。\n+ *\n+ * @param labels 各レイヤーの名前と表示内容\n+ * @returns home の直下に兄弟レイヤーを持つドキュメント\n+ */\n+export function documentWithSiblings(labels: readonly Label[]): DesignDocument {\n+  const children = labels.map(({ name, content }) => ({\n+    name,\n+    type: \"Text\",\n+    props: { content },\n+  }));\n+  return DesignDocument.create({\n+    tokens: DocumentTemplate.Default.tokens,\n+    artboards: [{ name: \"home\", width: 360, height: 240, children }],\n+  });\n+}",
+          "patchLines": 22,
+          "truncated": false
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-view/__tests__/canvas-view.property.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,31 @@\n+import fc from \"fast-check\";\n+import { expect, test } from \"vitest\";\n+import { CanvasView } from \"../index\";\n+\n+const QuarterPixels = fc.integer({ min: -4000, max: 4000 }).map((n) => n / 4);\n+const Delta = fc.record({ x: QuarterPixels, y: QuarterPixels });\n+const Scale = fc.integer({ min: 10, max: 400 }).map((percent) => percent / 100);\n+\n+test(\"移動量はパンに依らず両軸とも倍率分だけ拡縮し、画面から戻すと元の量になる\", () => {\n+  fc.assert(\n+    fc.property(Scale, Delta, Delta, (scale, pan, delta) => {\n+      const view = CanvasView.panBy({ ...CanvasView.create(), scale }, pan);\n+      const screen = CanvasView.toScreenOffset(view, delta);\n+      expect(screen.x).toBeCloseTo(delta.x * scale, 9);\n+      expect(screen.y).toBeCloseTo(delta.y * scale, 9);\n+\n+      const restored = CanvasView.toDocumentOffset(view, screen);\n+      expect(restored.x).toBeCloseTo(delta.x, 9);\n+      expect(restored.y).toBeCloseTo(delta.y, 9);\n+    }),\n+    {\n+      seed: 1639,\n+      numRuns: 100,\n+      examples: [\n+        [0.1, { x: 12, y: -18 }, { x: -3.75, y: 0.5 }],\n+        [1, { x: -4, y: 7 }, { x: 0, y: 0 }],\n+        [4, { x: 3, y: 0 }, { x: 0.25, y: -9 }],\n+      ],\n+    },\n+  );\n+});",
+          "patchLines": 32,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "6faba397c8ae5f8b5447937c0c92c5522d9b3e4e",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-29T16:16:47+09:00",
+      "subject": "🧪 [Tests]: #1639 読み戻した兄弟レイヤーを元の入力と直接照合する",
+      "body": "準備と照合で同じ Text ノードを組み立てる重複を解消した。復元した各要素の種別を確認し、名前と表示内容を入力と順序どおり比較する。",
+      "files": [
+        {
+          "path": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 7,
+          "patch": "@@ -1,5 +1,6 @@\n import fc from \"fast-check\";\n import { expect, test } from \"vitest\";\n+import { Node } from \"@/domains/dcmp/node\";\n import { DocumentJson } from \"@/libs/document-json\";\n import { Result } from \"@/utils/Result\";\n import { documentWithSiblings } from \"./sibling-setup\";\n@@ -22,13 +23,14 @@ test(\"保存して読み直すと兄弟レイヤーの名前と表示内容が\n       const text = DocumentJson.serialize(documentWithSiblings(labels));\n       const restored = Result.unwrap(DocumentJson.parse(text));\n       const children = restored.artboards[0].children;\n-      expect(children).toMatchObject(\n-        labels.map(({ name, content }) => ({\n-          name,\n-          type: \"Text\",\n-          props: { content },\n-        })),\n-      );\n+      const restoredLabels = children.map((child) => {\n+        expect(child).toHaveProperty(\"type\", \"Text\");\n+        return {\n+          name: child.name,\n+          content: Node.writtenPropsOf(child).content,\n+        };\n+      });\n+      expect(restoredLabels).toEqual(labels);\n     }),\n     {\n       seed: 1639,",
+          "patchLines": 29,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+      "to": "src/domains/dcmp/design-document/__tests__/sibling-setup.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+      "to": "src/domains/dcmp/node/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+      "to": "src/libs/document-json/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.property.test.ts",
+      "to": "src/utils/Result.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+      "to": "docs/06-ui.md",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+      "to": "src/domains/dcmp/design-document/__tests__/sibling-setup.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+      "to": "src/domains/dcmp/design-document/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/design-document.reorder-oracle.test.ts",
+      "to": "src/utils/Result.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/__tests__/sibling-setup.ts",
+      "to": "src/domains/dcmp/design-document/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/features/editor/features/canvas/domains/canvas-view/__tests__/canvas-view.property.test.ts",
+      "to": "src/features/editor/features/canvas/domains/canvas-view/index.ts",
+      "status": "added"
+    }
+  ]
+}
