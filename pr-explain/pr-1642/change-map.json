@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1642,
+  "headBranch": "codex/record-pr-1638",
+  "baseBranch": "main",
+  "mergeBase": "f1f95158a88a256dc8f587febf1147ca07cd0c81",
+  "head": "d8831174f0b957e10e9d3a6c8fdec64bd9601aa7",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1638.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "d8831174f0b957e10e9d3a6c8fdec64bd9601aa7",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-29T19:57:29+09:00",
+      "subject": "📝 [Doc]: PR #1638 の EditHistory への TanStack Oracles 導入を振り返る",
+      "body": "",
+      "files": [
+        {
+          "path": "harness/records/pr-1638.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,50 @@\n+# PR #1638 ✨ [New Feature]: #1637 EditHistory の連続操作を TanStack Oracles で検証する\n+\n+- マージ日: 2026-12-29\n+- 関連 Issue: #1637\n+- 差分規模: 3 ファイル / +178 -5\n+\n+## ゴールと結果\n+\n+[Issue #1637](https://github.com/DIO0550/design-composer/issues/1637) の目的は、連続編集を取り消したり、やり直したりしたときの履歴を独立したモデルで検証することだった。[PR #1638](https://github.com/DIO0550/design-composer/pull/1638) では EditHistory に対象を絞り、幅の時系列と現在位置から求めた期待値を、各操作後の現在の幅と Undo・Redo の移動先に照らし合わせた。固定2列とシード1637で生成した64列に決定性の検査1件を加え、既存31件と合わせて98件が通った。\n+\n+[故障を一つずつ入れた検証](https://github.com/DIO0550/design-composer/issues/1637#issuecomment-8171642967) では8種類すべてを新しいテストで検出した。特に、連続編集の途中で値を変更しても Redo を残す故障では、2回とも同じ20列で失敗した。失敗した操作列2だけを `oracle-replay` で再実行し、故障を戻すと同じ列が通った。\n+\n+開発依存は `@tanstack/oracles@0.0.7` と `fast-check@4.11.1` に固定した。推移依存の `pure-rand@8.4.2` と `semver@6.3.2` を含む4件で、公開後7日以上の経過と npm の integrity との一致を確認した。既存の `semver@6.3.1` が再解決時に信頼性検査で止まったため、Babel が参照する6系を更新した。pnpm の設定に例外は加えていない。\n+\n+マージ前の [CI](https://github.com/DIO0550/design-composer/pull/1638/checks) は7ワークフローが成功し、[Vitest](https://github.com/DIO0550/design-composer/pull/1638#issuecomment-8172035863) は6,225件通過、[画像比較](https://github.com/DIO0550/design-composer/pull/1638#issuecomment-8172064401) は212件すべて一致した。レビュー本文、行コメント、PR 全体のコメントに修正指摘はなかった。\n+\n+## 指摘\n+\n+### 1. 既存の利用箇所と並行作業の調査結果を残す\n+\n+- 分類: `plan`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: [Issue #1637 の計画と検証結果](https://github.com/DIO0550/design-composer/issues/1637#issuecomment-8171416909)\n+- 形の名前: 計画の調査記録漏れ\n+- 内容: 初版の計画には、導入前の利用箇所と並行 PR を調べた結果がなかった。Oracles と fast-check の既存利用がなく、#1635 と #1630 の変更ファイルとも重ならないことを検証結果に追記した。\n+- 既存ルール: .claude/skills/implementation-flow/SKILL.md「計画を渡す前に踏む 9 つの手順」\n+\n+### 2. Redo できる状態を先に作ってから、維持と破棄を比べる\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: `src/features/editor/domains/edit-history/__tests__/edit-history.oracle.test.ts` の `HistoryCases` / 74f571d8\n+- 形の名前: 既定値と同じ答え\n+- 内容: 最初から進む先がなければ、Redo を誤って残しても検出できない。幅375を414に変えて Undo し、再び414へ進める状態から始めた。次の編集が [375, 375] なら進め、[375, 768, 375] なら進めないことを固定例で確かめた。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+## 手戻り\n+\n+- 浅い clone で pre-push を実行したため、過去のコミットを参照する評価プリセットの検査が1件スキップされ、必須モードで失敗した。全履歴を取得し、該当の9テストと pre-push 全59項目がスキップなしで通った。\n+- 即時フックのカナリアが拒否されず、発火ログもなかった。実行履歴を見直し、禁止操作がないことを確認した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。計画の記録と固定例の追加で両指摘に対応できたため、規約やフックは変更していない。",
+          "patchLines": 51,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
