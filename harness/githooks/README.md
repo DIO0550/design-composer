@@ -17,13 +17,15 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 
 ## 何が走るか
 
-### `pre-push` が呼ぶ検査一覧（計 60 本）
+### `pre-push` が呼ぶ検査一覧（計 62 本）
 
 | カテゴリ | 検査 | 呼んでいるもの |
 | --- | --- | --- |
 | 型・lint・規約検査（11 本） | 型 / 型検査の対象の漏れ / lint / format / doc コメント / テスト規約 / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / テストヘルパーの重複 | `pnpm run typecheck`・`.github/scripts/check-typecheck-coverage.mjs`・`pnpm run lint`・`pnpm exec biome check`・`.claude/hooks/lib/missing-doc-comments.py`・`.claude/hooks/lib/test-rules-scan.sh`・`.claude/hooks/lib/import-rule-violations.py`・`.claude/hooks/lib/story-title-violations.py`・`.claude/hooks/lib/gherkin-language-violations.py`・`.claude/hooks/lib/named-path-violations.py`・`.claude/hooks/lib/duplicate-test-helpers.py --all src` |
 | 差分ベース検査と判定表（5 本） | 追加された lint 抑制 / 追加されたテストヘルパーの重複 / 追加されたコンポーネントのストーリー / 追加分の検査の判定表 / 追加されたコンポーネントのストーリーの判定表 | `.github/scripts/check-added-lint-suppressions.sh`・`.github/scripts/check-added-test-helper-duplication.sh`・`.claude/hooks/lib/added-component-story-violations.py`・`.github/scripts/check-added-cases.sh`・`.claude/hooks/lib/added-component-story-cases.sh` |
 | 検出器・フックの判定表（23 本） | 仮引数の上限（ハーネスのネスト・編集通知を含む） / if 文 / 型検査の対象の漏れ / oxlint の設定 / Biome のプラグイン / import 規約 / story の title / Gherkin の言語指定 / 名指ししたパス / doc コメント / テストヘルパーの重複 / Issue の作業の種類 / Issue の assign の拒否 / Issue コメントの書式 / カナリア / push 前検査フック / 編集時検査フック / 作業ツリーを書き換えるサブエージェントの実行中フラグ / 親セッションの編集 / git add -A の拒否 / コミット本文の行頭 `#` の拒否 / 保護ブランチの編集の拒否 / 判定の読み取り・報告・種別照合 | `.github/scripts/check-max-params-cases.mjs`・`.github/scripts/check-if-statement-cases.mjs`・`.github/scripts/check-typecheck-coverage-cases.mjs`・`.github/scripts/oxlint-config-cases.sh`・`.github/scripts/biome-plugin-cases.sh`・`.claude/hooks/lib/import-rule-cases.sh`・`.claude/hooks/lib/story-title-cases.sh`・`.claude/hooks/lib/gherkin-language-cases.sh`・`.claude/hooks/lib/named-path-cases.sh`・`.claude/hooks/lib/missing-doc-comments-cases.sh`・`.claude/hooks/lib/duplicate-test-helpers-cases.sh`・`.claude/hooks/lib/issue-flow-kind-cases.sh`・`.claude/hooks/lib/issue-assign-cases.sh`・`.claude/hooks/lib/issue-comment-format-cases.sh`・`.claude/hooks/lib/canary-cases.sh`・`.claude/hooks/lib/pre-push-detector-cases.sh`・`.claude/hooks/lib/edit-detector-cases.sh`・`.claude/hooks/lib/verification-agent-cases.sh`・`.claude/hooks/lib/parent-session-edit-cases.sh`・`.claude/hooks/lib/git-add-all-cases.sh`・`.claude/hooks/lib/commit-md-heading-cases.sh`・`.claude/hooks/lib/protected-branch-edit-cases.sh`・`.claude/hooks/lib/cases-report-cases.sh` |
+| Lean の公理監査の判定表（1 本） | 欠落・未証明・独自公理を拒否。証明と実装照合は [対象変更時と CI](../lean/README.md) に実行 | `harness/lean/audit-cases.sh` |
+| dryguard の判定表（1 本） | [重複チェック](../dryguard/README.md)の取得・実行・報告の判定表 | `harness/dryguard/dryguard-cases.sh` |
 | PR 解説ページの判定表（5 本） | 変更の地図 / 解説ページの置き場 / 解説の検査 / 解説ページの枠の検査 / 解説ページの核 | `.github/scripts/build-pr-change-map-cases.sh`・`.github/scripts/pr-explain-pages-cases.sh`・`.github/scripts/build-pr-explain-cases.sh`・`.github/scripts/check-pr-explain-template-cases.sh`・`.github/scripts/pr-explain-core-cases.sh` |
 | Storybook・UI 比較の判定表（4 本） | Storybook の動作検証の判定表 / UI 案と Storybook の画像比較の判定表 / VRT の比較元の取得の判定表 / VRT の承認の判定表 | `.github/scripts/verify-storybook-cases.mjs`・`.github/scripts/visual-parity-cases.mjs`・`.github/scripts/fetch-visual-baseline-cases.sh`・`.github/scripts/check-visual-approval-cases.sh` |
 | レビューエージェントの選定の判定表（1 本） | レビューエージェントの選定の判定表 | `.github/scripts/select-reviewers-cases.sh` |
@@ -46,7 +48,7 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため
 - **型検査の対象の漏れ（`check-typecheck-coverage.mjs`）と判定表も `.github/scripts/` に置く。** tsconfig の解釈に TypeScript Compiler API を使うため。追跡している TypeScript が tsconfig（`references` の先を含む）の対象に無いとき、`.github/scripts/` の外に JavaScript があるときに終了 1、tsconfig を読めないときに終了 2
 - **仮引数の上限と if 文の判定は `pnpm run lint` に含める。** 判定表は TypeScript Compiler API を使う本体と同じく `.github/scripts/` に置く
-- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 44 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照
+- **行数のラチェット（`count.sh --ratchet`）と判定表（上の表の計 46 ステップ）は、`.claude/hooks/` 側の `pre-push-*.sh` に対応物を持たない。** 判定表をどの層へ置くかと層 3 へ足さない理由は `.claude/hooks/README.md`「カバー範囲と残る穴」を参照
 
 ### ネストと仮引数の上限
 

@@ -34,6 +34,7 @@ run_check "oxlint の設定の判定表" bash .github/scripts/oxlint-config-case
 run_check "Biome のプラグインの判定表" bash .github/scripts/biome-plugin-cases.sh
 resume_checks
 
+run_check "Lean の公理監査の判定表" bash harness/lean/audit-cases.sh
 run_check "テスト規約" bash .claude/hooks/lib/test-rules-scan.sh src
 
 # 疎通の見方を .github/scripts/lib/detector-precondition.sh と揃える。`command -v python3`
@@ -56,6 +57,7 @@ run_check "Gherkin の言語指定の判定表" bash .claude/hooks/lib/gherkin-l
 run_check "名指ししたパスの判定表" bash .claude/hooks/lib/named-path-cases.sh
 run_check "doc コメントの判定表" bash .claude/hooks/lib/missing-doc-comments-cases.sh
 run_check "テストヘルパーの重複の判定表" bash .claude/hooks/lib/duplicate-test-helpers-cases.sh
+run_check "dryguard の判定表" bash harness/dryguard/dryguard-cases.sh
 run_check "Issue の作業の種類の判定表" bash .claude/hooks/lib/issue-flow-kind-cases.sh
 
 # base との差分で判定する検査。CI (frontend.yml の lint-suppress / rules-check ジョブ) と同じ判定を、

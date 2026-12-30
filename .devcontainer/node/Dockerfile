@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM ubuntu:24.04 AS lean
 
 # Node.js バージョン
 ARG NODE_VERSION=24
@@ -8,17 +8,29 @@ ENV NODE_VERSION=${NODE_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
 ENV LANG=C.UTF-8
 
-# 基本パッケージとNode.jsのインストール
-# Tauri開発に必要なシステムライブラリも併せてインストール
+RUN apt-get update \
+    && apt-get install -y curl ca-certificates gnupg zstd \
+    && useradd -m -s /bin/bash $USERNAME \
+    && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# 起動後は通信制限がかかるため、開発ユーザーのホームに指定の Lean を用意する。
+USER $USERNAME
+COPY --from=lean-harness lean-toolchain install-linux.sh /opt/lean-harness/
+RUN ELAN_HOME="$HOME/.elan" bash /opt/lean-harness/install-linux.sh \
+    && echo '. "$HOME/.elan/env"' >> "$HOME/.profile"
+ENV PATH="${PATH}:/home/${USERNAME}/.elan/bin"
+
+FROM lean AS devcontainer
+USER root
+
 # fonts-noto-cjk: ubuntu:24.04 には CJK フォントが無く、Storybook や
 # playwright-cli での目視確認(rules/ui-verification.md)で日本語が豆腐(□)になる。
 # CI(storybook-visual-regression.yml)と同じフォントを入れて描画結果を揃える。
 RUN apt-get update \
     && apt-get install -y \
-        curl \
-        ca-certificates \
         fonts-noto-cjk \
-        gnupg \
         git \
         jq \
         sudo \
@@ -41,11 +53,8 @@ RUN apt-get update \
         ipset \
         dnsutils \
         aggregate \
-    && useradd -m -s /bin/bash $USERNAME \
     && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME \
-    && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \
-    && apt-get install -y nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/16c39c3dc4682c7e2fd03c83d0f34b42/raw/install-playwright-deps.sh | bash
@@ -72,6 +81,7 @@ RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/dcc09dc9d2dcefceb9b0cd
 RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/148b1392cf435ba3562da0d398bee442/raw/install-ai-tools.sh | bash
 RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/356434ec2b182f71d99dc0c467555ba5/raw/tmux-setup.sh | bash
 RUN curl -fsSL https://gist.githubusercontent.com/DIO0550/6e5249a1b3682e702c875851756f0373/raw/install-playwright.sh | bash
+RUN --network=none lean --version
 
 # 実行時ユーザー(vscode)から sudo 権限を剥奪する。
 # ビルド中は上記スクリプトのために sudo を使えるようにしておき、
