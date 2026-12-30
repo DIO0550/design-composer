@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1651,
+      "title": "✨ [New Feature]: #1650 dryguard の差分・週次検査で型と参照の測定状況を報告する"
+    },
+    {
       "pr": 1649,
       "title": "♻️ [Refactoring]: #1646 EditorState の単一選択に対する編集手順を共通化する"
     },
