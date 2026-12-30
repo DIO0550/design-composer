@@ -1,0 +1,1259 @@
+{
+  "version": 2,
+  "pr": 1644,
+  "headBranch": "codex/1643-dryguard",
+  "baseBranch": "main",
+  "mergeBase": "a55a1b241a915a12e54966aebfe347d5c09cc88c",
+  "head": "c6f9c55e7b856edeeac0fc4a311c4645e93dbc9c",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/duplication-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/added-component-story-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/canary-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/commit-md-heading-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/duplicate-test-helpers.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/edit-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/gherkin-language-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/git-add-all-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/import-rule-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-assign-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/missing-doc-comments.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/named-path-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/parent-session-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/pre-push-detector-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/story-title-violations.py",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/test-rules-scan.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/lib/verification-agent-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/biome-plugin-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-frontend-report.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/build-pr-explain-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-lint-suppressions.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-added-test-helper-duplication.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-if-statement-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-max-params-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-closing-issue-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-pr-explain-template-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-red-tests.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-visual-approval-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening-edge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-weakening.py",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/fetch-visual-baseline-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/lib/detector-precondition.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/post-check-weakening.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-core-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-pr-pages-treatment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/sync-record-auto-merge-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/verify-storybook-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-browser-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/visual-parity-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/dryguard.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 94,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/README.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 96,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 60,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/run.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 59,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/lib/check-tally-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/lib/check-tally.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/install-linux.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/records/count.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "pnpm-lock.yaml",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "1b12324a622ea88f6c50b037ac82f184ef864d65",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T10:25:12+09:00",
+      "subject": "🧪 [Tests]: #1643 dryguard の候補と検査失敗を判定表で区別する",
+      "body": "・差分と全体走査の出力、上位表示、未解析、異常時の振る舞いを10件で固定した。\n・無出力の骨組みを用意し、判定表を pre-push と CI で実行する。\n\n候補だけで失敗させず、走査できないときは候補なしと区別したい。\n実際の Release に毎回依存するテストは通信障害で判定が変わるため、テスト用のコピーにのみ模擬 CLI のハッシュを差し込む。\n実物との整合は別途実操作で照合する。現時点では新設した判定表だけが失敗する。\n\nRefs #1643",
+      "files": [
+        {
+          "path": ".github/workflows/frontend.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -242,6 +242,9 @@ jobs:\n       - name: テストヘルパーの重複の判定表\n         run: bash .claude/hooks/lib/duplicate-test-helpers-cases.sh\n \n+      - name: dryguard の判定表\n+        run: bash harness/dryguard/dryguard-cases.sh\n+\n       - name: 追加されたコンポーネントのストーリーの判定表\n         run: bash .claude/hooks/lib/added-component-story-cases.sh\n ",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 96,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,96 @@\n+#!/usr/bin/env bash\n+# 実行するスクリプトのコピーだけで、Release の代わりに手元の模擬 CLI を検証する。\n+set -euo pipefail\n+here=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+source \"$here/../../.claude/hooks/lib/cases-report.sh\"\n+fixture=\"$(mktemp -d)\"\n+export fixture\n+trap 'rm -rf \"$fixture\"' EXIT\n+\n+cat > \"$fixture/curl\" <<'CURL'\n+#!/usr/bin/env bash\n+set -eu\n+while [ \"$#\" -gt 0 ]; do\n+  case \"$1\" in\n+    -o|--output) cp \"$fixture/archive.tar.gz\" \"$2\"; exit ;;\n+  esac\n+  shift\n+done\n+cat \"$fixture/archive.tar.gz\"\n+CURL\n+cat > \"$fixture/dryguard\" <<'CLI'\n+#!/usr/bin/env bash\n+echo \"$*\" > \"$fixture/invoked\"\n+cat \"$fixture/result.json\"\n+exit \"$(cat \"$fixture/status\")\"\n+CLI\n+chmod +x \"$fixture/curl\" \"$fixture/dryguard\"\n+tar -czf \"$fixture/archive.tar.gz\" -C \"$fixture\" dryguard\n+digest=\"$(python3 -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < \"$fixture/archive.tar.gz\")\"\n+sed -E \"s/[a-f0-9]{64}/$digest/g\" \"$here/run.sh\" > \"$fixture/run.sh\"\n+cp \"$here/report.py\" \"$fixture/\"\n+mkdir \"$fixture/bin\"\n+mv \"$fixture/curl\" \"$fixture/bin/\"\n+echo 0 > \"$fixture/status\"\n+\n+# 親の Git 作業ツリーに対して読み取りだけ行う。\n+head=\"$(git rev-parse HEAD)\"\n+observe() {\n+  local output status=0 args\n+  rm -f \"$fixture/invoked\"\n+  output=\"$(PATH=\"$fixture/bin:$PATH\" bash \"$fixture/run.sh\" \"$@\")\" || status=$?\n+  if [ -z \"$output\" ] && [ \"$status\" = 0 ]; then echo empty; return; fi\n+  if [ \"$status\" != 0 ] && [[ \"$output\" == *未完了* && \"$output\" != *'0 組'* ]]; then\n+    if [ -f \"$fixture/invoked\" ]; then echo error; else echo rejected; fi\n+    return\n+  fi\n+  if [ \"$status\" != 0 ] || [ ! -f \"$fixture/invoked\" ]; then echo broken; return; fi\n+  args=\"$(cat \"$fixture/invoked\")\"\n+  if [[ \"$args\" != *\"--format json\"* ]]; then echo wrong-format; return; fi\n+  if [[ \"$args\" == scan* && \"$output\" == *\"全体\"* && \"$output\" == *\"0 組\"* ]]; then\n+    echo scan\n+    return\n+  fi\n+  if [[ \"$args\" != *\"check --diff $head\"* ]]; then echo wrong-base; return; fi\n+  case \"$output\" in\n+    *'11 組'*)\n+      if [[ \"$output\" != *'@everyone'* && \"$output\" != *'<script>'* && \"$output\" != *'lowest.ts'* &&\n+            \"$output\" == *'top.ts'* && \"$(grep -c 'right.ts:8' <<<\"$output\")\" = 10 ]]; then echo bounded; return; fi ;;\n+    *'1 組'*)\n+      if [[ \"$output\" == *'left.ts:3'* && \"$output\" == *'right.ts:8'* &&\n+            \"$output\" == *'93%'* && \"$output\" != *'ignored.ts'* ]]; then echo candidate; return; fi ;;\n+    *未解析*)\n+      if [[ \"$output\" == *LSP* && \"$output\" == *未完了* ]]; then echo partial; return; fi ;;\n+    *'0 組'*) echo zero; return ;;\n+  esac\n+  echo mismatch\n+}\n+\n+empty='{\"schema_version\":1,\"candidate_pairs\":[],\"skipped_files\":[],\"unchunkable\":[],\"walked\":{\"files\":3,\"chunks\":2,\"changed_chunks\":1}}'\n+pair='{\"verdict\":\"EXTRACT-CANDIDATE\",\"location_a\":{\"file\":\"./left.ts\",\"line\":3},\"location_b\":{\"file\":\"./right.ts\",\"line\":8},\"reasons\":[{\"signal\":\"structural-similarity\",\"value\":{\"status\":\"measured\",\"similarity\":0.93}}]}'\n+result=\"$fixture/result.json\"\n+echo \"$empty\" > \"$result\"\n+report zero \"$(observe diff HEAD)\" '差分に候補なし'\n+jq --argjson p \"$pair\" '.candidate_pairs=[$p,($p|.verdict=\"REVIEW\"|.location_a.file=\"ignored.ts\"),($p|.verdict=\"DO-NOT-EXTRACT\"|.location_a.file=\"ignored.ts\")]' <<<\"$empty\" > \"$result\"\n+report candidate \"$(observe diff HEAD)\" '共通化候補だけ両位置と類似度を表示'\n+jq --argjson p \"$pair\" '.candidate_pairs=[range(11) as $i | $p |\n+  .location_a.file=([\"lowest.ts\",\"@everyone<script>.ts\"][$i] // (if $i==10 then \"top.ts\" else \"\\($i).ts\" end)) |\n+  .reasons[0].value.similarity=(0.8+$i/100)]' <<<\"$empty\" > \"$result\"\n+report bounded \"$(observe diff HEAD)\" '類似度上位10組と総数を安全に表示'\n+jq 'del(.walked.changed_chunks)' <<<\"$empty\" > \"$result\"\n+report scan \"$(observe scan)\" '全体走査は changed_chunks 不要'\n+jq --argjson p \"$pair\" '.skipped_files=[\"skip.ts\"] | .candidate_pairs=[$p|.verdict=\"REVIEW\"|\n+  .reasons+=[{\"signal\":\"type-signature-match\",\"value\":{\"status\":\"unmeasurable\",\"reason\":\"lsp-unusable\"}}]]' <<<\"$empty\" > \"$result\"\n+report partial \"$(observe diff HEAD)\" 'LSP 不在と未解析を明示'\n+echo '{' > \"$result\"\n+report error \"$(observe diff HEAD)\" '不正な JSON'\n+jq '.schema_version=2' <<<\"$empty\" > \"$result\"\n+report error \"$(observe diff HEAD)\" '未知の schema'\n+echo \"$empty\" > \"$result\"\n+echo 2 > \"$fixture/status\"\n+report error \"$(observe diff HEAD)\" 'CLI の失敗は候補なしと区別'\n+echo 0 > \"$fixture/status\"\n+report rejected \"$(observe diff refs/heads/nonexistent-dryguard-base)\" '基点が無ければ実行しない'\n+cp \"$here/run.sh\" \"$fixture/run.sh\"\n+report rejected \"$(observe diff HEAD)\" '不正な SHA-256 では起動しない'\n+exit \"$cases_failed\"",
+          "patchLines": 97,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "A",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1 @@\n+\"\"\"dryguard の JSON からレビュー用の報告を作る。\"\"\"",
+          "patchLines": 2,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/run.sh",
+          "status": "A",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,3 @@\n+#!/usr/bin/env bash\n+# 差分または全体を走査して共通化候補を報告する。\n+exit 0",
+          "patchLines": 4,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -55,6 +55,7 @@ run_check \"Gherkin の言語指定の判定表\" bash .claude/hooks/lib/gherkin-l\n run_check \"名指ししたパスの判定表\" bash .claude/hooks/lib/named-path-cases.sh\n run_check \"doc コメントの判定表\" bash .claude/hooks/lib/missing-doc-comments-cases.sh\n run_check \"テストヘルパーの重複の判定表\" bash .claude/hooks/lib/duplicate-test-helpers-cases.sh\n+run_check \"dryguard の判定表\" bash harness/dryguard/dryguard-cases.sh\n run_check \"Issue の作業の種類の判定表\" bash .claude/hooks/lib/issue-flow-kind-cases.sh\n \n # base との差分で判定する検査。CI (frontend.yml の lint-suppress / rules-check ジョブ) と同じ判定を、",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "c6f9c55e7b856edeeac0fc4a311c4645e93dbc9c",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T10:26:58+09:00",
+      "subject": "✨ [New Feature]: #1643 dryguard の共通化候補を差分レビューと週次走査で報告する",
+      "body": "・固定した Release の検証、実行、上位10組の抽出をハーネスにまとめた。\n・PR ごとのコメントと週次の全体走査、レビューへの受け渡しを追加した。\n\n構造が一致しても同じ変更理由を持つとは限らないため、候補をレビュー材料として提示する。既存のテストヘルパー検査は維持する。\n本体を同梱すると更新とビルドが増える。代わりに4環境の SHA-256 を固定し、取得に失敗したときは未完了とする。\n投稿に必要な権限を解析から分け、投稿には base 側の処理を使う。\n\nRefs #1643",
+      "files": [
+        {
+          "path": ".claude/agents/duplication-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -19,6 +19,8 @@ model: opus\n \n ## 重複の観点\n \n+親から受け取った [dryguard](../../harness/dryguard/README.md) の候補は両位置の処理と変更理由を読んで判断する。類似度だけで共通化を勧めず、候補外・未解析の差分も以下の観点で確認する。\n+\n 計画では見えず、**編集しているファイルの中でついでに書き足した**ときに増える。差分を見る段でしか捕まらないため、ここで必ず確認する。\n \n `__tests__/` 内の本体が一字一句同じヘルパーは `duplicate-test-helpers.py`（`分類: duplication`。判例 `duplication-test`）が機械判定し、push 前と CI が `src/` 全体で止める。ただし対象は**先頭列から始まる関数の本体のみ**であるため、定数の重複・入れ子の関数・似ているだけのヘルパーはこちらで補う（意図した取りこぼしの一覧は検出器の docstring を参照）。",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -254,6 +254,8 @@ Issue: #<番号>\n \n ### 観点別レビューとミューテーション検証\n \n+親は第 1 段の重複レビュー前にルートで `bash harness/dryguard/run.sh diff` を実行し、[dryguard](../../../harness/dryguard/README.md) の候補と解析の制限を `duplication-reviewer` へ渡す。失敗時も未完了と伝え、差分のレビューを続ける。\n+\n 差分に応じて観点別のエージェントを選び、**2 段で**起動する。渡す情報（ゴール・計画と却下案・差分）と指摘の書式は共通の指示 [`reviewer-instructions.md`](reviewer-instructions.md) に従う。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。\n \n 1. **第 1 段（観点別レビュー）**",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": ".github/workflows/dryguard.yml",
+          "status": "A",
+          "oldPath": null,
+          "additions": 94,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,94 @@\n+name: dryguard\n+\n+on:\n+  pull_request:\n+  schedule:\n+    - cron: '17 21 * * 0' # 月曜 06:17 JST\n+\n+concurrency:\n+  group: dryguard-${{ github.event.pull_request.number || github.ref }}\n+  cancel-in-progress: true\n+\n+permissions:\n+  contents: read\n+\n+jobs:\n+  inspect:\n+    runs-on: ubuntu-24.04\n+    timeout-minutes: 15\n+    outputs:\n+      report: ${{ steps.summary.outputs.report }}\n+    steps:\n+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n+        with:\n+          ref: ${{ github.event.pull_request.head.sha || github.sha }}\n+          fetch-depth: 0\n+          persist-credentials: false\n+\n+      - name: 共通化候補を調べる\n+        env:\n+          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n+          DRYGUARD_JSON: ${{ runner.temp }}/dryguard.json\n+        run: |\n+          if [ \"$GITHUB_EVENT_NAME\" = pull_request ]; then\n+            bash harness/dryguard/run.sh diff \"$BASE_SHA\" > \"$RUNNER_TEMP/dryguard.md\"\n+          else\n+            bash harness/dryguard/run.sh scan > \"$RUNNER_TEMP/dryguard.md\"\n+          fi\n+\n+      - name: 走査結果を記録する\n+        id: summary\n+        if: ${{ !cancelled() }}\n+        env:\n+          STATUS: ${{ job.status }}\n+        run: |\n+          report=\"$RUNNER_TEMP/dryguard.md\"\n+          if [ \"$STATUS\" != success ] || [ ! -s \"$report\" ]; then\n+            echo 'dryguard の検査は未完了です。実行ログを確認してください。' > \"$report\"\n+          fi\n+          cat \"$report\" >> \"$GITHUB_STEP_SUMMARY\"\n+          echo \"report=$(base64 -w 0 < \"$report\")\" >> \"$GITHUB_OUTPUT\"\n+\n+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1\n+        if: ${{ !cancelled() }}\n+        with:\n+          name: dryguard\n+          path: |\n+            ${{ runner.temp }}/dryguard.md\n+            ${{ runner.temp }}/dryguard.json\n+\n+  comment:\n+    needs: inspect\n+    if: >-\n+      !cancelled() && github.event_name == 'pull_request' &&\n+      github.event.pull_request.head.repo.full_name == github.repository\n+    runs-on: ubuntu-24.04\n+    timeout-minutes: 5\n+    permissions:\n+      contents: read\n+      pull-requests: write\n+    steps:\n+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2\n+        with:\n+          ref: ${{ github.event.pull_request.base.sha }}\n+          persist-credentials: false\n+\n+      - name: PR の報告を更新する\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          PR_NUMBER: ${{ github.event.pull_request.number }}\n+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n+          REPORT: ${{ needs.inspect.outputs.report }}\n+        run: |\n+          body=\"$RUNNER_TEMP/comment.md\"\n+          echo \"### [dryguard]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · $HEAD_SHA\" > \"$body\"\n+          echo >> \"$body\"\n+          # PR 由来の本文はコマンドにもリンクにもせず、インデントしたコードとして載せる。\n+          if ! printf '%s' \"$REPORT\" | base64 -d > \"$RUNNER_TEMP/summary\" || [ ! -s \"$RUNNER_TEMP/summary\" ]; then\n+            echo 'dryguard の検査は未完了です。実行ログを確認してください。' >> \"$body\"\n+          else\n+            tr -d '\\r' < \"$RUNNER_TEMP/summary\" | sed 's/^/    /' >> \"$body\"\n+          fi\n+          bash .github/scripts/upsert-sticky-comment.sh \\\n+            --marker '<!-- sticky-comment: dryguard -->' --author 'github-actions[bot]' \\\n+            --body-file \"$body\" --if-missing post",
+          "patchLines": 95,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/README.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,20 @@\n+# dryguard の重複チェック\n+\n+リポジトリのルートで使う。Linux（glibc）と macOS の x86_64・arm64 に対応し、Git、Bash、Python 3、curl、tar と GitHub Releases への接続を使う。\n+\n+```bash\n+bash harness/dryguard/run.sh diff             # origin/main と HEAD の共通祖先から作業ツリーまで\n+bash harness/dryguard/run.sh diff HEAD        # 直近のコミット以降\n+DRYGUARD_JSON=/tmp/dryguard.json bash harness/dryguard/run.sh scan\n+```\n+\n+差分は `check --diff` で変更関数を全体と比較する。比較元の履歴を取得しておく。全体は `scan` を使う。いずれも CLI の既定の閾値とテスト除外を使うため、テストヘルパーや Story などが残る。出力には `EXTRACT-CANDIDATE` の総数と構造類似度の高い順に最大10組を載せる。両位置を開くときはパスのパーセント符号化と長いパスの省略に注意し、必要なら `DRYGUARD_JSON` に出力先を指定して全件を読む。\n+\n+候補があっても終了コードは0。LSP 不在や未解析があれば報告の注意書きを確認する。部分解析で候補がなくても重複がないとは限らない。実行できない場合は未完了を報告して非ゼロで終了する。既存のテストヘルパー重複検査は引き続き独立して動く。\n+\n+[Actions](../../.github/workflows/dryguard.yml) は PR の差分と毎週月曜 06:17 JST の全体走査で Summary と artifact を残す。同一リポジトリからの PR だけに専用コメントを作成・更新する。候補を理由に CI を落とさず、取得・実行エラーは失敗として残す。\n+\n+## 更新と確認\n+\n+[Release](https://github.com/DIO0550/dryguard/releases) の対象版と4種類の tar.gz の SHA-256 を確認し、[run.sh](run.sh) の `version` と各 `digest` を一緒に更新する。取得のたびに展開前のアーカイブを照合する。\n+`bash harness/dryguard/dryguard-cases.sh` で通信不要の判定表を実行し、実物でも差分と全体を試して [report.py](report.py) が扱う JSON の互換性を確認する。",
+          "patchLines": 21,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 59,
+          "deletions": 0,
+          "patch": "@@ -1 +1,60 @@\n \"\"\"dryguard の JSON からレビュー用の報告を作る。\"\"\"\n+import json\n+import sys\n+from urllib.parse import quote\n+\n+LIMIT = 10\n+\n+\n+def location(value):\n+    if type(value[\"line\"]) is not int or value[\"line\"] < 1:\n+        raise ValueError(\"行番号が不正です\")\n+    path = quote(value[\"file\"])\n+    if len(path) > 320:\n+        path = f\"{path[:150]}…{path[-150:]}\"\n+    return f\"{path}:{value['line']}\"\n+\n+\n+def candidate(pair):\n+    signal = next(r for r in pair[\"reasons\"] if r[\"signal\"] == \"structural-similarity\")\n+    score = signal[\"value\"][\"similarity\"]\n+    if signal[\"value\"][\"status\"] != \"measured\" or not 0 <= score <= 1:\n+        raise ValueError(\"構造類似度が不正です\")\n+    return score, location(pair[\"location_a\"]), location(pair[\"location_b\"])\n+\n+\n+def report(data, mode):\n+    if data[\"schema_version\"] != 1:\n+        raise ValueError(\"未対応の schema です\")\n+    pairs = data[\"candidate_pairs\"]\n+    if not all(isinstance(data[key], list) for key in (\"candidate_pairs\", \"skipped_files\", \"unchunkable\")):\n+        raise ValueError(\"走査結果の一覧が不正です\")\n+    if any(p[\"verdict\"] not in (\"EXTRACT-CANDIDATE\", \"REVIEW\", \"DO-NOT-EXTRACT\") for p in pairs):\n+        raise ValueError(\"未対応の判定です\")\n+    rows = [candidate(p) for p in pairs if p[\"verdict\"] == \"EXTRACT-CANDIDATE\"]\n+    walked = data[\"walked\"]\n+    keys = [\"files\", \"chunks\"] + ([\"changed_chunks\"] if mode == \"diff\" else [])\n+    if any(type(walked[key]) is not int or walked[key] < 0 for key in keys):\n+        raise ValueError(\"走査件数が不正です\")\n+    scope = \"全体\" if mode == \"scan\" else f\"差分（変更対象 {walked['changed_chunks']} 関数）\"\n+    missing = len(data[\"skipped_files\"]) + len(data[\"unchunkable\"])\n+    unavailable = any(\n+        reason[\"value\"].get(\"reason\") == \"lsp-unusable\"\n+        for pair in pairs for reason in pair[\"reasons\"]\n+    )\n+    print(f\"### dryguard {scope}の共通化候補 {len(rows)} 組\\n\")\n+    if missing:\n+        print(f\"未解析 {missing} 件のため検査は未完了です。\")\n+    if unavailable:\n+        print(\"LSP への問い合わせが未完了です。型・参照の情報が欠ける組があります。\")\n+    print(\"候補は参考情報です。両方の処理を読み、共通化の要否を判断してください。\\n\")\n+    if len(rows) > LIMIT:\n+        print(f\"構造類似度の上位 {LIMIT} 組を表示します。\")\n+    for score, left, right in sorted(rows, reverse=True)[:LIMIT]:\n+        print(f\"- {score:.0%} `{left}` ↔ `{right}`\")\n+\n+\n+try:\n+    report(json.load(sys.stdin), sys.argv[1])\n+except (ValueError, KeyError, TypeError, AttributeError, StopIteration):\n+    sys.exit(\"dryguard の JSON を解釈できません\")",
+          "patchLines": 61,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/run.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 58,
+          "deletions": 2,
+          "patch": "@@ -1,3 +1,59 @@\n #!/usr/bin/env bash\n-# 差分または全体を走査して共通化候補を報告する。\n-exit 0\n+# リポジトリのルートで diff [基点] または scan を実行する。\n+set -euo pipefail\n+here=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+tmp=\"$(mktemp -d)\"\n+finish() {\n+  local status=$?\n+  rm -rf \"$tmp\"\n+  if [ \"$status\" -ne 0 ]; then\n+    echo 'dryguard の検査は未完了です。取得・検証・走査のログを確認してください。'\n+  fi\n+  exit \"$status\"\n+}\n+trap finish EXIT\n+\n+case \"${1:-}\" in\n+  diff)\n+    [ \"$#\" -le 2 ] || exit 2\n+    base=\"$(git rev-parse --verify --end-of-options \"${2-origin/main}^{commit}\")\"\n+    args=(check --diff \"$(git merge-base HEAD \"$base\")\")\n+    ;;\n+  scan)\n+    [ \"$#\" -eq 1 ] || exit 2\n+    args=(scan)\n+    ;;\n+  *) echo \"使い方: $0 diff [基点] | scan\" >&2; exit 2 ;;\n+esac\n+\n+version=v0.1.1\n+case \"$(uname -s)-$(uname -m)\" in\n+  Linux-x86_64)\n+    target=x86_64-unknown-linux-gnu\n+    digest=e67c045a991aa649a256775297fdbd4998fbd91cb6bf2f2b4cf171365415e2ea ;;\n+  Linux-aarch64|Linux-arm64)\n+    target=aarch64-unknown-linux-gnu\n+    digest=c2ac75e34e433200a919d185f6da6e828caf6ad1fb659fbeb7d03e9be119be46 ;;\n+  Darwin-x86_64)\n+    target=x86_64-apple-darwin\n+    digest=fb0fc6f8fb2a9fc292b56cb697a7ebbe9ed2f49f928e8d48f0e657ca425244f4 ;;\n+  Darwin-arm64)\n+    target=aarch64-apple-darwin\n+    digest=75c908c0517299f3508282991f03d66b24be793a538c0d547ea571fca7ee57bb ;;\n+  *) echo 'dryguard の未対応環境です' >&2; exit 2 ;;\n+esac\n+\n+archive=\"$tmp/dryguard.tar.gz\"\n+curl -q -fsSL --proto '=https' --retry 2 --max-time 60 -o \"$archive\" \\\n+  \"https://github.com/DIO0550/dryguard/releases/download/$version/dryguard-$target.tar.gz\"\n+actual=\"$(python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())' < \"$archive\")\"\n+if [ \"$actual\" != \"$digest\" ]; then\n+  echo 'dryguard の SHA-256 が一致しません' >&2\n+  exit 2\n+fi\n+tar -xzf \"$archive\" -C \"$tmp\" dryguard\n+\"$tmp/dryguard\" \"${args[@]}\" --format json > \"$tmp/result.json\"\n+python3 \"$here/report.py\" \"$1\" < \"$tmp/result.json\"\n+if [ -n \"${DRYGUARD_JSON:-}\" ]; then\n+  cp \"$tmp/result.json\" \"$DRYGUARD_JSON\"\n+fi",
+          "patchLines": 62,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": ".github/workflows/frontend.yml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-red-tests.mjs",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening-edge-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-weakening.py",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/dryguard.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/dryguard.yml",
+      "to": "harness/dryguard/run.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/commit-md-heading-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/issue-flow-kind-real-gh-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-frontend-report.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-duplicate-issue-pr-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-tauri-version-match.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/post-check-weakening.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-browser-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/dryguard/dryguard-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/install-linux.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/verify.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "harness/dryguard/dryguard-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/dryguard/dryguard-cases.sh",
+      "to": "harness/dryguard/report.py",
+      "status": "added"
+    },
+    {
+      "from": "harness/dryguard/dryguard-cases.sh",
+      "to": "harness/dryguard/run.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/dryguard/run.sh",
+      "to": "harness/dryguard/report.py",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/lib/check-tally-cases.sh",
+      "to": "harness/githooks/pre-push",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/added-component-story-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/canary-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/cases-report-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/duplicate-test-helpers.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/edit-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/gherkin-language-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/git-add-all-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/import-rule-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-assign-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-comment-format-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/issue-flow-kind-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/missing-doc-comments.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/named-path-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/parent-session-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/pre-push-detector-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/protected-branch-edit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/story-title-violations.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/test-rules-scan.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".claude/hooks/lib/verification-agent-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/biome-plugin-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-change-map-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/build-pr-explain-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-lint-suppressions.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-added-test-helper-duplication.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-if-statement-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-max-params-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-closing-issue-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-pr-explain-template-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-red-tests-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-visual-approval-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/check-weakening-edge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/fetch-visual-baseline-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/lib/detector-precondition.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/oxlint-config-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-core-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/pr-explain-pages-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-pr-pages-treatment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/select-reviewers-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/sync-record-auto-merge-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/upsert-sticky-comment-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/verify-storybook-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": ".github/scripts/visual-parity-cases.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/dryguard/dryguard-cases.sh",
+      "status": "added"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/records/count.sh",
+      "status": "kept"
+    }
+  ]
+}
