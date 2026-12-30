@@ -1,7 +1,7 @@
 {
-  "reportVersion": "c6f9c55e7b856edeeac0fc4a311c4645e93dbc9c",
+  "reportVersion": "ffcc1ab87714afc7e27a4ec76be78ba9830dcb00",
   "pr": 1644,
-  "runId": "52654651452",
+  "runId": "52655774748",
   "runAttempt": "1",
   "maxDiffRatio": 0.002,
   "changed": 0,
@@ -679,12 +679,12 @@
       "title": "features/editor/features/assets/CreateComponent",
       "name": "ファイルが不正な間に部品名を打っている",
       "status": "passed",
-      "reason": "match",
-      "diffPixels": 0,
+      "reason": "within-threshold",
+      "diffPixels": 5,
       "diffRatio": 0,
       "hasExpected": true,
       "hasActual": true,
-      "hasDiff": false
+      "hasDiff": true
     },
     {
       "story": "features-editor-features-assets-createcomponent--instance-selected",
