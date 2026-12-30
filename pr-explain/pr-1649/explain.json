@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "issue": 1646,
+  "overview": {
+    "title": "単一選択の編集手順を `EditorState` に集める",
+    "lead": "部品化と解除、通常のプロパティ編集、インスタンス自身の編集、リサイズで、選択の確認と履歴への反映を同じ手順に揃えた。",
+    "before": [
+      {
+        "text": "5か所で選択を取り出し、それぞれで編集の結果を履歴処理へ渡していた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "各操作は具体的に何を編集するか、履歴を直前の操作に続けるかを指定する。"
+      },
+      {
+        "text": "単一の選択が取れなければ処理を終了し、文書と履歴を保つ。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "ロックの解除を例に追う",
+        "text": "続けて編集したときの取り消し位置を確認する。",
+        "go": {
+          "kind": "flow",
+          "id": "lock"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "edit",
+      "label": "単一選択の編集",
+      "role": "編集対象が一つのとき、操作に応じて文書と履歴を更新する。",
+      "review": [
+        "連続入力と独立した操作の区切りが保たれているか。"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "path": "src/features/editor/domains/editor-state/index.ts",
+      "name": "エディタの状態",
+      "role": "現在の選択と編集中の文書、履歴をまとめて扱う。",
+      "feature": "edit",
+      "icon": "store"
+    },
+    {
+      "path": "src/features/editor/domains/editor-state/__tests__/editor-state.lock.test.ts",
+      "name": "ロックのテスト",
+      "role": "編集を取り消した後のロック状態を公開操作から確かめる。",
+      "feature": "edit",
+      "graph": false
+    }
+  ],
+  "actors": [
+    {
+      "id": "client",
+      "label": "編集操作の呼び出し元",
+      "role": "対象のプロパティと、直前の編集に続けるかを指定する。",
+      "icon": "widget"
+    }
+  ],
+  "messages": [
+    {
+      "id": "change",
+      "from": "client",
+      "to": "src/features/editor/domains/editor-state/index.ts",
+      "kind": "cmd",
+      "name": "インスタンス自身の値を変える",
+      "code": "EditorState.applyRefOwnPropEdit(state, edit, continuity)",
+      "via": "call",
+      "payload": "ロックの値と履歴の区切り",
+      "returns": "変更後の状態、または `none`",
+      "status": "changed"
+    },
+    {
+      "id": "undo",
+      "from": "client",
+      "to": "src/features/editor/domains/editor-state/index.ts",
+      "kind": "cmd",
+      "name": "直前の操作を取り消す",
+      "code": "EditorState.undo(state)",
+      "via": "call",
+      "returns": "直前の履歴に戻った状態、または `none`"
+    },
+    {
+      "id": "component",
+      "from": "client",
+      "to": "src/features/editor/domains/editor-state/index.ts",
+      "kind": "cmd",
+      "name": "選択したノードを部品にする",
+      "code": "EditorState.createComponent(state, componentName)",
+      "via": "call",
+      "status": "changed"
+    },
+    {
+      "id": "detach",
+      "from": "client",
+      "to": "src/features/editor/domains/editor-state/index.ts",
+      "kind": "cmd",
+      "name": "インスタンスを解除する",
+      "code": "EditorState.detachInstance(state)",
+      "via": "call",
+      "status": "changed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "lock",
+      "label": "連続した編集を取り消す",
+      "gist": "公開操作は同じまま、選択の判定から履歴に渡すまでをまとめた。",
+      "text": "未ロックのインスタンスをロックし、続きの編集として解除する。ここで1回取り消すと最初の未ロック状態に戻る。",
+      "beforeSteps": [
+        "change",
+        "change",
+        "undo"
+      ],
+      "steps": [
+        "change",
+        "change",
+        "undo"
+      ],
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "単一選択を確認してロックする。",
+          "afterText": "共通の手順にロックの編集を渡す。",
+          "change": "最初の編集で戻り先を作る。"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "解除の結果を直接履歴処理へ渡す。",
+          "afterText": "共通の手順を通して続きの指定を渡す。",
+          "change": "ロック中の状態を新しい戻り先にしない。"
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 3
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "label": "部品化と解除を別々に戻す",
+      "gist": "部品化と解除では、独立した編集であることを共通処理に明示する。",
+      "steps": [
+        "component",
+        "detach",
+        "undo"
+      ],
+      "beforeSteps": [
+        "component",
+        "detach",
+        "undo"
+      ],
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "change": "部品名を受け取った編集を共通処理に渡して部品を作る。",
+          "beforeText": "履歴の既定値を使用。",
+          "afterText": "新しい履歴として明示。"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "change": "解除には文書と名前だけが必要なため、解除関数を直接渡す。",
+          "beforeText": "選択の確認を個別に行う。",
+          "afterText": "共通処理で確かめる。"
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 3
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "locking",
+      "file": "src/features/editor/domains/editor-state/__tests__/editor-state.lock.test.ts",
+      "label": "インスタンスのロックと履歴"
+    },
+    {
+      "id": "component",
+      "label": "部品化",
+      "file": "src/features/editor/domains/editor-state/__tests__/editor-state.componentize.test.ts"
+    },
+    {
+      "id": "detach",
+      "label": "部品の解除",
+      "file": "src/features/editor/domains/editor-state/__tests__/editor-state.detach.test.ts"
+    }
+  ],
+  "tests": [
+    {
+      "id": "continued",
+      "suite": "locking",
+      "name": "インスタンスをロックして続けて解除すると Undo 1 回でロック前に戻る",
+      "techniques": [
+        "state",
+        "regression"
+      ],
+      "given": "未ロックの `home-login` を選び、ロックを1回の独立した編集として記録する。",
+      "when": "解除を `Continued` で渡し、1回取り消す。",
+      "then": "`DesignDocument.isLocked` は false を返す。",
+      "why": "単独の編集に固定した実測では、ロック関連22件のうちこの1件だけが失敗した。解除直前のロックが復活したため、続きの指定が失われたと分かる。",
+      "targets": [
+        "src/features/editor/domains/editor-state/index.ts"
+      ],
+      "covers": [
+        "change",
+        "undo"
+      ],
+      "commit": "778cce4a352830ac6873ac2100796478d45349e5"
+    },
+    {
+      "id": "component",
+      "suite": "component",
+      "name": "部品化は元に戻せる",
+      "techniques": [
+        "state"
+      ],
+      "given": "`home-panel` を選ぶ。",
+      "when": "`info-panel` という部品にして取り消す。",
+      "then": "`home-panel` が部品への参照ではなくなる。",
+      "why": "部品化前の実体が履歴に残っていることを確認する。",
+      "targets": [
+        "src/features/editor/domains/editor-state/index.ts"
+      ],
+      "covers": [
+        "component",
+        "undo"
+      ]
+    },
+    {
+      "id": "detach",
+      "suite": "detach",
+      "name": "解除は元に戻せる",
+      "techniques": [
+        "state"
+      ],
+      "given": "`home-login` を選ぶ。",
+      "when": "部品の参照を解除して取り消す。",
+      "then": "再びインスタンスに戻る。",
+      "why": "解除前の参照が復元できることを確認する。",
+      "targets": [
+        "src/features/editor/domains/editor-state/index.ts"
+      ],
+      "covers": [
+        "detach",
+        "undo"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "取り消しの単位を維持する",
+    "lead": "画面の操作方法や保存形式は変わらない。",
+    "kept": [
+      {
+        "text": "同じ編集の続きとして行った変更は、まとめて取り消せる。",
+        "tests": [
+          "continued"
+        ]
+      },
+      {
+        "text": "部品化と解除は1回ずつ取り消せる。",
+        "tests": [
+          "component",
+          "detach"
+        ]
+      },
+      {
+        "text": "編集できないときは文書と履歴をそのまま保つ。"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "docs/06-ui.md",
+        "locator": "部品化・解除",
+        "text": "選択したノードを部品のインスタンスへ差し替え、解除で実体に戻す。"
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "id": "which",
+      "kind": "choice",
+      "title": "履歴をまとめる理由",
+      "prompt": "ロックした直後に続きの編集として解除した。1回取り消すとどの状態に戻る？",
+      "options": [
+        "ロックした直後",
+        "最初にロックする前",
+        "直前に保存した時点",
+        "選択が空の状態"
+      ],
+      "answer": 2,
+      "why": "続きの編集では履歴の戻り先を増やさない。最初の編集が作った戻り先が使われる。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "lock"
+        }
+      ]
+    },
+    {
+      "id": "selector",
+      "kind": "choice",
+      "title": "選択の制約",
+      "prompt": "共通処理を使う操作を選ぶとき、どの条件が必要になる？",
+      "options": [
+        "必ず部品を作る",
+        "常に新しい履歴を作る",
+        "マウスで入力する",
+        "選択中の名前が1件必要で、編集結果をそのまま履歴処理へ渡せる"
+      ],
+      "answer": 4,
+      "why": "グループの解除では、取り出された子の名前で選択を作り直す追加の手順が必要になる。",
+      "go": [
+        {
+          "kind": "callBox",
+          "id": "single"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "5操作で個別に行っていた選択の判定と編集結果の受け渡しを1か所にまとめる。",
+    "review": [
+      "部品化と解除で独立した履歴を指定しているか。",
+      "連続入力の指定が途中で失われていないか。"
+    ],
+    "boxes": [
+      {
+        "id": "createComponent",
+        "name": "createComponent",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "role": "部品名を指定して切り出す",
+        "status": "changed",
+        "was": "選択した名前で直接編集し、結果を履歴処理へ渡す。",
+        "now": "独立した編集として渡す。"
+      },
+      {
+        "id": "detachInstance",
+        "name": "detachInstance",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "role": "選択中の参照を解除する",
+        "status": "changed",
+        "was": "選択した名前で直接編集し、結果を履歴処理へ渡す。",
+        "now": "独立した編集として渡す。"
+      },
+      {
+        "id": "applyPropEdit",
+        "name": "applyPropEdit",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "role": "プロパティを変更する",
+        "status": "changed",
+        "was": "選択した名前で直接編集し、結果を履歴処理へ渡す。",
+        "now": "呼び出し元の続き方を渡す。"
+      },
+      {
+        "id": "applyRefOwnPropEdit",
+        "name": "applyRefOwnPropEdit",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "role": "インスタンス自身の値を変える",
+        "status": "changed",
+        "was": "選択した名前で直接編集し、結果を履歴処理へ渡す。",
+        "now": "呼び出し元の続き方を渡す。"
+      },
+      {
+        "id": "resize",
+        "name": "resize",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "role": "位置と大きさを変える",
+        "status": "changed",
+        "was": "選択した名前で直接編集し、結果を履歴処理へ渡す。",
+        "now": "呼び出し元の続き方を渡す。"
+      },
+      {
+        "id": "single",
+        "name": "editSingleSelection",
+        "role": "対象が1つのときだけ文書を編集する。",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "status": "added",
+        "now": "現在の文書と名前を操作に渡し、結果を受け取る。"
+      },
+      {
+        "id": "with",
+        "name": "withEditResult",
+        "module": "src/features/editor/domains/editor-state/index.ts",
+        "role": "成功した編集をファイルの妥当性の確認に進める。",
+        "now": "編集の失敗時は `none` を返す。"
+      }
+    ],
+    "edges": [
+      {
+        "id": "old-createComponent",
+        "from": "createComponent",
+        "to": "with",
+        "code": "withEditResult",
+        "status": "removed",
+        "was": "操作ごとに結果と履歴の扱いを指定した。"
+      },
+      {
+        "id": "new-createComponent",
+        "from": "createComponent",
+        "to": "single",
+        "code": "editSingleSelection",
+        "status": "added",
+        "now": "`Separate` を渡す。"
+      },
+      {
+        "id": "old-detachInstance",
+        "from": "detachInstance",
+        "to": "with",
+        "code": "withEditResult",
+        "status": "removed",
+        "was": "操作ごとに結果と履歴の扱いを指定した。"
+      },
+      {
+        "id": "new-detachInstance",
+        "from": "detachInstance",
+        "to": "single",
+        "code": "editSingleSelection",
+        "status": "added",
+        "now": "`Separate` を渡す。"
+      },
+      {
+        "id": "old-applyPropEdit",
+        "from": "applyPropEdit",
+        "to": "with",
+        "code": "withEditResult",
+        "status": "removed",
+        "was": "操作ごとに結果と履歴の扱いを指定した。"
+      },
+      {
+        "id": "new-applyPropEdit",
+        "from": "applyPropEdit",
+        "to": "single",
+        "code": "editSingleSelection",
+        "status": "added",
+        "now": "`continuity` を渡す。"
+      },
+      {
+        "id": "old-applyRefOwnPropEdit",
+        "from": "applyRefOwnPropEdit",
+        "to": "with",
+        "code": "withEditResult",
+        "status": "removed",
+        "was": "操作ごとに結果と履歴の扱いを指定した。"
+      },
+      {
+        "id": "new-applyRefOwnPropEdit",
+        "from": "applyRefOwnPropEdit",
+        "to": "single",
+        "code": "editSingleSelection",
+        "status": "added",
+        "now": "`continuity` を渡す。"
+      },
+      {
+        "id": "old-resize",
+        "from": "resize",
+        "to": "with",
+        "code": "withEditResult",
+        "status": "removed",
+        "was": "操作ごとに結果と履歴の扱いを指定した。"
+      },
+      {
+        "id": "new-resize",
+        "from": "resize",
+        "to": "single",
+        "code": "editSingleSelection",
+        "status": "added",
+        "now": "`continuity` を渡す。"
+      },
+      {
+        "id": "reflect",
+        "from": "single",
+        "to": "with",
+        "code": "withEditResult(state, edit(EditorState.document(state), name), continuity)",
+        "status": "added",
+        "now": "成功と失敗の扱いは既存の関数に任せる。"
+      }
+    ]
+  },
+  "commitStories": [
+    {
+      "sha": "778cce4a352830ac6873ac2100796478d45349e5",
+      "phase": "prep",
+      "role": "連続した編集の戻り先をテストに残す。",
+      "why": "単発のロックを取り消す例だけでは、途中の状態が履歴に入っても検出できない。",
+      "flows": [
+        "lock"
+      ],
+      "review": [
+        "ロックの前と途中で観測する値が異なることを確認する。"
+      ],
+      "notes": [
+        {
+          "path": "src/features/editor/domains/editor-state/__tests__/editor-state.lock.test.ts",
+          "start": 248,
+          "end": 261,
+          "text": "解除だけを独立した編集にすると、1回戻した時点でロックが残る。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "src/features/editor/domains/editor-state/__tests__/editor-state.lock.test.ts",
+          "start": 248,
+          "end": 261,
+          "feature": "edit",
+          "text": "連続した編集を履歴1回分として確かめる。"
+        }
+      ]
+    },
+    {
+      "phase": "core",
+      "role": "選択を確認して結果を反映する処理を共有する。",
+      "why": "処理を揃えながら、各操作に固有の入力と履歴の区切りを明示できる。",
+      "flows": [
+        "lock",
+        "parts"
+      ],
+      "review": [
+        "対象が1件でないとき、編集自体が呼ばれないことを確認する。"
+      ],
+      "notes": [
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 267,
+          "end": 278,
+          "text": "ここで選択から名前を得る。失敗と履歴は従来の処理へ渡す。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 258,
+          "end": 278,
+          "feature": "edit",
+          "text": "単一選択を確認する。"
+        },
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 1136,
+          "end": 1140,
+          "feature": "edit",
+          "text": "解除関数を直接渡す。"
+        },
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 1163,
+          "end": 1168,
+          "feature": "edit",
+          "text": "部品名を使って部品化する。"
+        },
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 1248,
+          "end": 1252,
+          "feature": "edit",
+          "text": "通常の編集の続きを引き継ぐ。"
+        },
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 1271,
+          "end": 1276,
+          "feature": "edit",
+          "text": "インスタンス自身の編集の続きを引き継ぐ。"
+        },
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "start": 1302,
+          "end": 1306,
+          "feature": "edit",
+          "text": "リサイズの続きを引き継ぐ。"
+        }
+      ],
+      "sha": "18159b50df10d064ad47908594a71b34e21b17a8"
+    }
+  ],
+  "primers": [
+    {
+      "id": "operation",
+      "kind": "language",
+      "category": "TypeScript",
+      "label": "引数に関数を渡す",
+      "gist": "操作を値として渡すと、何を編集するかと、いつその編集を実行できるかを別々に記述できる。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "例えば部品化には部品名が要る。部品名を受け取った場所で関数を作ると、実行時の引数は文書と選択中の名前だけで済む。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "lineRange": {
+            "start": 1163,
+            "end": 1168
+          },
+          "text": "部品名を関数の外側から参照している。"
+        }
+      ]
+    },
+    {
+      "id": "continuity",
+      "kind": "codebase",
+      "category": "履歴",
+      "label": "編集の続き方",
+      "gist": "1回のドラッグから何度も値の変更が届く。その都度戻り先を増やすと途中で手を止めた位置まで順番に戻る必要がある。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "最初の操作は `Separate`、続きは `Continued` として扱い、最後の状態から一度で開始時に戻れるようにする。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/domains/editor-state/index.ts",
+          "lineRange": {
+            "start": 1302,
+            "end": 1306
+          },
+          "text": "リサイズを受け取ったときの区切りをそのまま渡す。"
+        }
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "features / editor",
+      "role": "エディタで選択した対象の編集と履歴を管理する。"
+    }
+  ],
+  "pr": 1649,
+  "sha": "18159b50df10d064ad47908594a71b34e21b17a8"
+}
