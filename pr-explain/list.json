@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1644,
+      "title": "✨ [New Feature]: #1643 dryguard の共通化候補を差分レビューと週次走査で報告する"
+    },
+    {
       "pr": 1642,
       "title": "📝 [Doc]: PR #1638 の EditHistory への TanStack Oracles 導入を振り返る"
     },
