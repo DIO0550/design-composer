@@ -4,7 +4,7 @@
   "headBranch": "codex/1650-dryguard-lsp",
   "baseBranch": "main",
   "mergeBase": "f30c3f9a70bb659a5e5f61bb369945d78d61502d",
-  "head": "eafed851b0eeafc64285cdef53fa53fb769ce143",
+  "head": "60f999ad2c980b1397fe0fa5f633bbb038585255",
   "groups": [
     {
       "label": "ハーネス",
@@ -99,7 +99,7 @@
           "path": "harness/dryguard/dryguard-cases.sh",
           "status": "M",
           "oldPath": null,
-          "additions": 55,
+          "additions": 67,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -272,6 +272,52 @@
           "deletions": 0,
           "patch": "@@ -99,6 +99,9 @@ importers:\n       typescript:\n         specifier: ~5.8.3\n         version: 5.8.3\n+      typescript-language-server:\n+        specifier: 6.0.0\n+        version: 6.0.0\n       vite:\n         specifier: ^8.0.5\n         version: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n@@ -2045,6 +2048,11 @@ packages:\n     resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}\n     engines: {node: '>=20'}\n \n+  typescript-language-server@6.0.0:\n+    resolution: {integrity: sha512-LXtzY3UZGfghWA5eRU6/T5j1+YiGRgy14mR3GOKyTKlE1op1TYKQnLVxwBsmnXeDhGLuvzZyIHBAqvrekAITYQ==}\n+    engines: {node: '>=22.22.2'}\n+    hasBin: true\n+\n   typescript@5.8.3:\n     resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}\n     engines: {node: '>=14.17'}\n@@ -2162,6 +2170,20 @@ packages:\n       jsdom:\n         optional: true\n \n+  vscode-jsonrpc@10.0.2:\n+    resolution: {integrity: sha512-U6K7wa1t8jTZf7eoHJLKSNdHE0oi9r/+/4TSXWPSLQ2FSQVMYLR5TvzQHrYjwW/lLjq0eTm+pi8vWz4jSV7o4w==}\n+    engines: {node: '>=14.17.0'}\n+\n+  vscode-jsonrpc@5.0.1:\n+    resolution: {integrity: sha512-JvONPptw3GAQGXlVV2utDcHx0BiY34FupW/kI6mZ5x06ER5DdPG/tXWMVHjTNULF5uKPOUUD0SaXg5QaubJL0A==}\n+    engines: {node: '>=8.0.0 || >=10.0.0'}\n+\n+  vscode-languageserver-protocol@3.18.7:\n+    resolution: {integrity: sha512-5oItSZDTTehe0zXzwJCFUMso6RfUb2FWVTFfQxAesV3nTbkY1hjW3O6q8872M9TACEXFcALaU5xU37sGudYI8g==}\n+\n+  vscode-languageserver-types@3.18.6:\n+    resolution: {integrity: sha512-DEDtik4YupS+nOg4JxqJ2H5ec/m4tTD9a5mGcBVGYkQKZQo1AIF3ZToiP8+A0kUzyhyqX5dMnPDEnhtmzts7GA==}\n+\n   webpack-virtual-modules@0.6.2:\n     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}\n \n@@ -3884,6 +3906,11 @@ snapshots:\n     dependencies:\n       tagged-tag: 1.0.0\n \n+  typescript-language-server@6.0.0:\n+    dependencies:\n+      vscode-jsonrpc: 5.0.1\n+      vscode-languageserver-protocol: 3.18.7\n+\n   typescript@5.8.3: {}\n \n   undici-types@7.18.2: {}\n@@ -3960,6 +3987,17 @@ snapshots:\n     transitivePeerDependencies:\n       - msw\n \n+  vscode-jsonrpc@10.0.2: {}\n+\n+  vscode-jsonrpc@5.0.1: {}\n+\n+  vscode-languageserver-protocol@3.18.7:\n+    dependencies:\n+      vscode-jsonrpc: 10.0.2\n+      vscode-languageserver-types: 3.18.6\n+\n+  vscode-languageserver-types@3.18.6: {}\n+\n   webpack-virtual-modules@0.6.2: {}\n \n   whatwg-mimetype@3.0.0: {}",
           "patchLines": 73,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "60f999ad2c980b1397fe0fa5f633bbb038585255",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T23:25:53+09:00",
+      "subject": "🐛 [Bug Fix]: #1650 TypeScript のモジュール拡張子を集計し参照方向を検証する",
+      "body": "- .mts と .cts を .ts と同じ言語として数える\n- 呼び出し元と先の測定数が異なるケースを追加する\n\n背景:\ndryguard が測定した組が TypeScript の集計から漏れ、従来の判定表では参照の向きを入れ替えても成功していた。\n\n採用理由:\nv0.1.1 の対応拡張子と揃え、混在する 3 ファイルで型の測定 3 件を確認した。\n\n代替案:\n既存の判定表を置き換えると元の境界例を失うため、独立した 2 ケースを追補した。\n\n影響とトレードオフ:\n追加の拡張子を含む場合に集計の分母が変わる。候補判定と保存した JSON は変わらない。\n\n参考:\n#1650、#1651 の集計漏れと参照方向へのレビュー",
+      "files": [
+        {
+          "path": "harness/dryguard/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -26,7 +26,7 @@ PATH=\"$PWD/node_modules/.bin:$PATH\" RUSTUP_TOOLCHAIN=1.94.1 DRYGUARD_LSP_SMOKE=1\n ```\n \n - **疎通確認** は TypeScript と Rust でそれぞれ 2 関数の型を dryguard が比較できれば「成功」、測れなければ「未完了」。確認用の関数は本走査の候補数と保存する JSON に含めない。\n-- **本走査** は TypeScript（TSX を含む）と Rust ごとに、全判定の組から型・呼び出し元・呼び出し先の各信号を集計する。分母はその信号が結果に含まれた件数、分子はそのうち測れた件数。型が異なる、または参照の重なりが 0 でも、値を得られれば測定済みに数える。\n+- **本走査** は TypeScript（`.ts`・`.tsx`・`.mts`・`.cts`）と Rust（`.rs`）ごとに、全判定の組から型・呼び出し元・呼び出し先の各信号を集計する。分母はその信号が結果に含まれた件数、分子はそのうち測れた件数。型が異なる、または参照の重なりが 0 でも、値を得られれば測定済みに数える。\n - 3 信号とも結果にない言語は「対象なし」。すべてが `lsp-unusable` なら「利用不能」。一部の問い合わせに失敗したり、文書やワークスペースを特定できなかったりした場合も注意を表示する。無名関数や呼び出し元のない関数では疎通に成功しても測れないことがある。\n \n ## 更新と確認",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 12,
+          "deletions": 0,
+          "patch": "@@ -146,6 +146,18 @@ echo \"$empty\" > \"$result\"\n report none \"$(observe_lsp none 対象なし 対象なし)\" '測定対象なし'\n echo \"$measured\" > \"$result\"\n report measured \"$(observe_lsp measured \"$complete\" \"$complete\")\" '言語別の実測'\n+report partial \"$(\n+  result=\"$fixture/mts.json\"\n+  jq '.candidate_pairs[0].location_a.file=\"left.mts\" |\n+      .candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"}' <<<\"$measured\" > \"$result\"\n+  observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 1/1' \"$complete\"\n+)\" '.mts と .ts の組で呼び出し元のみ未測定'\n+report partial \"$(\n+  result=\"$fixture/cts.json\"\n+  jq '.candidate_pairs[0].location_a.file=\"left.cts\" |\n+      .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\n+  observe_lsp partial '型 1/1、呼び出し元 1/1、呼び出し先 0/1' \"$complete\"\n+)\" '.cts と .ts の組で呼び出し先のみ未測定'\n jq '.candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"} |\n     .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\n report partial \"$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' \"$complete\")\" '型と参照の部分欠落'",
+          "patchLines": 19,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@ import sys\n from urllib.parse import quote\n \n LIMIT = 10\n-LSP_LANGUAGES = {\"TypeScript\": (\".ts\", \".tsx\"), \"Rust\": (\".rs\",)}\n+LSP_LANGUAGES = {\"TypeScript\": (\".ts\", \".tsx\", \".mts\", \".cts\"), \"Rust\": (\".rs\",)}\n LSP_SIGNALS = {\n     \"type-signature-match\": \"型\",\n     \"caller-domain-overlap\": \"呼び出し元\",",
+          "patchLines": 9,
           "truncated": false
         }
       ]
