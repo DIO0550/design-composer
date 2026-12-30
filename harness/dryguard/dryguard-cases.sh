@@ -146,6 +146,18 @@ echo "$empty" > "$result"
 report none "$(observe_lsp none 対象なし 対象なし)" '測定対象なし'
 echo "$measured" > "$result"
 report measured "$(observe_lsp measured "$complete" "$complete")" '言語別の実測'
+report partial "$(
+  result="$fixture/mts.json"
+  jq '.candidate_pairs[0].location_a.file="left.mts" |
+      .candidate_pairs[0].reasons[2].value={status:"unmeasurable",reason:"no-references"}' <<<"$measured" > "$result"
+  observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 1/1' "$complete"
+)" '.mts と .ts の組で呼び出し元のみ未測定'
+report partial "$(
+  result="$fixture/cts.json"
+  jq '.candidate_pairs[0].location_a.file="left.cts" |
+      .candidate_pairs[0].reasons[3].value={status:"unmeasurable",reason:"no-callees"}' <<<"$measured" > "$result"
+  observe_lsp partial '型 1/1、呼び出し元 1/1、呼び出し先 0/1' "$complete"
+)" '.cts と .ts の組で呼び出し先のみ未測定'
 jq '.candidate_pairs[0].reasons[2].value={status:"unmeasurable",reason:"no-references"} |
     .candidate_pairs[0].reasons[3].value={status:"unmeasurable",reason:"no-callees"}' <<<"$measured" > "$result"
 report partial "$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' "$complete")" '型と参照の部分欠落'

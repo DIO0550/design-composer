@@ -4,7 +4,7 @@ import sys
 from urllib.parse import quote
 
 LIMIT = 10
-LSP_LANGUAGES = {"TypeScript": (".ts", ".tsx"), "Rust": (".rs",)}
+LSP_LANGUAGES = {"TypeScript": (".ts", ".tsx", ".mts", ".cts"), "Rust": (".rs",)}
 LSP_SIGNALS = {
     "type-signature-match": "型",
     "caller-domain-overlap": "呼び出し元",
