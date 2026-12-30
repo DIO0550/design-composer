@@ -3,8 +3,8 @@
   "pr": 1630,
   "headBranch": "claude/affectionate-hypatia-hymm4l",
   "baseBranch": "main",
-  "mergeBase": "caf5a7dd7e2d43d6f6fc025b2f64732ae6ab91ca",
-  "head": "d58144b97cb1ab36ce9fe3875342efcdfbc55f32",
+  "mergeBase": "b30ec2a46dd7a2439325f065c5027d2826e0af45",
+  "head": "7e21873f64d7e9531c4628bce572e6127c233ffd",
   "groups": [
     {
       "label": "ハーネス",
@@ -298,10 +298,14 @@
           "target": null
         },
         {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "changed": false
+        },
+        {
           "path": "harness/githooks/README.md",
           "status": "M",
           "oldPath": null,
-          "additions": 6,
+          "additions": 7,
           "deletions": 5,
           "changed": true,
           "target": null
@@ -322,6 +326,18 @@
           "deletions": 0,
           "changed": true,
           "target": null
+        },
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/install-linux.sh",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "changed": false
         },
         {
           "path": "harness/records/count-cases.sh",
@@ -516,6 +532,15 @@
       "date": "2026-12-27T13:54:35Z",
       "subject": "🔀 [Merge]: #1629 main を取り込み、検査一覧の本数を実数に合わせる",
       "body": "- .claude/hooks/README.md と harness/githooks/README.md の競合を、両側の\n  検査を残す形で解消\n- 本数は両側の追加を合わせた実数（全 60 本・判定表 44 ステップ）にする\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
+      "files": []
+    },
+    {
+      "sha": "7e21873f64d7e9531c4628bce572e6127c233ffd",
+      "merge": true,
+      "author": "Claude",
+      "date": "2026-12-30T07:09:11Z",
+      "subject": "🔀 [Merge]: #1629 main を取り込み、harness の TypeScript を型検査の対象に入れる",
+      "body": "- 検査一覧の競合を、両側の検査を残す形で解消し、本数を実数\n  （全 62 本・判定表 46 ステップ）に合わせる\n- tsconfig.json の include に harness を足す。main に入った\n  harness/lean/Compare.ts が型検査から漏れていて、この PR の検査に掛かる\n- 検査一覧に抜けていた dryguard の判定表の行を足す\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2Qd5atPBe9dK95Ke2f",
       "files": []
     }
   ],
@@ -897,7 +922,27 @@
     },
     {
       "from": ".github/workflows/frontend.yml",
+      "to": "harness/dryguard/dryguard-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
       "to": "harness/githooks/lib/check-tally-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/install-linux.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/verify.sh",
       "status": "kept"
     },
     {
@@ -1187,12 +1232,22 @@
     },
     {
       "from": "harness/githooks/pre-push",
+      "to": "harness/dryguard/dryguard-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
       "to": "harness/githooks/lib/check-tally-cases.sh",
       "status": "kept"
     },
     {
       "from": "harness/githooks/pre-push",
       "to": "harness/githooks/lib/check-tally.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/lean/audit-cases.sh",
       "status": "kept"
     },
     {
