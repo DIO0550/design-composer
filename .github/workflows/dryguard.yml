@@ -1,0 +1,94 @@
+name: dryguard
+
+on:
+  pull_request:
+  schedule:
+    - cron: '17 21 * * 0' # 月曜 06:17 JST
+
+concurrency:
+  group: dryguard-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      report: ${{ steps.summary.outputs.report }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 共通化候補を調べる
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DRYGUARD_JSON: ${{ runner.temp }}/dryguard.json
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            bash harness/dryguard/run.sh diff "$BASE_SHA" > "$RUNNER_TEMP/dryguard.md"
+          else
+            bash harness/dryguard/run.sh scan > "$RUNNER_TEMP/dryguard.md"
+          fi
+
+      - name: 走査結果を記録する
+        id: summary
+        if: ${{ !cancelled() }}
+        env:
+          STATUS: ${{ job.status }}
+        run: |
+          report="$RUNNER_TEMP/dryguard.md"
+          if [ "$STATUS" != success ] || [ ! -s "$report" ]; then
+            echo 'dryguard の検査は未完了です。実行ログを確認してください。' > "$report"
+          fi
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          echo "report=$(base64 -w 0 < "$report")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: dryguard
+          path: |
+            ${{ runner.temp }}/dryguard.md
+            ${{ runner.temp }}/dryguard.json
+
+  comment:
+    needs: inspect
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: PR の報告を更新する
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPORT: ${{ needs.inspect.outputs.report }}
+        run: |
+          body="$RUNNER_TEMP/comment.md"
+          echo "### [dryguard]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · $HEAD_SHA" > "$body"
+          echo >> "$body"
+          # PR 由来の本文はコマンドにもリンクにもせず、インデントしたコードとして載せる。
+          if ! printf '%s' "$REPORT" | base64 -d > "$RUNNER_TEMP/summary" || [ ! -s "$RUNNER_TEMP/summary" ]; then
+            echo 'dryguard の検査は未完了です。実行ログを確認してください。' >> "$body"
+          else
+            tr -d '\r' < "$RUNNER_TEMP/summary" | sed 's/^/    /' >> "$body"
+          fi
+          bash .github/scripts/upsert-sticky-comment.sh \
+            --marker '<!-- sticky-comment: dryguard -->' --author 'github-actions[bot]' \
+            --body-file "$body" --if-missing post
