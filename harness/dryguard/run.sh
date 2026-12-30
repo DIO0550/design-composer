@@ -52,6 +52,22 @@ if [ "$actual" != "$digest" ]; then
   exit 2
 fi
 tar -xzf "$archive" -C "$tmp" dryguard
+if [ "${DRYGUARD_LSP_SMOKE:-}" = 1 ]; then
+  # 変更関数がない PR でも型を問い合わせる。確認用の関数を本走査の件数に含めない。
+  mkdir -p "$tmp/probe/src"
+  echo '{"include":["src"]}' > "$tmp/probe/tsconfig.json"
+  cat > "$tmp/probe/Cargo.toml" <<'TOML'
+[package]
+name="probe"
+version="0.1.0"
+edition="2021"
+TOML
+  for name in first second; do
+    echo "export function $name(value: number): number { const x = value + 1; return x * 2; }" >> "$tmp/probe/src/probe.ts"
+    echo "pub fn $name(value: i32) -> i32 { let x = value + 1; x * 2 }" >> "$tmp/probe/src/lib.rs"
+  done
+  (cd "$tmp/probe" && "$tmp/dryguard" scan --format json) | python3 "$here/report.py" smoke
+fi
 "$tmp/dryguard" "${args[@]}" --format json > "$tmp/result.json"
 python3 "$here/report.py" "$1" < "$tmp/result.json"
 if [ -n "${DRYGUARD_JSON:-}" ]; then

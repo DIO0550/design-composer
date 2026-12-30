@@ -16,6 +16,8 @@ jobs:
   inspect:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.1
     outputs:
       report: ${{ steps.summary.outputs.report }}
     steps:
@@ -25,8 +27,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: 言語サーバーを準備する
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-src,rust-analyzer
+
       - name: 共通化候補を調べる
         env:
+          DRYGUARD_LSP_SMOKE: '1'
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           DRYGUARD_JSON: ${{ runner.temp }}/dryguard.json
         run: |
