@@ -256,6 +256,28 @@ function withEditResult(
 }
 
 /**
+ * 1 つだけ選んでいるとき、その名前を対象にドキュメントを編集して履歴に反映する。
+ *
+ * @param state 編集前のエディタの状態
+ * @param edit 現在のドキュメントと選択中の名前を受け取る編集操作
+ * @param continuity 直前の編集との続き方
+ * @returns 編集後の状態。単一選択でないとき、編集に失敗したとき、ファイルが不正な間は
+ *   `none`
+ */
+function editSingleSelection(
+  state: EditorState,
+  edit: (
+    document: DesignDocument,
+    name: string,
+  ) => Result<DesignDocument, DesignDocumentEditError>,
+  continuity: EditContinuity,
+): Option<EditorState> {
+  return Option.flatMap(EditorState.singleName(state), (name) =>
+    withEditResult(state, edit(EditorState.document(state), name), continuity),
+  );
+}
+
+/**
  * 選んでいるものの名前を、1 つ以上あることが型に出た並びで読む。
  *
  * @param state 選択の出どころになるエディタの状態
@@ -1111,10 +1133,11 @@ export const EditorState = {
    *   が無い・循環している部品を指しているときは `none`
    */
   detachInstance(state: EditorState): Option<EditorState> {
-    return Option.flatMap(EditorState.singleName(state), (name) => {
-      const detached = DesignDocument.detach(EditorState.document(state), name);
-      return withEditResult(state, detached);
-    });
+    return editSingleSelection(
+      state,
+      DesignDocument.detach,
+      EditContinuities.Separate,
+    );
   },
 
   /**
@@ -1137,14 +1160,12 @@ export const EditorState = {
     state: EditorState,
     componentName: string,
   ): Option<EditorState> {
-    return Option.flatMap(EditorState.singleName(state), (name) => {
-      const created = DesignDocument.createComponent(
-        EditorState.document(state),
-        name,
-        componentName,
-      );
-      return withEditResult(state, created);
-    });
+    return editSingleSelection(
+      state,
+      (document, name) =>
+        DesignDocument.createComponent(document, name, componentName),
+      EditContinuities.Separate,
+    );
   },
 
   /**
@@ -1224,14 +1245,11 @@ export const EditorState = {
     edit: PropEdit,
     continuity: EditContinuity,
   ): Option<EditorState> {
-    return Option.flatMap(EditorState.singleName(state), (name) => {
-      const edited = DesignDocument.applyPropEdit(
-        EditorState.document(state),
-        name,
-        edit,
-      );
-      return withEditResult(state, edited, continuity);
-    });
+    return editSingleSelection(
+      state,
+      (document, name) => DesignDocument.applyPropEdit(document, name, edit),
+      continuity,
+    );
   },
 
   /**
@@ -1250,14 +1268,12 @@ export const EditorState = {
     edit: PropEdit,
     continuity: EditContinuity,
   ): Option<EditorState> {
-    return Option.flatMap(EditorState.singleName(state), (name) => {
-      const edited = DesignDocument.applyRefOwnPropEdit(
-        EditorState.document(state),
-        name,
-        edit,
-      );
-      return withEditResult(state, edited, continuity);
-    });
+    return editSingleSelection(
+      state,
+      (document, name) =>
+        DesignDocument.applyRefOwnPropEdit(document, name, edit),
+      continuity,
+    );
   },
 
   /**
@@ -1283,14 +1299,11 @@ export const EditorState = {
     edit: ResizeEdit,
     continuity: EditContinuity,
   ): Option<EditorState> {
-    return Option.flatMap(EditorState.singleName(state), (name) => {
-      const resized = DesignDocument.resize(
-        EditorState.document(state),
-        name,
-        edit,
-      );
-      return withEditResult(state, resized, continuity);
-    });
+    return editSingleSelection(
+      state,
+      (document, name) => DesignDocument.resize(document, name, edit),
+      continuity,
+    );
   },
 
   /**
