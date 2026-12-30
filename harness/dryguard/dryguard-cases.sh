@@ -21,6 +21,10 @@ CURL
 cat > "$fixture/dryguard" <<'CLI'
 #!/usr/bin/env bash
 echo "$*" > "$fixture/invoked"
+if [[ "$1" == scan && -f "$fixture/probe.json" ]]; then
+  cat "$fixture/probe.json"
+  exit 0
+fi
 cat "$fixture/result.json"
 exit "$(cat "$fixture/status")"
 CLI
@@ -116,6 +120,57 @@ echo 2 > "$fixture/status"
 report error "$(observe diff HEAD)" 'CLI の失敗は候補なしと区別'
 echo 0 > "$fixture/status"
 report rejected "$(observe diff refs/heads/nonexistent-dryguard-base)" '基点が無ければ実行しない'
+
+measured="$(jq --argjson p "$pair" '
+  .candidate_pairs=[
+    ($p | .verdict="REVIEW" | .location_a.file="left.tsx"),
+    ($p | .verdict="DO-NOT-EXTRACT" | .location_a.file="left.rs" | .location_b.file="right.rs")
+  ] | .candidate_pairs[].reasons += [
+    {signal:"type-signature-match",value:{status:"measured",unifiable:false}},
+    {signal:"caller-domain-overlap",value:{status:"measured",overlap:0}},
+    {signal:"callee-domain-overlap",value:{status:"measured",overlap:1}}
+  ]' <<<"$empty")"
+
+observe_lsp() {
+  local output
+  output="$(python3 "$fixture/report.py" diff < "$result")" || { echo broken; return; }
+  if ! grep -Fxq "LSP TypeScript $2" <<<"$output" || ! grep -Fxq "LSP Rust $3" <<<"$output"; then
+    echo missing
+    return
+  fi
+  if [[ "$1" != unavailable && "$output" == *利用不能* ]]; then echo mismatch; return; fi
+  echo "$1"
+}
+complete='型 1/1、呼び出し元 1/1、呼び出し先 1/1'
+echo "$empty" > "$result"
+report none "$(observe_lsp none 対象なし 対象なし)" '測定対象なし'
+echo "$measured" > "$result"
+report measured "$(observe_lsp measured "$complete" "$complete")" '言語別の実測'
+jq '.candidate_pairs[0].reasons[2].value={status:"unmeasurable",reason:"no-references"} |
+    .candidate_pairs[0].reasons[3].value={status:"unmeasurable",reason:"no-callees"}' <<<"$measured" > "$result"
+report partial "$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' "$complete")" '型と参照の部分欠落'
+jq '.candidate_pairs[0].reasons[1:]=[.candidate_pairs[0].reasons[1:][] |
+    .value={status:"unmeasurable",reason:"lsp-unusable"}]' <<<"$measured" > "$result"
+report unavailable "$(observe_lsp unavailable '型 0/1、呼び出し元 0/1、呼び出し先 0/1（利用不能）' "$complete")" '一方のサーバーが利用不能'
+
+observe_probe() {
+  local output
+  rm -f "$fixture/saved.json"
+  output="$(PATH="$fixture/bin:$PATH" DRYGUARD_LSP_SMOKE=1 DRYGUARD_JSON="$fixture/saved.json" \
+    bash "$fixture/run.sh" diff HEAD)" || { echo broken; return; }
+  if ! grep -Fxq "LSP 疎通確認 TypeScript 成功、Rust $2" <<<"$output"; then echo missing; return; fi
+  if [[ "$output" == *'共通化候補 0 組'* && "$output" == *'LSP TypeScript 対象なし'* &&
+        "$output" == *'LSP Rust 対象なし'* ]] && cmp -s "$result" "$fixture/saved.json"; then
+    echo "$1"
+    return
+  fi
+  echo mismatch
+}
+echo "$empty" > "$result"
+jq '.candidate_pairs[].verdict="EXTRACT-CANDIDATE"' <<<"$measured" > "$fixture/probe.json"
+report smoke "$(observe_probe smoke 成功)" '起動確認と本走査を区別'
+jq '.candidate_pairs[1].reasons[1].value={status:"unmeasurable",reason:"lsp-unusable"}' <<<"$measured" > "$fixture/probe.json"
+report smoke-partial "$(observe_probe smoke-partial 未完了)" '疎通の片方が未完了でも本走査を維持'
 cp "$here/run.sh" "$fixture/run.sh"
 report rejected "$(observe diff HEAD)" '不正な SHA-256 では起動しない'
 exit "$cases_failed"
