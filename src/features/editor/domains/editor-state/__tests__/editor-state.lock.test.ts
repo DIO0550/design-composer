@@ -245,6 +245,21 @@ test("インスタンスのロックは Undo 1 回で書く前へ戻る", () => 
   ).toBe(false);
 });
 
+test("インスタンスをロックして続けて解除すると Undo 1 回でロック前に戻る", () => {
+  const unlocked = Option.unwrap(
+    EditorState.applyRefOwnPropEdit(
+      stateWithLockedInstance(),
+      PropEdit.set(["locking"], "unlocked"),
+      EditContinuities.Continued,
+    ),
+  );
+  const undone = Option.unwrap(EditorState.undo(unlocked));
+
+  expect(
+    DesignDocument.isLocked(EditorState.document(undone), "home-login"),
+  ).toBe(false);
+});
+
 /**
  * `home` の直下に、コピー元の Text `source`、`nestedLockPanel` の `panel`、子を 1 つ持つ
  * `open`、ロックした Text の `locked-title` が並ぶ状態。クリップボードには `source` が
