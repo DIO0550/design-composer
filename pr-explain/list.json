@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1645,
+      "title": "📝 [Doc]: PR #1644 の dryguard による重複チェック導入を振り返る"
+    },
+    {
       "pr": 1644,
       "title": "✨ [New Feature]: #1643 dryguard の共通化候補を差分レビューと週次走査で報告する"
     },
