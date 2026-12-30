@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "pr": 1651,
+  "sha": "eafed851b0eeafc64285cdef53fa53fb769ce143",
+  "issue": 1650,
+  "overview": {
+    "title": "重複検査で取得できた情報を見分ける",
+    "lead": "候補がゼロでも、言語サーバーが応答したかどうかは気になる。小さな入力での疎通確認と、変更したコードの測定結果を分けて読む。",
+    "before": [
+      {
+        "text": "候補数と一部の失敗の警告を表示していた。測定対象がないとサーバーの応答を確かめられなかった。"
+      }
+    ],
+    "after": [
+      {
+        "text": "言語ごとに既知の関数の型を問い合わせ、結果を表示する。"
+      },
+      {
+        "text": "変更したコードでは型・呼び出し元・呼び出し先を別々に数え、測定できた割合を示す。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "差分に関数がないとき",
+        "text": "疎通に成功しても測定対象なしと表示できる理由を追う。",
+        "go": {
+          "kind": "flow",
+          "id": "empty"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "report",
+      "label": "重複検査の報告",
+      "role": "候補と、その判定に使えた情報を分けて示す。",
+      "review": [
+        "確認用の関数が候補数に混入しないか。"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/workflows/dryguard.yml",
+      "name": "検査の実行環境",
+      "role": "差分と週次の双方に言語サーバーを用意する。",
+      "feature": "report",
+      "icon": "store"
+    },
+    {
+      "path": "harness/dryguard/run.sh",
+      "name": "走査の手順",
+      "role": "同じ実行ファイルを使い、確認用と本番の入力を分ける。",
+      "feature": "report",
+      "icon": "store"
+    },
+    {
+      "path": "harness/dryguard/report.py",
+      "name": "測定結果の集計",
+      "role": "言語別に型と参照の実測数を数える。",
+      "feature": "report",
+      "icon": "store"
+    },
+    {
+      "path": "harness/dryguard/dryguard-cases.sh",
+      "name": "報告の判定表",
+      "role": "失敗と対象なしを別々に再現する。",
+      "feature": "report",
+      "icon": "store"
+    }
+  ],
+  "messages": [
+    {
+      "id": "start",
+      "from": ".github/workflows/dryguard.yml",
+      "to": "harness/dryguard/run.sh",
+      "kind": "cmd",
+      "name": "変更を調べる",
+      "code": "bash harness/dryguard/run.sh diff",
+      "via": "call",
+      "payload": "比較基点と確認の指定",
+      "returns": "報告本文",
+      "status": "changed"
+    },
+    {
+      "id": "probe",
+      "from": "harness/dryguard/run.sh",
+      "to": "harness/dryguard/report.py",
+      "kind": "cmd",
+      "name": "小さな入力で型を確かめる",
+      "code": "type-signature-match",
+      "via": "call",
+      "payload": "確認用の走査結果",
+      "returns": "各言語の疎通状況",
+      "status": "added"
+    },
+    {
+      "id": "main",
+      "from": "harness/dryguard/run.sh",
+      "to": "harness/dryguard/report.py",
+      "kind": "cmd",
+      "name": "実際の差分を集計する",
+      "code": "report.py diff",
+      "via": "call",
+      "payload": "本走査の結果",
+      "returns": "候補数と実測数",
+      "status": "changed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "empty",
+      "label": "関数の変更がない差分を調べる",
+      "gist": "確認に使った関数を候補から切り離す。",
+      "text": "文書のみの変更を想定する。確認用の入力から型の応答を得ても、本走査は対象なしのまま。",
+      "beforeSteps": [
+        "start",
+        "main"
+      ],
+      "steps": [
+        "start",
+        "probe",
+        "main"
+      ],
+      "stepChanges": [
+        {
+          "status": "changed",
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "差分検査を実行する。",
+          "afterText": "言語サーバーを準備して実行する。",
+          "change": "同じ準備を週次にも適用する。"
+        },
+        {
+          "status": "added",
+          "afterStep": 2,
+          "afterText": "既知の関数で型を測る。",
+          "change": "本走査とは別に応答を確かめる。"
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 3,
+          "beforeText": "候補数を示す。",
+          "afterText": "候補数と測定対象の有無を示す。",
+          "change": "候補数がゼロでも疎通結果と照らし合わせられる。"
+        }
+      ]
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "d814135e760da55df7499fc4a6724ff98eed60e8",
+      "phase": "prep",
+      "role": "報告の期待を六つの入力で固定した。",
+      "why": "疎通結果を常に成功と表示しても検出できるよう片側だけ欠ける例を加えた。",
+      "flows": [
+        "empty"
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "start": 156,
+          "end": 173,
+          "feature": "report",
+          "text": "片側の型だけ測れない入力を用意する。"
+        }
+      ]
+    },
+    {
+      "sha": "eafed851b0eeafc64285cdef53fa53fb769ce143",
+      "phase": "core",
+      "role": "言語サーバーを準備し、二種類の結果を分けて表示した。",
+      "why": "変更した関数がなくても応答を確認でき、実測できない信号の数も読める。",
+      "flows": [
+        "empty"
+      ],
+      "featureRanges": [
+        {
+          "path": "harness/dryguard/report.py",
+          "start": 33,
+          "end": 59,
+          "feature": "report",
+          "text": "実測した数を言語ごとに分ける。"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "boxes": [
+      {
+        "id": "render",
+        "name": "report",
+        "module": "harness/dryguard/report.py",
+        "role": "報告の種類を選ぶ。",
+        "status": "changed",
+        "was": "本走査の候補と警告を出す。",
+        "now": "確認用の入力では型の応答を、本走査では実測数と候補を出す。"
+      },
+      {
+        "id": "values",
+        "name": "lsp_values",
+        "module": "harness/dryguard/report.py",
+        "role": "同じ言語の組から型と参照の値を取り出す。",
+        "status": "added",
+        "now": "候補以外の判定も集計に含める。"
+      },
+      {
+        "id": "counts",
+        "name": "lsp_summary",
+        "module": "harness/dryguard/report.py",
+        "role": "測定できた数を信号ごとに示す。",
+        "status": "added",
+        "now": "測定対象の有無やサーバーの利用不能も示す。"
+      }
+    ],
+    "edges": [
+      {
+        "id": "collect",
+        "from": "render",
+        "to": "values",
+        "code": "lsp_values(pairs, extensions)",
+        "status": "added",
+        "now": "疎通と本走査に共通の取り出し方を使う。"
+      },
+      {
+        "id": "summary",
+        "from": "render",
+        "to": "counts",
+        "code": "lsp_summary(lsp_values(pairs, extensions))",
+        "status": "added",
+        "now": "本走査だけで分母と分子を数える。"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "id": "cases",
+      "label": "言語ごとの疎通と報告",
+      "file": "harness/dryguard/dryguard-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "probe-failure",
+      "suite": "cases",
+      "name": "疎通の片方が未完了でも本走査を維持",
+      "techniques": [
+        "error"
+      ],
+      "given": "確認用の入力では片方だけ型を取得でき、実際の変更には関数がない。",
+      "when": "差分を走査して報告と保存結果を確認する。",
+      "then": "成功と未完了が別々に表示され、保存結果は本走査と一致する。",
+      "why": "片側の失敗を隠したり、確認用の値を保存したりする誤りを見つけられる。",
+      "excerpt": {
+        "path": "harness/dryguard/dryguard-cases.sh",
+        "start": 156,
+        "end": 173,
+        "text": "observe_probe() {\n  local output\n  rm -f \"$fixture/saved.json\"\n  output=\"$(PATH=\"$fixture/bin:$PATH\" DRYGUARD_LSP_SMOKE=1 DRYGUARD_JSON=\"$fixture/saved.json\" \\\n    bash \"$fixture/run.sh\" diff HEAD)\" || { echo broken; return; }\n  if ! grep -Fxq \"LSP 疎通確認 TypeScript 成功、Rust $2\" <<<\"$output\"; then echo missing; return; fi\n  if [[ \"$output\" == *'共通化候補 0 組'* && \"$output\" == *'LSP TypeScript 対象なし'* &&\n        \"$output\" == *'LSP Rust 対象なし'* ]] && cmp -s \"$result\" \"$fixture/saved.json\"; then\n    echo \"$1\"\n    return\n  fi\n  echo mismatch\n}\necho \"$empty\" > \"$result\"\njq '.candidate_pairs[].verdict=\"EXTRACT-CANDIDATE\"' <<<\"$measured\" > \"$fixture/probe.json\"\nreport smoke \"$(observe_probe smoke 成功)\" '起動確認と本走査を区別'\njq '.candidate_pairs[1].reasons[1].value={status:\"unmeasurable\",reason:\"lsp-unusable\"}' <<<\"$measured\" > \"$fixture/probe.json\"\nreport smoke-partial \"$(observe_probe smoke-partial 未完了)\" '疎通の片方が未完了でも本走査を維持'"
+      },
+      "targets": [
+        "harness/dryguard/run.sh",
+        "harness/dryguard/report.py"
+      ]
+    },
+    {
+      "id": "partial",
+      "suite": "cases",
+      "name": "型と参照の部分欠落",
+      "techniques": [
+        "equivalence"
+      ],
+      "given": "型の測定に成功したが、呼び出し元と呼び出し先の値が得られなかった。",
+      "when": "言語別の報告を表示する。",
+      "then": "型の実測は1件、呼び出し元と呼び出し先はそれぞれ0件。サーバー利用不能とは表示しない。",
+      "why": "呼ぶ関数がないだけでサーバーに接続できなかったと表示すると、調べる場所を誤る。",
+      "targets": [
+        "harness/dryguard/report.py"
+      ],
+      "excerpt": {
+        "path": "harness/dryguard/dryguard-cases.sh",
+        "start": 144,
+        "end": 151,
+        "text": "complete='型 1/1、呼び出し元 1/1、呼び出し先 1/1'\necho \"$empty\" > \"$result\"\nreport none \"$(observe_lsp none 対象なし 対象なし)\" '測定対象なし'\necho \"$measured\" > \"$result\"\nreport measured \"$(observe_lsp measured \"$complete\" \"$complete\")\" '言語別の実測'\njq '.candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"} |\n    .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\nreport partial \"$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' \"$complete\")\" '型と参照の部分欠落'"
+      }
+    }
+  ],
+  "impact": {
+    "title": "候補の根拠を確認できる",
+    "lead": "差分に関数がない場合も、言語ごとの確認結果が見える。",
+    "kept": [
+      {
+        "text": "確認用の関数は実際の変更の候補に含めない。",
+        "tests": [
+          "probe-failure"
+        ]
+      },
+      {
+        "text": "候補をまとめるかはレビューで決める。"
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "id": "meaning",
+      "kind": "choice",
+      "title": "疎通と測定の違い",
+      "prompt": "疎通は成功、変更したコードは対象なし。どう解釈すればよい？",
+      "options": [
+        "すべての型の一致が分かった",
+        "重複の検査自体が停止した",
+        "確認用の型を取得でき、実際の差分には測る組がない",
+        "候補をすべて共通化済み"
+      ],
+      "answer": 3,
+      "why": "確認用の入力と本走査の入力は独立している。",
+      "go": [
+        {
+          "kind": "flow",
+          "id": "empty"
+        }
+      ]
+    }
+  ],
+  "primers": [
+    {
+      "id": "count",
+      "kind": "language",
+      "category": "Python",
+      "label": "測れた件数を合計する",
+      "gist": "値がゼロでも、測定に成功していれば一件と数える。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "呼び出し元が重なる割合がゼロという答えと、呼び出し元が見つからず答えが得られない場合は異なる。値の大きさは使わず、測定済みという印がある件数を数える。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "harness/dryguard/report.py",
+          "lineRange": {
+            "start": 45,
+            "end": 54
+          },
+          "text": "測定済みの印を合計し、取得できた信号の割合を表示する。"
+        }
+      ]
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "検査の準備と結果の報告を受け持つ。"
+    },
+    {
+      "layer": "その他",
+      "role": "開発用の依存関係とその版を固定する。"
+    }
+  ]
+}
