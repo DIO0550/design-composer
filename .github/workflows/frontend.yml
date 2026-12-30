@@ -242,6 +242,9 @@ jobs:
       - name: テストヘルパーの重複の判定表
         run: bash .claude/hooks/lib/duplicate-test-helpers-cases.sh
 
+      - name: dryguard の判定表
+        run: bash harness/dryguard/dryguard-cases.sh
+
       - name: 追加されたコンポーネントのストーリーの判定表
         run: bash .claude/hooks/lib/added-component-story-cases.sh
 
