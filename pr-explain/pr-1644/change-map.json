@@ -4,7 +4,7 @@
   "headBranch": "codex/1643-dryguard",
   "baseBranch": "main",
   "mergeBase": "a55a1b241a915a12e54966aebfe347d5c09cc88c",
-  "head": "c6f9c55e7b856edeeac0fc4a311c4645e93dbc9c",
+  "head": "ffcc1ab87714afc7e27a4ec76be78ba9830dcb00",
   "groups": [
     {
       "label": "ハーネス",
@@ -295,7 +295,7 @@
           "path": ".github/workflows/dryguard.yml",
           "status": "A",
           "oldPath": null,
-          "additions": 94,
+          "additions": 95,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -322,7 +322,7 @@
           "path": "harness/dryguard/dryguard-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 96,
+          "additions": 121,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -331,7 +331,7 @@
           "path": "harness/dryguard/report.py",
           "status": "A",
           "oldPath": null,
-          "additions": 60,
+          "additions": 61,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -545,6 +545,66 @@
               "new": null
             }
           ]
+        }
+      ]
+    },
+    {
+      "sha": "ffcc1ab87714afc7e27a4ec76be78ba9830dcb00",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T10:35:20+09:00",
+      "subject": "🐛 [Bug Fix]: #1643 LSP の未完了を補足し、投稿条件と比較基点の検査を整える",
+      "body": "・文書を開けない場合とルートを特定できない場合を未完了として表示する。\n・Dependabot 起動時も解析を残し、投稿を除外する。\n・分岐した2つの先端から計算した共通祖先を照合する。\n\n未解析ファイルの件数だけでは LSP の問い合わせ失敗を識別できない。v0.1.1 の理由を個別に扱い、候補なしでも伝える。\n投稿権限がない場合に解析まで止める案は採らず、Summary と成果物を残す。\n既存のテストをそのまま残して2件追加した。\n\nRefs #1643",
+      "files": [
+        {
+          "path": ".github/workflows/dryguard.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -61,7 +61,8 @@ jobs:\n     needs: inspect\n     if: >-\n       !cancelled() && github.event_name == 'pull_request' &&\n-      github.event.pull_request.head.repo.full_name == github.repository\n+      github.event.pull_request.head.repo.full_name == github.repository &&\n+      github.actor != 'dependabot[bot]'\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n     permissions:",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -12,7 +12,7 @@ DRYGUARD_JSON=/tmp/dryguard.json bash harness/dryguard/run.sh scan\n \n 候補があっても終了コードは0。LSP 不在や未解析があれば報告の注意書きを確認する。部分解析で候補がなくても重複がないとは限らない。実行できない場合は未完了を報告して非ゼロで終了する。既存のテストヘルパー重複検査は引き続き独立して動く。\n \n-[Actions](../../.github/workflows/dryguard.yml) は PR の差分と毎週月曜 06:17 JST の全体走査で Summary と artifact を残す。同一リポジトリからの PR だけに専用コメントを作成・更新する。候補を理由に CI を落とさず、取得・実行エラーは失敗として残す。\n+[Actions](../../.github/workflows/dryguard.yml) は PR の差分と毎週月曜 06:17 JST の全体走査で Summary と artifact を残す。同一リポジトリからの PR で、Dependabot 以外が起動したときだけ専用コメントを作成・更新する。候補を理由に CI を落とさず、取得・実行エラーは失敗として残す。\n \n ## 更新と確認\n ",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 25,
+          "deletions": 0,
+          "patch": "@@ -71,6 +71,20 @@ pair='{\"verdict\":\"EXTRACT-CANDIDATE\",\"location_a\":{\"file\":\"./left.ts\",\"line\":3},\n result=\"$fixture/result.json\"\n echo \"$empty\" > \"$result\"\n report zero \"$(observe diff HEAD)\" '差分に候補なし'\n+report zero \"$(\n+  set -e\n+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY\n+  git init -q \"$fixture/repo\"\n+  cd \"$fixture/repo\"\n+  git config user.name dryguard\n+  git config user.email dryguard@example.invalid\n+  tree=\"$(git mktree </dev/null)\"\n+  # observe が照合する SHA だけをこのサブシェルで共通祖先に切り替える。\n+  head=\"$(git commit-tree \"$tree\" -m common)\"\n+  base=\"$(git commit-tree \"$tree\" -p \"$head\" -m base)\"\n+  git update-ref HEAD \"$(git commit-tree \"$tree\" -p \"$head\" -m topic)\"\n+  observe diff \"$base\"\n+)\" '両先端から分岐を遡った共通祖先を CLI に渡す'\n jq --argjson p \"$pair\" '.candidate_pairs=[$p,($p|.verdict=\"REVIEW\"|.location_a.file=\"ignored.ts\"),($p|.verdict=\"DO-NOT-EXTRACT\"|.location_a.file=\"ignored.ts\")]' <<<\"$empty\" > \"$result\"\n report candidate \"$(observe diff HEAD)\" '共通化候補だけ両位置と類似度を表示'\n jq --argjson p \"$pair\" '.candidate_pairs=[range(11) as $i | $p |\n@@ -82,6 +96,17 @@ report scan \"$(observe scan)\" '全体走査は changed_chunks 不要'\n jq --argjson p \"$pair\" '.skipped_files=[\"skip.ts\"] | .candidate_pairs=[$p|.verdict=\"REVIEW\"|\n   .reasons+=[{\"signal\":\"type-signature-match\",\"value\":{\"status\":\"unmeasurable\",\"reason\":\"lsp-unusable\"}}]]' <<<\"$empty\" > \"$result\"\n report partial \"$(observe diff HEAD)\" 'LSP 不在と未解析を明示'\n+report warned \"$(\n+  set -e\n+  for reason in document-unopenable workspace-root-undecidable; do\n+    output=\"$(jq --argjson p \"$pair\" --arg reason \"$reason\" '\n+      .candidate_pairs=[$p|.verdict=\"REVIEW\"|\n+        .reasons+=[{signal:\"type-signature-match\", value:{status:\"unmeasurable\", reason:$reason}}]]\n+      ' <<<\"$empty\" | python3 \"$fixture/report.py\" diff)\"\n+    if [[ \"$output\" != *LSP*未完了* ]]; then echo \"$reason\"; exit; fi\n+  done\n+  echo warned\n+)\" '未解析ファイルがなくても文書を開けない・ルートを特定できない場合は LSP 未完了を表示'\n echo '{' > \"$result\"\n report error \"$(observe diff HEAD)\" '不正な JSON'\n jq '.schema_version=2' <<<\"$empty\" > \"$result\"",
+          "patchLines": 39,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -4,6 +4,7 @@ import sys\n from urllib.parse import quote\n \n LIMIT = 10\n+LSP_FAILURES = {\"lsp-unusable\", \"document-unopenable\", \"workspace-root-undecidable\"}\n \n \n def location(value):\n@@ -39,7 +40,7 @@ def report(data, mode):\n     scope = \"全体\" if mode == \"scan\" else f\"差分（変更対象 {walked['changed_chunks']} 関数）\"\n     missing = len(data[\"skipped_files\"]) + len(data[\"unchunkable\"])\n     unavailable = any(\n-        reason[\"value\"].get(\"reason\") == \"lsp-unusable\"\n+        reason[\"value\"].get(\"reason\") in LSP_FAILURES\n         for pair in pairs for reason in pair[\"reasons\"]\n     )\n     print(f\"### dryguard {scope}の共通化候補 {len(rows)} 組\\n\")",
+          "patchLines": 17,
+          "truncated": false
         }
       ]
     }
