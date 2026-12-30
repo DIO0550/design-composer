@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1645,
+  "headBranch": "codex/record-pr-1644",
+  "baseBranch": "main",
+  "mergeBase": "edf7d623e0d2205481472e057dd7108e9bb206fd",
+  "head": "9a0d104ac72820bd12ccd96efe88f6faaad0452a",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1644.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 61,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "9a0d104ac72820bd12ccd96efe88f6faaad0452a",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T19:55:41+09:00",
+      "subject": "📝 [Doc]: PR #1644 の dryguard による重複チェック導入を振り返る",
+      "body": "- レビュー3件と振り返りの根拠を記録する。\n- 差分と全体の検出結果、検証時の手戻り、未確認の範囲を残す。",
+      "files": [
+        {
+          "path": "harness/records/pr-1644.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 61,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,61 @@\n+# PR #1644 ✨ [New Feature]: #1643 dryguard の共通化候補を差分レビューと週次走査で報告する\n+\n+- マージ日: 2026-12-30\n+- 関連 Issue: #1643\n+- 差分規模: 9 ファイル / +364 -0\n+\n+## ゴールと結果\n+\n+[Issue #1643](https://github.com/DIO0550/design-composer/issues/1643) で目指したのは、変更した関数に関係する共通化候補を実装中と PR で確認し、週次で全体も調べられるようにすることだった。[PR #1644](https://github.com/DIO0550/design-composer/pull/1644) では dryguard v0.1.1 の版と SHA-256 を固定し、候補の総数と構造類似度上位10組をレビューに渡すようにした。候補があっても検査は通り、共通化の要否は両方の処理と変更理由を読んで判断する。\n+\n+Linux x86_64 で同じ処理を持つ2関数に3つ目を追加した。差分では追加分と既存の2組、全体では既存同士を含む3組を検出した。今回の PR 自体は TypeScript と Rust の変更がなく、[自動コメント](https://github.com/DIO0550/design-composer/pull/1644#issuecomment-8206102259) は変更対象0関数・候補0組だった。修正後も同じコメントが更新され、[成果物](https://github.com/DIO0550/design-composer/actions/runs/52655774637) の要約は手元の結果と一致した。週次の発火と実際の LSP による型・参照の照合は未確認。\n+\n+[修正後の CI](https://github.com/DIO0550/design-composer/pull/1644/checks) は8ワークフローが成功した。判定表12件、pre-push 60項目、Vitest 6,293件が通り、[画像比較](https://github.com/DIO0550/design-composer/pull/1644#issuecomment-8206244593) は212件すべて一致した。以下の3件を ffcc1ab8 で修正し、各スレッドに検証結果を返信して解決した。\n+\n+## 指摘\n+\n+### 1. 文書やワークスペースに起因する LSP の失敗を伝える\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: `harness/dryguard/report.py` の `report` / [指摘](https://github.com/DIO0550/design-composer/pull/1644#discussion_r5093199846)\n+- 内容: 文書を開けない場合やルートを決められない場合、未解析ファイルが空で REVIEW が1組だけだと、警告なしで候補0組と表示された。両方の理由を個別に入力し、警告が出ることを確かめた。\n+- NG → OK: NG: `lsp-unusable` だけを検出 → OK: `document-unopenable` と `workspace-root-undecidable` でも LSP 未完了と表示\n+- すり抜け: `見落とし` harness-reviewer\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 2. Dependabot が起動したときは解析結果を残して投稿を省く\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: `.github/workflows/dryguard.yml` の `comment` / [指摘](https://github.com/DIO0550/design-composer/pull/1644#discussion_r5093199856)\n+- 内容: 同じリポジトリからの PR でも、Dependabot が起動した場合は既定のトークンで投稿できない。投稿ジョブの条件だけを変更し、解析と Summary・成果物の保存は残した。Dependabot 起動時の実行は未確認。\n+- NG → OK: NG: 投稿可否を PR の出所だけで判定 → OK: 起動者が `dependabot[bot]` のときも投稿対象から除外\n+- すり抜け: `見落とし` harness-reviewer\n+- 既存ルール: なし\n+\n+### 3. 比較基点を両ブランチの先端から区別できる履歴で試す\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: `harness/dryguard/dryguard-cases.sh` の差分検査 / [指摘](https://github.com/DIO0550/design-composer/pull/1644#discussion_r5093199863)\n+- 内容: 成功例がすべて `diff HEAD` だったため、CLI に常に HEAD を渡す実装でも通った。共通祖先を HEAD と base の各先端に置き換えると、どちらでも追加したテストが失敗した。\n+- NG → OK: NG: 期待する基点が HEAD と同じ → OK: 一時リポジトリで履歴を分岐させ、両先端と異なる共通祖先の SHA を CLI 引数と照合\n+- すり抜け: `見落とし` test-reviewer\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+## 手戻り\n+\n+- 浅い clone で履歴を読む検査がスキップされ、既存の仮引数テストもタイムアウトした。履歴を補い、一時ディレクトリで別の pnpm が選ばれて切れた oxlint のリンクをロックファイルから復元した。pnpm 10.33.0 に揃えると、実装前は新規判定表だけが失敗し、実装後はスキップなしで全項目が通った。\n+- カナリアが拒否されなかったため、操作履歴とコミット対象を確認した。GitHub 連携で作成した各コミットの Git tree を検証したローカル版と照合した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。3件とも対象の集計処理・投稿条件・判定表で対処した。今回の振り返りでは規約やフックを変更していない。",
+          "patchLines": 62,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
