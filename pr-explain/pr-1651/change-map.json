@@ -1,0 +1,422 @@
+{
+  "version": 2,
+  "pr": 1651,
+  "headBranch": "codex/1650-dryguard-lsp",
+  "baseBranch": "main",
+  "mergeBase": "f30c3f9a70bb659a5e5f61bb369945d78d61502d",
+  "head": "eafed851b0eeafc64285cdef53fa53fb769ce143",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/post-edit-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-lint.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/pre-push-typecheck.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits-cases.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-harness-limits.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/check-tauri-version-match.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/pr-explain-pages-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/run-lint.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/storybook-visual-regression.mjs",
+          "changed": false
+        },
+        {
+          "path": ".github/scripts/upsert-sticky-comment.sh",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/deploy-storybook-main.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/dryguard.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/storybook-visual-regression.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/dryguard/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 55,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 44,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/dryguard/run.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/set-hooks-path.sh",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "その他",
+      "files": [
+        {
+          "path": "biome.json",
+          "changed": false
+        },
+        {
+          "path": "e2e/support/browser.ts",
+          "changed": false
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 38,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "d814135e760da55df7499fc4a6724ff98eed60e8",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T23:12:51+09:00",
+      "subject": "🧪 [Tests]: #1650 言語別の測定結果と独立した疎通確認の期待を固定する",
+      "body": "- 型・呼び出し元・呼び出し先の測定と対象なしを区別する\n- 疎通の片側が欠けても本走査の結果が残ることを確かめる\n\n背景:\n従来は言語サーバーに問い合わせられたかを結果から確かめられなかった。\n\n採用理由:\n模擬 CLI で疎通と本走査に異なる値を返し、混入と片側欠落を再現できる。\n\n代替案:\n成功例だけでは常に成功を表示する誤りが通るため見送った。\n\n影響とトレードオフ:\n既存 12 件は成功し、追加した 6 件だけが実装前に失敗する。\n\n参考:\n#1650 の計画 v2",
+      "files": [
+        {
+          "path": "harness/dryguard/dryguard-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 55,
+          "deletions": 0,
+          "patch": "@@ -21,6 +21,10 @@ CURL\n cat > \"$fixture/dryguard\" <<'CLI'\n #!/usr/bin/env bash\n echo \"$*\" > \"$fixture/invoked\"\n+if [[ \"$1\" == scan && -f \"$fixture/probe.json\" ]]; then\n+  cat \"$fixture/probe.json\"\n+  exit 0\n+fi\n cat \"$fixture/result.json\"\n exit \"$(cat \"$fixture/status\")\"\n CLI\n@@ -116,6 +120,57 @@ echo 2 > \"$fixture/status\"\n report error \"$(observe diff HEAD)\" 'CLI の失敗は候補なしと区別'\n echo 0 > \"$fixture/status\"\n report rejected \"$(observe diff refs/heads/nonexistent-dryguard-base)\" '基点が無ければ実行しない'\n+\n+measured=\"$(jq --argjson p \"$pair\" '\n+  .candidate_pairs=[\n+    ($p | .verdict=\"REVIEW\" | .location_a.file=\"left.tsx\"),\n+    ($p | .verdict=\"DO-NOT-EXTRACT\" | .location_a.file=\"left.rs\" | .location_b.file=\"right.rs\")\n+  ] | .candidate_pairs[].reasons += [\n+    {signal:\"type-signature-match\",value:{status:\"measured\",unifiable:false}},\n+    {signal:\"caller-domain-overlap\",value:{status:\"measured\",overlap:0}},\n+    {signal:\"callee-domain-overlap\",value:{status:\"measured\",overlap:1}}\n+  ]' <<<\"$empty\")\"\n+\n+observe_lsp() {\n+  local output\n+  output=\"$(python3 \"$fixture/report.py\" diff < \"$result\")\" || { echo broken; return; }\n+  if ! grep -Fxq \"LSP TypeScript $2\" <<<\"$output\" || ! grep -Fxq \"LSP Rust $3\" <<<\"$output\"; then\n+    echo missing\n+    return\n+  fi\n+  if [[ \"$1\" != unavailable && \"$output\" == *利用不能* ]]; then echo mismatch; return; fi\n+  echo \"$1\"\n+}\n+complete='型 1/1、呼び出し元 1/1、呼び出し先 1/1'\n+echo \"$empty\" > \"$result\"\n+report none \"$(observe_lsp none 対象なし 対象なし)\" '測定対象なし'\n+echo \"$measured\" > \"$result\"\n+report measured \"$(observe_lsp measured \"$complete\" \"$complete\")\" '言語別の実測'\n+jq '.candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"} |\n+    .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\n+report partial \"$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' \"$complete\")\" '型と参照の部分欠落'\n+jq '.candidate_pairs[0].reasons[1:]=[.candidate_pairs[0].reasons[1:][] |\n+    .value={status:\"unmeasurable\",reason:\"lsp-unusable\"}]' <<<\"$measured\" > \"$result\"\n+report unavailable \"$(observe_lsp unavailable '型 0/1、呼び出し元 0/1、呼び出し先 0/1（利用不能）' \"$complete\")\" '一方のサーバーが利用不能'\n+\n+observe_probe() {\n+  local output\n+  rm -f \"$fixture/saved.json\"\n+  output=\"$(PATH=\"$fixture/bin:$PATH\" DRYGUARD_LSP_SMOKE=1 DRYGUARD_JSON=\"$fixture/saved.json\" \\\n+    bash \"$fixture/run.sh\" diff HEAD)\" || { echo broken; return; }\n+  if ! grep -Fxq \"LSP 疎通確認 TypeScript 成功、Rust $2\" <<<\"$output\"; then echo missing; return; fi\n+  if [[ \"$output\" == *'共通化候補 0 組'* && \"$output\" == *'LSP TypeScript 対象なし'* &&\n+        \"$output\" == *'LSP Rust 対象なし'* ]] && cmp -s \"$result\" \"$fixture/saved.json\"; then\n+    echo \"$1\"\n+    return\n+  fi\n+  echo mismatch\n+}\n+echo \"$empty\" > \"$result\"\n+jq '.candidate_pairs[].verdict=\"EXTRACT-CANDIDATE\"' <<<\"$measured\" > \"$fixture/probe.json\"\n+report smoke \"$(observe_probe smoke 成功)\" '起動確認と本走査を区別'\n+jq '.candidate_pairs[1].reasons[1].value={status:\"unmeasurable\",reason:\"lsp-unusable\"}' <<<\"$measured\" > \"$fixture/probe.json\"\n+report smoke-partial \"$(observe_probe smoke-partial 未完了)\" '疎通の片方が未完了でも本走査を維持'\n cp \"$here/run.sh\" \"$fixture/run.sh\"\n report rejected \"$(observe diff HEAD)\" '不正な SHA-256 では起動しない'\n exit \"$cases_failed\"",
+          "patchLines": 69,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "eafed851b0eeafc64285cdef53fa53fb769ce143",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-30T23:13:25+09:00",
+      "subject": "✨ [New Feature]: #1650 dryguard で TypeScript と Rust の型・参照の測定状況を報告する",
+      "body": "- Actions の差分と全体の検査で固定した言語サーバーを準備する\n- 一時プロジェクトでの型の疎通と本走査の実測数を別々に示す\n\n背景:\n#1649 の差分では TypeScript サーバーがなく、参照を使った判定ができなかった。\n\n採用理由:\n測定対象のない変更でも両言語に問い合わせられる。測れた信号の数から候補の根拠を確認できる。\n\n代替案:\nバージョンの表示だけでは問い合わせが通るか確認できず、候補数だけでは測定対象の有無が分からない。\n\n影響とトレードオフ:\n依存の準備と疎通の時間が加わる。候補の扱いと本走査の JSON は従来どおりに保つ。\n\n参考:\n#1650、dryguard v0.1.1 の型と参照の測定結果",
+      "files": [
+        {
+          "path": ".github/workflows/dryguard.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -16,6 +16,8 @@ jobs:\n   inspect:\n     runs-on: ubuntu-24.04\n     timeout-minutes: 15\n+    env:\n+      RUSTUP_TOOLCHAIN: 1.94.1\n     outputs:\n       report: ${{ steps.summary.outputs.report }}\n     steps:\n@@ -25,8 +27,21 @@ jobs:\n           fetch-depth: 0\n           persist-credentials: false\n \n+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0\n+        with:\n+          node-version: 24\n+          package-manager-cache: false\n+\n+      - name: 言語サーバーを準備する\n+        run: |\n+          corepack enable\n+          pnpm install --frozen-lockfile --ignore-scripts\n+          echo \"$PWD/node_modules/.bin\" >> \"$GITHUB_PATH\"\n+          rustup toolchain install \"$RUSTUP_TOOLCHAIN\" --profile minimal --component rust-src,rust-analyzer\n+\n       - name: 共通化候補を調べる\n         env:\n+          DRYGUARD_LSP_SMOKE: '1'\n           BASE_SHA: ${{ github.event.pull_request.base.sha }}\n           DRYGUARD_JSON: ${{ runner.temp }}/dryguard.json\n         run: |",
+          "patchLines": 31,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/README.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -14,6 +14,21 @@ DRYGUARD_JSON=/tmp/dryguard.json bash harness/dryguard/run.sh scan\n \n [Actions](../../.github/workflows/dryguard.yml) は PR の差分と毎週月曜 06:17 JST の全体走査で Summary と artifact を残す。同一リポジトリからの PR で、Dependabot 以外が起動したときだけ専用コメントを作成・更新する。候補を理由に CI を落とさず、取得・実行エラーは失敗として残す。\n \n+## 型と参照の測定状況\n+\n+Actions では差分・全体ともに、確認用の小さなプロジェクトで疎通を調べてから本走査を行う。手元で同じ確認をするには Node.js 24、pnpm 10.33.0 と rustup を用意し、次を実行する。\n+\n+```bash\n+pnpm install --frozen-lockfile --ignore-scripts\n+rustup toolchain install 1.94.1 --profile minimal --component rust-src,rust-analyzer\n+PATH=\"$PWD/node_modules/.bin:$PATH\" RUSTUP_TOOLCHAIN=1.94.1 DRYGUARD_LSP_SMOKE=1 \\\n+  bash harness/dryguard/run.sh diff HEAD\n+```\n+\n+- **疎通確認** は TypeScript と Rust でそれぞれ 2 関数の型を dryguard が比較できれば「成功」、測れなければ「未完了」。確認用の関数は本走査の候補数と保存する JSON に含めない。\n+- **本走査** は TypeScript（TSX を含む）と Rust ごとに、全判定の組から型・呼び出し元・呼び出し先の各信号を集計する。分母はその信号が結果に含まれた件数、分子はそのうち測れた件数。型が異なる、または参照の重なりが 0 でも、値を得られれば測定済みに数える。\n+- 3 信号とも結果にない言語は「対象なし」。すべてが `lsp-unusable` なら「利用不能」。一部の問い合わせに失敗したり、文書やワークスペースを特定できなかったりした場合も注意を表示する。無名関数や呼び出し元のない関数では疎通に成功しても測れないことがある。\n+\n ## 更新と確認\n \n [Release](https://github.com/DIO0550/dryguard/releases) の対象版と4種類の tar.gz の SHA-256 を確認し、[run.sh](run.sh) の `version` と各 `digest` を一緒に更新する。取得のたびに展開前のアーカイブを照合する。",
+          "patchLines": 22,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/report.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 44,
+          "deletions": 0,
+          "patch": "@@ -4,6 +4,12 @@ import sys\n from urllib.parse import quote\n \n LIMIT = 10\n+LSP_LANGUAGES = {\"TypeScript\": (\".ts\", \".tsx\"), \"Rust\": (\".rs\",)}\n+LSP_SIGNALS = {\n+    \"type-signature-match\": \"型\",\n+    \"caller-domain-overlap\": \"呼び出し元\",\n+    \"callee-domain-overlap\": \"呼び出し先\",\n+}\n LSP_FAILURES = {\"lsp-unusable\", \"document-unopenable\", \"workspace-root-undecidable\"}\n \n \n@@ -24,6 +30,34 @@ def candidate(pair):\n     return score, location(pair[\"location_a\"]), location(pair[\"location_b\"])\n \n \n+def lsp_values(pairs, extensions):\n+    values = {signal: [] for signal in LSP_SIGNALS}\n+    for pair in pairs:\n+        if not all(pair[side][\"file\"].endswith(extensions) for side in (\"location_a\", \"location_b\")):\n+            continue\n+        for reason in pair[\"reasons\"]:\n+            signal = reason[\"signal\"]\n+            if signal in values:\n+                values[signal].append(reason[\"value\"])\n+    return values\n+\n+\n+def lsp_summary(values):\n+    if not any(values.values()):\n+        return \"対象なし\"\n+    counts = []\n+    for signal, entries in values.items():\n+        measured = sum(v[\"status\"] == \"measured\" for v in entries)\n+        counts.append(f\"{LSP_SIGNALS[signal]} {measured}/{len(entries)}\")\n+    summary = \"、\".join(counts)\n+    failures = {v.get(\"reason\") for entries in values.values() for v in entries}\n+    if failures == {\"lsp-unusable\"}:\n+        return f\"{summary}（利用不能）\"\n+    if failures & LSP_FAILURES:\n+        return f\"{summary}（一部の問い合わせが未完了）\"\n+    return summary\n+\n+\n def report(data, mode):\n     if data[\"schema_version\"] != 1:\n         raise ValueError(\"未対応の schema です\")\n@@ -32,6 +66,14 @@ def report(data, mode):\n         raise ValueError(\"走査結果の一覧が不正です\")\n     if any(p[\"verdict\"] not in (\"EXTRACT-CANDIDATE\", \"REVIEW\", \"DO-NOT-EXTRACT\") for p in pairs):\n         raise ValueError(\"未対応の判定です\")\n+    if mode == \"smoke\":\n+        results = []\n+        for language, extensions in LSP_LANGUAGES.items():\n+            types = lsp_values(pairs, extensions)[\"type-signature-match\"]\n+            measured = any(v[\"status\"] == \"measured\" for v in types)\n+            results.append(f\"{language} {'成功' if measured else '未完了'}\")\n+        print(\"LSP 疎通確認 \" + \"、\".join(results))\n+        return\n     rows = [candidate(p) for p in pairs if p[\"verdict\"] == \"EXTRACT-CANDIDATE\"]\n     walked = data[\"walked\"]\n     keys = [\"files\", \"chunks\"] + ([\"changed_chunks\"] if mode == \"diff\" else [])\n@@ -44,6 +86,8 @@ def report(data, mode):\n         for pair in pairs for reason in pair[\"reasons\"]\n     )\n     print(f\"### dryguard {scope}の共通化候補 {len(rows)} 組\\n\")\n+    for language, extensions in LSP_LANGUAGES.items():\n+        print(f\"LSP {language} {lsp_summary(lsp_values(pairs, extensions))}\")\n     if missing:\n         print(f\"未解析 {missing} 件のため検査は未完了です。\")\n     if unavailable:",
+          "patchLines": 72,
+          "truncated": false
+        },
+        {
+          "path": "harness/dryguard/run.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 0,
+          "patch": "@@ -52,6 +52,22 @@ if [ \"$actual\" != \"$digest\" ]; then\n   exit 2\n fi\n tar -xzf \"$archive\" -C \"$tmp\" dryguard\n+if [ \"${DRYGUARD_LSP_SMOKE:-}\" = 1 ]; then\n+  # 変更関数がない PR でも型を問い合わせる。確認用の関数を本走査の件数に含めない。\n+  mkdir -p \"$tmp/probe/src\"\n+  echo '{\"include\":[\"src\"]}' > \"$tmp/probe/tsconfig.json\"\n+  cat > \"$tmp/probe/Cargo.toml\" <<'TOML'\n+[package]\n+name=\"probe\"\n+version=\"0.1.0\"\n+edition=\"2021\"\n+TOML\n+  for name in first second; do\n+    echo \"export function $name(value: number): number { const x = value + 1; return x * 2; }\" >> \"$tmp/probe/src/probe.ts\"\n+    echo \"pub fn $name(value: i32) -> i32 { let x = value + 1; x * 2 }\" >> \"$tmp/probe/src/lib.rs\"\n+  done\n+  (cd \"$tmp/probe\" && \"$tmp/dryguard\" scan --format json) | python3 \"$here/report.py\" smoke\n+fi\n \"$tmp/dryguard\" \"${args[@]}\" --format json > \"$tmp/result.json\"\n python3 \"$here/report.py\" \"$1\" < \"$tmp/result.json\"\n if [ -n \"${DRYGUARD_JSON:-}\" ]; then",
+          "patchLines": 23,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "package.json",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -55,6 +55,7 @@\n     \"sh-syntax\": \"0.8.7\",\n     \"storybook\": \"^10.3.5\",\n     \"typescript\": \"~5.8.3\",\n+    \"typescript-language-server\": \"6.0.0\",\n     \"vite\": \"^8.0.5\",\n     \"vitest\": \"^4.1.4\"\n   }",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 38,
+          "deletions": 0,
+          "patch": "@@ -99,6 +99,9 @@ importers:\n       typescript:\n         specifier: ~5.8.3\n         version: 5.8.3\n+      typescript-language-server:\n+        specifier: 6.0.0\n+        version: 6.0.0\n       vite:\n         specifier: ^8.0.5\n         version: 8.0.5(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(@types/node@25.5.2)(esbuild@0.27.7)(jiti@2.6.1)(yaml@2.9.1)\n@@ -2045,6 +2048,11 @@ packages:\n     resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}\n     engines: {node: '>=20'}\n \n+  typescript-language-server@6.0.0:\n+    resolution: {integrity: sha512-LXtzY3UZGfghWA5eRU6/T5j1+YiGRgy14mR3GOKyTKlE1op1TYKQnLVxwBsmnXeDhGLuvzZyIHBAqvrekAITYQ==}\n+    engines: {node: '>=22.22.2'}\n+    hasBin: true\n+\n   typescript@5.8.3:\n     resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}\n     engines: {node: '>=14.17'}\n@@ -2162,6 +2170,20 @@ packages:\n       jsdom:\n         optional: true\n \n+  vscode-jsonrpc@10.0.2:\n+    resolution: {integrity: sha512-U6K7wa1t8jTZf7eoHJLKSNdHE0oi9r/+/4TSXWPSLQ2FSQVMYLR5TvzQHrYjwW/lLjq0eTm+pi8vWz4jSV7o4w==}\n+    engines: {node: '>=14.17.0'}\n+\n+  vscode-jsonrpc@5.0.1:\n+    resolution: {integrity: sha512-JvONPptw3GAQGXlVV2utDcHx0BiY34FupW/kI6mZ5x06ER5DdPG/tXWMVHjTNULF5uKPOUUD0SaXg5QaubJL0A==}\n+    engines: {node: '>=8.0.0 || >=10.0.0'}\n+\n+  vscode-languageserver-protocol@3.18.7:\n+    resolution: {integrity: sha512-5oItSZDTTehe0zXzwJCFUMso6RfUb2FWVTFfQxAesV3nTbkY1hjW3O6q8872M9TACEXFcALaU5xU37sGudYI8g==}\n+\n+  vscode-languageserver-types@3.18.6:\n+    resolution: {integrity: sha512-DEDtik4YupS+nOg4JxqJ2H5ec/m4tTD9a5mGcBVGYkQKZQo1AIF3ZToiP8+A0kUzyhyqX5dMnPDEnhtmzts7GA==}\n+\n   webpack-virtual-modules@0.6.2:\n     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}\n \n@@ -3884,6 +3906,11 @@ snapshots:\n     dependencies:\n       tagged-tag: 1.0.0\n \n+  typescript-language-server@6.0.0:\n+    dependencies:\n+      vscode-jsonrpc: 5.0.1\n+      vscode-languageserver-protocol: 3.18.7\n+\n   typescript@5.8.3: {}\n \n   undici-types@7.18.2: {}\n@@ -3960,6 +3987,17 @@ snapshots:\n     transitivePeerDependencies:\n       - msw\n \n+  vscode-jsonrpc@10.0.2: {}\n+\n+  vscode-jsonrpc@5.0.1: {}\n+\n+  vscode-languageserver-protocol@3.18.7:\n+    dependencies:\n+      vscode-jsonrpc: 10.0.2\n+      vscode-languageserver-types: 3.18.6\n+\n+  vscode-languageserver-types@3.18.6: {}\n+\n   webpack-virtual-modules@0.6.2: {}\n \n   whatwg-mimetype@3.0.0: {}",
+          "patchLines": 73,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/post-edit-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-lint.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/pre-push-typecheck.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-harness-limits-cases.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/check-tauri-version-match.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/pr-explain-pages-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/run-lint.mjs",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers.sh",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/deploy-storybook-main.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/dryguard.yml",
+      "to": ".github/scripts/upsert-sticky-comment.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/dryguard.yml",
+      "to": "harness/dryguard/run.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/dryguard/dryguard-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/storybook-visual-regression.yml",
+      "to": "pnpm-lock.yaml",
+      "status": "kept"
+    },
+    {
+      "from": "biome.json",
+      "to": "package.json",
+      "status": "kept"
+    },
+    {
+      "from": "harness/dryguard/dryguard-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/dryguard/dryguard-cases.sh",
+      "to": "harness/dryguard/report.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/dryguard/dryguard-cases.sh",
+      "to": "harness/dryguard/run.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/dryguard/run.sh",
+      "to": "harness/dryguard/report.py",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/dryguard/dryguard-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/check-harness-limits.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/run-lint.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": ".github/scripts/storybook-visual-regression.mjs",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "e2e/support/browser.ts",
+      "status": "kept"
+    },
+    {
+      "from": "package.json",
+      "to": "harness/githooks/set-hooks-path.sh",
+      "status": "kept"
+    }
+  ]
+}
