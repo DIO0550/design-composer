@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1649,
+      "title": "♻️ [Refactoring]: #1646 EditorState の単一選択に対する編集手順を共通化する"
+    },
+    {
       "pr": 1645,
       "title": "📝 [Doc]: PR #1644 の dryguard による重複チェック導入を振り返る"
     },
