@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 1651,
-  "sha": "eafed851b0eeafc64285cdef53fa53fb769ce143",
+  "sha": "60f999ad2c980b1397fe0fa5f633bbb038585255",
   "issue": 1650,
   "overview": {
     "title": "重複検査で取得できた情報を見分ける",
@@ -185,6 +185,21 @@
           "text": "実測した数を言語ごとに分ける。"
         }
       ]
+    },
+    {
+      "sha": "60f999ad2c980b1397fe0fa5f633bbb038585255",
+      "phase": "revise",
+      "role": "拡張子を補い、呼び出し元と先を区別する例を追加した。",
+      "why": "拡張子の組み合わせによって、測れた組が集計対象から外れるため。",
+      "featureRanges": [
+        {
+          "feature": "report",
+          "path": "harness/dryguard/report.py",
+          "start": 7,
+          "end": 7,
+          "text": "TypeScript の四つの拡張子を同じ言語として扱う。"
+        }
+      ]
     }
   ],
   "calls": {
@@ -255,8 +270,8 @@
       "why": "片側の失敗を隠したり、確認用の値を保存したりする誤りを見つけられる。",
       "excerpt": {
         "path": "harness/dryguard/dryguard-cases.sh",
-        "start": 156,
-        "end": 173,
+        "start": 168,
+        "end": 185,
         "text": "observe_probe() {\n  local output\n  rm -f \"$fixture/saved.json\"\n  output=\"$(PATH=\"$fixture/bin:$PATH\" DRYGUARD_LSP_SMOKE=1 DRYGUARD_JSON=\"$fixture/saved.json\" \\\n    bash \"$fixture/run.sh\" diff HEAD)\" || { echo broken; return; }\n  if ! grep -Fxq \"LSP 疎通確認 TypeScript 成功、Rust $2\" <<<\"$output\"; then echo missing; return; fi\n  if [[ \"$output\" == *'共通化候補 0 組'* && \"$output\" == *'LSP TypeScript 対象なし'* &&\n        \"$output\" == *'LSP Rust 対象なし'* ]] && cmp -s \"$result\" \"$fixture/saved.json\"; then\n    echo \"$1\"\n    return\n  fi\n  echo mismatch\n}\necho \"$empty\" > \"$result\"\njq '.candidate_pairs[].verdict=\"EXTRACT-CANDIDATE\"' <<<\"$measured\" > \"$fixture/probe.json\"\nreport smoke \"$(observe_probe smoke 成功)\" '起動確認と本走査を区別'\njq '.candidate_pairs[1].reasons[1].value={status:\"unmeasurable\",reason:\"lsp-unusable\"}' <<<\"$measured\" > \"$fixture/probe.json\"\nreport smoke-partial \"$(observe_probe smoke-partial 未完了)\" '疎通の片方が未完了でも本走査を維持'"
       },
       "targets": [
@@ -280,9 +295,30 @@
       ],
       "excerpt": {
         "path": "harness/dryguard/dryguard-cases.sh",
-        "start": 144,
-        "end": 151,
-        "text": "complete='型 1/1、呼び出し元 1/1、呼び出し先 1/1'\necho \"$empty\" > \"$result\"\nreport none \"$(observe_lsp none 対象なし 対象なし)\" '測定対象なし'\necho \"$measured\" > \"$result\"\nreport measured \"$(observe_lsp measured \"$complete\" \"$complete\")\" '言語別の実測'\njq '.candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"} |\n    .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\nreport partial \"$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' \"$complete\")\" '型と参照の部分欠落'"
+        "start": 161,
+        "end": 163,
+        "text": "jq '.candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"} |\n    .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\nreport partial \"$(observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' \"$complete\")\" '型と参照の部分欠落'"
+      }
+    },
+    {
+      "id": "mixed",
+      "suite": "cases",
+      "name": "拡張子が異なる組の参照方向を区別する",
+      "techniques": [
+        "regression"
+      ],
+      "given": "通常のファイルと拡張子が異なるファイルを組み合わせる。",
+      "when": "一方では呼び出し元だけ、他方では呼び出し先だけが測れない入力を集計する。",
+      "then": "どちらも型の測定は1件になり、参照の実測数は方向によって入れ替わる。",
+      "why": "両方向とも同じ件数の入力では、表示の入れ替わりを検出できない。",
+      "targets": [
+        "harness/dryguard/report.py"
+      ],
+      "excerpt": {
+        "path": "harness/dryguard/dryguard-cases.sh",
+        "start": 149,
+        "end": 160,
+        "text": "report partial \"$(\n  result=\"$fixture/mts.json\"\n  jq '.candidate_pairs[0].location_a.file=\"left.mts\" |\n      .candidate_pairs[0].reasons[2].value={status:\"unmeasurable\",reason:\"no-references\"}' <<<\"$measured\" > \"$result\"\n  observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 1/1' \"$complete\"\n)\" '.mts と .ts の組で呼び出し元のみ未測定'\nreport partial \"$(\n  result=\"$fixture/cts.json\"\n  jq '.candidate_pairs[0].location_a.file=\"left.cts\" |\n      .candidate_pairs[0].reasons[3].value={status:\"unmeasurable\",reason:\"no-callees\"}' <<<\"$measured\" > \"$result\"\n  observe_lsp partial '型 1/1、呼び出し元 1/1、呼び出し先 0/1' \"$complete\"\n)\" '.cts と .ts の組で呼び出し先のみ未測定'"
       }
     }
   ],
