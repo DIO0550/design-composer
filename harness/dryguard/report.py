@@ -4,6 +4,7 @@ import sys
 from urllib.parse import quote
 
 LIMIT = 10
+LSP_FAILURES = {"lsp-unusable", "document-unopenable", "workspace-root-undecidable"}
 
 
 def location(value):
@@ -39,7 +40,7 @@ def report(data, mode):
     scope = "全体" if mode == "scan" else f"差分（変更対象 {walked['changed_chunks']} 関数）"
     missing = len(data["skipped_files"]) + len(data["unchunkable"])
     unavailable = any(
-        reason["value"].get("reason") == "lsp-unusable"
+        reason["value"].get("reason") in LSP_FAILURES
         for pair in pairs for reason in pair["reasons"]
     )
     print(f"### dryguard {scope}の共通化候補 {len(rows)} 組\n")

@@ -71,6 +71,20 @@ pair='{"verdict":"EXTRACT-CANDIDATE","location_a":{"file":"./left.ts","line":3},
 result="$fixture/result.json"
 echo "$empty" > "$result"
 report zero "$(observe diff HEAD)" '差分に候補なし'
+report zero "$(
+  set -e
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+  git init -q "$fixture/repo"
+  cd "$fixture/repo"
+  git config user.name dryguard
+  git config user.email dryguard@example.invalid
+  tree="$(git mktree </dev/null)"
+  # observe が照合する SHA だけをこのサブシェルで共通祖先に切り替える。
+  head="$(git commit-tree "$tree" -m common)"
+  base="$(git commit-tree "$tree" -p "$head" -m base)"
+  git update-ref HEAD "$(git commit-tree "$tree" -p "$head" -m topic)"
+  observe diff "$base"
+)" '両先端から分岐を遡った共通祖先を CLI に渡す'
 jq --argjson p "$pair" '.candidate_pairs=[$p,($p|.verdict="REVIEW"|.location_a.file="ignored.ts"),($p|.verdict="DO-NOT-EXTRACT"|.location_a.file="ignored.ts")]' <<<"$empty" > "$result"
 report candidate "$(observe diff HEAD)" '共通化候補だけ両位置と類似度を表示'
 jq --argjson p "$pair" '.candidate_pairs=[range(11) as $i | $p |
@@ -82,6 +96,17 @@ report scan "$(observe scan)" '全体走査は changed_chunks 不要'
 jq --argjson p "$pair" '.skipped_files=["skip.ts"] | .candidate_pairs=[$p|.verdict="REVIEW"|
   .reasons+=[{"signal":"type-signature-match","value":{"status":"unmeasurable","reason":"lsp-unusable"}}]]' <<<"$empty" > "$result"
 report partial "$(observe diff HEAD)" 'LSP 不在と未解析を明示'
+report warned "$(
+  set -e
+  for reason in document-unopenable workspace-root-undecidable; do
+    output="$(jq --argjson p "$pair" --arg reason "$reason" '
+      .candidate_pairs=[$p|.verdict="REVIEW"|
+        .reasons+=[{signal:"type-signature-match", value:{status:"unmeasurable", reason:$reason}}]]
+      ' <<<"$empty" | python3 "$fixture/report.py" diff)"
+    if [[ "$output" != *LSP*未完了* ]]; then echo "$reason"; exit; fi
+  done
+  echo warned
+)" '未解析ファイルがなくても文書を開けない・ルートを特定できない場合は LSP 未完了を表示'
 echo '{' > "$result"
 report error "$(observe diff HEAD)" '不正な JSON'
 jq '.schema_version=2' <<<"$empty" > "$result"

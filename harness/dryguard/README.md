@@ -12,7 +12,7 @@ DRYGUARD_JSON=/tmp/dryguard.json bash harness/dryguard/run.sh scan
 
 候補があっても終了コードは0。LSP 不在や未解析があれば報告の注意書きを確認する。部分解析で候補がなくても重複がないとは限らない。実行できない場合は未完了を報告して非ゼロで終了する。既存のテストヘルパー重複検査は引き続き独立して動く。
 
-[Actions](../../.github/workflows/dryguard.yml) は PR の差分と毎週月曜 06:17 JST の全体走査で Summary と artifact を残す。同一リポジトリからの PR だけに専用コメントを作成・更新する。候補を理由に CI を落とさず、取得・実行エラーは失敗として残す。
+[Actions](../../.github/workflows/dryguard.yml) は PR の差分と毎週月曜 06:17 JST の全体走査で Summary と artifact を残す。同一リポジトリからの PR で、Dependabot 以外が起動したときだけ専用コメントを作成・更新する。候補を理由に CI を落とさず、取得・実行エラーは失敗として残す。
 
 ## 更新と確認
 
