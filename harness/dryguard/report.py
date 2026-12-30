@@ -4,6 +4,12 @@ import sys
 from urllib.parse import quote
 
 LIMIT = 10
+LSP_LANGUAGES = {"TypeScript": (".ts", ".tsx"), "Rust": (".rs",)}
+LSP_SIGNALS = {
+    "type-signature-match": "型",
+    "caller-domain-overlap": "呼び出し元",
+    "callee-domain-overlap": "呼び出し先",
+}
 LSP_FAILURES = {"lsp-unusable", "document-unopenable", "workspace-root-undecidable"}
 
 
@@ -24,6 +30,34 @@ def candidate(pair):
     return score, location(pair["location_a"]), location(pair["location_b"])
 
 
+def lsp_values(pairs, extensions):
+    values = {signal: [] for signal in LSP_SIGNALS}
+    for pair in pairs:
+        if not all(pair[side]["file"].endswith(extensions) for side in ("location_a", "location_b")):
+            continue
+        for reason in pair["reasons"]:
+            signal = reason["signal"]
+            if signal in values:
+                values[signal].append(reason["value"])
+    return values
+
+
+def lsp_summary(values):
+    if not any(values.values()):
+        return "対象なし"
+    counts = []
+    for signal, entries in values.items():
+        measured = sum(v["status"] == "measured" for v in entries)
+        counts.append(f"{LSP_SIGNALS[signal]} {measured}/{len(entries)}")
+    summary = "、".join(counts)
+    failures = {v.get("reason") for entries in values.values() for v in entries}
+    if failures == {"lsp-unusable"}:
+        return f"{summary}（利用不能）"
+    if failures & LSP_FAILURES:
+        return f"{summary}（一部の問い合わせが未完了）"
+    return summary
+
+
 def report(data, mode):
     if data["schema_version"] != 1:
         raise ValueError("未対応の schema です")
@@ -32,6 +66,14 @@ def report(data, mode):
         raise ValueError("走査結果の一覧が不正です")
     if any(p["verdict"] not in ("EXTRACT-CANDIDATE", "REVIEW", "DO-NOT-EXTRACT") for p in pairs):
         raise ValueError("未対応の判定です")
+    if mode == "smoke":
+        results = []
+        for language, extensions in LSP_LANGUAGES.items():
+            types = lsp_values(pairs, extensions)["type-signature-match"]
+            measured = any(v["status"] == "measured" for v in types)
+            results.append(f"{language} {'成功' if measured else '未完了'}")
+        print("LSP 疎通確認 " + "、".join(results))
+        return
     rows = [candidate(p) for p in pairs if p["verdict"] == "EXTRACT-CANDIDATE"]
     walked = data["walked"]
     keys = ["files", "chunks"] + (["changed_chunks"] if mode == "diff" else [])
@@ -44,6 +86,8 @@ def report(data, mode):
         for pair in pairs for reason in pair["reasons"]
     )
     print(f"### dryguard {scope}の共通化候補 {len(rows)} 組\n")
+    for language, extensions in LSP_LANGUAGES.items():
+        print(f"LSP {language} {lsp_summary(lsp_values(pairs, extensions))}")
     if missing:
         print(f"未解析 {missing} 件のため検査は未完了です。")
     if unavailable:
