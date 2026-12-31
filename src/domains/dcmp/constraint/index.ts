@@ -45,6 +45,7 @@ function scaledValue(value: number, resize: AxisResize): number {
   if (resize.before === 0) {
     return value;
   }
+  // 乗算を先にすると浮動小数点の誤差で書き戻し時の丸め結果が変わることがある。
   return value * (resize.after / resize.before);
 }
 
