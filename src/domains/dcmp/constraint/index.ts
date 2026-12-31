@@ -34,6 +34,20 @@ const ConstraintProps = {
   height: "constraintY",
 } as const satisfies Readonly<Record<Axis, "constraintX" | "constraintY">>;
 
+/**
+ * 親の長さの変化に比例して、子の位置または長さを求める。
+ *
+ * @param value 変更前の子の位置または長さ
+ * @param resize 親のその軸の長さの変化
+ * @returns 丸める前の値。変更前の親の長さが 0 なら倍率が決まらないので元の値を返す
+ */
+function scaledValue(value: number, resize: AxisResize): number {
+  if (resize.before === 0) {
+    return value;
+  }
+  return value * (resize.after / resize.before);
+}
+
 export const Constraint = {
   /**
    * その軸の追従の仕方を持つ prop 名（docs/03「配置の指定」）。
@@ -115,10 +129,7 @@ export const Constraint = {
       case Constraints.Center:
         return offset + growth / 2;
       case Constraints.Scale:
-        // 変更前が 0 だと倍率が決まらないので、そのときは変えない
-        return resize.before === 0
-          ? offset
-          : offset * (resize.after / resize.before);
+        return scaledValue(offset, resize);
     }
   },
 
@@ -145,10 +156,7 @@ export const Constraint = {
       case Constraints.Stretch:
         return length + growth;
       case Constraints.Scale:
-        // 変更前が 0 だと倍率が決まらないので、そのときは変えない
-        return resize.before === 0
-          ? length
-          : length * (resize.after / resize.before);
+        return scaledValue(length, resize);
     }
   },
 } as const;
