@@ -138,6 +138,20 @@ export function collapsedFieldOf(
 type TokenOptionGroup = Readonly<{ label: string; names: readonly string[] }>;
 
 /**
+ * トークン名をそのまま選択値と表示名に使う。
+ *
+ * @param names 欄に並べるトークン名
+ * @returns 指定された順の選択肢
+ */
+function renderTokenOptions(names: readonly string[]): readonly ReactElement[] {
+  return names.map((name) => (
+    <option key={name} value={name}>
+      {name}
+    </option>
+  ));
+}
+
+/**
  * トークン名から選ぶ入力欄。
  *
  * @param names 節の外に出すトークン名（ファイル由来の不正な参照を含む）
@@ -167,18 +181,10 @@ function TokenSelect({
       }
     >
       <option value="">{field.unsetLabel}</option>
-      {names.map((name) => (
-        <option key={name} value={name}>
-          {name}
-        </option>
-      ))}
+      {renderTokenOptions(names)}
       {groups.map((group) => (
         <optgroup key={group.label} label={group.label}>
-          {group.names.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
+          {renderTokenOptions(group.names)}
         </optgroup>
       ))}
     </select>
