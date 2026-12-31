@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1655,
+  "headBranch": "codex/record-pr-1649",
+  "baseBranch": "main",
+  "mergeBase": "b3ee5b130057f7099fafb01a2f88bc027c07258c",
+  "head": "5b4c3ce17e20cadb3b2b4d00fdc5fedff181ff1e",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1649.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "5b4c3ce17e20cadb3b2b4d00fdc5fedff181ff1e",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T15:05:37+09:00",
+      "subject": "📝 [Doc]: PR #1649 の EditorState の単一選択編集の共通化を振り返る",
+      "body": "",
+      "files": [
+        {
+          "path": "harness/records/pr-1649.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 31,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,31 @@\n+# PR #1649 ♻️ [Refactoring]: #1646 EditorState の単一選択に対する編集手順を共通化する\n+\n+- マージ日: 2026-12-31\n+- 関連 Issue: #1646\n+- 差分規模: 2 ファイル / +64 -36\n+\n+## ゴールと結果\n+\n+[Issue #1646](https://github.com/DIO0550/design-composer/issues/1646) では、選択が 1 件のときだけ編集し、その結果を履歴に反映する手順を共通化した。[PR #1649](https://github.com/DIO0550/design-composer/pull/1649) では、dryguard が検出した 4 操作と、同じ手順を持つ部品の解除を合わせ、5 操作が `EditorState` 内の `editSingleSelection` を使うようになった。部品化と解除はそれぞれ独立した履歴にし、通常のプロパティ編集、インスタンス自身の編集、リサイズは呼び出し元が指定した履歴の区切りを保った。\n+\n+[変更前に追加したテスト](https://github.com/DIO0550/design-composer/commit/778cce4a352830ac6873ac2100796478d45349e5) では、インスタンスをロックして続けて解除すると、Undo 1 回でロック前に戻ることを確かめた。履歴を常に独立させるよう一時的に変更すると、ロック関連 22 件のうち新しい 1 件だけが失敗した。試した 14 通りの変異はすべて検出できた。画面でも幅を 200 から 1、12、120 と続けて入力し、Undo 1 回で 200 に戻ることを確認した。\n+\n+dryguard v0.1.1 でテストと Story を除いた実装同士を比較した。構造類似度 90% 以上の共通化候補は、対象 6 組と同じ処理を片側に含む別の 11 組が消え、EditorState 内で 21 組から 4 組、全体で 43 組から 26 組になった。変更前後とも言語サーバーを使わずに走査した。[後の LSP 有効時の再評価](https://github.com/DIO0550/design-composer/issues/1650) では同じ 26 組のうち 15 組が候補に残り、11 組が要確認に変わった。\n+\n+[マージ前の CI](https://github.com/DIO0550/design-composer/pull/1649/checks) は 8 ワークフローすべて成功した。[フロントエンドのテスト](https://github.com/DIO0550/design-composer/pull/1649#issuecomment-8221780674) は 6,294 件が通り、[画面比較](https://github.com/DIO0550/design-composer/pull/1649#issuecomment-8221788858) は 212 件すべて一致した。\n+\n+## 指摘\n+\n+0 件。計画・実装の検証、レビュー本文、行コメント、PR 全体のコメントを照合した。[Devin](https://github.com/DIO0550/design-composer/pull/1649#pullrequestreview-6560530878) と [Codex](https://github.com/DIO0550/design-composer/pull/1649#issuecomment-8221635373) から修正を要する指摘はなかった。\n+\n+## 手戻り\n+\n+現状を固定するテストの追加後、一時プロジェクトで仮引数上限の判定表を実行した際に oxlint がタイムアウトした。一時パスを指すリンクを確認し、ロックファイルから依存を復元した。一時ディレクトリでも pnpm 10.33.0 を使うと判定表 34 件が通り、整理後の pre-push は全 62 項目がスキップなしで成功した。設定や制限時間は変更していない。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。設計と検証の手順は当初の計画どおりで、事前検査の手戻りは実行環境を揃えて解消した。",
+          "patchLines": 32,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
