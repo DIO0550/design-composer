@@ -1,0 +1,259 @@
+{
+  "version": 2,
+  "pr": 1658,
+  "headBranch": "codex/1648-token-option",
+  "baseBranch": "main",
+  "mergeBase": "4a65214940cfa0d25287d86526499ce992c1835a",
+  "head": "6ac72e02a0280d1ef19d7c7e395423d1f0e929f7",
+  "groups": [
+    {
+      "label": "domains / dcmp",
+      "files": [
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/node/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/token/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "domains / session",
+      "files": [
+        {
+          "path": "src/domains/session/document-selection/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/session/edit-continuity/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/session/prop-control/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/Option.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "features / editor/features/inspector",
+      "files": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 10,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-row/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/shorthand-row/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/features/editor/features/inspector/components/property-panel/index.tsx"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/setup.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.stories.tsx",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "components",
+      "files": [
+        {
+          "path": "src/components/color-swatch/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/components/segmented-control/index.tsx",
+          "changed": false
+        },
+        {
+          "path": "src/components/__tests__/segmented-controls.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "hooks",
+      "files": [
+        {
+          "path": "src/hooks/use-first-then-rest/index.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [
+      {
+        "file": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+        "name": "塗りの欄は節の内外でトークン名をそのまま表示する"
+      }
+    ],
+    "removed": [],
+    "files": [
+      "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "3f7593245ae74809f8eee5520d1ddd21239b380b",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T23:54:35+09:00",
+      "subject": "🧪 [Tests]: #1648 塗りの選択肢に表示するトークン名を検証する",
+      "body": "- 未解決の名前と、色・グラデーション各節の表示文字列を同じ欄で確認する。\n\n既存の検査では選択値とグループ構造を見ているため、表示名だけが変わっても検出できない。共通化前の表示を固定し、独自のラベルを持つ未指定欄は対象から外す。",
+      "files": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -226,6 +226,21 @@ test(\"どちらの種別にも解決しない名前を指す塗りの欄は、\n   ]);\n });\n \n+test(\"塗りの欄は節の内外でトークン名をそのまま表示する\", () => {\n+  renderSelected(\"home-odd\");\n+\n+  const background = screen.getByRole(\"combobox\", { name: \"Background\" });\n+  const tokenNames = [...background.querySelectorAll(\"option\")]\n+    .filter((option) => option.value !== \"\")\n+    .map((option) => option.textContent);\n+\n+  expect(tokenNames).toEqual([\n+    \"missing\",\n+    ...Object.keys(Tokens.colors),\n+    \"brand\",\n+  ]);\n+});\n+\n test(\"解決する名前を指す塗りの欄は、その名前を節の外へ足さない\", () => {\n   renderSelected(\"home-banner\");\n ",
+          "patchLines": 22,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "6ac72e02a0280d1ef19d7c7e395423d1f0e929f7",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T23:54:40+09:00",
+      "subject": "♻️ [Refactoring]: #1648 TokenSelect のグループ内外で選択肢の描画を共通化する",
+      "body": "- renderTokenOptions でトークン名を並び順どおりに選択肢へ変換する。\n\n名前を key・選択値・表示名に使う規則が2か所にあり、片方だけを変更できてしまう。配列の変換を同じモジュールに閉じ、空欄とグループの配置、キーボード操作を担う select と変更通知はそのまま残す。",
+      "files": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 10,
+          "patch": "@@ -137,6 +137,20 @@ export function collapsedFieldOf(\n /** 選択欄の中の 1 節。見出しの下にトークン名を並べる。 */\n type TokenOptionGroup = Readonly<{ label: string; names: readonly string[] }>;\n \n+/**\n+ * トークン名をそのまま選択値と表示名に使う。\n+ *\n+ * @param names 欄に並べるトークン名\n+ * @returns 指定された順の選択肢\n+ */\n+function renderTokenOptions(names: readonly string[]): readonly ReactElement[] {\n+  return names.map((name) => (\n+    <option key={name} value={name}>\n+      {name}\n+    </option>\n+  ));\n+}\n+\n /**\n  * トークン名から選ぶ入力欄。\n  *\n@@ -167,18 +181,10 @@ function TokenSelect({\n       }\n     >\n       <option value=\"\">{field.unsetLabel}</option>\n-      {names.map((name) => (\n-        <option key={name} value={name}>\n-          {name}\n-        </option>\n-      ))}\n+      {renderTokenOptions(names)}\n       {groups.map((group) => (\n         <optgroup key={group.label} label={group.label}>\n-          {group.names.map((name) => (\n-            <option key={name} value={name}>\n-              {name}\n-            </option>\n-          ))}\n+          {renderTokenOptions(group.names)}\n         </optgroup>\n       ))}\n     </select>",
+          "patchLines": 42,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "to": "src/components/__tests__/segmented-controls.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "to": "src/components/color-swatch/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "to": "src/domains/dcmp/design-document/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "to": "src/domains/dcmp/token/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "to": "src/domains/session/document-selection/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "to": "src/features/editor/features/inspector/components/property-panel/__tests__/setup.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.stories.tsx",
+      "to": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/components/color-swatch/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/components/segmented-control/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/domains/dcmp/node/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/domains/dcmp/token/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/domains/session/edit-continuity/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/domains/session/prop-control/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/hooks/use-first-then-rest/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-row/index.tsx",
+      "to": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/inspector/components/property-panel/shorthand-row/index.tsx",
+      "to": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "status": "kept"
+    }
+  ]
+}
