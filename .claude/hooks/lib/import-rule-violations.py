@@ -26,7 +26,7 @@
 
 **入れ子のモジュールフォルダは、それ自体が公開 API を持つ。** `index.ts` に解決される
 import は `module-public-api` の違反にしない。`libs/<x>/fake/index.ts`（`rules/testing.md`
-「テスト用の単純な実装(フェイク)を優先」に沿って置かれたフェイクの入口）を例外リストで
+「モックは原則使わない」に沿って置かれたフェイクの入口）を例外リストで
 除くのではなく、規約の読み方として通すため。
 
 **feature だけは 1 段狭い。** 外から読んでよいのは feature の `index.ts` と、テスト用の
@@ -68,7 +68,7 @@ def module_folders(files: list[str]) -> set[str]:
     """`index.ts` / `index.tsx` を持つフォルダ（= 公開 API を持つモジュール）を集める。
 
     `__tests__/` / `__stories__/` は `index.ts` を置いてもモジュールとして数えない。
-    `rules/architecture.md`「モジュールフォルダの基本形は `index.ts` + `__tests__/`」が言う
+    `rules/architecture.md`「モジュールの公開API」（基本形は `index.ts` + `__tests__/`）が言う
     モジュールは**それを内包するフォルダ**であって `__tests__/` 自身ではない。ここへ置く
     `index.ts` は外の feature 向けの入口を足すためのもので、持ち主の feature が自分の
     fixture を直接読むことまで塞ぐと、外へ出す気の無いものまで export する羽目になる。

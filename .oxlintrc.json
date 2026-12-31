@@ -149,7 +149,7 @@
       }
     },
     {
-      // effect を import してよいのはここだけ。patterns だけを持たせる理由は .claude/hooks/README.md（#1444 の項）
+      // effect を import してよいのはここだけ（paths を外して許可する → .claude/hooks/README.md「.oxlintrc.json の overrides / rules」）
       "files": [
         "src/hooks/use-subscription/index.ts",
         "src/hooks/use-remeasure/index.ts"
@@ -216,7 +216,7 @@
       }
     },
     {
-      // テスト規約を止める。plugins を 2 つの override の両方に書き、domains / services の override をこの後ろに置く理由は .claude/hooks/README.md（#1445 の項）
+      // テスト規約を止める。plugins を 2 つの override の両方に書き、domains / services の override をこの後ろに置く理由は .claude/hooks/README.md「.oxlintrc.json の overrides / rules」
       "files": ["src/**/*.{ts,tsx,mts,cts}"],
       "plugins": ["jest"],
       "rules": {
@@ -225,7 +225,7 @@
           "doMock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは libs/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）"
         }],
         "jest/no-hooks": ["error", { "allow": ["afterEach"] }],
-        // jest プラグインが warn で入れる correctness 規則のうち、これだけを外す。理由は .claude/hooks/README.md（#1445 の項）
+        // jest プラグインが既定 warn で有効にする規則のうち、例外メッセージ文字列の固定を求めないため off にする
         "jest/require-to-throw-message": "off"
       }
     },

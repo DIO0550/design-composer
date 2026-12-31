@@ -36,7 +36,6 @@
 **`AGENTS.md` + `rules/` の合計行数は、`harness/records/count.sh` の `always_loaded_cap` を超えない。** 足すなら同量を削る。上限は縮めたときに下げるだけで上げない（理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。
 
 - 検査: `bash harness/records/count.sh --ratchet`（pre-push と CI が実行し、実測と上限がずれていれば失敗する）
-- 削り先を出せないなら、追加先は `rules/` ではなく判例かフックにする
 
 ## 実装の進め方
 
@@ -86,7 +85,8 @@
 
 ## Issue に紐づいて起動したら、セッションの URL を Issue に残す
 
-Issue に紐づく作業を始めたら、**着手した時点で**その Issue へ着手コメントを残す。実行環境にセッション URL（例: `https://claude.ai/code/session_<id>`）が発行される場合は必ず併記し、判断待ちで止まるときも選択肢と根拠に添える（着手コメントの URL 記載を CI / git hooks へ上げない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）。着手の印はこのコメントが担うので、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図になる → `implementation-flow` フェーズ 1・`.claude/hooks/block-issue-assign.sh`）。
+- 着手時点で Issue へ着手コメントを残し、セッション URL（例: `https://claude.ai/code/session_<id>`）が発行される環境では必ず併記する。判断待ちで止まるときも選択肢と根拠に添える（CI / git hooks へ上げない理由は [`harness/case-law/process.md`](harness/case-law/process.md)）
+- 着手の印はこのコメントが担うため、**自分で進める Issue には assign しない**（assign は自動起動ルーティンへ任せる合図 → `implementation-flow` フェーズ 1・`.claude/hooks/block-issue-assign.sh`）
 
 ## Common Commands
 
@@ -99,7 +99,7 @@ pnpm run build            # プロダクションビルド（tsc -b && vite buil
 pnpm run typecheck        # TypeScript 型チェック（tsc -b）
 pnpm run test             # Vitest（watch モード）
 pnpm run test:run         # Vitest 全テスト実行（CI 向け）
-pnpm run lint             # oxlint 実行
+pnpm run lint             # oxlint + TypeScript 構文検査（仮引数上限・if 文）
 pnpm run lint:fix         # oxlint 自動修正
 pnpm exec biome check     # Biome の lint / format 検査（CI と同じ。oxlint とは別ステップ）
 pnpm exec biome check --write  # Biome の自動修正（整形はこれで通す）

@@ -25,6 +25,5 @@ props が 5 個を超える、または真偽値 props（`showHeader`, `hasFoote
 ## その他
 
 - 1 コンポーネント 1 責務とし、表示と状態管理・データ取得を同居させない
-- ドメイン知識を持たない汎用コンポーネントは `src/components/`、feature 固有は `features/<x>/components/` に置く
 - 使わない props を「将来のため」に足さない
 - 真偽値 props より状態を表す列挙（`variant="primary"` 等）を優先する

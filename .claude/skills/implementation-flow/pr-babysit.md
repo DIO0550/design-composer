@@ -62,7 +62,9 @@
 [Storybook の視覚差分（VRT）](../../../rules/ui-verification.md#storybook-の視覚差分vrt) に従う。チェックの色やラベルだけで済ませず、次の 4 点を確かめる。
 
 - **現行 head の成果物を照合する**: 当該 PR の現行 head で撮影・比較した run・試行の `storybook-visual-report` 成果物を優先取得し、`summary.json` の `reportVersion` を照合する。公開レポートを使う場合も同じ run・試行の結果と確認できたものに限る（同じ head でも別実行は根拠にしない）
-- **比較元が実際に使われたか確認する**: [ワークフロー](../../../.github/workflows/storybook-visual-regression.yml)は [`fetch-visual-baseline.sh`](../../../.github/scripts/fetch-visual-baseline.sh) で取得失敗を落とすが、`gh-pages` や `visual-baseline/` 未作成の初回は比較元なしで進む。取得ログ・`expected` 画像・`summary.json` で既存 story が比較されたか確認し、比較元の欠落で既存 story が `new` になった緑結果は通過にせず保留して再実行する（初回作成と確認できた場合のみ退行確認と分ける）
+- **比較元が実際に使われたか確認する**: [ワークフロー](../../../.github/workflows/storybook-visual-regression.yml)は [`fetch-visual-baseline.sh`](../../../.github/scripts/fetch-visual-baseline.sh) で取得失敗を落とすが、`gh-pages` や `visual-baseline/` 未作成の初回は比較元なしで進む
+  - 取得ログ・`expected` 画像・`summary.json` で既存 story が比較されたかを確認する
+  - 比較元の欠落で既存 story が `new` になった緑結果は通過とみなさず保留して再実行する（初回作成と確認できた場合のみ退行確認と分ける）
 - **撮影・公開の失敗は画像差分と分ける**: 撮影・比較・レポート公開の失敗で現行結果を確かめられない場合は [CI の失敗](#ci-の失敗) として扱い、ラベルで通さない。レポート未取得・旧版・実行未照合の間は判定を保留する
 - **承認と `visual-approved` ラベルを再照合する**:
   - 承認が要る差分は、対象 story・比較画像・run・試行を示して**人へ判断を返す**。人が `visual-approved` を付けたら対象 run・試行と比較画像を記録する。意図しない差分は `implementer` へ渡す（[`flow:refactor` では承認ラベルで通さない](refactor.md#フェーズ-7-vrt-の差分を承認しない)）

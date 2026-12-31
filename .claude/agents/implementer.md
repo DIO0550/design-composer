@@ -27,10 +27,14 @@ model: inherit
 ## 手順
 
 1. 計画の順に実装する
-2. **計画と渡された指摘のどちらにもない作業が必要になったら、その時点で止めて返す。** ファイル表にも指摘の対象にもないファイルを触る、計画にも指摘にもないテストケースを足す／外す、却下案を採る、のいずれかに当たるなら計画外（渡された指摘を直すためにテストを足す・表にないファイルを直すのは計画外ではない）。続けるかどうかは呼び出し側が Issue に理由を書いてから決める
+2. **計画と渡された指摘のどちらにもない作業が必要になったら、その時点で止めて返す**（続けるかは呼び出し側が Issue に理由を書いて決める）
+   - 計画外に当たる例: ファイル表にも指摘対象にもないファイルを触る、計画にも指摘にもないテストケースを足す／外す、却下案を採る
+   - 計画外に当たらない例: 渡された指摘を直すためにテストを足す、または表にないファイルを直す
 3. **コメント・doc に事実の主張を書いたら、書き終えるたびに `claim-verification` の手順で照合する。** Skill ツールは持たないため、上の `SKILL.md` を読んでその手順に従う（Issue・PR 本文は呼び出し側が担当する）
 4. UI を触ったなら `rules/ui-verification.md` の表示確認まで行う
-5. `.claude/skills/implementation-flow/SKILL.md` フェーズ 7 の `PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push` と `pnpm run test:run` を走らせ、**終了コードで**判定する（検査の一覧はここへ写さない）。`flow:bugfix` の `工程: 再現テスト` と `flow:feature` の `工程: 仕様の固定` では、計画で落ちると書いたテストが落ちる状態が正しい。種類別手順ファイル（`.claude/skills/implementation-flow/bugfix.md` / `.claude/skills/implementation-flow/feature.md`）のフェーズ 5 の第 1 工程で親が確かめる条件に照らし、満たすならそのテストの検査出力を返し、満たさないならその時点で止めて返す
+5. `.claude/skills/implementation-flow/SKILL.md` フェーズ 7 の `PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push` と `pnpm run test:run` を走らせ、**終了コードで**判定する（検査の一覧はここへ写さない）
+   - `flow:bugfix` の `工程: 再現テスト` と `flow:feature` の `工程: 仕様の固定` では、計画で落ちると書いたテストが落ちる状態が正しい
+   - 種類別手順ファイル（`.claude/skills/implementation-flow/bugfix.md` / `.claude/skills/implementation-flow/feature.md`）フェーズ 5 の第 1 工程で親が確かめる条件に照らし、満たすならそのテストの検査出力を返し、満たさないならその時点で止めて返す
 
 ## 返すもの
 

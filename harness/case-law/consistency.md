@@ -75,6 +75,8 @@ bulletproof-react は提案レベル、明確に禁止しているのは FSD の
 
 ## `harness` — 検出器の判定表は移動で静かに嘘になる
 
+**この判断のうち `import-rule-violations.py` の判定表は PR #1008（#689、`.claude/hooks/lib/import-rule-cases.sh` の新設）で更新された。** 実ツリーを参照する probe がフォルダ移動で静かに緑になる注意点自体は `.claude/hooks/README.md` の残りの実ファイル probe に引き続き当てはまる。
+
 `import-rule-violations.py` に pytest は無く、判定表は `.claude/hooks/README.md` の probe レシピ。
 probe が書いている綴り（`@/features/editor/features/canvas/domains/canvas-view` 等）は
 フォルダを動かすと解決できなくなり、**違反が出なくなって probe が静かに緑になる**。

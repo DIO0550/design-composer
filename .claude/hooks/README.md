@@ -107,9 +107,13 @@ TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き
 各フックが発火する環境でも残る主な穴:
 
 - **`block-parent-session-edit.sh`**: Skill ツールを通らない起動（スラッシュコマンド直接入力や手順直読み）は `skill` 行がログに残らない / `NotebookEdit`・`MultiEdit` は matcher 外 / Bash 経由の書き換え（`sed -i` 等）や `..`・symlink を挟む未正規化パスは見ない
-- **`block-issue-without-flow-kind.sh`**: `bash -c`・`eval`・スクリプト・`gh alias`・GraphQL・UI 作成は見ない / `export GH_REPO` や変数展開・算術 `((…))` 内 `<<` は安全側で止める / `cd sub && … --body-file rel.md` は `cwd` 基準で読む / 対話中か・人が選んだかは判定しない（詳細は `lib/issue-flow-kind-cases.sh` の `miss` / `deny`）
-- **`block-issue-comment-format.sh`**: `python3` が使えない場合は素通り。直接の投稿経路以外の範囲や宛先を確認できない場合の扱いは[経過コメントの書式](../skills/implementation-flow/issue-comment-format.md#投稿前の検査)参照
-- **`block-git-add-all.sh` / `block-commit-md-heading.sh` / `block-protected-branch-edit.sh`**: 取りこぼしと止めすぎは各判定表（`git-add-all-cases.sh` / `commit-md-heading-cases.sh` / `protected-branch-edit-cases.sh`）で固定。前 2 本は jq 不在時・awk/sed 異常終了時は素通り。`block-protected-branch-edit.sh` は編集先ではなくフックの作業ディレクトリでブランチを判定し、Bash 経由の書き換えは見ない
+- **`block-issue-without-flow-kind.sh`**:
+  - `bash -c`・`eval`・スクリプト・`gh alias`・GraphQL・UI 作成、および対話中か／人が選んだかの区別は判定しない
+  - `export GH_REPO`・変数展開・算術 `((…))` 内 `<<` は安全側で止め、`cd sub && … --body-file rel.md` は `cwd` 基準で読む（詳細は `lib/issue-flow-kind-cases.sh`）
+- **`block-issue-comment-format.sh`**: `python3` 不在時は素通り。直接投稿以外の経路や宛先未確定時の扱いは[経過コメントの書式](../skills/implementation-flow/issue-comment-format.md#投稿前の検査)を参照
+- **`block-git-add-all.sh` / `block-commit-md-heading.sh` / `block-protected-branch-edit.sh`**:
+  - 取りこぼしと止めすぎは各判定表（`git-add-all-cases.sh` / `commit-md-heading-cases.sh` / `protected-branch-edit-cases.sh`）で固定
+  - 前 2 本は `jq` 不在・`awk`/`sed` 異常終了時は素通り。`block-protected-branch-edit.sh` はフックの作業ディレクトリでブランチを判定し、Bash 経由の書き換えは見ない
 - **プラグイン無効化**: `.claude/settings.json` で `git-workflow-plugin` / `workflow-automation-plugin` を無効化している（ローカル設定等で有効化するとプラグイン側フックも走る）
 
 ### 「代替不能」が実際に不発だったとき、手動で肩代わりする
@@ -204,16 +208,20 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/design-composer-firings-${CLAUDE_CODE_SE
 - **依存方向（`no-restricted-imports`）**: `domains/` → `libs/` は `__tests__/` のみ許可、`services/`・`components/`・`hooks/`・`utils/`・`types/`・`libs/` 間の禁止辺は `error`（`features/<x>/domains/` の同等制約は未実装）
 - **`.tsx` 行数制限（`max-lines: 600`）**: 空行・コメント除外で `src/**/*.tsx` 全体（テスト・ストーリー含む）に適用。`.ts` は対象外（兄弟 `.ts` への逃がしは `rules/architecture.md` で抑止）
 - **生 `<button>` 禁止（`react/forbid-elements`）**: `src/**/*.tsx` で禁止（除外一覧と理由は `.oxlintrc.json` のコメントで管理）。`error` / `off` 双方の override に `"plugins": ["react"]` が必要で、`off` は `error` より後ろに置く
-- **effect 禁止（`no-restricted-imports` の `paths`）**: `src/` 全体で `useEffect` / `useLayoutEffect` / `useInsertionEffect` と `react` default import を禁止し、`src/hooks/` の用途別フック 2 本のみ許可。`no-restricted-imports` override を足すときは `paths` を写し、許可 override は hooks を含む override より後ろに置き `patterns` も同期する
-- **テスト規約（#1445、jest プラグインの `no-restricted-jest-methods` / `no-hooks`）**: `src/` 全体と `domains/`・`services/` 向けの 2 段の override で構成。4 つの約束（両 override に `"plugins": ["jest"]`、オプションは `{メソッド: メッセージ}` 直渡し、2 つ目にも `mock` / `doMock` を併記、2 つ目を後ろに置く）と `*.{ts,tsx,mts,cts}` glob を守る。`no-restricted-imports` か jest 2 規則の override を変更したら `.github/scripts/oxlint-config-cases.sh` にケースを足す
-- **引数再代入・`prefer-const`（トップレベル `rules`）**: `no-param-reassign`（`props: true`）と `prefer-const` を `error` で置く。`post-edit-lint.sh` の `--fix` パスのみ `typeof` の型狭小化を防ぐため `-A prefer-const` で除外し、直後の診断パス・push 前・CI で検出する
+- **effect 禁止（`no-restricted-imports` の `paths`）**: `src/` 全体で `useEffect` / `useLayoutEffect` / `useInsertionEffect` と `react` default import を禁止し、`src/hooks/` の用途別フック 2 本のみ `paths` を外して許可する（`no-restricted-imports` override を追加する際は `paths` を写し、許可 override は hooks を含む override より後ろに置いて `patterns` も同期する）
+- **テスト規約（#1445、jest プラグインの `no-restricted-jest-methods` / `no-hooks`）**:
+  - `src/` 全体と `domains/`・`services/` 向けの 2 段の override（`*.{ts,tsx,mts,cts}`）で構成し、`jest/require-to-throw-message` のみ `off` にする
+  - 両 override に `"plugins": ["jest"]` を書き、オプションは `{メソッド: メッセージ}` 直渡しとし、2 つ目を後ろに置いて `mock` / `doMock` も併記する。`no-restricted-imports` または jest 2 規則の override 変更時は `.github/scripts/oxlint-config-cases.sh` にケースを足す
+- **引数再代入・`prefer-const`（トップレベル `rules`）**: `no-param-reassign`（`props: true`）と `prefer-const` を `error` にする。`post-edit-lint.sh` の `--fix` パスのみ `typeof` の型狭小化を防ぐため `-A prefer-const` で除外し、直後の診断パス・push 前・CI で検出する
 
 ### `biome-plugins/` の GritQL プラグイン
 
-- **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
-- **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ
-- **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ
-- **lint の時間**: `.github/scripts/biome-plugin-cases.sh` の末尾が、`biome.json` の各プラグインを 1 本だけ登録した `src` 全体の lint 時間を、何にも当たらない基準プラグインの 3 倍以内に収める（分類 `なし`、#1549 の PR で走査の組み方が lint を 1 秒台から 16 秒台へ延ばし、bot の性能の指摘で直した形）。比の理由と上限はスクリプトのコメントが持つ
+`biome.json` の `plugins` から読み込み、`pnpm exec biome check`（編集後・push 前・CI）にそのまま乗る。変更時は `.github/scripts/biome-plugin-cases.sh` にケースを足す。
+
+- **`object-null-guard.grit`**: `typeof v === "object" && v !== null`（とその否定）を `src/utils/ObjectEx.ts` 外で書き写した箇所を報告する（#1256。配列まで外す判定は別述語のため対象外）
+- **`inline-non-empty-tuple.grit`**: `readonly [T, ...T[]]` / `readonly [T, T, ...T[]]` を `src/types/` 外で書き写した箇所を報告する（#1091。要素型が異なる並び・`readonly` なしは対象外）
+- **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549。範囲と取りこぼしはプラグイン冒頭コメントと判定表が持つ）
+- **lint の時間**: `biome-plugin-cases.sh` の末尾で、各プラグイン単体での `src` 全体 lint 時間が基準プラグインの 3 倍以内であることを検査する（#1549 / #1597）
 
 ## 動作確認
 

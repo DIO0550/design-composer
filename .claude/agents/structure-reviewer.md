@@ -26,7 +26,7 @@ model: inherit
 
 - **判定・計算・変換が、第 1 引数の型のコンパニオンオブジェクト以外に置かれていないか。** `services/`・features 層・hooks・呼び出し側のヘルパー関数に置かれていたら、`rules/architecture.md`「services はドメインを探してから使う」の 1〜6 を順に当てる
 - **帰属の理由が、その型に固有の性質を指しているか。** 同じ理由が他の候補の型にも成り立つなら理由になっていない（`harness/case-law/architecture.md`「`ownership-reasoning`」）
-- **入力欄の約束事・表示のための綴りがドメインへ入っていないか**（`rules/architecture.md`「ロジックの帰属先」の逆向き・出口）
+- **入力欄の約束事・表示のための綴りがドメインへ入っていないか**（`rules/architecture.md`「ロジックの帰属先」）
 
 ## モジュールの公開 API の観点
 

@@ -1,6 +1,6 @@
 ---
 name: claim-verification
-description: "コメント・doc・Issue/PR 本文に「◯◯だからこうしている」「この参照先は◯◯だ」「この件数は◯◯だ」のような事実の主張を書いたら、implementation-flow のフェーズ 3（計画）とフェーズ 5（実装）の中で、書き終えるたびに呼んで実物と照合する。読んで確認する主張（comment-structure-claim）と動かして確認する主張（comment-behavior-claim）、構造変更に伴う既存 Why / Why not の前提崩れ（comment-premise-drift）、差分内の項目増減に伴う列挙・件数のずれ（comment-enumeration-drift）、フェーズ 3 におけるドメイン帰属理由の反証（ownership-reasoning）を対象とする。検証エージェントの観点に留めると差分提出後の手戻りが続くため、書く時点で確かめる層に置いている。"
+description: "コメント・doc・Issue/PR 本文に「◯◯だからこうしている」「この参照先は◯◯だ」「この件数は◯◯だ」のような事実の主張を書いたら、implementation-flow のフェーズ 3（計画）とフェーズ 5（実装）の中で書き終えるたびに呼んで実物と照合する。読んで確認する主張（comment-structure-claim）・動かして確認する主張（comment-behavior-claim）・既存 Why / Why not の前提崩れ（comment-premise-drift）・列挙や件数のずれ（comment-enumeration-drift）・ドメイン帰属理由の反証（ownership-reasoning）を対象とする。"
 ---
 
 # 主張を書く前に確かめる
@@ -15,7 +15,7 @@ description: "コメント・doc・Issue/PR 本文に「◯◯だからこうし
 ## 手順
 
 1. **書いた 1 文が、コード・外部ドキュメント・実行結果についての事実を主張しているか確認する。** 選択理由の説明に留まり検証可能な事実を主張していないなら対象外とする
-2. 主張しているなら、`.claude/agents/comment-reviewer.md` の「主張の形 / 確かめ方 / 形の名前」表から最も近い行を選ぶ（表にない形も最も近い行に倣う）
+2. 主張しているなら、`.claude/agents/comment-reviewer.md`「記述と実物の突き合わせの観点」の「主張の形」表から最も近い行を選ぶ（表にない形も最も近い行に倣う）
 3. **「確かめ方」列の操作を実際に行う**（参照先を開く・`grep` する・数え直す・動かして見る・テストを壊す等）。「読んで確認できるはず」で済ませない
 4. 確かめた結果が主張と食い違っていたら、**主張側を実物に合わせて直す**（実装の意図自体に誤りがある場合の修正判断はこのスキルの対象外）
 5. 同じ事実を説明する記述が差分の複数箇所にあるなら、**すべての箇所を同時に開いて確かめる**（1 箇所だけ直すと `comment-referent-drift` 等の食い違いが残る）

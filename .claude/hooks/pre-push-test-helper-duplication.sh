@@ -4,11 +4,10 @@
 # 本体が一字一句同じヘルパーが 2 つ以上あれば push をブロックする PreToolUse フック。
 #
 # 対応する規約: rules/testing.md「テスト用ヘルパーの置き場所」
-#   「同じヘルパーを2つ以上のテストファイルに書いたら、その時点で共通化する」
 #
 # 判定は lib/duplicate-test-helpers.py（編集時の check-test-helper-duplication.sh と共有）。
 # deny の組み立ては lib/pre-push-detector.sh。`src/` 全体を見る理由は
-# README.md「例外(エスケープハッチ)」に一本化してある。
+# README.md「例外（エスケープハッチ）」に一本化してある。
 set -euo pipefail
 
 hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

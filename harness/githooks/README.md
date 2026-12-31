@@ -43,7 +43,9 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 ### 検査スクリプトの置き場所と共有
 
 - **検査本体は `.claude/hooks/lib/` と共有する。** Claude Code のフックは同じスクリプトを走らせる即時フィードバック版とし、二重管理を避ける
-- **`check-added-*` の 2 本とその共有部品は `.github/scripts/` に置く。** base との差分で判定する CI と同じスクリプトをそのまま呼ぶ。[その判定表](../../.github/scripts/check-added-cases.sh)と共有ライブラリ（前提チェックの `.github/scripts/lib/detector-precondition.sh`、異常終了を判別する `.github/scripts/lib/detector-report.sh`、追加行番号を取り出す `.github/scripts/lib/added-lines.sh`）も同じ場所に置く。前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh` と `.claude/hooks/lib/edit-detector.sh` からも参照し、層ごとの判定のぶれを防ぐ。層 3 と共有する差分ベースの検出器（`added-component-story-violations.py`）は、上の検査本体と同じく `.claude/hooks/lib/` に置き、判定表もその隣に置く
+- **`check-added-*` の 2 本と共有部品は `.github/scripts/` に置く。** base 差分で判定する CI と同じスクリプト・[判定表](../../.github/scripts/check-added-cases.sh)・共有部品（[`lib/detector-precondition.sh`](../../.github/scripts/lib/detector-precondition.sh)・[`lib/detector-report.sh`](../../.github/scripts/lib/detector-report.sh)・[`lib/added-lines.sh`](../../.github/scripts/lib/added-lines.sh)）を同所に揃える
+  - 前提チェックと異常終了判別は層 3 の `.claude/hooks/lib/pre-push-detector.sh`・`edit-detector.sh` からも参照し、層間の判定ぶれを防ぐ
+  - 層 3 と共有する `added-component-story-violations.py` とその判定表は、他の検査本体と同じく `.claude/hooks/lib/` に置く
 - **PR 解説ページの判定表 5 本と Storybook・UI 比較の判定表 4 本も、レビューエージェントの選定の判定表も `.github/scripts/` に置く。** 対象スクリプトと同じ場所へ揃えるため
 - **oxlint の設定の判定表も `.github/scripts/` に置く。** 対象の `.oxlintrc.json` は層 1〜3 が共有する設定で、`.claude/hooks/lib/` に置くフックの部品ではないため
 - **型検査の対象の漏れ（`check-typecheck-coverage.mjs`）と判定表も `.github/scripts/` に置く。** tsconfig の解釈に TypeScript Compiler API を使うため。追跡している TypeScript が tsconfig（`references` の先を含む）の対象に無いとき、`.github/scripts/` の外に JavaScript があるときに終了 1、tsconfig を読めないときに終了 2
@@ -78,8 +80,8 @@ DevContainer の `postCreateCommand`（`.devcontainer/devcontainer.json`）に�
 
 **飛ばしたことを出力に「飛ばします」と残し、最後の行の件数にも数える。** 通常の成功と同じ出力だと、検査が本当に走った証拠にならないため。
 
-- 以前、`check-added-*` は `python3` がない環境でも飛ばずに走り、`|| true` のため出力が空のまま「ありません」として通っていた。現在は [`lib/detector-precondition.sh`](../../.github/scripts/lib/detector-precondition.sh) が exit 2 を返すため**層 1（CI）は落ちる**。層 2 は上の表のとおり呼ぶ前に飛ばす（止めない方針のため）
-- 検出器が起動後に途中で落ちた場合も同様に出力が空になるが、こちらは検出器側の欠陥なので [`lib/detector-report.sh`](../../.github/scripts/lib/detector-report.sh) が見分けて exit 2 を返し、**層 1・層 2 とも落ちる**（層 3 の `deny_on_violations` も deny する。編集時フック 3 本は止めずに「検査できていません」を伝える）
+- **道具不足（起動不能を含む）**: [`lib/detector-precondition.sh`](../../.github/scripts/lib/detector-precondition.sh) が exit 2 を返して**層 1（CI）を落とす**。層 2 は上表のとおり呼ぶ前に飛ばす
+- **検出器の途中異常終了**: 空出力を「違反なし」と誤認しないよう [`lib/detector-report.sh`](../../.github/scripts/lib/detector-report.sh) が exit 2 を返し、**層 1・層 2 とも落とす**（層 3 の `deny_on_violations` も deny し、編集時フック 3 本は止めずに未検査を通知する）
 
 ## 結果の読み方
 
@@ -97,14 +99,12 @@ pre-push: 結果 失敗(失敗 1 / 通過 41 / 飛ばした 1)
 | `pre-push: 結果 飛ばした検査があるまま通過(…)` | 0 | 走ったものは通ったが、道具がなくて走らせていないものがある |
 | `pre-push: 結果 失敗(…)` | 1 | 落ちた検査がある（exit 2 の「検査できなかった」を含む） |
 
-- **止めずに最後まで走らせるのは、結果を最後の 1 行で明示するため。** 以前は `set -e` で最初の失敗で止まり、通ったときの最後の行はカナリアの判定表の `ok` だった。「落ちた証拠が見当たらない」ことから推測するしかなく、途中の出力を読み落とすと誤判定する（PR #168 は連ねた検査の末尾だけを見て通ったと判断し CI で落ちた）
-- **`PRE_PUSH_REQUIRE_ALL=1` のときは、飛ばした検査も失敗に数える**（最後の行は `失敗(… 。PRE_PUSH_REQUIRE_ALL=1 のため飛ばした検査も失敗に数える)`）。push 前手順（`implementation-flow` フェーズ 7）はこのモードで走らせ、「すべて確かめた」を終了コードだけで判定する。引数にしないのは、git が `pre-push` へリモート名と URL を位置引数で渡すため
+- **止めずに最後まで走らせるのは、結果を最後の 1 行で明示するため。** 最初の失敗で止まる方式だと「落ちた行が見当たらない」ことからの推測になり、途中の失敗出力を読み落とすと誤判定する（PR #168）
+- **`PRE_PUSH_REQUIRE_ALL=1` のときは、飛ばした検査も失敗に数える**（最後の行は `失敗(… 。PRE_PUSH_REQUIRE_ALL=1 のため飛ばした検査も失敗に数える)`）。push 前手順（`implementation-flow` フェーズ 7）はこのモードで走らせ、「すべて確かめた」を終了コードだけで判定する（git が `pre-push` へリモート名と URL を位置引数で渡すため、環境変数で指定する）
 
 ## なぜ git 側にも置くのか
 
-リモート実行環境（Claude Code on the web など）では `.claude/settings.json` の配線が読み込まれないことがあり、しかも**フェイルオープンかつサイレント**なため、通ったのか検査されなかったのかを区別できない（PR #168）。クライアントに依存せず push 前に確実に走らせる層 2 として、git フックをここに置く。
-
-強制力の序列（層 1 CI → 層 2 git hooks → 層 3 Claude Code hooks → 層 4 skill / rules）の詳細と、CI でも git でも代替できない制約の一覧は [`.claude/hooks/README.md`](../../.claude/hooks/README.md)「強制力の序列」を参照。
+リモート実行環境では `.claude/settings.json` のフックがフェイルオープンかつサイレントに不発になることがあるため（PR #168）、クライアント非依存で push 前に走る層 2 として git フックを置く。強制力の序列（層 1 CI → 層 2 git hooks → 層 3 Claude Code hooks → 層 4 skill / rules）と代替不能な制約の一覧は [`.claude/hooks/README.md`](../../.claude/hooks/README.md)「強制力の序列」を参照。
 
 ## 動作確認
 

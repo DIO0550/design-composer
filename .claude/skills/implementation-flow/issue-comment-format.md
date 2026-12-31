@@ -40,7 +40,9 @@ Issue だけを読む人や引き継ぐセッションが、進捗と停止理�
 ## 投稿前の検査
 
 - **検査の対象と範囲**
-  - Claude の PreToolUse フックは、`mcp__github__add_issue_comment`・`mcp__github__update_issue_comment`、Bash の `gh issue comment`・`gh api` の REST コメント投稿（`POST repos/<owner>/<repo>/issues/<番号>/comments`）および本文編集（`PATCH repos/<owner>/<repo>/issues/comments/<ID>`）のうち、自リポジトリ宛の先頭 2 行だけを検査する（要約・根拠ラベル・本文の中身・URL の実在性は見ない）
+  - Claude の PreToolUse フックは、自リポジトリ宛の以下の呼び出しについて**先頭 2 行だけ**を検査する（要約・根拠ラベル・本文の中身・URL の実在性は見ない）
+    - MCP: `mcp__github__add_issue_comment`・`mcp__github__update_issue_comment`
+    - Bash: `gh issue comment`・`gh api` の REST コメント投稿（`POST repos/<owner>/<repo>/issues/<番号>/comments`）および本文編集（`PATCH repos/<owner>/<repo>/issues/comments/<ID>`）
   - 対象外: 人の画面入力、`gh issue comment` の本文フラグなし／エディタ入力、CI 投稿、既存コメントの一括書き直し。Bash はフックが読める直接呼び出しに限り、別スクリプト・エイリアス・GraphQL・動的に計算した宛先は判定しない
 - **Issue と PR の区別**
   - フックを置いたリポジトリの書き換え前 `origin` URL が `github.com` を指す場合に検査する。先頭 2 行が正しい呼び出し、PR 専用経路、明示の PR URL、他リポジトリ宛では API 照会しない

@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 #
-# フックの判定表(`*-cases.sh`)が共有する、ケースの前提の置き方。落ちる検出器・起動できないコマンド・
-# 本体が同じテストヘルパーを渡されたパスへ置くものと、呼ばれるたびに決めた応答を返す `gh` を置くものと、
-# サブエージェントの中の呼び出しの入力と Bash の呼び出しの入力を組むものと、フックを一時ディレクトリへ
-# 写すものと、Bash の呼び出しの判定表をフックへ流すもの。
+# フックの判定表（`*-cases.sh`）が共有する前提の置き方（落ちる検出器・起動不能コマンド・重複テストヘルパー・
+# 応答順固定の `gh` スタブ、サブエージェント／Bash 呼び出し入力の組み立て、一時ディレクトリへのフック複製と実行）。
 #
 # 使う側: lib/pre-push-detector-cases.sh / lib/edit-detector-cases.sh / lib/import-rule-cases.sh /
 # lib/verification-agent-cases.sh / lib/parent-session-edit-cases.sh / lib/issue-flow-kind-cases.sh /

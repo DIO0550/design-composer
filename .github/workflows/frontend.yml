@@ -140,7 +140,7 @@ jobs:
 
       # 追加された行だけを見るテストヘルパーの重複検査。src 全体を見る rules-check の
       # 「テストヘルパーの重複」より前から置いているもので、いまはその一部を二重に落とす。
-      # 位置づけは .claude/hooks/README.md「例外(エスケープハッチ)」
+      # 位置づけは .claude/hooks/README.md「例外（エスケープハッチ）」
       - name: Check added test helper duplication
         run: bash .github/scripts/check-added-test-helper-duplication.sh "${{ github.event.pull_request.base.sha }}"
 
@@ -212,7 +212,7 @@ jobs:
         run: python3 .claude/hooks/lib/named-path-violations.py
 
       # 本体が一字一句同じテストヘルパー。触っていないファイルも含めて src 全体を見る
-      # （理由は .claude/hooks/README.md「例外(エスケープハッチ)」）。
+      # （理由は .claude/hooks/README.md「例外（エスケープハッチ）」）。
       - name: テストヘルパーの重複
         run: python3 .claude/hooks/lib/duplicate-test-helpers.py --all src
 

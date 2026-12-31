@@ -10,6 +10,6 @@ or {
   not $filename <: r".*src/types/[^/]+\.ts",
   register_diagnostic(
     span=$hit,
-    message="空でない並びの型は `NonEmptyArray`（src/types/NonEmptyArray.ts）、2 件以上なら `TwoOrMoreArray`（src/types/TwoOrMoreArray.ts）を通してください（rules/coding.md「同じ処理が 2 箇所に現れたら共通化する」）。"
+    message="空でない並びの型は `NonEmptyArray`（src/types/NonEmptyArray.ts）、2 件以上なら `TwoOrMoreArray`（src/types/TwoOrMoreArray.ts）を通してください（rules/coding.md「実装の基本ルール」）。"
   )
 }
