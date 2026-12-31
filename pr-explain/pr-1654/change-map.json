@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "pr": 1654,
+  "headBranch": "claude/affectionate-hypatia-ohiuvf",
+  "baseBranch": "main",
+  "mergeBase": "0adc6b15cbb65c756902bdd3589603ebc85a3b9a",
+  "head": "45ede704c27adca84dbec50c40cadf6bb4000993",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/harness-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/case-law/process.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 23,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "45ede704c27adca84dbec50c40cadf6bb4000993",
+      "merge": false,
+      "author": "Claude",
+      "date": "2026-12-31T00:02:25Z",
+      "subject": "📝 [Doc]: #1653 harness に起動者・実行場所・失敗の理由を 1 通りだけで扱った判例を足す",
+      "body": "- harness/case-law/process.md に NG / OK と判定の分かれ目を追加\n- harness-reviewer に判例への入口を 1 行追加\n\n背景:\npr-1625 の介入より後に harness の外部指摘が 4 件届き、うち 3 件が同じ形だった。\n\n採用理由:\n前回の介入層は hook のため、同じ層を避けて判例に置く。挙げ漏れは差分の文字列に現れず、機械では判定できない。\n\n影響とトレードオフ:\n常時ロードは増えない。検出は harness-reviewer が判例を当てることに頼る。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2PwYp2FbwihdFP6f1Z",
+      "files": [
+        {
+          "path": ".claude/agents/harness-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -44,5 +44,6 @@ model: opus\n - **ブロックのネスト 3 段まで・条件式に名前を付ける、が対象言語（シェル・Python）を問わず守られているか**（`rules/coding.md`「規約の適用範囲」）\n - **判定・終了の条件が、守りたい事実の代わりの条件を見ていないか**（判例 `harness`「判定・終了の条件が、守りたい事実の代わりの条件を見ていた」）。スキルの収束・打ち切り条件も対象\n - **手順の工程・ラッパーの出口を通るもの（コミットされるファイル・包んだ先へ渡る引数・投稿される本文）の行き先を確かめたか**（判例 `harness`「手順・ラッパーの出口から、何がどこへ出ていくかを確かめていなかった」）\n+- **起動者・実行場所・外部ツールが返す失敗の理由を、取りうる値すべてについて扱っているか**（判例 `harness`「起動者・実行場所・失敗の理由を、書き手が見た 1 通りだけで扱った」）\n - **外部ツールの利用者設定・実行環境を既定のままと仮定していないか。** `gh` の既定リポジトリ（`gh repo set-default`）・git の `insteadOf` による URL 書き換え・グローバル設定で判定が変わらないか、判定表（`*-cases.*`）がそれらの設定を持つ fixture でも同じ答えを出すかを見る\n - **シェル・CLI・パーサの挙動を前提にした箇所を、小さく再現して確かめたか。** 確かめた跡が差分・Issue になければ、自分で再現して確かめる（`rules/coding.md`「外部の挙動は動かして確かめる」）",
+          "patchLines": 7,
+          "truncated": false
+        },
+        {
+          "path": "harness/case-law/process.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 23,
+          "deletions": 0,
+          "patch": "@@ -460,6 +460,29 @@ bot に届いた 2 件（pr-1534 指摘 1 / pr-1551 指摘 14）は、どちら\n pr-1534 の形は「その試料が非公開か」の判断で、文字列・コマンドの成否では白黒が付かない（前回の介入 pr-1520 は\n 層=観点で、同じ層は候補から外した）。\n \n+## `harness` — 起動者・実行場所・失敗の理由を、書き手が見た 1 通りだけで扱った\n+\n+人・bot に届いた 3 件（pr-1634 指摘 6 / pr-1644 指摘 1・2）は、どれも**複数の値を取りうるものを、書き手が見た 1 通りだけで\n+扱っていた**。残りの値では、検査が動かないか、欠けたことを伝えずに終わる。\n+\n+- **NG:** 外部ツールが返す失敗の理由のうち `lsp-unusable` だけを未完了として扱う（pr-1644 指摘 1: `document-unopenable` と\n+  `workspace-root-undecidable` では、警告なしで候補 0 組と表示された）。**OK:** 固定した版のソースから理由の値を\n+  すべて引き、値ごとに「未完了と伝える / 伝えなくてよい」を決めて、伝える値を 1 つずつ判定表に置く\n+- **NG:** 書き込むジョブを、PR の出所（フォークか）だけで絞る（pr-1644 指摘 2: 同じリポジトリの PR でも、起動者が\n+  Dependabot なら既定のトークンでは投稿できない）。**OK:** 同じ権限を使う既存のワークフローの `if:` と突き合わせる。\n+  `pr-explain.yml` と `storybook-pr-preview.yml` は、起動者の条件を理由付きで既に持っていた\n+- **NG:** 道具の導入手順を CI にだけ書く（pr-1634 指摘 6: PR 前に実行する手順なのに、開発コンテナに Lean が無く\n+  `verify.sh` が起動できなかった）。**OK:** 手順を実行する場所（CI・開発コンテナ）を挙げ、導入処理を共有して、\n+  それぞれの場所で実行する\n+\n+**判定の分かれ目:** 検査・ワークフローを足したら、**起動者・実行場所・外部ツールが返す失敗の理由**の 3 つについて、\n+取りうる値を実物（既存のワークフロー・手順の実行先・固定した版のソース）から挙げ、値ごとに「どうなるか」を言えるかを見る。\n+言えない値が残るなら、その値を動かすか判定表に足す。動かせない値は「未確認」と PR に書く。\n+扱わないと決めた値も、黙って正常に見えないなら問題ない。\n+\n+フックにしない理由: 前回の介入 pr-1625 は層=hook で、同じ層は候補から外した。加えて、取りうる値の一覧は外部ツールの版と\n+手順の実行先で決まり、挙げ漏れは差分の文字列に現れない。\n+\n ## 単発（まだ語彙にしていない）\n \n 2 件目が出たら語彙へ昇格する候補。",
+          "patchLines": 30,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
