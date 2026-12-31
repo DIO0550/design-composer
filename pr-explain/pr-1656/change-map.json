@@ -1,0 +1,275 @@
+{
+  "version": 2,
+  "pr": 1656,
+  "headBranch": "codex/1647-constraint-scale",
+  "baseBranch": "main",
+  "mergeBase": "9dc7704ece670f7c47b7bfaadc24d5d2b0b59cf1",
+  "head": "d34255e8b0925eb1a3c9bc370e1f84e2ccb98861",
+  "groups": [
+    {
+      "label": "domains / unit",
+      "files": [
+        {
+          "path": "src/domains/unit/axis/index.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "domains / dcmp",
+      "files": [
+        {
+          "path": "src/domains/dcmp/axis-length/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/constraint/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 17,
+          "deletions": 8,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/domains/dcmp/design-document/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/node/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/placement/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/primitive-schema/schema/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 20,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/domains/dcmp/constraint/index.ts"
+        },
+        {
+          "path": "src/domains/dcmp/constraint/__tests__/constraint.normal.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/domains/dcmp/placement/__tests__/placement.constraint.test.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/ArrayEx.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/Option.ts",
+          "changed": false
+        }
+      ]
+    },
+    {
+      "label": "types",
+      "files": [
+        {
+          "path": "src/types/NonEmptyArray.ts",
+          "changed": false
+        },
+        {
+          "path": "src/types/ValueOf.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [
+      {
+        "file": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+        "name": "親の幅が 100 から 70 に縮むと scale の子の位置 45 は丸めの境界 31.5 をわずかに下回る"
+      },
+      {
+        "file": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+        "name": "親の幅が半分になると scale の子の位置は端数を保って半分になる"
+      },
+      {
+        "file": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+        "name": "親の幅が半分になると scale の子の長さは端数を保って半分になる"
+      }
+    ],
+    "removed": [],
+    "files": [
+      "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "4be8e561897ad875da6124ff962cd8d18d8b45a1",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T21:42:56+09:00",
+      "subject": "🧪 [Tests]: #1647 scale で親が縮むときに位置と長さの端数を保つことを確認する",
+      "body": "- 幅を半分にしたときの位置と長さを公開 API で別々に検証する。\n\n背景\n既存の拡大例は結果が整数になり、途中で丸めても検知できない。\n\n採用理由\n奇数の位置と幅を半分にし、書き戻し前の端数を検査する。\n\n代替案\n文書に書いた値だけでは、どの時点で丸めたかを区別できない。\n\n影響とトレードオフ\n境界条件のテストを 2 件追加する。既存の入力と期待値は維持する。\n\n参考\n#1647、docs/03 の「親のリサイズへの追従」",
+      "files": [
+        {
+          "path": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 0,
+          "patch": "@@ -64,3 +64,13 @@ test(\"追従の指定が無い props からは追従の仕方を読めない\", (\n     Option.isSome(Constraint.fromProps({ placement: \"absolute\" }, Axes.Width)),\n   ).toBe(false);\n });\n+\n+const HalvedWidth = { axis: Axes.Width, before: 200, after: 100 } as const;\n+\n+test(\"親の幅が半分になると scale の子の位置は端数を保って半分になる\", () => {\n+  expect(Constraint.offsetAfter(Constraints.Scale, 41, HalvedWidth)).toBe(20.5);\n+});\n+\n+test(\"親の幅が半分になると scale の子の長さは端数を保って半分になる\", () => {\n+  expect(Constraint.lengthAfter(Constraints.Scale, 81, HalvedWidth)).toBe(40.5);\n+});",
+          "patchLines": 14,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "8e81872fd4b5a5e322f6c50cfce76504239fa206",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T21:43:03+09:00",
+      "subject": "♻️ [Refactoring]: #1647 Constraint の位置と長さで scale の計算を共通化する",
+      "body": "- 倍率と変更前の親の長さが 0 のときの扱いを scaledValue にまとめる。\n- 位置と長さで異なる追従規則と、書き戻し時の丸めは維持する。\n\n背景\n同じ式とゼロ判定が 2 箇所にあり、片方だけが変わるおそれがあった。\n\n採用理由\nConstraint 内の非公開関数に閉じれば、両方の値に同じ追従規則を適用できる。\n\n代替案\nswitch 全体を統合すると位置と長さで異なる規則を分け直す必要がある。\n積を先に計算すると端数が変わり、書き戻した座標がずれる場合がある。\n\n影響とトレードオフ\n呼び出しが 1 段増える。演算順序、依存関係と公開 API は変わらない。\n\n参考\n#1647、docs/03 の「親のリサイズへの追従」",
+      "files": [
+        {
+          "path": "src/domains/dcmp/constraint/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 16,
+          "deletions": 8,
+          "patch": "@@ -34,6 +34,20 @@ const ConstraintProps = {\n   height: \"constraintY\",\n } as const satisfies Readonly<Record<Axis, \"constraintX\" | \"constraintY\">>;\n \n+/**\n+ * 親の長さの変化に比例して、子の位置または長さを求める。\n+ *\n+ * @param value 変更前の子の位置または長さ\n+ * @param resize 親のその軸の長さの変化\n+ * @returns 丸める前の値。変更前の親の長さが 0 なら倍率が決まらないので元の値を返す\n+ */\n+function scaledValue(value: number, resize: AxisResize): number {\n+  if (resize.before === 0) {\n+    return value;\n+  }\n+  return value * (resize.after / resize.before);\n+}\n+\n export const Constraint = {\n   /**\n    * その軸の追従の仕方を持つ prop 名（docs/03「配置の指定」）。\n@@ -115,10 +129,7 @@ export const Constraint = {\n       case Constraints.Center:\n         return offset + growth / 2;\n       case Constraints.Scale:\n-        // 変更前が 0 だと倍率が決まらないので、そのときは変えない\n-        return resize.before === 0\n-          ? offset\n-          : offset * (resize.after / resize.before);\n+        return scaledValue(offset, resize);\n     }\n   },\n \n@@ -145,10 +156,7 @@ export const Constraint = {\n       case Constraints.Stretch:\n         return length + growth;\n       case Constraints.Scale:\n-        // 変更前が 0 だと倍率が決まらないので、そのときは変えない\n-        return resize.before === 0\n-          ? length\n-          : length * (resize.after / resize.before);\n+        return scaledValue(length, resize);\n     }\n   },\n } as const;",
+          "patchLines": 45,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "0f5f79bda70161915862bec7854bd5fda5064a90",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T21:43:10+09:00",
+      "subject": "📝 [Doc]: #1647 scale の倍率を先に計算する理由を残す",
+      "body": "- 書き戻し時に丸め結果が変わりうる点を式の直前に記した。\n\n背景\n親幅 100→70、位置 45 のとき、先に乗算すると書き戻しが 31 から 32 に変わる。\n\n採用理由\n等価に見える式への書き換えを防ぐため、演算順序の根拠を実装のそばに残す。\n\n代替案\n仕様の式だけでは浮動小数点の誤差に気づきにくい。\n\n影響とトレードオフ\nコメントだけの変更で、計算結果は変わらない。\n\n参考\n#1647",
+      "files": [
+        {
+          "path": "src/domains/dcmp/constraint/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -45,6 +45,7 @@ function scaledValue(value: number, resize: AxisResize): number {\n   if (resize.before === 0) {\n     return value;\n   }\n+  // 乗算を先にすると浮動小数点の誤差で書き戻し時の丸め結果が変わることがある。\n   return value * (resize.after / resize.before);\n }\n ",
+          "patchLines": 8,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d34255e8b0925eb1a3c9bc370e1f84e2ccb98861",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T21:43:18+09:00",
+      "subject": "🧪 [Tests]: #1647 scale の演算順序で丸め結果が変わる境界を検証する",
+      "body": "- 位置 45、親幅 100 から 70 への縮小で、書き戻し前の位置を検査する。\n\n背景\n乗算を先にする変異が関連 81 件を通過した。\n\n採用理由\nこの入力なら倍率を先に求めたときだけ 31.5 を下回り、誤った書き戻しを検出できる。\n\n代替案\n近似値の比較では 31.5 とのわずかな差が隠れる。\n\n影響とトレードオフ\n浮動小数点の値を厳密に固定する。既存の期待値は変えない。\n\n参考\n#1647",
+      "files": [
+        {
+          "path": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 0,
+          "patch": "@@ -74,3 +74,13 @@ test(\"親の幅が半分になると scale の子の位置は端数を保って\n test(\"親の幅が半分になると scale の子の長さは端数を保って半分になる\", () => {\n   expect(Constraint.lengthAfter(Constraints.Scale, 81, HalvedWidth)).toBe(40.5);\n });\n+\n+test(\"親の幅が 100 から 70 に縮むと scale の子の位置 45 は丸めの境界 31.5 をわずかに下回る\", () => {\n+  expect(\n+    Constraint.offsetAfter(Constraints.Scale, 45, {\n+      axis: Axes.Width,\n+      before: 100,\n+      after: 70,\n+    }),\n+  ).toBe(31.499999999999996);\n+});",
+          "patchLines": 14,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+      "to": "src/domains/dcmp/constraint/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+      "to": "src/domains/unit/axis/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/__tests__/constraint.normal.test.ts",
+      "to": "src/domains/dcmp/constraint/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/domains/dcmp/axis-length/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/domains/dcmp/node/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/domains/unit/axis/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/types/NonEmptyArray.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/types/ValueOf.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/utils/ArrayEx.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/constraint/index.ts",
+      "to": "src/utils/Option.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/design-document/index.ts",
+      "to": "src/domains/dcmp/constraint/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/placement/__tests__/placement.constraint.test.ts",
+      "to": "src/domains/dcmp/constraint/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/placement/index.ts",
+      "to": "src/domains/dcmp/constraint/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/domains/dcmp/primitive-schema/schema/index.ts",
+      "to": "src/domains/dcmp/constraint/index.ts",
+      "status": "kept"
+    }
+  ]
+}
