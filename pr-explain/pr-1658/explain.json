@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "pr": 1658,
+  "issue": 1648,
+  "sha": "6ac72e02a0280d1ef19d7c7e395423d1f0e929f7",
+  "overview": {
+    "title": "トークンの選択肢を同じ規則で表示する",
+    "lead": "背景色も、ファイルに残った参照先のない名前も、選択肢に表示する文字と選択した値は同じです。名前をどこに置くかと、名前をどう表示するかを分けました。",
+    "before": [
+      {
+        "text": "未解決の名前と色の名前は、同じ形の選択肢を別々の箇所で作っていた。"
+      }
+    ],
+    "after": [
+      {
+        "text": "どの位置でもトークン名がそのまま一覧に表示される。未指定のラベルと種別ごとの見出しは引き続き選択欄が管理する。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "未指定を別に扱う理由",
+        "text": "値が空でも、利用者には欄に合う説明が必要です。",
+        "go": {
+          "kind": "file",
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx"
+        }
+      },
+      {
+        "title": "表示名の検査",
+        "text": "選択した値が正しくても表示だけが違う場合を検出します。",
+        "go": {
+          "kind": "file",
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx"
+        }
+      },
+      {
+        "title": "共通化した部分",
+        "text": "グループ内外の呼び出し先を確認できます。",
+        "go": {
+          "kind": "callBox",
+          "id": "options"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "tokens",
+      "label": "トークン選択",
+      "role": "プロパティに使う色や数値を名前で選ぶ。",
+      "review": [
+        "未解決の名前が見出しの前に残るか。",
+        "未指定に戻す操作と表示名が維持されているか。"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "name": "プロパティの入力欄",
+      "feature": "tokens",
+      "icon": "widget",
+      "role": "名前の一覧を表示し、選択した値を編集処理に渡す。",
+      "change": "グループ内外の選択肢を同じ関数で作る。"
+    },
+    {
+      "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+      "name": "表示の検査",
+      "feature": "tokens",
+      "icon": "scan",
+      "role": "選択肢の位置や値、表示文字列を調べる。",
+      "change": "グループの内外を一度に読むテストを追加。"
+    },
+    {
+      "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.edit.test.tsx",
+      "name": "操作の検査",
+      "feature": "tokens",
+      "role": "選択した値が背景欄に反映されることを確かめる。",
+      "icon": "scan"
+    }
+  ],
+  "actors": [
+    {
+      "id": "user",
+      "label": "編集する人",
+      "role": "プロパティの背景を選ぶ。"
+    },
+    {
+      "id": "editor",
+      "label": "編集処理",
+      "icon": "store",
+      "role": "欄から受け取った値を編集に反映する。"
+    }
+  ],
+  "messages": [
+    {
+      "id": "choose",
+      "from": "user",
+      "to": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "kind": "evt",
+      "name": "背景を選択",
+      "code": "event.target.value",
+      "via": "state",
+      "payload": "グラデーションの名前 `brand`"
+    },
+    {
+      "id": "clear",
+      "from": "user",
+      "to": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "kind": "evt",
+      "name": "未指定を選択",
+      "code": "event.target.value",
+      "via": "state",
+      "payload": "空文字"
+    },
+    {
+      "id": "notify",
+      "from": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+      "to": "editor",
+      "kind": "cmd",
+      "name": "選んだ値を通知",
+      "code": "field.onChangeRaw(event.target.value, EditContinuities.Separate)",
+      "via": "call",
+      "payload": "選択値と、操作を個別に取り消せるようにする区切り"
+    }
+  ],
+  "flows": [
+    {
+      "id": "gradient",
+      "label": "背景を切り替える",
+      "gist": "選んだ名前がそのまま編集処理に届く。",
+      "steps": [
+        "choose",
+        "notify"
+      ],
+      "beforeSteps": [
+        "choose",
+        "notify"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "グラデーションの見出しから brand を選ぶ。",
+          "afterText": "グラデーションの見出しから brand を選ぶ。"
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "選択した名前を独立した編集として渡す。",
+          "afterText": "選択した名前を独立した編集として渡す。"
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "label": "背景を解除する",
+      "gist": "先頭の未指定は、表示名と選択値が異なる。",
+      "steps": [
+        "clear",
+        "notify"
+      ],
+      "beforeSteps": [
+        "clear",
+        "notify"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1,
+          "beforeText": "先頭の未指定を選ぶ。",
+          "afterText": "先頭の未指定を選ぶ。"
+        },
+        {
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "空文字を通知する。直後に取り消すと以前の値に戻る。",
+          "afterText": "空文字を通知する。直後に取り消すと以前の値に戻る。"
+        }
+      ]
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "3f7593245ae74809f8eee5520d1ddd21239b380b",
+      "phase": "prep",
+      "role": "一覧の文字を先に確認する",
+      "why": "値だけの検査では、文字を大文字に変えた操作を検出できません。",
+      "review": [
+        "見出しの外と内の両方に、表示名を検査する入力があるか。"
+      ],
+      "notes": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+          "start": 229,
+          "end": 242,
+          "text": "空欄は専用ラベルがあるため除き、各選択肢の文字を並び順どおりに読む。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+          "start": 229,
+          "end": 242,
+          "feature": "tokens",
+          "text": "表示名を確認する回帰テストを追加。"
+        }
+      ]
+    },
+    {
+      "sha": "6ac72e02a0280d1ef19d7c7e395423d1f0e929f7",
+      "phase": "core",
+      "role": "名前の列を選択肢に変換する",
+      "why": "2か所で同じ規則を保つため、配列の反復と表示をまとめます。",
+      "review": [
+        "未指定の欄とグループ見出しが元の位置にあるか。"
+      ],
+      "before": [
+        {
+          "text": "未解決の名前と色の名前は、同じ形の選択肢を別々の箇所で作っていた。"
+        }
+      ],
+      "after": [
+        {
+          "text": "どの位置でもトークン名がそのまま一覧に表示される。未指定のラベルと種別ごとの見出しは引き続き選択欄が管理する。"
+        }
+      ],
+      "flows": [
+        "gradient",
+        "none"
+      ],
+      "notes": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "start": 146,
+          "end": 152,
+          "text": "名前を識別用のキー、選択値、画面の文字に使う。"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "start": 183,
+          "end": 189,
+          "text": "空欄、見出しの外の名前、見出しとその中の名前の順は変えない。"
+        }
+      ],
+      "featureRanges": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "start": 146,
+          "end": 152,
+          "feature": "tokens",
+          "text": "配列の変換を集約。"
+        },
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "start": 183,
+          "end": 189,
+          "feature": "tokens",
+          "text": "両方の列を同じ関数に渡す。"
+        }
+      ]
+    }
+  ],
+  "calls": {
+    "gist": "2か所の描画を1つの非公開関数で共有する。",
+    "text": "グループ単位の反復は見出しを作る処理なので、選択肢を作る反復とは分けて残します。",
+    "boxes": [
+      {
+        "id": "select",
+        "module": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+        "name": "TokenSelect",
+        "role": "未指定とグループを並べて選択を通知する。",
+        "status": "changed",
+        "was": "選択肢を2か所で直接作成。",
+        "now": "選択肢の列を共通関数から受け取る。"
+      },
+      {
+        "id": "options",
+        "name": "renderTokenOptions",
+        "module": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+        "role": "トークン名を同じ順で選択肢に変換する。",
+        "status": "added",
+        "now": "1か所で値と表示を決める。"
+      }
+    ],
+    "edges": [
+      {
+        "id": "outside",
+        "from": "select",
+        "to": "options",
+        "code": "renderTokenOptions(names)",
+        "status": "added",
+        "now": "見出しの前に並ぶ名前を渡す。"
+      },
+      {
+        "id": "inside",
+        "from": "select",
+        "to": "options",
+        "code": "renderTokenOptions(group.names)",
+        "status": "added",
+        "now": "各見出しに属する名前を渡す。"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "id": "appearance",
+      "label": "一覧の表示",
+      "file": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx"
+    },
+    {
+      "id": "editing",
+      "label": "選択時の反映",
+      "file": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.edit.test.tsx"
+    }
+  ],
+  "tests": [
+    {
+      "id": "label",
+      "suite": "appearance",
+      "name": "塗りの欄は節の内外でトークン名をそのまま表示する",
+      "techniques": [
+        "regression",
+        "error"
+      ],
+      "why": "表示だけを大文字にする実験で、新しい検査だけが失敗しました。",
+      "given": "背景が未解決の `missing` を指している。",
+      "when": "未指定を除く選択肢の文字を読む。",
+      "then": "`missing`、すべての色名、`brand` の順で表示される。",
+      "commit": "3f7593245ae74809f8eee5520d1ddd21239b380b",
+      "excerpt": {
+        "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+        "start": 229,
+        "end": 242,
+        "text": "test(\"塗りの欄は節の内外でトークン名をそのまま表示する\", () => {\n  renderSelected(\"home-odd\");\n\n  const background = screen.getByRole(\"combobox\", { name: \"Background\" });\n  const tokenNames = [...background.querySelectorAll(\"option\")]\n    .filter((option) => option.value !== \"\")\n    .map((option) => option.textContent);\n\n  expect(tokenNames).toEqual([\n    \"missing\",\n    ...Object.keys(Tokens.colors),\n    \"brand\",\n  ]);\n});"
+      },
+      "targets": [
+        "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx"
+      ]
+    },
+    {
+      "id": "group",
+      "suite": "appearance",
+      "name": "どちらの種別にも解決しない名前を指す塗りの欄は、その名前を節の外の先頭に出す",
+      "techniques": [
+        "error"
+      ],
+      "why": "見つからない名前を消すと現在の参照先が分からなくなります。",
+      "given": "背景が未解決の `missing` を指している。",
+      "when": "選択欄の直下の項目を読む。",
+      "then": "未指定と `missing` の後ろに2つの見出しがある。",
+      "excerpt": {
+        "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx",
+        "start": 216,
+        "end": 227,
+        "text": "test(\"どちらの種別にも解決しない名前を指す塗りの欄は、その名前を節の外の先頭に出す\", () => {\n  renderSelected(\"home-odd\");\n\n  expect(\n    topLevelOf(screen.getByRole(\"combobox\", { name: \"Background\" })),\n  ).toEqual([\n    \"option:\",\n    \"option:missing\",\n    \"optgroup:colors\",\n    \"optgroup:gradients\",\n  ]);\n});"
+      },
+      "targets": [
+        "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx"
+      ]
+    },
+    {
+      "id": "edit",
+      "suite": "editing",
+      "name": "塗りの欄で gradients の名前を選ぶと、その名前が欄に反映される",
+      "techniques": [
+        "state"
+      ],
+      "why": "選択肢を読めても選択結果が欄に残らないと編集は成立しません。",
+      "given": "背景を編集できる状態。",
+      "when": "`brand` を選択する。",
+      "then": "背景の値が `brand` になる。",
+      "excerpt": {
+        "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.edit.test.tsx",
+        "start": 66,
+        "end": 78,
+        "text": "test(\"塗りの欄で gradients の名前を選ぶと、その名前が欄に反映される\", async () => {\n  const { user } = setupEditablePanel(\"home-body\");\n\n  await user.selectOptions(\n    screen.getByRole(\"combobox\", { name: \"Background\" }),\n    [\"brand\"],\n  );\n\n  expect(screen.getByRole(\"combobox\", { name: \"Background\" })).toHaveProperty(\n    \"value\",\n    \"brand\",\n  );\n});"
+      },
+      "targets": [
+        "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx"
+      ],
+      "covers": [
+        "choose",
+        "notify"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "背景の選び方は変わりません",
+    "lead": "ファイルの参照先が見つからなくても、現在の名前を確認して新しい色を選べます。",
+    "kept": [
+      {
+        "text": "見つからない名前は未指定の次に残ります。",
+        "tests": [
+          "label",
+          "group"
+        ]
+      },
+      {
+        "text": "グラデーションの名前を選ぶと、その名前が背景欄に残ります。",
+        "tests": [
+          "edit"
+        ]
+      },
+      {
+        "text": "未指定に戻してから取り消すと、直前の背景に戻ります。"
+      }
+    ],
+    "keptSpecs": [
+      {
+        "path": "docs/06-ui.md",
+        "locator": "編集操作の一覧の props 編集",
+        "text": "トークンを参照するプロパティは一覧から選択します。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "option",
+      "kind": "language",
+      "category": "HTML",
+      "label": "選択値と表示文字列",
+      "gist": "一覧の項目には、画面で読む文字と、選ぶと渡される値があります。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "`option` の `value` は選択時に渡す値です。開始タグと終了タグの間の文字が画面に表示されます。たとえば未指定は、画面に説明が出ていても値は空文字です。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+            "start": 183,
+            "end": 188,
+            "text": "      <option value=\"\">{field.unsetLabel}</option>\n      {renderTokenOptions(names)}\n      {groups.map((group) => (\n        <optgroup key={group.label} label={group.label}>\n          {renderTokenOptions(group.names)}\n        </optgroup>"
+          }
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "lineRange": {
+            "start": 183,
+            "end": 188
+          },
+          "text": "先頭だけ別のラベルを使う。"
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "kind": "codebase",
+      "category": "プロパティ",
+      "label": "位置と名前を分ける",
+      "gist": "一覧のどこに並べるかは呼び出す側に残し、名前の使い方だけを共有します。",
+      "status": "added",
+      "passages": [
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+            "start": 146,
+            "end": 152,
+            "text": "function renderTokenOptions(names: readonly string[]): readonly ReactElement[] {\n  return names.map((name) => (\n    <option key={name} value={name}>\n      {name}\n    </option>\n  ));\n}"
+          }
+        },
+        {
+          "kind": "text",
+          "text": "`map` は各要素から新しい配列の要素を順に作ります。名前が1つもなければ空の配列を返すので、余分な空欄は増えません。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx",
+          "lineRange": {
+            "start": 146,
+            "end": 152
+          },
+          "text": "グループの内外から呼ぶ関数。"
+        }
+      ],
+      "tests": [
+        "label"
+      ],
+      "flows": [
+        "gradient",
+        "none"
+      ],
+      "seeAlso": [
+        "option"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "first",
+      "title": "未指定の扱い",
+      "kind": "choice",
+      "prompt": "先頭の未指定だけを個別に表示する理由は何ですか。",
+      "options": [
+        "色の名前を並べ替えるため",
+        "見出しを隠すため",
+        "選択値が空文字でも説明を表示するため",
+        "未解決の名前を削除するため"
+      ],
+      "answer": 3,
+      "why": "通常の項目は値と表示名が一致しますが、未指定には欄に応じたラベルがあります。",
+      "go": [
+        {
+          "kind": "file",
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx"
+        }
+      ]
+    },
+    {
+      "id": "label-test",
+      "title": "値と表示名",
+      "kind": "yesno",
+      "prompt": "値を維持したまま表示名だけを大文字に変えると、今回の追加テストは失敗しますか。",
+      "holds": true,
+      "why": "追加テストは各選択肢の表示文字列を読みます。実際に大文字に変えて失敗を確認しました。",
+      "go": [
+        {
+          "kind": "file",
+          "path": "src/features/editor/features/inspector/components/property-panel/__tests__/property-panel.normal.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "sequence",
+      "title": "見出しの順序",
+      "kind": "order",
+      "prompt": "背景の参照先が見つからない場合の並びを先頭から並べてください。",
+      "items": [
+        "未指定",
+        "見つからない名前",
+        "色のグループ",
+        "グラデーションのグループ"
+      ],
+      "why": "未解決の名前はどちらのグループにも属さないため、見出しの手前に残ります。",
+      "go": [
+        {
+          "kind": "file",
+          "path": "src/features/editor/features/inspector/components/property-panel/prop-field/index.tsx"
+        }
+      ]
+    }
+  ]
+}
