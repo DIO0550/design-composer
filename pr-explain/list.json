@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1652,
+      "title": "📝 [Doc]: PR #1651 の dryguard への言語サーバー導入を振り返る"
+    },
+    {
       "pr": 1651,
       "title": "✨ [New Feature]: #1650 dryguard の差分・週次検査で型と参照の測定状況を報告する"
     },
