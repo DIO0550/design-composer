@@ -74,3 +74,13 @@ test("親の幅が半分になると scale の子の位置は端数を保って�
 test("親の幅が半分になると scale の子の長さは端数を保って半分になる", () => {
   expect(Constraint.lengthAfter(Constraints.Scale, 81, HalvedWidth)).toBe(40.5);
 });
+
+test("親の幅が 100 から 70 に縮むと scale の子の位置 45 は丸めの境界 31.5 をわずかに下回る", () => {
+  expect(
+    Constraint.offsetAfter(Constraints.Scale, 45, {
+      axis: Axes.Width,
+      before: 100,
+      after: 70,
+    }),
+  ).toBe(31.499999999999996);
+});
