@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1657,
+  "headBranch": "codex/record-pr-1656",
+  "baseBranch": "main",
+  "mergeBase": "cdc808907c809860bb4420985f562bf9a17a996f",
+  "head": "96edc5bb64e7ac89cb1575703cb3512b79b6ee43",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1656.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 51,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "96edc5bb64e7ac89cb1575703cb3512b79b6ee43",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T21:58:42+09:00",
+      "subject": "📝 [Doc]: PR #1656 の Constraint の倍率計算の共通化を振り返る",
+      "body": "",
+      "files": [
+        {
+          "path": "harness/records/pr-1656.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 51,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,51 @@\n+# PR #1656 ♻️ [Refactoring]: #1647 Constraint の位置と長さで scale の倍率計算を共通化する\n+\n+- マージ日: 2026-12-31\n+- 関連 Issue: #1647\n+- 差分規模: 2 ファイル / +37 -8\n+\n+## ゴールと結果\n+\n+[Issue #1647](https://github.com/DIO0550/design-composer/issues/1647) で対象にした、子の位置と長さに共通する `scale` の計算を、[PR #1656](https://github.com/DIO0550/design-composer/pull/1656) で `scaledValue` にまとめた。親の変更前の長さが 0 なら元の値を返し、それ以外は変更後の長さを変更前の長さで割ってから元の値に掛ける。位置と長さに固有の制約は各呼び出し元に残した。\n+\n+公開 API の戻り値と `DesignDocument.resize` 後の文書を 8 ケースで照合した。親幅を 200 から 100 に縮めると、子の位置 41 と幅 81 は計算時に 20.5 と 40.5 になり、文書へ書き戻すときに 21 と 41 に丸められた。\n+\n+[マージ前の CI](https://github.com/DIO0550/design-composer/pull/1656/checks) は 8 ワークフローすべて成功した。[Vitest 6,297 件と E2E 1 シナリオ](https://github.com/DIO0550/design-composer/actions/runs/52966878774/job/163993042766) が通り、[画面比較](https://github.com/DIO0550/design-composer/pull/1656#issuecomment-8254454605) は 212 件すべて一致した。\n+\n+## 指摘\n+\n+内部レビューの 2 件を採用した。レビュー本文・行コメント・PR 全体のコメントを照合し、[Devin](https://github.com/DIO0550/design-composer/pull/1656#pullrequestreview-6574199181) と [Codex](https://github.com/DIO0550/design-composer/pull/1656#issuecomment-8254324219) を含め、外部からの修正指摘はなかった。\n+\n+### 1. 倍率を先に計算する理由が式から読み取れない\n+\n+- 分類: `comment`\n+- 出どころ: `レビュー（comment-reviewer）`\n+- 採否: `採用`\n+- 対象: `src/domains/dcmp/constraint/index.ts` の `scaledValue` / 0f5f79bd\n+- 形の名前: `comment-missing-issue-only`\n+- 内容: コメントのレビューを代行したエージェントが、式だけでは演算順序を保つ理由が分からないと指摘した。乗算を先にすると浮動小数点の誤差で書き戻し時の丸め結果が変わることを式の直前に記した。\n+- 既存ルール: rules/coding.md「コメントは doc と Why / Why not に絞る」\n+\n+### 2. 乗算と除算の順序を入れ替えてもテストが通る\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（test-reviewer）`\n+- 採否: `採用`\n+- 対象: `src/domains/dcmp/constraint/__tests__/constraint.edge.test.ts` / d34255e8\n+- 形の名前: `test-coverage-gap`\n+- 内容: テストのレビューを代行したエージェントが試した 9 通りの変更のうち、乗算を先にする変更だけが関連テスト 81 件を通過した。親幅 100 から 70、子の位置 45 では計算値が 31.499999999999996 から 31.5 に変わり、文書に書き戻す位置が 31 から 32 になる。この入力で計算値を厳密に比較するテストを追加した。\n+- 既存ルール: rules/testing.md「assert は『落ちうるか』と『1つの仕様か』で見る」\n+\n+## 手戻り\n+\n+演算順序を再度入れ替えると、追加した境界値のテスト 1 件だけが失敗した。元の式に戻すと Constraint の 24 件が通った。\n+\n+ローカルで全体テストと事前検査を並行した際に時間切れが発生し、別の実行では集計前に終了した。Vitest は `--maxWorkers=2 --pool=threads --no-isolate` で全 6,297 件、通常の環境分離でも関連 74 件が通った。浅いクローンで参照できなかった履歴を取得し直し、pre-push は全 62 項目がスキップなしで成功した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。演算順序を保つ理由と、その順序を変えると失敗する具体例を既存の規約に沿って実装とテストに残した。",
+          "patchLines": 52,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
