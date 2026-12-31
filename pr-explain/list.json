@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1657,
+      "title": "📝 [Doc]: PR #1656 の Constraint の倍率計算の共通化を振り返る"
+    },
+    {
       "pr": 1656,
       "title": "♻️ [Refactoring]: #1647 Constraint の位置と長さで scale の倍率計算を共通化する"
     },
