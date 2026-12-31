@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1658,
+      "title": "♻️ [Refactoring]: #1648 TokenSelect のグループ内外で選択肢の描画を共通化する"
+    },
+    {
       "pr": 1657,
       "title": "📝 [Doc]: PR #1656 の Constraint の倍率計算の共通化を振り返る"
     },
