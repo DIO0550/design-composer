@@ -64,3 +64,13 @@ test("追従の指定が無い props からは追従の仕方を読めない", (
     Option.isSome(Constraint.fromProps({ placement: "absolute" }, Axes.Width)),
   ).toBe(false);
 });
+
+const HalvedWidth = { axis: Axes.Width, before: 200, after: 100 } as const;
+
+test("親の幅が半分になると scale の子の位置は端数を保って半分になる", () => {
+  expect(Constraint.offsetAfter(Constraints.Scale, 41, HalvedWidth)).toBe(20.5);
+});
+
+test("親の幅が半分になると scale の子の長さは端数を保って半分になる", () => {
+  expect(Constraint.lengthAfter(Constraints.Scale, 81, HalvedWidth)).toBe(40.5);
+});
