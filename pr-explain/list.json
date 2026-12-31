@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1656,
+      "title": "♻️ [Refactoring]: #1647 Constraint の位置と長さで scale の倍率計算を共通化する"
+    },
+    {
       "pr": 1655,
       "title": "📝 [Doc]: PR #1649 の EditorState の単一選択編集の共通化を振り返る"
     },
