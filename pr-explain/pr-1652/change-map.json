@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1652,
+  "headBranch": "codex/record-pr-1651",
+  "baseBranch": "main",
+  "mergeBase": "0adc6b15cbb65c756902bdd3589603ebc85a3b9a",
+  "head": "d6ce4ad3c2bc3f8542915cc1ad2cc52bdff2a405",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1651.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 68,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "d6ce4ad3c2bc3f8542915cc1ad2cc52bdff2a405",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T09:01:21+09:00",
+      "subject": "📝 [Doc]: PR #1651 の dryguard への言語サーバー導入を振り返る",
+      "body": "",
+      "files": [
+        {
+          "path": "harness/records/pr-1651.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 68,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,68 @@\n+# PR #1651 ✨ [New Feature]: #1650 dryguard の差分・週次検査で型と参照の測定状況を報告する\n+\n+- マージ日: 2026-12-31\n+- 関連 Issue: #1650\n+- 差分規模: 7 ファイル / +196 -0\n+\n+## ゴールと結果\n+\n+[Issue #1650](https://github.com/DIO0550/design-composer/issues/1650) では、dryguard が TypeScript と Rust の型・参照をどれだけ取得できたか、レビュー時に確認できるようにした。[PR #1651](https://github.com/DIO0550/design-composer/pull/1651) の変更対象は 0 関数だったが、別の一時プロジェクトでは両言語とも型を測定できた。[固定コメント](https://github.com/DIO0550/design-composer/pull/1651#issuecomment-8223638395) と [Actions の成果物](https://github.com/DIO0550/design-composer/actions/runs/52769701477) は一致し、確認用の関数は候補に含まれなかった。\n+\n+週次と同じ全体走査を [#1649 の 18159b50](https://github.com/DIO0550/design-composer/commit/18159b50df10d064ad47908594a71b34e21b17a8) で手元から実行した。以前の候補 26 組を位置で照合すると、15 組が候補に残り、11 組が要確認に変わった。型を比較できたのは 2 組、呼び出し元は 17 組、呼び出し先は 15 組だった。週次の定期起動自体は未確認。\n+\n+[最終版の CI](https://github.com/DIO0550/design-composer/pull/1651/checks) は 8 ワークフローが成功し、画面比較は 212 件とも一致した。手元では判定表 20 件、pre-push 62 項目、Vitest 6,293 件が通った。外部指摘 2 件は修正後に検証結果を返信し、両スレッドを解決した。\n+\n+## 指摘\n+\n+### 1. 疎通確認で片方だけ失敗する場合が計画から漏れた\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（plan-reviewer）`\n+- 採否: `採用`\n+- 対象: Issue #1650 の計画 v1 / `harness/dryguard/dryguard-cases.sh` の `observe_probe`\n+- 形の名前: 疎通確認の成功側しか固定していない\n+- 内容: 本走査の利用不能だけを試しても、疎通確認が常に両方成功と表示する誤りを検出できない。計画 v2 で確認用の入力だけ Rust の型を未測定にし、本走査の候補 0 組と保存結果が変わらないことも確認した。\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+### 2. 判定表で複合条件を直接 if に置いた\n+\n+- 分類: `naming`\n+- 出どころ: `レビュー（naming-reviewer）`\n+- 採否: `不採用`\n+- 対象: `harness/dryguard/dryguard-cases.sh` の模擬 CLI、`observe_lsp`、`observe_probe`\n+- 内容: 疎通用入力の判別や表示と保存結果の照合で複数の条件を直接組んだ。ハーネスの検証でも同じ指摘があった。規約上の指摘は妥当だが、第 1 工程で固定済みのテストを書き換えないため、今回は変更しなかった。\n+- 既存ルール: rules/naming.md「条件を組んだ式に名前を付ける」\n+\n+### 3. TypeScript の拡張子によって測定済みの組が集計から漏れた\n+\n+- 分類: `harness`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: `harness/dryguard/report.py` の `LSP_LANGUAGES` / [指摘](https://github.com/DIO0550/design-composer/pull/1651#discussion_r5098993987)\n+- 内容: dryguard v0.1.1 が読める拡張子を集計側で網羅していなかった。`.mts`、`.cts`、`.ts` 各 1 関数を実走査した同じ JSON で、修正前の「対象なし」が修正後は「型 3/3」になった。\n+- NG → OK: NG: `.ts` と `.tsx` だけを集計 → OK: `.mts` と `.cts` も含め、異なる拡張子同士の組を数える\n+- すり抜け: `見落とし` harness-reviewer\n+- 既存ルール: rules/coding.md「外部の挙動は動かして確かめる」\n+\n+### 4. 呼び出し元と先の表示を逆にしても判定表が通った\n+\n+- 分類: `test`\n+- 出どころ: `レビュー（bot）`\n+- 採否: `採用`\n+- 対象: `harness/dryguard/dryguard-cases.sh` の `observe_lsp` / [指摘](https://github.com/DIO0550/design-composer/pull/1651#discussion_r5098993994)\n+- 内容: 部分欠落の入力でも両方向の測定件数が同じだった。一時コピーで集計先を入れ替えると従来の 18 件はすべて通り、追補した 2 件だけが失敗した。\n+- NG → OK: NG: 呼び出し元と先の両方が 0/1 → OK: 元だけ 0/1、先だけ 0/1 の入力を別々に追加し、反対側は 1/1 を期待する\n+- すり抜け: `見落とし` plan-reviewer\n+- 既存ルール: rules/testing.md「assert は「落ちうるか」と「1つの仕様か」で見る」\n+\n+## 手戻り\n+\n+PR 作成後に [60f999ad](https://github.com/DIO0550/design-composer/commit/60f999ad2c980b1397fe0fa5f633bbb038585255) で集計対象と説明を直し、判定表に独立した 2 ケースを追加した。既存の差分・全体・片側欠落など 5 通りの保存結果を再集計し、出力が修正前と一致することを確認した。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。今回の修正は集計対象と判定表の補強に限り、振り返りでは規約やフックを変更していない。",
+          "patchLines": 69,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
