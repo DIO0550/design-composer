@@ -226,6 +226,21 @@ test("どちらの種別にも解決しない名前を指す塗りの欄は、�
   ]);
 });
 
+test("塗りの欄は節の内外でトークン名をそのまま表示する", () => {
+  renderSelected("home-odd");
+
+  const background = screen.getByRole("combobox", { name: "Background" });
+  const tokenNames = [...background.querySelectorAll("option")]
+    .filter((option) => option.value !== "")
+    .map((option) => option.textContent);
+
+  expect(tokenNames).toEqual([
+    "missing",
+    ...Object.keys(Tokens.colors),
+    "brand",
+  ]);
+});
+
 test("解決する名前を指す塗りの欄は、その名前を節の外へ足さない", () => {
   renderSelected("home-banner");
 
