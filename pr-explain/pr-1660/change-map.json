@@ -4,7 +4,7 @@
   "headBranch": "claude/affectionate-hypatia-4gpurp",
   "baseBranch": "main",
   "mergeBase": "4a65214940cfa0d25287d86526499ce992c1835a",
-  "head": "0e196d58cd90fdfbdfc2280fc625b3ea327c6437",
+  "head": "52098f439239733dbe9b9e5a6c270ea9ed1b3521",
   "groups": [
     {
       "label": "ハーネス",
@@ -32,6 +32,15 @@
           "status": "M",
           "oldPath": null,
           "additions": 27,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/records/pr-1656.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -81,6 +90,26 @@
           "deletions": 0,
           "patch": "@@ -56,6 +56,33 @@ EditorState.select(state, \"settings-title\");\n expect(currentName(state)).toBe(\"settings\");\n ```\n \n+## `test-swapped-input` — 取り違えうる 2 つの値が、入力では同じだった\n+\n+実装が取り違えうる 2 つの値（比較の基点・対になる集計先）を、すべての入力で同じ値にしていたため、\n+取り違えた実装でも期待値が一致した。既定値と重なる `test-default-input` と違い、既定値がなくても起きる。\n+2 件ともフェーズ 6 を通過した後に bot が見つけた。\n+\n+| 起きたこと | 同じだった 2 つの値 | 取り違えた実装での判定表 |\n+|---|---|---|\n+| dryguard へ渡す比較の基点を、どのケースも `diff HEAD` で確かめていた（pr-1644） | HEAD と、HEAD と base の共通祖先 | 修正前は 10 件すべて ok。修正後は 1 件が NG |\n+| LSP の測定件数を、呼び出し元と呼び出し先が `1/1` どうし・`0/1` どうしの入力だけで確かめていた（pr-1651） | 呼び出し元の件数と呼び出し先の件数 | 修正前は 18 件すべて ok。修正後は 2 件が NG |\n+\n+```bash\n+# NG: 欠けた場合も見ているが、両方とも 0/1 なので集計先を入れ替えても表示が変わらない\n+observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 0/1' \"$complete\"\n+\n+# OK: 片方だけを欠けさせた入力を、向きごとに 1 件ずつ置く\n+observe_lsp partial '型 1/1、呼び出し元 0/1、呼び出し先 1/1' \"$complete\"\n+observe_lsp partial '型 1/1、呼び出し元 1/1、呼び出し先 0/1' \"$complete\"\n+```\n+\n+判定の分かれ目: 実装が選ぶ値ごとに**取り違えうる相手**（隣の引数・反対の向き・同じ型の別の値）を挙げ、\n+**期待値が相手の値とも一致する入力しかなければ穴**。相手が複数あるなら、そのすべてと違う値になる入力を置く\n+（基点なら、履歴を分岐させて HEAD とも base とも違う共通祖先を作る）。成功と欠落の両方のケースが\n+あっても、2 つの値が揃って動くなら区別できていない。\n+\n+フックにしないのは、どの 2 つの値が取り違えうるかが実装の意味で決まり、入力の字面からは判定できないため。\n+\n ## assert が落ちない形\n \n ```typescript",
           "patchLines": 34,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "52098f439239733dbe9b9e5a6c270ea9ed1b3521",
+      "merge": false,
+      "author": "Claude",
+      "date": "2027-01-01T00:08:25Z",
+      "subject": "📝 [Doc]: #1659 test の窓を pr-1660 の介入で閉じる",
+      "body": "- test が最後に出た記録 pr-1656.md に対策済の行を追加\n\n採用理由:\n窓を閉じないと、判例が効いたかを次回の集計で数えられない。\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_018ajQ2RKwEnvtN1v8Kh3TDY",
+      "files": [
+        {
+          "path": "harness/records/pr-1656.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -49,3 +49,5 @@\n ## 規約への反映\n \n 無し。演算順序を保つ理由と、その順序を変えると失敗する具体例を既存の規約に沿って実装とテストに残した。\n+\n+- 対策済: `test` 層=case-law at pr-1660",
+          "patchLines": 6,
           "truncated": false
         }
       ]
