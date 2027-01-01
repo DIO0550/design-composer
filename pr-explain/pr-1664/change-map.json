@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "pr": 1664,
+  "headBranch": "codex/record-pr-1663",
+  "baseBranch": "main",
+  "mergeBase": "1c132de56f936cfec513eaa1124f198ac9bf029e",
+  "head": "28990ebe69d69c9a9e344ba99ccd6256d6a408ec",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": "harness/records/pr-1663.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 27,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "28990ebe69d69c9a9e344ba99ccd6256d6a408ec",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-01T11:32:41+09:00",
+      "subject": "📝 [Doc]: PR #1663 の計画段階での過剰な抽象化の確認を振り返る",
+      "body": "計画とレビューの判断、変更前後で採否が一致した4例、手元の検査をやり直した理由を記録する。",
+      "files": [
+        {
+          "path": "harness/records/pr-1663.md",
+          "status": "A",
+          "oldPath": null,
+          "additions": 27,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,27 @@\n+# PR #1663 📝 [Doc]: #1661 計画段階で抽象・状態・設定を増やす理由を確かめる\n+\n+- マージ日: 2027-01-01\n+- 関連 Issue: #1661\n+- 差分規模: 2 ファイル / +3 -1\n+\n+## ゴールと結果\n+\n+[PR #1663](https://github.com/DIO0550/design-composer/pull/1663) で、新しい抽象・状態・設定を計画するとき、既存の操作や導出では満たせない条件をファイル表に残すようにした。計画レビューでも同じ根拠を確認する。\n+\n+[計画作成とレビューの実測](https://github.com/DIO0550/design-composer/issues/1661#issuecomment-8269067751) では、将来用の切り替えと導出値の重複保持を退け、検証済みの座標を表す型は残した。既存の操作で完結する場合は架空の却下案を求めなかった。変更前後で 4 例の採否は一致し、判断の根拠を示す場所が明確になった。\n+\n+## 指摘\n+\n+無し。計画と実装のレビュー、GitHub のレビュー本文・行コメント・PR 全体のコメントを確認した。[マージ前の CI](https://github.com/DIO0550/design-composer/pull/1663/checks) は 8 ワークフローとも成功し、[画像比較](https://github.com/DIO0550/design-composer/pull/1663#issuecomment-8269382828) は 212 件すべて一致した。\n+\n+## 手戻り\n+\n+実装の修正は無し。ローカルでは編集直後の lint 通知の検査が失敗し、浅いクローンのため評価プリセットの検査が実行されなかった。指定の pnpm 10.33.0 に揃え、完全な履歴で pre-push の全 62 項目が通った。別途 Vitest の 6,297 件が通った。\n+\n+## 発火\n+\n+- 発火: 計測対象外(フック不発)\n+\n+## 規約への反映\n+\n+無し。計画とレビューの既存の欄で確認でき、追加の規約変更を要する指摘はなかった。",
+          "patchLines": 28,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": []
+}
