@@ -263,7 +263,7 @@ Issue: #<番号>
 
 親は第 1 段の重複レビュー前にルートで `bash harness/dryguard/run.sh diff` を実行し、[dryguard](../../../harness/dryguard/README.md) の候補と解析の制限を `duplication-reviewer` へ渡す。失敗時も未完了と伝え、差分のレビューを続ける。
 
-差分に応じて観点別のエージェントを選び、**2 段で**起動する。渡す情報（ゴール・計画と却下案・差分）と指摘の書式は共通の指示 [`reviewer-instructions.md`](reviewer-instructions.md) に従う。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。
+差分に応じて観点別のエージェントを選び、**2 段で**起動する。親は[受け取るもの](reviewer-instructions.md#受け取るもの)に挙げた情報を各担当に渡す。各担当は[指摘の書式](reviewer-instructions.md#指摘の書式)に従って結果を返す。モデルは各エージェント定義の frontmatter の `model` で決まるためここには写さない。
 
 1. **第 1 段（観点別レビュー）**
    - 初回は下表で「呼ぶ条件」に当たるエージェントのうち `test-reviewer` 以外を、1 つのメッセージで並列起動する
