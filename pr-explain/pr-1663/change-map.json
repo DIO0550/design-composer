@@ -1,0 +1,99 @@
+{
+  "version": 2,
+  "pr": 1663,
+  "headBranch": "feature/1661-plan-simplicity",
+  "baseBranch": "main",
+  "mergeBase": "4a65214940cfa0d25287d86526499ce992c1835a",
+  "head": "1850a367580aac028b05092c725fea7f33b76560",
+  "groups": [
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".claude/hooks/post-merge-review.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/hooks/session-url-notice.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/scripts/select-reviewers-cases.sh",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [],
+    "removed": [],
+    "files": []
+  },
+  "commits": [
+    {
+      "sha": "1850a367580aac028b05092c725fea7f33b76560",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-01T09:27:06+09:00",
+      "subject": "📝 [Doc]: #1661 計画段階で抽象・状態・設定を増やす理由を確かめる",
+      "body": "既存の操作や導出で足りるかを計画時に確認し、必要な追加には\n既存の方法で満たせない条件をファイル表に残す。\n\n実装後の方式レビューだけでは、不要な仕組みを作ってから\n戻すことになる。計画レビューでも代替案と型の必要性を確認する。\n新設時に理由を書く手間は増えるが、既存の4項目を維持し、\n比較のためだけに却下案を作る必要はない。",
+      "files": [
+        {
+          "path": ".claude/agents/plan-reviewer.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -34,6 +34,7 @@ model: inherit\n ### スコープ・手順・記録\n \n - **ゴールと計画が対応しているか。** ゴールへ寄与しない変更の混入や、必要な変更の抜けがないか\n+- **新しい抽象・状態・設定の必要性を、`implementation-flow` フェーズ 3 のファイル表から確認できるか**（`分類: plan`）。既存の方法で足りるなら、不要な部分と代替案を示す。不変条件を守る型を利用箇所の少なさだけで退けない\n - **種類別手順ファイル（`.claude/skills/implementation-flow/SKILL.md`「作業の種類」）がフェーズ 3 に足す内容が計画に含まれているか**（`分類: plan`）。作業が種類に合っていない形も指摘する\n - **Issue / PR を分割する計画なら、分けた側が単体で動作確認できるか**（`分類: plan`。判例 `plan-split-usability`）\n - **版（フォーマットバージョン等）を上げる計画なら、上げる根拠を実物で確かめたか**（`分類: plan`。判例 `version-bump-unverified`）",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/implementation-flow/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -163,8 +163,9 @@ Issue: #<番号>\n 計画に書くのは次の 4 つとする。\n \n 1. **変更するファイルと、そこに何を置くか。** 帰属先は `rules/architecture.md` で決める。行単位で直す記述があるなら「何行目のどの記述をどう直すか」まで書く。**公開 API を変える場合は、呼び出している `*.stories.tsx` と `__tests__/` も変更ファイルに含める**（数え漏らすと typecheck が落ちる状態で計画が固まる）。**アクション・状態の直和に枝を足す場合も同様に数える**（枝を足しても既存テストや typecheck は落ちず誰も教えてくれない）\n+   - 既存の操作や既存値からの導出で今回の完了条件と設計規約を満たせるなら、それを使う。抽象・状態・設定を新たに加える場合は、既存の方法では何を満たせないかをファイル表に書く\n 2. **テストケースの一覧。** 仕様の文（「◯◯のとき□□になる」）で書く（`rules/testing.md`）。[verify-design-composer の計画](../verify-design-composer/SKILL.md#計画) に従い、完了条件ごとの操作と期待結果を併記する\n-3. **却下した案と、やめた理由**\n+3. **却下した案と、やめた理由。** 実際に検討した案だけを挙げ、却下案がなければ「無し」と書く\n 4. **未決の判断。** ないなら「無し」と、各セクションを洗った結果を 1 行で書く\n \n 却下案を残すのは、後から同じ案が再浮上した際に前回の理由が失われないようにするためである。「A にした」だけでは、B を試していないのか、試して駄目だったのかが分からない。",
+          "patchLines": 11,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".claude/hooks/post-merge-review.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".claude/hooks/session-url-notice.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    },
+    {
+      "from": ".github/scripts/select-reviewers-cases.sh",
+      "to": ".claude/skills/implementation-flow/SKILL.md",
+      "status": "kept"
+    }
+  ]
+}
