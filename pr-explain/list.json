@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 1660,
+      "title": "📝 [Doc]: #1659 test に取り違えうる 2 つの値が入力で同じだった判例を足す"
+    },
+    {
       "pr": 1658,
       "title": "♻️ [Refactoring]: #1648 TokenSelect のグループ内外で選択肢の描画を共通化する"
     },
