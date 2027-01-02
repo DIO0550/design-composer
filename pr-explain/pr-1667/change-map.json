@@ -1,0 +1,322 @@
+{
+  "version": 2,
+  "pr": 1667,
+  "headBranch": "codex/1666-canvas-bounds",
+  "baseBranch": "main",
+  "mergeBase": "7867cfa7633d4e900e28f2b389e13d62425851d5",
+  "head": "de375296ec49b89a46e572c8613c0691a1546c13",
+  "groups": [
+    {
+      "label": "features / editor/features/canvas",
+      "files": [
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-bounds/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 82,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/features/editor/features/canvas/domains/canvas-bounds/index.ts"
+        }
+      ]
+    },
+    {
+      "label": "ハーネス",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/cases-report.sh",
+          "changed": false
+        },
+        {
+          "path": ".claude/skills/verify-design-composer/references/features.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": ".github/workflows/frontend.yml",
+          "changed": false
+        },
+        {
+          "path": ".github/workflows/lean-devcontainer.yml",
+          "changed": false
+        },
+        {
+          "path": "harness/githooks/pre-push",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/CanvasBounds.lean",
+          "status": "A",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/CanvasFit.lean",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/Cases.lean",
+          "status": "M",
+          "oldPath": null,
+          "additions": 22,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/Compare.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 17,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/audit.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "harness/lean/lean-toolchain",
+          "changed": false
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "changed": true,
+          "target": null
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [
+      {
+        "file": "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts",
+        "name": "対角の 2 点をどちらから引いても両端に四辺が揃う"
+      },
+      {
+        "file": "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts",
+        "name": "点が縦横とも対角の 2 点の間にあるときだけ境界を含めて内側になる"
+      },
+      {
+        "file": "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts",
+        "name": "縦横に共通部分があるときだけ矩形はどちらから見ても重なる"
+      }
+    ],
+    "removed": [],
+    "files": [
+      "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "a8e05d8328474909e906767327b5f304e5b27fe2",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-02T20:21:32+09:00",
+      "subject": "🧪 [Tests]: #1666 矩形の境界と追加定理の監査条件を固定する",
+      "body": "- 対角点、包含、重なりを固定例と生成入力で確認する。\n- 新旧の公理報告を区別する判定表を先に置く。\n\n背景\n上から接する矩形を見逃す故障が既存テストを通った。\n\n採用理由\n共通区間で期待値を決め、引数を両順で検査する。対称性だけでは両順で誤る場合を見逃す。\n\n影響とトレードオフ\n1/4 px 刻みに限定して丸めを避ける。公理監査は次の工程で新しい2定理に対応するまで valid と old-only で失敗する。\n\n参考\ndocs/06-ui.md「範囲選択」",
+      "files": [
+        {
+          "path": "harness/lean/audit-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 2,
+          "patch": "@@ -10,10 +10,13 @@ verdict() {\n   decide \"$output\" \"$status\" '^Lean audit:'\n }\n \n-valid=\"$(printf \"'CanvasFit.%s' depends on axioms: [propext, Classical.choice, Quot.sound]\\n\" \\\n-  no_area scale_bounds normalize independent center containment maximal)\"\n+format=\"'%s' depends on axioms: [propext, Classical.choice, Quot.sound]\\n\"\n+fit=\"$(printf \"$format\" CanvasFit.{no_area,scale_bounds,normalize,independent,center,containment,maximal})\"\n+bounds=\"$(printf \"$format\" CanvasBounds.{spanning_contains,overlaps_iff})\"\n+valid=\"$fit\"$'\\n'\"$bounds\"\n \n report pass \"$(verdict \"$valid\")\" valid\n+report deny \"$(verdict \"$fit\")\" old-only\n report deny \"$(verdict \"${valid%$'\\n'*}\")\" missing\n report deny \"$(verdict \"${valid/propext/propext, sorryAx}\")\" sorry\n report deny \"$(verdict \"${valid/propext/propext, CanvasFit.assumption}\")\" custom",
+          "patchLines": 16,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 82,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,82 @@\n+import fc from \"fast-check\";\n+import { expect, test } from \"vitest\";\n+import { CanvasBounds } from \"../index\";\n+\n+// 接触と 1/4 px の隙間を丸め誤差なく区別する。\n+const Coordinate = fc.integer({ min: -8192, max: 8192 }).map((n) => n / 4);\n+const Point = fc.record({ x: Coordinate, y: Coordinate });\n+const Length = fc.nat(8192).map((n) => n / 4);\n+const Rectangle = fc.record({\n+  left: Coordinate,\n+  top: Coordinate,\n+  width: Length,\n+  height: Length,\n+});\n+const Runs = { seed: 1666, numRuns: 200 };\n+\n+test(\"対角の 2 点をどちらから引いても両端に四辺が揃う\", () => {\n+  fc.assert(\n+    fc.property(Point, Point, (from, to) => {\n+      const bounds = CanvasBounds.spanning(from, to);\n+      expect(bounds.left).toBe(Math.min(from.x, to.x));\n+      expect(bounds.top).toBe(Math.min(from.y, to.y));\n+      expect(bounds.left + bounds.width).toBe(Math.max(from.x, to.x));\n+      expect(bounds.top + bounds.height).toBe(Math.max(from.y, to.y));\n+      expect(CanvasBounds.spanning(to, from)).toEqual(bounds);\n+    }),\n+    Runs,\n+  );\n+});\n+\n+test(\"点が縦横とも対角の 2 点の間にあるときだけ境界を含めて内側になる\", () => {\n+  const from = { x: 3.25, y: -1 };\n+  const to = { x: -2, y: 5 };\n+  fc.assert(\n+    fc.property(Point, Point, Point, (a, b, point) => {\n+      const withinX = (point.x - a.x) * (point.x - b.x) <= 0;\n+      const withinY = (point.y - a.y) * (point.y - b.y) <= 0;\n+      const bounds = CanvasBounds.spanning(a, b);\n+      expect(CanvasBounds.contains(bounds, point)).toBe(withinX && withinY);\n+    }),\n+    {\n+      ...Runs,\n+      examples: [\n+        [from, to, from],\n+        [from, to, to],\n+        [from, from, from],\n+        [from, to, { x: -2.25, y: 2 }],\n+        [from, to, { x: 1, y: 5.25 }],\n+      ],\n+    },\n+  );\n+});\n+\n+test(\"縦横に共通部分があるときだけ矩形はどちらから見ても重なる\", () => {\n+  const bounds = { left: -1, top: 8, width: 10, height: 4 };\n+  fc.assert(\n+    fc.property(Rectangle, Rectangle, (a, b) => {\n+      const right = Math.min(a.left + a.width, b.left + b.width);\n+      const bottom = Math.min(a.top + a.height, b.top + b.height);\n+      const commonX = Math.max(a.left, b.left) <= right;\n+      const commonY = Math.max(a.top, b.top) <= bottom;\n+      const expected = commonX && commonY;\n+      expect(CanvasBounds.overlaps(a, b)).toBe(expected);\n+      expect(CanvasBounds.overlaps(b, a)).toBe(expected);\n+    }),\n+    {\n+      ...Runs,\n+      examples: [\n+        [bounds, { left: 2, top: 3, width: 2, height: 5 }],\n+        [bounds, { left: 2, top: 12, width: 2, height: 5 }],\n+        [bounds, { left: -4, top: 9, width: 3, height: 2 }],\n+        [bounds, { left: 9, top: 9, width: 3, height: 2 }],\n+        [bounds, { left: 9, top: 12, width: 3, height: 2 }],\n+        [bounds, { left: 9.25, top: 9, width: 3, height: 2 }],\n+        [bounds, { left: 2, top: 2.75, width: 2, height: 5 }],\n+        [bounds, { left: 1, top: 9, width: 2, height: 1 }],\n+        [bounds, { left: 9, top: 8, width: 0, height: 0 }],\n+        [bounds, { left: 3, top: 6, width: 0, height: 9 }],\n+      ],\n+    },\n+  );\n+});",
+          "patchLines": 83,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "de375296ec49b89a46e572c8613c0691a1546c13",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-02T20:21:41+09:00",
+      "subject": "🧪 [Tests]: #1666 矩形の包含と重なりを証明し公開 API と照合する",
+      "body": "- 対角点が決める閉矩形の包含条件と、非負の寸法を持つ矩形の重なりと共通点の存在の同値を証明する。\n- 公理監査を拡張し、モデルと実装を照合する入力を6,561組追加する。\n\n背景\n対称性を保ったまま両方向で境界を取りこぼす場合も検出したい。\n\n採用理由\n既存の有理数の矩形を再利用する。証明に使った式から期待値を出し、実装との差を検出する。\n\n代替案\n一般の小数を厳密に比較すると丸め誤差で失敗しうる。負の座標、原点、1/4 px に絞る。\n\n影響とトレードオフ\n既存の fitTo 検証と同じ入口で実行する分だけ検査時間が増える。回転や浮動小数点全域の保証は含まない。\n\n参考\nharness/lean/README.md、docs/06-ui.md「範囲選択」",
+      "files": [
+        {
+          "path": ".claude/skills/verify-design-composer/references/features.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -27,6 +27,10 @@\n \n 証明と実装照合の結果を分けて記録する。画面に影響する場合は、ズームとパンを変えてから同じ対象にもう一度合わせ、中央の位置と余白を実際の画面で確かめる。\n \n+## 範囲選択の矩形判定\n+\n+`CanvasBounds.spanning`・`contains`・`overlaps`、判定に使う `side`、または検証モデルを変更するときは、PR 前に `bash harness/lean/verify.sh` で証明と製品照合を、`pnpm exec vitest run canvas-bounds.property` で生成入力を確認する。公開 API に上下左右から辺が接する矩形と、そこから 1/4 px 離した矩形を渡し、引数を入れ替えても接触だけが重なることを確かめる。\n+\n ## UI を通らない処理・ハーネス\n \n - データ変換は対象の公開 API に検証用の入力を渡し、返った値やエラーを確認する。",
+          "patchLines": 11,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/CanvasBounds.lean",
+          "status": "A",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,50 @@\n+import CanvasFit\n+\n+/-! 軸に平行な矩形を有理数の閉区間の直積として扱う。 -/\n+namespace CanvasBounds\n+open CanvasFit\n+\n+structure Point where\n+  x : Rat\n+  y : Rat\n+\n+def spanning (a b : Point) : Rect :=\n+  ⟨min a.x b.x, min a.y b.y, (b.x - a.x).abs, (b.y - a.y).abs⟩\n+\n+def contains (r : Rect) (p : Point) : Prop :=\n+  r.x ≤ p.x ∧ p.x ≤ r.x + r.w ∧ r.y ≤ p.y ∧ p.y ≤ r.y + r.h\n+\n+instance (r : Rect) (p : Point) : Decidable (contains r p) := by\n+  unfold contains\n+  infer_instance\n+\n+def overlaps (a b : Rect) : Prop :=\n+  ¬ (a.x + a.w < b.x ∨ b.x + b.w < a.x ∨ a.y + a.h < b.y ∨ b.y + b.h < a.y)\n+\n+instance (a b : Rect) : Decidable (overlaps a b) := by\n+  unfold overlaps\n+  infer_instance\n+\n+-- どちら向きに引いても、両軸とも対角の2点の間にある点を境界まで含む。\n+theorem spanning_contains (a b p : Point) :\n+    contains (spanning a b) p ↔\n+      min a.x b.x ≤ p.x ∧ p.x ≤ max a.x b.x ∧ min a.y b.y ≤ p.y ∧ p.y ≤ max a.y b.y := by\n+  simp only [contains, spanning, Rat.abs, Rat.min_def, Rat.max_def]\n+  grind\n+\n+-- 幅・高さは非負。点や線になった矩形も、共通点が1つでもあれば重なる。\n+theorem overlaps_iff (a b : Rect) (ha : 0 ≤ a.w ∧ 0 ≤ a.h) (hb : 0 ≤ b.w ∧ 0 ≤ b.h) :\n+    overlaps a b ↔ ∃ p, contains a p ∧ contains b p := by\n+  unfold overlaps contains\n+  constructor\n+  · intro h\n+    refine ⟨⟨max a.x b.x, max a.y b.y⟩, ?_⟩\n+    simp only [Rat.max_def]\n+    grind\n+  · rintro ⟨p, hp⟩\n+    grind\n+\n+#print axioms spanning_contains\n+#print axioms overlaps_iff\n+\n+end CanvasBounds",
+          "patchLines": 51,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/Cases.lean",
+          "status": "M",
+          "oldPath": null,
+          "additions": 22,
+          "deletions": 3,
+          "patch": "@@ -1,14 +1,17 @@\n-import CanvasFit\n-open CanvasFit\n+import CanvasBounds\n+open CanvasFit CanvasBounds\n \n -- CSV の数値は分子/分母。TypeScript 側で Number に変換する。\n def encode (x : Rat) : String := s!\"{x.num}/{x.den}\"\n \n+def emitRow (kind : String) (values : List Rat) : IO Unit :=\n+  IO.println (String.intercalate \",\" (kind :: values.map encode))\n+\n def emit (v : View) (d p : Rect) : IO Unit := do\n   let r := fitTo v (draw v d p) p\n   let values := [v.scale, v.dx, v.dy, d.x, d.y, d.w, d.h, p.x, p.y, p.w, p.h,\n                  r.scale, r.dx, r.dy]\n-  IO.println (String.intercalate \",\" (values.map encode))\n+  emitRow \"fitTo\" values\n \n def emitViews (d p : Rect) : IO Unit := do\n   for s in ([1, 1/10, 3/10, 6/5, 2, 4] : List Rat) do\n@@ -20,6 +23,21 @@ def emitPositions (w h : Rat) (p : Rect) : IO Unit := do\n     for y in ([-117, 0, 50] : List Rat) do\n       emitViews ⟨x, y, w, h⟩ p\n \n+def allPairs (values : List α) (pair : α → α → β) : List β :=\n+  values.flatMap fun a => values.map (pair a)\n+\n+-- 負・原点・1/4 px の全組合せで、点や線への退化、接触とわずかな隙間を含める。\n+def emitBounds : IO Unit := do\n+  let coords : List Rat := [-1, 0, 1/4]\n+  let points := allPairs coords Point.mk\n+  let diagonals := allPairs points Prod.mk\n+  for (a, b) in diagonals do\n+    let r := spanning a b\n+    for (c, d) in diagonals do\n+      emitRow \"bounds\" [a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y, r.x, r.y, r.w, r.h,\n+                        if contains r c then 1 else 0,\n+                        if overlaps r (spanning c d) then 1 else 0]\n+\n def main : IO Unit := do\n   let p : Rect := ⟨100, 50, 800, 600⟩\n   -- 各辺の余白 24 px を含め、倍率 4 で収まる上限は幅 152・高さ 102。\n@@ -35,3 +53,4 @@ def main : IO Unit := do\n     emit v { d with h := n } p\n     emit v d { p with w := n }\n     emit v d { p with h := n }\n+  emitBounds",
+          "patchLines": 48,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/Compare.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 50,
+          "deletions": 17,
+          "patch": "@@ -1,4 +1,4 @@\n-/** Cases.lean の各行から画面座標を組み立て、実際の CanvasView.fitTo を呼ぶ。 */\n+/** Cases.lean の各行から画面座標を組み立て、CanvasView と CanvasBounds の公開 API を照合する。 */\n import { existsSync, readFileSync } from \"node:fs\";\n import { registerHooks } from \"node:module\";\n import { join } from \"node:path\";\n@@ -16,6 +16,7 @@ registerHooks({\n   },\n });\n \n+const { CanvasBounds } = await import(\"../../src/features/editor/features/canvas/domains/canvas-bounds/index.ts\");\n const { CanvasView } = await import(\"../../src/features/editor/features/canvas/domains/canvas-view/index.ts\");\n \n /** 除算前の分子と分母をともに整数として正確に表せるか。 */\n@@ -35,11 +36,36 @@ function rational(token: string): number {\n   return n / d;\n }\n \n-const Rows = readFileSync(0, \"utf8\").trim().split(\"\\n\");\n-if (Rows.length !== 6812) {\n-  throw new Error(`Expected 6812 rows, received ${Rows.length}`);\n+/** モデルごとに件数と入力の一意性を確かめ、期待値を含む行を返す。 */\n+function readCases(\n+  rows: readonly string[],\n+  { kind, count, inputs }: Readonly<{ kind: \"fitTo\" | \"bounds\"; count: number; inputs: number }>,\n+) {\n+  if (rows.length !== count) {\n+    throw new Error(`Expected ${count} ${kind} rows, received ${rows.length}`);\n+  }\n+  const seen = new Set<string>();\n+  return rows.map((row) => {\n+    const [name, ...tokens] = row.split(\",\");\n+    const valid = name === kind && tokens.length === 14;\n+    if (!valid) {\n+      throw new Error(\"Invalid \" + kind + \" row \" + row);\n+    }\n+    const values = tokens.map(rational);\n+    const key = values.slice(0, inputs).join(\",\");\n+    if (seen.has(key)) {\n+      throw new Error(\"Duplicate \" + kind + \" input \" + key);\n+    }\n+    seen.add(key);\n+    return { row, values };\n+  });\n }\n \n+const Rows = readFileSync(0, \"utf8\").trim().split(\"\\n\");\n+const FitCount = 6812;\n+const Fits = readCases(Rows.slice(0, FitCount), { kind: \"fitTo\", count: FitCount, inputs: 11 });\n+const Bounds = readCases(Rows.slice(FitCount), { kind: \"bounds\", count: 3 ** 8, inputs: 8 });\n+\n const Tolerance = 1e-8;\n \n /** モデルと実装の最大絶対誤差が有限かつ許容範囲か。 */\n@@ -47,20 +73,9 @@ function isWithinTolerance(error: number): boolean {\n   return Number.isFinite(error) && error <= Tolerance;\n }\n \n-const Inputs = new Set<string>();\n let empty = 0;\n let maxError = 0;\n-for (const row of Rows) {\n-  const values = row.split(\",\").map(rational);\n-  if (values.length !== 14) {\n-    throw new Error(\"Invalid row \" + row);\n-  }\n-  const key = values.slice(0, 11).join(\",\");\n-  if (Inputs.has(key)) {\n-    throw new Error(\"Duplicate input \" + key);\n-  }\n-  Inputs.add(key);\n-\n+for (const { row, values } of Fits) {\n   const [scale, dx, dy, x, y, w, h, left, top, width, height, expected, ex, ey] = values;\n   const view = { ...CanvasView.create(), scale, offset: { x: dx, y: dy } };\n   const viewport = { left, top, width, height };\n@@ -94,4 +109,22 @@ for (const row of Rows) {\n if (empty !== 8) {\n   throw new Error(`Expected 8 empty cases, received ${empty}`);\n }\n-console.log(`PASS ${Rows.length} comparisons (empty=${empty}, maxError=${maxError})`);\n+console.log(`PASS ${Fits.length} fitTo comparisons (empty=${empty}, maxError=${maxError})`);\n+\n+// 各座標とその差が 1/4 px の整数倍で正確に表せるため、境界のずれを許容しない。\n+for (const { row, values } of Bounds) {\n+  const [ax, ay, bx, by, cx, cy, dx, dy, left, top, width, height, inside, overlap] = values;\n+  const point = { x: cx, y: cy };\n+  const bounds = CanvasBounds.spanning({ x: ax, y: ay }, { x: bx, y: by });\n+  const other = CanvasBounds.spanning(point, { x: dx, y: dy });\n+  const actual = [\n+    bounds.left, bounds.top, bounds.width, bounds.height,\n+    Number(CanvasBounds.contains(bounds, point)),\n+    Number(CanvasBounds.overlaps(bounds, other)),\n+  ];\n+  const expected = [left, top, width, height, inside, overlap];\n+  if (!actual.every((value, index) => value === expected[index])) {\n+    throw new Error(`CanvasBounds mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);\n+  }\n+}\n+console.log(`PASS ${Bounds.length} CanvasBounds comparisons`);",
+          "patchLines": 100,
+          "truncated": false
+        },
+        {
+          "path": "harness/lean/audit.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 3,
+          "patch": "@@ -3,13 +3,17 @@\n set -euo pipefail\n proofs=\"$(cat)\"\n expected=\"[propext, Classical.choice, Quot.sound]\"\n-for name in no_area scale_bounds normalize independent center containment maximal; do\n-  if ! grep -Fxq \"'CanvasFit.$name' depends on axioms: $expected\" <<<\"$proofs\"; then\n+names=(\n+  CanvasFit.{no_area,scale_bounds,normalize,independent,center,containment,maximal}\n+  CanvasBounds.{spanning_contains,overlaps_iff}\n+)\n+for name in \"${names[@]}\"; do\n+  if ! grep -Fxq \"'$name' depends on axioms: $expected\" <<<\"$proofs\"; then\n     echo \"Lean audit: $name の報告がないか、公理が変わりました\" >&2\n     exit 1\n   fi\n done\n-if [[ $(wc -l <<<\"$proofs\") -ne 7 ]]; then\n+if [[ $(wc -l <<<\"$proofs\") -ne ${#names[@]} ]]; then\n   echo \"Lean audit: 想定外の出力があります\" >&2\n   exit 1\n fi",
+          "patchLines": 21,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": "harness/lean/verify.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 2,
+          "patch": "@@ -8,8 +8,10 @@ export LEAN_PATH=\"$scratch\"\n \n version=\"$(cat lean-toolchain)\"\n lean --version | grep -F \"version ${version##*:v},\"\n-lean -DwarningAsError=true -o \"$scratch/CanvasFit.olean\" CanvasFit.lean | tee \"$scratch/audit\"\n+for model in CanvasFit CanvasBounds; do\n+  lean -DwarningAsError=true -o \"$scratch/$model.olean\" \"$model.lean\" | tee -a \"$scratch/audit\"\n+done\n bash audit.sh < \"$scratch/audit\"\n-echo 'PASS 7 proofs'\n+echo \"PASS $(wc -l < \"$scratch/audit\" | tr -d ' ') proofs\"\n lean -DwarningAsError=true --run Cases.lean > \"$scratch/cases\"\n node Compare.ts < \"$scratch/cases\"",
+          "patchLines": 13,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/frontend.yml",
+      "to": "harness/lean/verify.sh",
+      "status": "kept"
+    },
+    {
+      "from": ".github/workflows/lean-devcontainer.yml",
+      "to": "harness/lean/verify.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/githooks/pre-push",
+      "to": "harness/lean/audit-cases.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/audit-cases.sh",
+      "to": ".claude/hooks/lib/cases-report.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/audit-cases.sh",
+      "to": "harness/lean/audit.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/CanvasFit.lean",
+      "status": "removed"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/Cases.lean",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/Compare.ts",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/audit.sh",
+      "status": "kept"
+    },
+    {
+      "from": "harness/lean/verify.sh",
+      "to": "harness/lean/lean-toolchain",
+      "status": "kept"
+    },
+    {
+      "from": "src/features/editor/features/canvas/domains/canvas-bounds/__tests__/canvas-bounds.property.test.ts",
+      "to": "src/features/editor/features/canvas/domains/canvas-bounds/index.ts",
+      "status": "added"
+    }
+  ]
+}
