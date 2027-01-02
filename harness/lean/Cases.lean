@@ -1,14 +1,17 @@
-import CanvasFit
-open CanvasFit
+import CanvasBounds
+open CanvasFit CanvasBounds
 
 -- CSV の数値は分子/分母。TypeScript 側で Number に変換する。
 def encode (x : Rat) : String := s!"{x.num}/{x.den}"
+
+def emitRow (kind : String) (values : List Rat) : IO Unit :=
+  IO.println (String.intercalate "," (kind :: values.map encode))
 
 def emit (v : View) (d p : Rect) : IO Unit := do
   let r := fitTo v (draw v d p) p
   let values := [v.scale, v.dx, v.dy, d.x, d.y, d.w, d.h, p.x, p.y, p.w, p.h,
                  r.scale, r.dx, r.dy]
-  IO.println (String.intercalate "," (values.map encode))
+  emitRow "fitTo" values
 
 def emitViews (d p : Rect) : IO Unit := do
   for s in ([1, 1/10, 3/10, 6/5, 2, 4] : List Rat) do
@@ -19,6 +22,21 @@ def emitPositions (w h : Rat) (p : Rect) : IO Unit := do
   for x in ([-453, 0, 100] : List Rat) do
     for y in ([-117, 0, 50] : List Rat) do
       emitViews ⟨x, y, w, h⟩ p
+
+def allPairs (values : List α) (pair : α → α → β) : List β :=
+  values.flatMap fun a => values.map (pair a)
+
+-- 負・原点・1/4 px の全組合せで、点や線への退化、接触とわずかな隙間を含める。
+def emitBounds : IO Unit := do
+  let coords : List Rat := [-1, 0, 1/4]
+  let points := allPairs coords Point.mk
+  let diagonals := allPairs points Prod.mk
+  for (a, b) in diagonals do
+    let r := spanning a b
+    for (c, d) in diagonals do
+      emitRow "bounds" [a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y, r.x, r.y, r.w, r.h,
+                        if contains r c then 1 else 0,
+                        if overlaps r (spanning c d) then 1 else 0]
 
 def main : IO Unit := do
   let p : Rect := ⟨100, 50, 800, 600⟩
@@ -35,3 +53,4 @@ def main : IO Unit := do
     emit v { d with h := n } p
     emit v d { p with w := n }
     emit v d { p with h := n }
+  emitBounds

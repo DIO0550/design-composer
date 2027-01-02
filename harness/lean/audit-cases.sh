@@ -10,10 +10,13 @@ verdict() {
   decide "$output" "$status" '^Lean audit:'
 }
 
-valid="$(printf "'CanvasFit.%s' depends on axioms: [propext, Classical.choice, Quot.sound]\n" \
-  no_area scale_bounds normalize independent center containment maximal)"
+format="'%s' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+fit="$(printf "$format" CanvasFit.{no_area,scale_bounds,normalize,independent,center,containment,maximal})"
+bounds="$(printf "$format" CanvasBounds.{spanning_contains,overlaps_iff})"
+valid="$fit"$'\n'"$bounds"
 
 report pass "$(verdict "$valid")" valid
+report deny "$(verdict "$fit")" old-only
 report deny "$(verdict "${valid%$'\n'*}")" missing
 report deny "$(verdict "${valid/propext/propext, sorryAx}")" sorry
 report deny "$(verdict "${valid/propext/propext, CanvasFit.assumption}")" custom

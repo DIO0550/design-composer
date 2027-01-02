@@ -1,4 +1,4 @@
-/** Cases.lean の各行から画面座標を組み立て、実際の CanvasView.fitTo を呼ぶ。 */
+/** Cases.lean の各行から画面座標を組み立て、CanvasView と CanvasBounds の公開 API を照合する。 */
 import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ registerHooks({
   },
 });
 
+const { CanvasBounds } = await import("../../src/features/editor/features/canvas/domains/canvas-bounds/index.ts");
 const { CanvasView } = await import("../../src/features/editor/features/canvas/domains/canvas-view/index.ts");
 
 /** 除算前の分子と分母をともに整数として正確に表せるか。 */
@@ -35,10 +36,35 @@ function rational(token: string): number {
   return n / d;
 }
 
-const Rows = readFileSync(0, "utf8").trim().split("\n");
-if (Rows.length !== 6812) {
-  throw new Error(`Expected 6812 rows, received ${Rows.length}`);
+/** モデルごとに件数と入力の一意性を確かめ、期待値を含む行を返す。 */
+function readCases(
+  rows: readonly string[],
+  { kind, count, inputs }: Readonly<{ kind: "fitTo" | "bounds"; count: number; inputs: number }>,
+) {
+  if (rows.length !== count) {
+    throw new Error(`Expected ${count} ${kind} rows, received ${rows.length}`);
+  }
+  const seen = new Set<string>();
+  return rows.map((row) => {
+    const [name, ...tokens] = row.split(",");
+    const valid = name === kind && tokens.length === 14;
+    if (!valid) {
+      throw new Error("Invalid " + kind + " row " + row);
+    }
+    const values = tokens.map(rational);
+    const key = values.slice(0, inputs).join(",");
+    if (seen.has(key)) {
+      throw new Error("Duplicate " + kind + " input " + key);
+    }
+    seen.add(key);
+    return { row, values };
+  });
 }
+
+const Rows = readFileSync(0, "utf8").trim().split("\n");
+const FitCount = 6812;
+const Fits = readCases(Rows.slice(0, FitCount), { kind: "fitTo", count: FitCount, inputs: 11 });
+const Bounds = readCases(Rows.slice(FitCount), { kind: "bounds", count: 3 ** 8, inputs: 8 });
 
 const Tolerance = 1e-8;
 
@@ -47,20 +73,9 @@ function isWithinTolerance(error: number): boolean {
   return Number.isFinite(error) && error <= Tolerance;
 }
 
-const Inputs = new Set<string>();
 let empty = 0;
 let maxError = 0;
-for (const row of Rows) {
-  const values = row.split(",").map(rational);
-  if (values.length !== 14) {
-    throw new Error("Invalid row " + row);
-  }
-  const key = values.slice(0, 11).join(",");
-  if (Inputs.has(key)) {
-    throw new Error("Duplicate input " + key);
-  }
-  Inputs.add(key);
-
+for (const { row, values } of Fits) {
   const [scale, dx, dy, x, y, w, h, left, top, width, height, expected, ex, ey] = values;
   const view = { ...CanvasView.create(), scale, offset: { x: dx, y: dy } };
   const viewport = { left, top, width, height };
@@ -94,4 +109,22 @@ for (const row of Rows) {
 if (empty !== 8) {
   throw new Error(`Expected 8 empty cases, received ${empty}`);
 }
-console.log(`PASS ${Rows.length} comparisons (empty=${empty}, maxError=${maxError})`);
+console.log(`PASS ${Fits.length} fitTo comparisons (empty=${empty}, maxError=${maxError})`);
+
+// 各座標とその差が 1/4 px の整数倍で正確に表せるため、境界のずれを許容しない。
+for (const { row, values } of Bounds) {
+  const [ax, ay, bx, by, cx, cy, dx, dy, left, top, width, height, inside, overlap] = values;
+  const point = { x: cx, y: cy };
+  const bounds = CanvasBounds.spanning({ x: ax, y: ay }, { x: bx, y: by });
+  const other = CanvasBounds.spanning(point, { x: dx, y: dy });
+  const actual = [
+    bounds.left, bounds.top, bounds.width, bounds.height,
+    Number(CanvasBounds.contains(bounds, point)),
+    Number(CanvasBounds.overlaps(bounds, other)),
+  ];
+  const expected = [left, top, width, height, inside, overlap];
+  if (!actual.every((value, index) => value === expected[index])) {
+    throw new Error(`CanvasBounds mismatch: Lean row ${row}, TypeScript ${JSON.stringify(actual)}`);
+  }
+}
+console.log(`PASS ${Bounds.length} CanvasBounds comparisons`);

@@ -3,13 +3,17 @@
 set -euo pipefail
 proofs="$(cat)"
 expected="[propext, Classical.choice, Quot.sound]"
-for name in no_area scale_bounds normalize independent center containment maximal; do
-  if ! grep -Fxq "'CanvasFit.$name' depends on axioms: $expected" <<<"$proofs"; then
+names=(
+  CanvasFit.{no_area,scale_bounds,normalize,independent,center,containment,maximal}
+  CanvasBounds.{spanning_contains,overlaps_iff}
+)
+for name in "${names[@]}"; do
+  if ! grep -Fxq "'$name' depends on axioms: $expected" <<<"$proofs"; then
     echo "Lean audit: $name の報告がないか、公理が変わりました" >&2
     exit 1
   fi
 done
-if [[ $(wc -l <<<"$proofs") -ne 7 ]]; then
+if [[ $(wc -l <<<"$proofs") -ne ${#names[@]} ]]; then
   echo "Lean audit: 想定外の出力があります" >&2
   exit 1
 fi
