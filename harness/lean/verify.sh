@@ -8,8 +8,10 @@ export LEAN_PATH="$scratch"
 
 version="$(cat lean-toolchain)"
 lean --version | grep -F "version ${version##*:v},"
-lean -DwarningAsError=true -o "$scratch/CanvasFit.olean" CanvasFit.lean | tee "$scratch/audit"
+for model in CanvasFit CanvasBounds; do
+  lean -DwarningAsError=true -o "$scratch/$model.olean" "$model.lean" | tee -a "$scratch/audit"
+done
 bash audit.sh < "$scratch/audit"
-echo 'PASS 7 proofs'
+echo "PASS $(wc -l < "$scratch/audit" | tr -d ' ') proofs"
 lean -DwarningAsError=true --run Cases.lean > "$scratch/cases"
 node Compare.ts < "$scratch/cases"
